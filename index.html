@@ -1,2323 +1,288 @@
+<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html lang="id">
+<html b:version='2' class='v2' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Darul Hikam — Spotify Style Music Player</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --sp-black: #000000;
-      --sp-base: #121212;
-      --sp-elevated: #181818;
-      --sp-highlight: #282828;
-      --sp-press: #090909;
-      --sp-green: #1ed760;
-      --sp-green-hover: #1fdf64;
-      --sp-text: #ffffff;
-      --sp-subtext: #b3b3b3;
-      --sp-muted: #727272;
-      --sp-border: rgba(255, 255, 255, 0.08);
-    }
+  <meta charset='UTF-8'/>
+  <meta content='width=device-width, initial-scale=1.0' name='viewport'/>
+  <meta content='IE=edge' http-equiv='X-UA-Compatible'/>
 
-    * {
+  <title><data:blog.pageTitle/></title>
+
+  <b:if cond='data:blog.metaDescription != &quot;&quot;'>
+    <meta expr:content='data:blog.metaDescription' name='description'/>
+  </b:if>
+  <meta expr:content='data:blog.canonicalUrl' name='canonical'/>
+
+  <b:include data='blog' name='all-head-content'/>
+
+  <style>
+    /* ============================================================
+       RESET DASAR
+       ============================================================ */
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #222;
+      background: #ffffff;
+      -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      height: 100%;
-      width: 100%;
-      background-color: var(--sp-black);
-      color: var(--sp-text);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
+    a {
+      color: #1a73e8;
+      text-decoration: none;
+      transition: color .2s;
     }
+    a:hover { color: #0d47a1; }
 
-    /* ===== LAYOUT UTAMA SPOTIFY ===== */
-    .sp-app {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      grid-template-rows: 1fr 90px;
-      gap: 8px;
-      padding: 8px;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      background: var(--sp-black);
-    }
-
-    /* ===== SIDEBAR KIRI ===== */
-    .sp-sidebar {
-      grid-row: 1 / 2;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 0;
-    }
-
-    .sp-box {
-      background: var(--sp-base);
-      border-radius: 8px;
-      padding: 16px;
-    }
-
-    .sp-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 4px 8px 14px;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.4px;
-    }
-
-    .sp-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--sp-green);
-      color: #000;
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      font-weight: 900;
-      overflow: hidden;
-    }
-
-    .sp-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    img {
+      max-width: 100%;
+      height: auto;
       display: block;
     }
 
-    .sp-nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px;
     }
 
-    .sp-nav-btn {
+    /* ============================================================
+       HEADER
+       ============================================================ */
+    header {
+      border-bottom: 1px solid #eee;
+      padding: 20px 0;
+      margin-bottom: 40px;
+    }
+    header .container {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
-      padding: 10px 12px;
-      border-radius: 6px;
-      background: transparent;
-      border: none;
-      color: var(--sp-subtext);
-      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .blog-title {
+      font-size: 22px;
       font-weight: 700;
-      cursor: pointer;
-      transition: color 0.2s ease, background 0.2s ease;
-      font-family: inherit;
-      text-align: left;
-      width: 100%;
     }
-
-    .sp-nav-btn:hover {
-      color: var(--sp-text);
+    .blog-title a {
+      color: #222;
     }
-
-    .sp-nav-btn.active {
-      color: var(--sp-text);
-      background: rgba(255, 255, 255, 0.07);
-    }
-
-    .sp-nav-btn svg {
-      width: 22px;
-      height: 22px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-
-    /* Library Box di Sidebar */
-    .sp-library {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .sp-lib-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--sp-subtext);
-      font-size: 14px;
-      font-weight: 700;
-      padding: 4px 8px 14px;
-    }
-
-    .sp-lib-card {
-      background: var(--sp-elevated);
-      border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-
-    .sp-lib-card h4 {
-      font-size: 13.5px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .sp-lib-card p {
-      font-size: 12px;
-      color: var(--sp-subtext);
-      line-height: 1.45;
-      margin-bottom: 12px;
-    }
-
-    .sp-pill-btn {
-      background: #fff;
-      color: #000;
-      border: none;
-      border-radius: 500px;
-      padding: 7px 16px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: transform 0.15s ease;
-    }
-
-    .sp-pill-btn:hover {
-      transform: scale(1.04);
-    }
-
-    .sp-sidebar-foot {
-      margin-top: auto;
-      font-size: 11px;
-      color: var(--sp-muted);
-      padding: 8px 6px 0;
-      line-height: 1.5;
-    }
-
-    /* ===== KONTEN UTAMA KANAN ===== */
-    .sp-main {
-      grid-row: 1 / 2;
-      background: var(--sp-base);
-      border-radius: 8px;
-      overflow-y: auto;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.25) transparent;
-    }
-
-    .sp-main::-webkit-scrollbar { width: 8px; }
-    .sp-main::-webkit-scrollbar-thumb {
-      background: rgba(255,255,255,0.25);
-      border-radius: 4px;
-    }
-
-    /* Sticky Topbar */
-    .sp-topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 24px;
-      background: rgba(18, 18, 18, 0.85);
-      backdrop-filter: blur(14px);
-    }
-
-    .sp-search-box {
-      position: relative;
-      width: 100%;
-      max-width: 380px;
-    }
-
-    .sp-search-box svg {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 17px;
-      height: 17px;
-      fill: var(--sp-subtext);
-      pointer-events: none;
-    }
-
-    #sp-search {
-      width: 100%;
-      background: #242424;
-      border: 1.5px solid transparent;
-      border-radius: 500px;
-      padding: 10px 16px 10px 40px;
-      color: #fff;
-      font-size: 13.5px;
-      font-family: inherit;
-      outline: none;
-      transition: all 0.2s ease;
-    }
-
-    #sp-search:hover {
-      background: #2a2a2a;
-    }
-
-    #sp-search:focus {
-      border-color: #fff;
-      background: #2a2a2a;
-    }
-
-    .sp-autoplay-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border: none;
-      color: var(--sp-subtext);
-      padding: 8px 14px;
-      border-radius: 500px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-
-    .sp-autoplay-chip.active {
-      background: rgba(30, 215, 96, 0.16);
-      color: var(--sp-green);
-    }
-
-    /* Hero Playlist Banner */
-    .sp-hero {
-      display: flex;
-      align-items: flex-end;
-      gap: 24px;
-      padding: 20px 24px 28px;
-      background: linear-gradient(180deg, #1f5c3a 0%, #12291c 65%, var(--sp-base) 100%);
-    }
-
-    .sp-hero-cover {
-      width: 185px;
-      height: 185px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #1ed760 0%, #0b3d20 100%);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
-      display: grid;
-      place-items: center;
-      font-size: 68px;
-      flex-shrink: 0;
-      background-size: cover;
-      background-position: center;
-      overflow: hidden;
-    }
-
-    .sp-hero-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .sp-hero-type {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .sp-hero-title {
-      font-size: clamp(26px, 4vw, 48px);
-      font-weight: 800;
-      letter-spacing: -1.2px;
-      line-height: 1.08;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sp-hero-desc {
-      font-size: 13.5px;
-      color: rgba(255, 255, 255, 0.78);
-    }
-
-    .sp-hero-stats {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .blog-description {
       font-size: 13px;
-      font-weight: 600;
+      color: #888;
       margin-top: 4px;
     }
 
-    .sp-dot-badge {
-      display: inline-block;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--sp-green);
-      color: #000;
-      font-size: 11px;
-      font-weight: 900;
-      text-align: center;
-      line-height: 18px;
+    /* ============================================================
+       MAIN
+       ============================================================ */
+    main {
+      min-height: 60vh;
     }
 
-    /* Action Bar */
-    .sp-action-bar {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding: 16px 24px 20px;
-    }
-
-    .sp-big-play {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: var(--sp-green);
-      border: none;
-      color: #000;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .sp-big-play:hover {
-      background: var(--sp-green-hover);
-      transform: scale(1.05);
-    }
-
-    .sp-big-play svg {
-      width: 24px;
-      height: 24px;
-      fill: currentColor;
-    }
-
-    .sp-action-icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--sp-subtext);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: color 0.2s, transform 0.15s;
-    }
-
-    .sp-action-icon-btn:hover {
-      color: #fff;
-      transform: scale(1.08);
-    }
-
-    .sp-action-icon-btn.active {
-      color: var(--sp-green);
-    }
-
-    /* Tabel Daftar Lagu */
-    .sp-table-wrap {
-      padding: 0 24px 36px;
-    }
-
-    .sp-table-head {
-      display: grid;
-      grid-template-columns: 36px 1fr 160px 40px 44px 58px;
-      align-items: center;
-      gap: 10px;
-      padding: 0 16px 10px;
-      border-bottom: 1px solid var(--sp-border);
-      color: var(--sp-subtext);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .sp-row {
-      display: grid;
-      grid-template-columns: 36px 1fr 160px 40px 44px 58px;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .sp-row:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .sp-row.active {
-      background: rgba(255, 255, 255, 0.12);
-    }
-
-    .sp-row-num {
-      font-size: 14px;
-      color: var(--sp-subtext);
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .sp-row.active .sp-row-num,
-    .sp-row.active .sp-row-title {
-      color: var(--sp-green);
-    }
-
-    .sp-row-main {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .sp-row-thumb {
-      width: 40px;
-      height: 40px;
-      border-radius: 4px;
-      background: #282828;
-      background-size: cover;
-      background-position: center;
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-
-    .sp-row-info {
-      min-width: 0;
-    }
-
-    .sp-row-title {
-      font-size: 14.5px;
-      font-weight: 600;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sp-row-artist {
-      font-size: 12.5px;
-      color: var(--sp-subtext);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sp-row-album {
-      font-size: 13px;
-      color: var(--sp-subtext);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sp-like-btn {
-      background: transparent;
-      border: none;
-      color: var(--sp-subtext);
-      font-size: 16px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: transform 0.15s, color 0.15s;
-    }
-
-    .sp-like-btn:hover {
-      color: #fff;
-      transform: scale(1.15);
-    }
-
-    .sp-like-btn.liked {
-      color: var(--sp-green);
-    }
-
-    /* Tombol Download Lagu */
-    .sp-dl-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--sp-subtext);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      cursor: pointer;
-      display: inline-grid;
-      place-items: center;
-      margin: 0 auto;
-      transition: all 0.18s ease;
-      text-decoration: none;
-    }
-
-    .sp-dl-btn:hover {
-      color: #000;
-      background: var(--sp-green);
-      border-color: var(--sp-green);
-      transform: scale(1.1);
-    }
-
-    .sp-dl-btn.downloading {
-      pointer-events: none;
-      color: var(--sp-green);
-      border-color: var(--sp-green);
-      animation: pulseDl 1s infinite;
-    }
-
-    @keyframes pulseDl {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.92); }
-    }
-
-    .sp-row-dur {
-      font-size: 13px;
-      color: var(--sp-subtext);
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Animasi Equalizer Mini */
-    .sp-eq {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 14px;
-    }
-    .sp-eq span {
-      width: 3px;
-      background: var(--sp-green);
-      animation: bounceEq 0.75s infinite ease-in-out;
-    }
-    .sp-eq span:nth-child(2) { animation-delay: 0.2s; }
-    .sp-eq span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes bounceEq {
-      0%, 100% { height: 4px; }
-      50% { height: 14px; }
-    }
-
-    /* ===== NOW PLAYING BAR BAWAH ===== */
-    .sp-player {
-      grid-column: 1 / -1;
-      grid-row: 2 / 3;
-      background: var(--sp-black);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-      gap: 16px;
-    }
-
-    .sp-now-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 280px;
-      min-width: 0;
-    }
-
-    .sp-now-cover {
-      width: 56px;
-      height: 56px;
-      border-radius: 6px;
-      background: #282828;
-      background-size: cover;
-      background-position: center;
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      flex-shrink: 0;
-    }
-
-    .sp-now-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .sp-now-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sp-now-artist {
-      font-size: 11.5px;
-      color: var(--sp-subtext);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Kontrol Tengah + Seekbar */
-    .sp-now-center {
-      flex: 1;
-      max-width: 580px;
+    /* ============================================================
+       POST LIST
+       ============================================================ */
+    .post-list {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 6px;
+      gap: 40px;
     }
-
-    .sp-ctrl-buttons {
-      display: flex;
-      align-items: center;
-      gap: 18px;
+    .post-item {
+      padding-bottom: 30px;
+      border-bottom: 1px solid #eee;
     }
-
-    .sp-ctrl-btn {
-      background: transparent;
-      border: none;
-      color: var(--sp-subtext);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: color 0.15s, transform 0.15s;
-      position: relative;
+    .post-item:last-child {
+      border-bottom: none;
     }
-
-    .sp-ctrl-btn:hover {
-      color: #fff;
+    .post-item h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      line-height: 1.35;
     }
-
-    .sp-ctrl-btn.active {
-      color: var(--sp-green);
+    .post-item h2 a {
+      color: #222;
     }
-
-    .sp-ctrl-btn.active::after {
-      content: "";
-      position: absolute;
-      bottom: -5px;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--sp-green);
+    .post-item h2 a:hover {
+      color: #1a73e8;
     }
-
-    /* Repeat Badge untuk mode Repeat 1 Lagu */
-    .sp-repeat-badge {
-      position: absolute;
-      top: -4px;
-      right: -6px;
-      background: var(--sp-green);
-      color: #000;
-      font-size: 9px;
-      font-weight: 800;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-    .sp-ctrl-btn.repeat-one .sp-repeat-badge {
-      display: flex;
-    }
-
-    .sp-ctrl-play {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: #fff;
-      color: #000;
-      border: none;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .sp-ctrl-play:hover {
-      transform: scale(1.07);
-    }
-
-    .sp-seek-wrap {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .sp-time {
-      font-size: 11px;
-      color: var(--sp-subtext);
-      font-variant-numeric: tabular-nums;
-      min-width: 36px;
-      text-align: center;
-    }
-
-    input[type="range"].sp-range {
-      -webkit-appearance: none;
-      appearance: none;
-      flex: 1;
-      height: 4px;
-      border-radius: 99px;
-      background: #4d4d4d;
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type="range"].sp-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #fff;
-      cursor: pointer;
-    }
-
-    input[type="range"].sp-range:hover::-webkit-slider-thumb {
-      background: var(--sp-green);
-    }
-
-    /* Volume Kanan */
-    .sp-now-right {
-      width: 280px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    .sp-vol-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 130px;
-    }
-
-    /* Toast Notifikasi */
-    .sp-toast {
-      position: fixed;
-      bottom: 105px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--sp-green);
-      color: #000;
+    .post-meta {
       font-size: 13px;
-      font-weight: 700;
-      padding: 10px 20px;
-      border-radius: 500px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 100;
-      white-space: nowrap;
+      color: #888;
+      margin-bottom: 14px;
+    }
+    .post-meta span + span::before {
+      content: " · ";
+      margin: 0 4px;
+    }
+    .post-snippet {
+      color: #555;
+      margin-bottom: 10px;
+    }
+    .read-more {
+      font-size: 14px;
+      font-weight: 600;
     }
 
-    .sp-toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    /* ============================================================
+       POST SINGLE
+       ============================================================ */
+    .post-single h1 {
+      font-size: 28px;
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+    .post-single .post-meta {
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #eee;
+    }
+    .post-body {
+      font-size: 16px;
+      line-height: 1.8;
+    }
+    .post-body h2, .post-body h3, .post-body h4 {
+      margin: 28px 0 12px;
+      line-height: 1.35;
+    }
+    .post-body h2 { font-size: 22px; }
+    .post-body h3 { font-size: 19px; }
+    .post-body h4 { font-size: 17px; }
+    .post-body p { margin-bottom: 16px; }
+    .post-body ul, .post-body ol {
+      margin: 0 0 16px 24px;
+    }
+    .post-body li { margin-bottom: 6px; }
+    .post-body blockquote {
+      border-left: 3px solid #1a73e8;
+      padding: 8px 16px;
+      margin: 20px 0;
+      color: #555;
+      background: #f8f9fa;
+    }
+    .post-body code {
+      background: #f1f3f5;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .post-body pre {
+      background: #f1f3f5;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    .post-body img {
+      border-radius: 6px;
+      margin: 16px 0;
     }
 
-    /* ===== RESPONSIVE HP & TABLET ===== */
-    @media (max-width: 820px) {
-      .sp-app {
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr auto;
-        padding: 0;
-        gap: 0;
-      }
+    /* ============================================================
+       PAGINATION
+       ============================================================ */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 40px 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pagination a {
+      padding: 10px 18px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #222;
+    }
+    .pagination a:hover {
+      background: #f8f9fa;
+      border-color: #1a73e8;
+    }
 
-      .sp-sidebar {
-        display: none;
-      }
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    footer {
+      border-top: 1px solid #eee;
+      margin-top: 60px;
+      padding: 30px 0;
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+    }
+    footer a {
+      color: #888;
+    }
+    footer a:hover {
+      color: #1a73e8;
+    }
 
-      .sp-main {
-        border-radius: 0;
-        padding-bottom: 130px;
-      }
-
-      .sp-hero {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        padding: 16px 16px 20px;
-        gap: 14px;
-      }
-
-      .sp-hero-cover {
-        width: 150px;
-        height: 150px;
-      }
-
-      .sp-hero-stats {
-        justify-content: center;
-      }
-
-      .sp-table-head,
-      .sp-row {
-        grid-template-columns: 26px 1fr 34px 36px 46px;
-        gap: 6px;
-        padding-left: 8px;
-        padding-right: 8px;
-      }
-
-      .sp-row-album,
-      .sp-head-album {
-        display: none;
-      }
-
-      .sp-player {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: auto;
-        background: #181818;
-        border-top: 1px solid var(--sp-border);
-        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-        flex-wrap: wrap;
-        gap: 8px;
-        z-index: 50;
-      }
-
-      .sp-now-left {
-        width: auto;
-        flex: 1;
-      }
-
-      .sp-now-cover {
-        width: 44px;
-        height: 44px;
-      }
-
-      .sp-now-center {
-        order: 3;
-        width: 100%;
-        max-width: 100%;
-        flex-basis: 100%;
-      }
-
-      .sp-now-right {
-        display: none;
-      }
-
-      .sp-toast {
-        bottom: 135px;
-      }
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 600px) {
+      .post-single h1 { font-size: 24px; }
+      .post-item h2 { font-size: 20px; }
+      header { padding: 16px 0; margin-bottom: 30px; }
     }
   </style>
 </head>
+
 <body>
 
-<div class="sp-app">
-  <!-- ===== SIDEBAR ===== -->
-  <aside class="sp-sidebar">
-    <div class="sp-box">
-      <div class="sp-brand">
-        <div class="sp-logo"><img src="https://i.imgur.com/o7fU4to.png" alt="Logo Darul Hikam"></div>
-        <span>Darul Hikam Music</span>
-      </div>
-      <div class="sp-nav-list">
-        <button class="sp-nav-btn active" id="navAll">
-          <svg viewBox="0 0 24 24"><path d="M12.5 3.247a1 1 0 0 0-1 0L4 7.577V20h4.5v-6a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H20V7.577l-7.5-4.33zm-2-1.732a3 3 0 0 1 3 0l7.5 4.33a2 2 0 0 1 1 1.732V21a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-6h-3v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.577a2 2 0 0 1 1-1.732l7.5-4.33z"/></svg>
-          <span>Beranda</span>
-        </button>
-        <button class="sp-nav-btn" id="navSearchFocus">
-          <svg viewBox="0 0 24 24"><path d="M10.533 1.279c-5.18 0-9.407 4.14-9.407 9.279s4.226 9.279 9.407 9.279c2.234 0 4.29-.77 5.907-2.058l4.353 4.353a1 1 0 1 0 1.414-1.414l-4.344-4.344a9.157 9.157 0 0 0 2.077-5.816c0-5.14-4.226-9.28-9.407-9.28zm-7.407 9.279c0-4.006 3.302-7.28 7.407-7.28s7.407 3.274 7.407 7.28-3.302 7.279-7.407 7.279-7.407-3.273-7.407-7.28z"/></svg>
-          <span>Cari Lagu</span>
-        </button>
-      </div>
-    </div>
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
 
-    <div class="sp-box sp-library">
-      <div class="sp-lib-header">
-        <span>Koleksi Kamu</span>
-        <span id="favCounterBadge">0 ♥</span>
-      </div>
 
-      <div class="sp-lib-card">
-        <h4>Lagu Disukai</h4>
-        <p>Kumpulan sholawat & musik pilihan yang kamu tandai hati.</p>
-        <button class="sp-pill-btn" id="btnFilterFav">Lihat Favorit</button>
-      </div>
-
-      <div class="sp-sidebar-foot">
-        Playlist Audio Darul Hikam • HTML5 Streaming & Download Player
-      </div>
-    </div>
-  </aside>
-
-  <!-- ===== KONTEN UTAMA ===== -->
-  <main class="sp-main">
-    <div class="sp-topbar">
-      <div class="sp-search-box">
-        <svg viewBox="0 0 24 24"><path d="M10.533 1.279c-5.18 0-9.407 4.14-9.407 9.279s4.226 9.279 9.407 9.279c2.234 0 4.29-.77 5.907-2.058l4.353 4.353a1 1 0 1 0 1.414-1.414l-4.344-4.344a9.157 9.157 0 0 0 2.077-5.816c0-5.14-4.226-9.28-9.407-9.28z"/></svg>
-        <input type="search" id="sp-search" placeholder="Apa yang ingin kamu dengarkan?">
-      </div>
-      <button class="sp-autoplay-chip active" id="btnAutoplay">⟳ Autoplay: ON</button>
-    </div>
-
-    <!-- Hero Banner Playlist -->
-    <section class="sp-hero">
-      <div class="sp-hero-cover" id="heroCover" style="background-image: url('https://i.imgur.com/GnVa2Mc.png');"></div>
-      <div class="sp-hero-meta">
-        <span class="sp-hero-type">Playlist Publik</span>
-        <h1 class="sp-hero-title" id="heroPlaylistName">Koleksi Musik Abi Shaqdaf</h1>
-        <p class="sp-hero-desc">Kumpulan audio pilihan dengan fitur lengkap putar, acak, ulangi, favorit, & unduh MP3.</p>
-        <div class="sp-hero-stats">
-          <span class="sp-dot-badge">♪</span>
-          <span>Darul Hikam</span>
-          <span>•</span>
-          <span id="heroSongCount">0 lagu</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Action Bar -->
-    <div class="sp-action-bar">
-      <button class="sp-big-play" id="btnHeroPlay" title="Putar Playlist">
-        <svg id="heroPlaySvg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-      </button>
-      <button class="sp-action-icon-btn" id="btnHeroShuffle" title="Putar Acak">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
-      </button>
-    </div>
-
-    <!-- Tabel Daftar Lagu -->
-    <div class="sp-table-wrap">
-      <div class="sp-table-head">
-        <div style="text-align:center;">#</div>
-        <div>Judul</div>
-        <div class="sp-head-album">Sumber</div>
-        <div style="text-align:center;">Suka</div>
-        <div style="text-align:center;">Unduh</div>
-        <div style="text-align:right;">Durasi</div>
-      </div>
-      <div id="trackList"></div>
-    </div>
-  </main>
-
-  <!-- ===== NOW PLAYING BAR BAWAH ===== -->
-  <footer class="sp-player">
-    <div class="sp-now-left">
-      <div class="sp-now-cover" id="barCover">♫</div>
-      <div class="sp-now-text">
-        <div class="sp-now-title" id="barTitle">Pilih lagu untuk memutar</div>
-        <div class="sp-now-artist" id="barArtist">Darul Hikam Audio</div>
-      </div>
-      <button class="sp-like-btn" id="barLikeBtn" title="Sukai lagu ini">♡</button>
-      <button class="sp-dl-btn" id="barDownloadBtn" title="Download lagu yang diputar">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
-      </button>
-    </div>
-
-    <div class="sp-now-center">
-      <div class="sp-ctrl-buttons">
-        <button class="sp-ctrl-btn" id="btnShuffle" title="Acak Lagu: Nonaktif">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
-        </button>
-        <button class="sp-ctrl-btn" id="btnPrev" title="Sebelumnya">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-        </button>
-        <button class="sp-ctrl-play" id="btnPlayPause" title="Putar / Jeda">
-          <svg id="barPlaySvg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-        </button>
-        <button class="sp-ctrl-btn" id="btnNext" title="Berikutnya">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-        </button>
-        <button class="sp-ctrl-btn" id="btnRepeat" title="Ulangi: Semua Lagu">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
-          <span class="sp-repeat-badge" id="repeatBadge">1</span>
-        </button>
-      </div>
-
-      <div class="sp-seek-wrap">
-        <span class="sp-time" id="timeCurrent">0:00</span>
-        <input type="range" class="sp-range" id="seekBar" min="0" max="100" value="0" step="0.1">
-        <span class="sp-time" id="timeTotal">0:00</span>
-      </div>
-    </div>
-
-    <div class="sp-now-right">
-      <div class="sp-vol-wrap">
-        <button class="sp-ctrl-btn" id="btnMute" title="Volume">🔊</button>
-        <input type="range" class="sp-range" id="volBar" min="0" max="1" step="0.02" value="0.85">
-      </div>
-    </div>
-  </footer>
+<!-- ============================================================
+     KONTEN UTAMA
+     ============================================================ -->
+<main>
+<div >
+  <iframe
+    src="https://script.google.com/macros/s/AKfycbxV7nm0BgnjTfLLnQm58mECXmP1sFvnRxoUnZJszV8pK0jhQsfFwdjO5FLIS3UUUu9kmw/exec?app=1" style="width:100%;height:727px;border:0;border-radius:12px;"
+    loading="lazy"
+    allow="clipboard-write" >
+  </iframe>
 </div>
 
-<div class="sp-toast" id="spToast">Notifikasi</div>
-<audio id="spAudio" preload="metadata"></audio>
-
-<script>
-  // =========================================================================
-  // DAFTAR LAGU
-  // =========================================================================
-  const playlist = [
-    {
-      id: "track-1",
-      title: "اتكئي عليَّ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "02:15",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_200d1f1262.mp3?filename=abishaqdaf--645899.mp3",
-      cover: ""
-    },
-    {
-      id: "track-2",
-      title: "ابتسمي يا حبيبتي",
-      artist: "Darul Hikam Studio",
-      album: "Pixabay Audio",
-      duration: "02:48",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_200d1f1262.mp3?filename=abishaqdaf--645898.mp3",
-      cover: ""
-    },
-    {
-      id: "track-3",
-      title: "ابقى إنت",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_660ec1a2b5.mp3?filename=abishaqdaf--645897.mp3",
-      cover: ""
-    },
-    {
-      id: "track-4",
-      title: "أتذكرك دائماً",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_068123dec5.mp3?filename=abishaqdaf--645896.mp3",
-      cover: ""
-    },
-    {
-      id: "track-5",
-      title: "ابتسامتك تُسكرني",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_0be840e31f.mp3?filename=abishaqdaf--645895.mp3",
-      cover: ""
-    },
-    {
-      id: "track-6",
-      title: "اللقاء",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_bdffe495fc.mp3?filename=abishaqdaf--645894.mp3",
-      cover: ""
-    },
-    {
-      id: "track-7",
-      title: "أرجو",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_b1a3ab0bea.mp3?filename=abishaqdaf--646319.mp3",
-      cover: ""
-    },
-    {
-      id: "track-8",
-      title: "اجلس بجانبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_e91065fbd1.mp3?filename=abishaqdaf--646320.mp3",
-      cover: ""
-    },
-    {
-      id: "track-9",
-      title: "أحلى الأوقات",
-      artist: "Abi Shaqdaf",
-      album: "Abi Shaqdaf",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_038d54d771.mp3?filename=abishaqdaf--646321.mp3",
-      cover: ""
-    },
-    {
-      id: "track-10",
-      title: "أحبّك رغمَ المسافات",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_211b4e0a88.mp3?filename=abishaqdaf--646322.mp3",
-      cover: ""
-    },
-    {
-      id: "track-11",
-      title: "أحلى حاجة في الدنيا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_e34a7fc52a.mp3?filename=abishaqdaf--646323.mp3",
-      cover: ""
-    },
-    {
-      id: "track-12",
-      title: "اِقْتَرِبْ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_68ad4b7c26.mp3?filename=abishaqdaf--646383.mp3",
-      cover: ""
-    },
-    {
-      id: "track-13",
-      title: "أخبارك إيه؟",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_72bacff170.mp3?filename=abishaqdaf--646345.mp3",
-      cover: ""
-    },
-    {
-      id: "track-14",
-      title: "إلى هذا الحد",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_ae005b63ff.mp3?filename=abishaqdaf--646346.mp3",
-      cover: ""
-    },
-    {
-      id: "track-15",
-      title: "إحنا الاتنين",
-      artist: "Abi Shaqdf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_9a83150bb1.mp3?filename=abishaqdaf--646347.mp3",
-      cover: ""
-    },
-    {
-      id: "track-16",
-      title: "إاسمك مرسوم في قلبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_016f66b753.mp3?filename=abishaqdaf--646348.mp3",
-      cover: ""
-    },
-    {
-      id: "track-17",
-      title: "إحنا سوا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_a986354d2c.mp3?filename=abishaqdaf--646349.mp3",
-      cover: ""
-    },
-    {
-      id: "track-18",
-      title: "اسأل عليّ الليل",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_eb9bfa8c8e.mp3?filename=abishaqdaf--646350.mp3",
-      cover: ""
-    },
-    {
-      id: "track-19",
-      title: "اشتقتلك-كتير",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_602b56ad5e.mp3?filename=abishaqdaf-usesunocom-1-646370.mp3",
-      cover: ""
-    },
-    {
-      id: "track-20",
-      title: "أقوى من الأمسِ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_eaca125462.mp3?filename=abishaqdaf--646384.mp3",
-      cover: ""
-    },
-    {
-      id: "track-21",
-      title: "الحب اللي كان زمان",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_b2596a21fd.mp3?filename=abishaqdaf--646386.mp3",
-      cover: ""
-    },
-    {
-      id: "track-22",
-      title: "الحب مش دايمًا يكفي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_23dcc1728a.mp3?filename=abishaqdaf--646387.mp3",
-      cover: ""
-    },
-    {
-      id: "track-23",
-      title: "إِلَى أَيْنَ أَهْرُبُ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_8adc45f5d9.mp3?filename=abishaqdaf--646391.mp3",
-      cover: ""
-    },
-    {
-      id: "track-24",
-      title: "أغنيتي إليك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_38026d3e61.mp3?filename=abishaqdaf-1-646418.mp3",
-      cover: ""
-    },
-    {
-      id: "track-25",
-      title: "الحنينُ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_919bbb528a.mp3?filename=abishaqdaf--646419.mp3",
-      cover: ""
-    },
-    {
-      id: "track-26",
-      title: "السِّرّ في قلوبنا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_1c716a0ec9.mp3?filename=abishaqdaf--646420.mp3",
-      cover: ""
-    },
-    {
-      id: "track-27",
-      title: "أمانة الشوق",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_617e4372da.mp3?filename=abishaqdaf--646421.mp3",
-      cover: ""
-    },
-    {
-      id: "track-28",
-      title: "أمل جديد",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_a3c1463b6b.mp3?filename=abishaqdaf--646422.mp3",
-      cover: ""
-    },
-    {
-      id: "track-29",
-      title: "أَنَا جِيتْ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_c0e25b0cea.mp3?filename=abishaqdaf--646423.mp3",
-      cover: ""
-    },
-     {
-      id: "track-30",
-      title: "أناشيد الحب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_7b76e47a94.mp3?filename=abishaqdaf--646464.mp3",
-      cover: ""
-    },
-    {
-      id: "track-31",
-      title: "أنتَ أجملُ ما لديّ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_a7f98203e5.mp3?filename=abishaqdaf--646484.mp3",
-      cover: ""
-    },
-    {
-      id: "track-32",
-      title: "إنت الحياة",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_8a804d288a.mp3?filename=abishaqdaf--646485.mp3",
-      cover: ""
-    },
-    {
-      id: "track-33",
-      title: "إنتَ اللي في بالي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_feb65ead6d.mp3?filename=abishaqdaf--646486.mp3",
-      cover: ""
-    },
-    {
-      id: "track-34",
-      title: "أنتَ أملي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_6462687b4f.mp3?filename=abishaqdaf--646487.mp3",
-      cover: ""
-    }, 
-    {
-      id: "track-35",
-      title: "إنت حبيبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_17faa7918a.mp3?filename=abishaqdaf--646488.mp3",
-      cover: ""
-    }, 
-    {
-      id: "track-35",
-      title: "إنت حبيبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_17faa7918a.mp3?filename=abishaqdaf--646488.mp3",
-      cover: ""
-    },
-    {
-      id: "track-36",
-      title: "إنتَ دنيتي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_9d04939006.mp3?filename=abishaqdaf--646489.mp3",
-      cover: ""
-    },
-    {
-      id: "track-37",
-      title: "إنتَ طريق وأنا طريق",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_6c222d0c52.mp3?filename=abishaqdaf--646491.mp3",
-      cover: ""
-    },
-    {
-      id: "track-38",
-      title: "إنتَ-السبب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_4d58ed14ee.mp3?filename=abishaqdaf--646492.mp3",
-      cover: ""
-    },
-    {
-      id: "track-39",
-      title: "إنتَ-اللي-ناقصني",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_babc312fc0.mp3?filename=abishaqdaf--646505.mp3",
-      cover: ""
-    },
-    {
-      id: "track-40",
-      title: "إنتَ-سِرّ-فرحتي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_5347fdbded.mp3?filename=abishaqdaf--646516.mp3",
-      cover: ""
-    },
-    {
-      id: "track-41",
-      title: "آهمفيش-بعدك-حب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_5347fdbded.mp3?filename=abishaqdaf--646516.mp3",
-      cover: ""
-    },
-    {
-      id: "track-42",
-      title: "أين توجد السلام",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_51453db70b.mp3?filename=abishaqdaf--646524.mp3",
-      cover: ""
-    },
-    {
-      id: "track-43",
-      title: "أينك حين أشتاق",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_baba3bb2ef.mp3?filename=abishaqdaf--646525.mp3",
-      cover: ""
-    },
-    {
-      id: "track-44",
-      title: "إيه-اللي-بينا؟",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_b0470b242c.mp3?filename=abishaqdaf--646527.mp3",
-      cover: ""
-    },
-    {
-      id: "track-45",
-      title: "باقي جنبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_b7c75e2994.mp3?filename=abishaqdaf--646528.mp3",
-      cover: ""
-    },
-    {
-      id: "track-46",
-      title: "بحبك أكتر",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_38fcb9dd07.mp3?filename=abishaqdaf--646594.mp3",
-      cover: ""
-    },
-    {
-      id: "track-47",
-      title: "بطل الدنيا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_75abf3ccfb.mp3?filename=abishaqdaf--646597.mp3",
-      cover: ""
-    },
-    {
-      id: "track-48",
-      title: "بعدك-بقلبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_5f5c0c9209.mp3?filename=abishaqdaf--646599.mp3",
-      cover: ""
-    },
-    {
-      id: "track-49",
-      title: "بقولك-إيه؟",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_2c50100a8e.mp3?filename=abishaqdaf--646601.mp3",
-      cover: ""
-    },
-    {
-      id: "track-49",
-      title: "بقيت-إنتَ-كل-حاجة",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_5f5c0c9209.mp3?filename=abishaqdaf--646599.mp3",
-      cover: ""
-    },
-     {
-      id: "track-50",
-      title: "بلّغي شوقي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_2ec3827170.mp3?filename=abishaqdaf--646602.mp3",
-      cover: ""
-    },
-    {
-      id: "track-51",
-      title: "بنحب بس بنختلف",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_556792ccc7.mp3?filename=abishaqdaf--646605.mp3",
-      cover: ""
-    },
-    {
-      id: "track-52",
-      title: "بين بلدين",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_5e78c037a0.mp3?filename=abishaqdaf--646606.mp3",
-      cover: ""
-    },
-    {
-      id: "track-53",
-      title: "تحت ضوء القمر",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_42f4414d01.mp3?filename=abishaqdaf--646607.mp3",
-      cover: ""
-    },
-    {
-      id: "track-54",
-      title: "تخلَّ عن حزنك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_04268ce608.mp3?filename=abishaqdaf--646610.mp3",
-      cover: ""
-    },
-    {
-      id: "track-55",
-      title: "تعالى نعيش",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_1698340b8e.mp3?filename=abishaqdaf--646875.mp3",
-      cover: ""
-    },
-    {
-      id: "track-56",
-      title: "تعالى-لعندي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_115859ea7a.mp3?filename=abishaqdaf--646876.mp3",
-      cover: ""
-    },
-    {
-      id: "track-57",
-      title: "تعالى-نبدأ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_8e468a40c3.mp3?filename=abishaqdaf--646877.mp3",
-      cover: ""
-    },
-    {
-      id: "track-58",
-      title: "ثبات الحب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_c5e6242ea1.mp3?filename=abishaqdaf--646878.mp3",
-      cover: ""
-    },
-    {
-      id: "track-59",
-      title: "جمالَ-لُقْيانا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_45d9cfb940.mp3?filename=abishaqdaf2--646881.mp3",
-      cover: ""
-    },    
-    {
-      id: "track-60",
-      title: "حُبّ وراه حيطان",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_371a985fb6.mp3?filename=abishaqdaf2--646882.mp3",
-      cover: ""
-    },
-    {
-      id: "track-61",
-      title: "حبك يدفئني",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_3ba4119a0a.mp3?filename=abishaqdaf2--646884.mp3",
-      cover: ""
-    },
-    {
-      id: "track-62",
-      title: "حبك-بقلبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_187d11c57e.mp3?filename=abishaqdaf2--646885.mp3",
-      cover: ""
-    },
-    {
-      id: "track-63",
-      title: "حب من طرف واحد",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_e9799f15d4.mp3?filename=abishaqdaf2--646886.mp3",
-      cover: ""
-    },
-    {
-      id: "track-64",
-      title: "حبّنا مش كفاية",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_f8f2143339.mp3?filename=abishaqdaf2--646887.mp3",
-      cover: ""
-    },
-    {
-      id: "track-65",
-      title: "حبيبي-تعالى",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_4f962df5fa.mp3?filename=abishaqdaf2--646888.mp3",
-      cover: ""
-    },
-    {
-      id: "track-66",
-      title: "حبيبي وبس",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_7c2e5bfda4.mp3?filename=abishaqdaf2--646889.mp3",
-      cover: ""
-    },
-    {
-      id: "track-67",
-      title: "حبيبي يا ضوء القمر",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_a1a7a7d755.mp3?filename=abishaqdaf2--646890.mp3",
-      cover: ""
-    },
-    {
-      id: "track-68",
-      title: "حبيبي يا نور عيني",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_aca181cd5e.mp3?filename=abishaqdaf2--646891.mp3",
-      cover: ""
-    },
-    {
-      id: "track-69",
-      title: "حبيبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_e55244f9ee.mp3?filename=abishaqdaf2--646892.mp3",
-      cover: ""
-    },
-    {
-      id: "track-70",
-      title: "حبيبي-تعالى",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_9bd12aa8d4.mp3?filename=abishaqdaf2--646907.mp3",
-      cover: ""
-    },
-    {
-      id: "track-71",
-      title: "حُبّي-ليكي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_6969f27ce8.mp3?filename=abishaqdaf2--646929.mp3",
-      cover: ""
-    },
-    {
-      id: "track-72",
-      title: "حتى نعيش الهوى",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_f86ab1badd.mp3?filename=abishaqdaf2--646933.mp3",
-      cover: ""
-    },
-    {
-      id: "track-73",
-      title: "حلاوة حياتي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_e604f88dee.mp3?filename=abishaqdaf2--646938.mp3",
-      cover: ""
-    },
-    {
-      id: "track-74",
-      title: "حنيني يزداد",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_6165afeee1.mp3?filename=abishaqdaf2--646944.mp3",
-      cover: ""
-    },
-    {
-      id: "track-75",
-      title: "حياتي كلها",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_b1b5e98c7a.mp3?filename=abishaqdaf2--646947.mp3",
-      cover: ""
-    },
-    {
-      id: "track-76",
-      title: "حينَ تبتسم",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_8714aec491.mp3?filename=abishaqdaf2--646948.mp3",
-      cover: ""
-    },
-    {
-      id: "track-77",
-      title: "خَجَلُ الحُبّ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_95676d51b3.mp3?filename=abishaqdaf2--646949.mp3",
-      cover: ""
-    },
-    {
-      id: "track-78",
-      title: "خُذْ بِيَدِي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_ffd16e069f.mp3?filename=abishaqdaf2--646950.mp3",
-      cover: ""
-    },
-    {
-      id: "track-79",
-      title: "خُذني إلى قلبك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_94f603e92d.mp3?filename=abishaqdaf2-1-646951.mp3",
-      cover: ""
-    },
-    {
-      id: "track-80",
-      title: "خلاص-كفاية",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_78a7d7c233.mp3?filename=abishaqdaf2--646952.mp3",
-      cover: ""
-    },
-    {
-      id: "track-81",
-      title: "خليك هنا وقبّلني",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_6d9333d7b3.mp3?filename=abishaqdaf2--646959.mp3",
-      cover: ""
-    },
-    {
-      id: "track-82",
-      title: "دموعٌ على خدّكِ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_d009562231.mp3?filename=abishaqdaf2--647741.mp3",
-      cover: ""
-    },
-    {
-      id: "track-83",
-      title: "ذكرياتٌ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_8ca518e8e9.mp3?filename=abishaqdaf2--647747.mp3",
-      cover: ""
-    },
-    {
-      id: "track-84",
-      title: "ذكرياتك لا تغيب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_a58d8aa1f3.mp3?filename=abishaqdaf2--647758.mp3",
-      cover: ""
-    },
-    {
-      id: "track-85",
-      title: "رجّعلي-قلبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_55e318871f.mp3?filename=abishaqdaf2--647761.mp3",
-      cover: ""
-    },
-    {
-      id: "track-86",
-      title: "رحلة الحب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_074f6b6e96.mp3?filename=abishaqdaf2--647762.mp3",
-      cover: ""
-    },
-    {
-      id: "track-87",
-      title: "رومانسية الحب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_5a8043823c.mp3?filename=abishaqdaf2--647768.mp3",
-      cover: ""
-    },
-    {
-      id: "track-88",
-      title: "سأنتظرك هنا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_f1c65fc0ac.mp3?filename=abishaqdaf2--647769.mp3",
-      cover: ""
-    },
-    {
-      id: "track-89",
-      title: "سراب الحب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_4edb777e61.mp3?filename=abishaqdaf2--647770.mp3",
-      cover: ""
-    },
-    {
-      id: "track-90",
-      title: "سكتي ليه",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_9cb555b74e.mp3?filename=abishaqdaf2--647771.mp3",
-      cover: ""
-    },
-    {
-      id: "track-91",
-      title: "سلامك-سكر",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_d20acf7f3c.mp3?filename=abishaqdaf2--647772.mp3",
-      cover: ""
-    },
-    {
-      id: "track-92",
-      title: "سنين مش هنسهالك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_8f6e63b237.mp3?filename=abishaqdaf2--647773.mp3",
-      cover: ""
-    },
-    {
-      id: "track-93",
-      title: "شُفت خِلّي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_f2f14d9e5d.mp3?filename=abishaqdaf2--647775.mp3",
-      cover: ""
-    },
-    {
-      id: "track-94",
-      title: "شو-بحبك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_737816fdd6.mp3?filename=abishaqdaf2--647776.mp3",
-      cover: ""
-    },
-    {
-      id: "track-95",
-      title: "شو-بدي-فيك؟",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_35abd87635.mp3?filename=abishaqdaf2--647778.mp3",
-      cover: ""
-    },
-    {
-      id: "track-96",
-      title: "شوقي إليك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_0a288a5315.mp3?filename=abishaqdaf2--647781.mp3",
-      cover: ""
-    },
-    {
-      id: "track-97",
-      title: "صمود الأبطال",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_c3e923cea3.mp3?filename=abishaqdaf2--647782.mp3",
-      cover: ""
-    },
-    {
-      id: "track-98",
-      title: "صوتك-معي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_3c42b71252.mp3?filename=abishaqdaf2--647784.mp3",
-      cover: ""
-    },
-    {
-      id: "track-30",
-      title: "Damai Jiwa & Alam",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_feac2b29e4.mp3?filename=abishaqdaf--646523.mp3",
-      cover: ""
-    }
-  ];
+</main>
 
 
-  const audio = document.getElementById("spAudio");
-  const trackListEl = document.getElementById("trackList");
-  const searchInput = document.getElementById("sp-search");
-  const toastEl = document.getElementById("spToast");
-
-  let currentIdx = 0;
-  let isShuffle = false;
-  let repeatMode = 1; // 0: Off, 1: Repeat All, 2: Repeat One
-  let isAutoplay = true;
-  let showOnlyFavs = false;
-  let likedIds = new Set(JSON.parse(localStorage.getItem("sp_liked_tracks") || "[]"));
-  let toastTimer = null;
-
-  const PLAY_ICON = '<path d="M8 5.14v14l11-7-11-7z"/>';
-  const PAUSE_ICON = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
-  const DOWNLOAD_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>';
-
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastEl.classList.remove("show");
-    }, 2800);
-  }
-
-  // Fungsi Unduh Lagu Langsung
-  async function downloadTrack(song, btnEl) {
-    if (!song || !song.url) return;
-    if (btnEl) btnEl.classList.add("downloading");
-    showToast(`Mengunduh: ${song.title}...`);
-
-    const safeName = `${song.title} - ${song.artist}`.replace(/[\\/:*?"<>|]/g, "").trim() + ".mp3";
-
-    try {
-      const response = await fetch(song.url);
-      if (!response.ok) throw new Error("Network error");
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = safeName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-      showToast(`Selesai mengunduh: ${song.title}`);
-    } catch (err) {
-      const a = document.createElement("a");
-      a.href = song.url;
-      a.download = safeName;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      showToast(`Membuka unduhan: ${song.title}`);
-    } finally {
-      if (btnEl) btnEl.classList.remove("downloading");
-    }
-  }
-
-  function saveLikes() {
-    localStorage.setItem("sp_liked_tracks", JSON.stringify([...likedIds]));
-    document.getElementById("favCounterBadge").textContent = `${likedIds.size} ♥`;
-  }
-
-  function formatTime(sec) {
-    if (!isFinite(sec)) return "0:00";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m}:${String(s).padStart(2, "0")}`;
-  }
-
-  function updatePlayIcons(playing) {
-    document.getElementById("heroPlaySvg").innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
-    document.getElementById("barPlaySvg").innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
-  }
-
-  function renderTracks() {
-    const query = searchInput.value.toLowerCase().trim();
-    const filtered = playlist
-      .map((song, idx) => ({ song, idx }))
-      .filter(({ song }) => {
-        const matchText = song.title.toLowerCase().includes(query) || song.artist.toLowerCase().includes(query);
-        const matchFav = !showOnlyFavs || likedIds.has(song.id);
-        return matchText && matchFav;
-      });
-
-    document.getElementById("heroSongCount").textContent = `${filtered.length} lagu`;
-    trackListEl.innerHTML = "";
-
-    if (!filtered.length) {
-      trackListEl.innerHTML = `<div style="padding:32px;text-align:center;color:var(--sp-subtext);">Tidak ada lagu yang cocok.</div>`;
-      return;
-    }
-
-    filtered.forEach(({ song, idx }, displayIndex) => {
-      const isActive = idx === currentIdx;
-      const isPlaying = isActive && !audio.paused;
-      const isLiked = likedIds.has(song.id);
-
-      const row = document.createElement("div");
-      row.className = "sp-row" + (isActive ? " active" : "");
-
-      row.innerHTML = `
-        <div class="sp-row-num">
-          ${isPlaying ? '<span class="sp-eq"><span></span><span></span><span></span></span>' : (displayIndex + 1)}
-        </div>
-        <div class="sp-row-main">
-          <div class="sp-row-thumb" style="${song.cover ? `background-image:url('${song.cover}')` : ''}">
-            ${song.cover ? "" : "♫"}
-          </div>
-          <div class="sp-row-info">
-            <div class="sp-row-title">${song.title}</div>
-            <div class="sp-row-artist">${song.artist}</div>
-          </div>
-        </div>
-        <div class="sp-row-album">${song.album || "Darul Hikam"}</div>
-        <button class="sp-like-btn ${isLiked ? "liked" : ""}" title="Sukai lagu">${isLiked ? "♥" : "♡"}</button>
-        <button class="sp-dl-btn" title="Download MP3: ${song.title}">${DOWNLOAD_ICON}</button>
-        <div class="sp-row-dur">${song.duration || "--:--"}</div>
-      `;
-
-      row.querySelector(".sp-like-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (likedIds.has(song.id)) likedIds.delete(song.id);
-        else likedIds.add(song.id);
-        saveLikes();
-        updateBarLike();
-        renderTracks();
-      });
-
-      const dlBtn = row.querySelector(".sp-dl-btn");
-      dlBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        downloadTrack(song, dlBtn);
-      });
-
-      row.addEventListener("click", () => {
-        if (isActive) {
-          audio.paused ? audio.play() : audio.pause();
-        } else {
-          playTrack(idx);
-        }
-      });
-
-      trackListEl.appendChild(row);
-    });
-  }
-
-  function updateBarLike() {
-    const song = playlist[currentIdx];
-    const btn = document.getElementById("barLikeBtn");
-    if (!song) return;
-    const liked = likedIds.has(song.id);
-    btn.textContent = liked ? "♥" : "♡";
-    btn.classList.toggle("liked", liked);
-  }
-
-  function loadTrack(idx) {
-    if (!playlist[idx]) return;
-    currentIdx = idx;
-    const song = playlist[idx];
-    audio.src = song.url;
-
-    document.getElementById("barTitle").textContent = song.title;
-    document.getElementById("barArtist").textContent = song.artist;
-    document.getElementById("seekBar").value = 0;
-    document.getElementById("timeCurrent").textContent = "0:00";
-
-    const barCover = document.getElementById("barCover");
-    const heroCover = document.getElementById("heroCover");
-    if (song.cover) {
-      barCover.style.backgroundImage = `url('${song.cover}')`;
-      barCover.textContent = "";
-      heroCover.style.backgroundImage = `url('${song.cover}')`;
-      heroCover.textContent = "";
-    } else {
-      barCover.style.backgroundImage = "";
-      barCover.textContent = "♫";
-      heroCover.style.backgroundImage = "url('https://i.imgur.com/GnVa2Mc.png')";
-      heroCover.textContent = "";
-    }
-
-    updateBarLike();
-    renderTracks();
-  }
-
-  function playTrack(idx) {
-    loadTrack(idx);
-    audio.play().catch(() => {});
-  }
-
-  function nextTrack() {
-    if (!playlist.length) return;
-    const next = isShuffle ? Math.floor(Math.random() * playlist.length) : (currentIdx + 1) % playlist.length;
-    playTrack(next);
-  }
-
-  function prevTrack() {
-    if (!playlist.length) return;
-    if (audio.currentTime > 3) {
-      audio.currentTime = 0;
-      return;
-    }
-    const prev = (currentIdx - 1 + playlist.length) % playlist.length;
-    playTrack(prev);
-  }
-
-  // Kontrol Tombol Pemutar
-  document.getElementById("btnPlayPause").addEventListener("click", () => {
-    if (!audio.src) playTrack(0);
-    else audio.paused ? audio.play() : audio.pause();
-  });
-
-  document.getElementById("btnHeroPlay").addEventListener("click", () => {
-    if (!audio.src) playTrack(0);
-    else audio.paused ? audio.play() : audio.pause();
-  });
-
-  document.getElementById("btnNext").addEventListener("click", nextTrack);
-  document.getElementById("btnPrev").addEventListener("click", prevTrack);
-
-  // Fungsi Acak Lagu (Shuffle)
-  function toggleShuffle() {
-    isShuffle = !isShuffle;
-    document.getElementById("btnShuffle").classList.toggle("active", isShuffle);
-    document.getElementById("btnHeroShuffle").classList.toggle("active", isShuffle);
-    document.getElementById("btnShuffle").title = isShuffle ? "Acak Lagu: Aktif" : "Acak Lagu: Nonaktif";
-    showToast(isShuffle ? "🔀 Acak Lagu Diaktifkan" : "➡ Urutan Normal");
-  }
-  document.getElementById("btnShuffle").addEventListener("click", toggleShuffle);
-  document.getElementById("btnHeroShuffle").addEventListener("click", toggleShuffle);
-
-  // Fungsi Pengulangan (Repeat: All -> One -> Off)
-  document.getElementById("btnRepeat").addEventListener("click", () => {
-    repeatMode = (repeatMode + 1) % 3;
-    const btn = document.getElementById("btnRepeat");
-    const badge = document.getElementById("repeatBadge");
-
-    btn.classList.toggle("active", repeatMode !== 0);
-    btn.classList.toggle("repeat-one", repeatMode === 2);
-
-    if (repeatMode === 2) {
-      btn.title = "Ulangi: Satu Lagu";
-      showToast("🔂 Pengulangan: Satu Lagu");
-    } else if (repeatMode === 1) {
-      btn.title = "Ulangi: Semua Lagu";
-      showToast("🔁 Pengulangan: Keseluruhan Lagu");
-    } else {
-      btn.title = "Ulangi: Nonaktif";
-      showToast("➡ Pengulangan Dimatikan");
-    }
-  });
-
-  document.getElementById("btnAutoplay").addEventListener("click", (e) => {
-    isAutoplay = !isAutoplay;
-    e.currentTarget.classList.toggle("active", isAutoplay);
-    e.currentTarget.textContent = isAutoplay ? "⟳ Autoplay: ON" : "⟳ Autoplay: OFF";
-  });
-
-  document.getElementById("barLikeBtn").addEventListener("click", () => {
-    const song = playlist[currentIdx];
-    if (!song) return;
-    if (likedIds.has(song.id)) likedIds.delete(song.id);
-    else likedIds.add(song.id);
-    saveLikes();
-    updateBarLike();
-    renderTracks();
-  });
-
-  document.getElementById("barDownloadBtn").addEventListener("click", (e) => {
-    const song = playlist[currentIdx];
-    if (song) downloadTrack(song, e.currentTarget);
-  });
-
-  // Navigasi Sidebar
-  document.getElementById("navAll").addEventListener("click", (e) => {
-    showOnlyFavs = false;
-    e.currentTarget.classList.add("active");
-    document.getElementById("heroPlaylistName").textContent = "Koleksi Musik Pilihan";
-    renderTracks();
-  });
-
-  document.getElementById("btnFilterFav").addEventListener("click", () => {
-    showOnlyFavs = !showOnlyFavs;
-    document.getElementById("heroPlaylistName").textContent = showOnlyFavs ? "Lagu Disukai ♥" : "Koleksi Musik Pilihan";
-    document.getElementById("btnFilterFav").textContent = showOnlyFavs ? "Tampilkan Semua" : "Lihat Favorit";
-    renderTracks();
-  });
-
-  document.getElementById("navSearchFocus").addEventListener("click", () => searchInput.focus());
-  searchInput.addEventListener("input", renderTracks);
-
-  // Audio Events
-  audio.addEventListener("play", () => {
-    updatePlayIcons(true);
-    renderTracks();
-  });
-
-  audio.addEventListener("pause", () => {
-    updatePlayIcons(false);
-    renderTracks();
-  });
-
-  audio.addEventListener("loadedmetadata", () => {
-    document.getElementById("timeTotal").textContent = formatTime(audio.duration);
-  });
-
-  audio.addEventListener("timeupdate", () => {
-    if (audio.duration) {
-      document.getElementById("seekBar").value = (audio.currentTime / audio.duration) * 100;
-      document.getElementById("timeCurrent").textContent = formatTime(audio.currentTime);
-    }
-  });
-
-  audio.addEventListener("ended", () => {
-    if (repeatMode === 2) {
-      audio.currentTime = 0;
-      audio.play();
-    } else if (isAutoplay || repeatMode === 1) {
-      nextTrack();
-    }
-  });
-
-  document.getElementById("seekBar").addEventListener("input", (e) => {
-    if (audio.duration) {
-      audio.currentTime = (e.target.value / 100) * audio.duration;
-    }
-  });
-
-  audio.volume = 0.85;
-  document.getElementById("volBar").addEventListener("input", (e) => {
-    audio.volume = e.target.value;
-    audio.muted = audio.volume === 0;
-    document.getElementById("btnMute").textContent = audio.muted ? "🔇" : "🔊";
-  });
-
-  document.getElementById("btnMute").addEventListener("click", () => {
-    audio.muted = !audio.muted;
-    document.getElementById("btnMute").textContent = audio.muted ? "🔇" : "🔊";
-  });
-
-  // Inisialisasi Awal
-  saveLikes();
-  if (playlist.length > 0) loadTrack(0);
-</script>
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
