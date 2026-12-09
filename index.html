@@ -1,1572 +1,1302 @@
-<div id="dehatube">
-<style>
-#dehatube{
- --bg:#0f1115;--panel:#181b22;--panel2:#222630;
- --green:#10b981;--gold:#e5c477;--white:#f5f6fa;
- --muted:#969eae;color:var(--white);
- background:var(--bg);font-family:Arial,sans-serif;
- min-height:100vh;margin:-15px;padding-bottom:85px;
-}
-#dehatube *{box-sizing:border-box}
-#dehatube button,#dehatube input,#dehatube select{font:inherit}
-#dehatube button{cursor:pointer}
-.dh-top{
- height:65px;position:sticky;top:0;z-index:50;
- background:#12151bee;backdrop-filter:blur(15px);
- display:flex;align-items:center;gap:18px;padding:0 22px;
- border-bottom:1px solid #292d36;
-}
-.dh-logo{display:flex;align-items:center;gap:10px;
- font-size:22px;font-weight:800;white-space:nowrap}
-.dh-symbol{background:var(--green);color:#061b14;
- width:36px;height:36px;border-radius:11px;
- display:grid;place-items:center}
-.dh-search{display:flex;max-width:550px;flex:1;margin:auto}
-.dh-search input{width:100%;background:#242832;
- border:1px solid #343946;color:white;padding:12px 17px;
- border-radius:25px 0 0 25px;outline:none}
-.dh-search button{background:#303540;color:white;
- border:0;padding:0 19px;border-radius:0 25px 25px 0}
-.dh-admin{background:var(--green);color:#062419;
- border:0;border-radius:20px;padding:10px 17px;font-weight:bold}
-.dh-layout{display:flex;max-width:1700px;margin:auto}
-.dh-sidebar{width:225px;flex-shrink:0;padding:20px 12px;
- position:sticky;top:65px;height:calc(100vh - 65px);
- overflow:auto}
-.dh-nav{display:flex;align-items:center;gap:15px;
- color:#d1d5dd;padding:13px 15px;border-radius:10px;
- cursor:pointer;margin-bottom:4px;font-size:14px}
-.dh-nav:hover,.dh-nav.active{background:#26352f;color:#39dba8}
-.dh-nav span{font-size:19px;width:23px}
-.dh-side-title{color:#77808f;font-size:11px;
- font-weight:bold;padding:20px 15px 8px;letter-spacing:1px}
-.dh-main{flex:1;min-width:0;padding:23px 24px}
-.dh-categories{display:flex;gap:10px;overflow-x:auto;
- padding:0 0 20px;scrollbar-width:none}
-.dh-chip{border:0;background:#262a33;color:white;
- border-radius:9px;padding:10px 17px;white-space:nowrap}
-.dh-chip.active,.dh-chip:hover{background:var(--green);color:#071c14}
-.dh-heading{font-size:21px;font-weight:bold;margin:8px 0 20px}
-.dh-recommendations{margin:18px 0 26px}.dh-recommendations .dh-grid{margin-bottom:12px}
-.dh-playlist-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin:0 0 26px}
-.dh-playlist-card{background:#1b2028;border:1px solid #303743;border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;color:#fff;padding:0}
-.dh-playlist-cover{height:100px;background:linear-gradient(135deg,#164e3b,#0f766e 55%,#d6ad5b);display:grid;place-items:center;font-size:36px;color:#d1fae5}
-.dh-playlist-detail{display:none;background:linear-gradient(135deg,#173d31,#202a31);border:1px solid #345447;border-radius:14px;padding:18px;margin:0 0 22px}.dh-playlist-detail h2{margin:0 0 7px;font-size:21px}.dh-playlist-detail p{color:#c0c9c7;font-size:13px;line-height:1.6;margin:0 0 14px}.dh-playlist-detail button{background:var(--green);color:#062419;border:0;border-radius:22px;padding:10px 17px;font-weight:bold}.dh-playlist-copy{padding:11px}.dh-playlist-copy b{display:block;font-size:13px;margin-bottom:5px}.dh-playlist-copy small{color:#9ca3af;font-size:11px}
-.dh-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;background:#11151c;border:1px solid #39404c;border-radius:9px;max-height:150px;overflow:auto}
-.dh-checklist label{display:flex;gap:7px;align-items:center;font-size:12px;color:#e5e7eb}.dh-checklist input{width:auto}
-.dh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px 17px}
-.dh-card{min-width:0;cursor:pointer}
-.dh-thumb{width:100%;aspect-ratio:16/9;background:#252a34;
- border-radius:12px;overflow:hidden;position:relative}
-.dh-thumb img{width:100%;height:100%;object-fit:cover}
-.dh-duration{position:absolute;bottom:8px;right:8px;
- background:#08090ccc;padding:4px 6px;border-radius:4px;font-size:11px}
-.dh-info{display:flex;gap:11px;padding-top:12px}
-.dh-avatar{width:37px;height:37px;flex-shrink:0;
- background:#174e3b;color:#6ee7b7;border-radius:50%;
- display:grid;place-items:center;font-weight:bold}
-.dh-title{font-weight:bold;font-size:14px;line-height:1.5;
- display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.dh-meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.7}
-.dh-empty{text-align:center;padding:70px 15px;color:var(--muted)}
-.dh-empty b{font-size:45px;display:block;margin-bottom:15px}
-.dh-player{display:none;max-width:1100px;margin:auto}
-.dh-screen{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:13px;overflow:hidden;min-height:200px}
-.dh-screen iframe,.dh-screen video{display:block;width:100%;height:100%;border:0}
-.dh-screen #dhYoutubePlayer{width:100%;height:100%;min-height:100%;}
-.dh-video-title{font-size:22px;font-weight:bold;margin:18px 0}
-.dh-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
-.dh-actions button{background:#262b35;color:white;border:0;
- padding:10px 15px;border-radius:22px}
-.dh-back{color:#6ee7b7;background:none;border:0;padding:12px 0}.dh-queue-controls{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 16px}.dh-queue-controls button{background:#26352f;color:#d1fae5;border:1px solid #365447;border-radius:20px;padding:9px 14px}.dh-queue-controls button.active{background:#10b981;color:#062419;border-color:#10b981}
-.dh-modal{display:none;position:fixed;inset:0;z-index:100;
- background:#000b;align-items:center;justify-content:center;padding:15px}
-.dh-modal-box{background:#1c2029;width:100%;max-width:480px;
- padding:24px;border-radius:17px;max-height:90vh;overflow:auto}
-.dh-modal-box h2{margin-top:0}
-.dh-field{margin:15px 0}
-.dh-field label{display:block;font-size:13px;color:#aab2c0;margin-bottom:8px}
-.dh-field input,.dh-field select{width:100%;padding:13px;
- background:#11151c;color:white;border:1px solid #39404c;border-radius:9px}
-.dh-primary{background:var(--green);color:#062419;border:0;
- border-radius:9px;padding:13px 18px;font-weight:bold;width:100%}
-.dh-secondary{background:#303641;color:white;border:0;
- border-radius:9px;padding:11px 15px}
-.dh-bottom{display:none}
-.dh-loading{text-align:center;color:var(--muted);padding:40px}
-.dh-status{font-size:12px;color:#6ee7b7;margin-top:10px}
-.dh-engagement{margin:18px 0 24px;padding:16px;background:#181b22;border:1px solid #2b303b;border-radius:13px}
-#dehatube .dh-actions button.dh-react{display:inline-flex;align-items:center;gap:7px}
-#dehatube .dh-actions button.dh-react.active{background:#174e3b;color:#6ee7b7;outline:1px solid #10b981}
-.dh-view-count{font-size:13px;color:#aab2c0;margin:4px 0 14px}
-.dh-comments{margin:22px 0}
-.dh-comments h3{margin-bottom:14px}
-.dh-comment-form{display:grid;gap:10px;margin-bottom:18px}
-.dh-comment-form input,.dh-comment-form textarea{width:100%;padding:12px 14px;background:#11151c;color:white;border:1px solid #39404c;border-radius:9px;outline:none}
-.dh-comment-form textarea{min-height:88px;resize:vertical}
-.dh-comment-form button{max-width:180px}
-.dh-comment{padding:13px 0;border-bottom:1px solid #303540}
-.dh-comment-name{font-size:13px;font-weight:bold;color:#6ee7b7;margin-bottom:5px}
-.dh-comment-text{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.dh-comment-date{font-size:11px;color:#87909f;margin-top:6px}
-.dh-comment-empty{font-size:13px;color:#969eae;padding:12px 0}
-.dh-comment-tools{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-.dh-comment-tools button,.dh-reply-form button{border:0;border-radius:7px;padding:7px 11px;background:#29332f;color:#6ee7b7;font-size:12px}
-.dh-comment-tools .dh-delete{background:#3b2528;color:#ff9a9a}
-.dh-reply-list{margin:10px 0 0 18px;padding-left:13px;border-left:2px solid #35433d}
-.dh-reply{padding:8px 0}
-.dh-reply-form{display:none;gap:8px;margin-top:10px;max-width:620px}
-.dh-reply-form.open{display:grid}
-.dh-reply-form input,.dh-reply-form textarea{width:100%;padding:10px 12px;background:#11151c;color:white;border:1px solid #39404c;border-radius:8px}
-.dh-reply-form textarea{min-height:62px;resize:vertical}
-.dh-reply-form button{width:max-content}
-.dh-admin-note{font-size:11px;color:#e5c477;margin-left:6px}
-@media(max-width:1050px){.dh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){
- #dehatube{margin:-10px}
- .dh-top{height:58px;padding:0 12px;gap:10px}
- .dh-logo{font-size:18px}.dh-symbol{width:32px;height:32px}
- .dh-search{margin:0}.dh-search input{padding:10px;width:60px}
- .dh-search button{padding:0 12px}
- .dh-admin{padding:9px 11px;font-size:12px}
- .dh-sidebar{display:none}
- .dh-main{padding:15px 11px}
- .dh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}
- .dh-thumb{border-radius:9px}
- .dh-info{gap:7px;padding-top:8px}
- .dh-avatar{width:30px;height:30px;font-size:12px}
- .dh-title{font-size:12px}
- .dh-meta{font-size:10px}
- .dh-bottom{display:flex;position:fixed;bottom:0;left:0;right:0;
- background:#171b22;border-top:1px solid #343946;
- justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));
- z-index:60}
- .dh-bottom button{background:none;border:0;color:#c5cbd5;
- font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
- .dh-bottom span{font-size:20px}
- .dh-player{padding:0 10px}
- .dh-screen{border-radius:0}
- .dh-video-title{font-size:18px}
-}
-
-.dh-notify-wrap{position:relative;flex-shrink:0}
-.dh-notify-btn{position:relative;width:42px;height:42px;border:1px solid #39404c;border-radius:50%;background:#222630;color:#f5f6fa;font-size:21px;display:grid;place-items:center}
-.dh-notify-badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:12px;background:#ef4444;color:white;font-size:10px;font-weight:bold;display:none;place-items:center;border:2px solid #12151b}
-.dh-notify-panel{display:none;position:absolute;right:0;top:50px;width:min(360px,calc(100vw - 24px));max-height:440px;overflow:auto;background:#1b2029;border:1px solid #39404c;border-radius:14px;box-shadow:0 16px 45px #0009;z-index:120}
-.dh-notify-panel.open{display:block}
-.dh-notify-head{display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #343946;font-weight:bold}
-.dh-notify-head button{border:0;background:none;color:#6ee7b7;font-size:12px}
-.dh-notify-item{display:flex;gap:11px;padding:12px 14px;border-bottom:1px solid #303641;cursor:pointer}
-.dh-notify-item:hover{background:#252d36}
-.dh-notify-dot{width:8px;height:8px;flex-shrink:0;border-radius:50%;background:#10b981;margin-top:6px}
-.dh-notify-copy{min-width:0}.dh-notify-copy b{display:block;font-size:13px;line-height:1.4}.dh-notify-copy small{display:block;color:#9ca3af;font-size:11px;margin-top:4px}
-.dh-notify-empty{padding:24px 16px;text-align:center;color:#9ca3af;font-size:13px}
-@media(max-width:650px){.dh-notify-btn{width:36px;height:36px;font-size:18px}.dh-notify-panel{top:44px}.dh-top{gap:7px;padding:0 8px}.dh-logo{font-size:16px;gap:6px}.dh-symbol{width:29px;height:29px}.dh-admin{padding:8px 9px;font-size:11px}}
-.dh-channel-box{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 15px;margin:14px 0;background:#1b2029;border:1px solid #343946;border-radius:13px}
-.dh-channel-info{display:flex;align-items:center;gap:11px;min-width:0}.dh-channel-avatar{width:43px;height:43px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,#087b55,#d6b66a);color:white;font-size:21px;font-weight:bold}.dh-channel-info b{display:block;font-size:14px;color:#f4f6f8}.dh-channel-info small{display:block;margin-top:4px;color:#9ca3af;font-size:12px}.dh-channel-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.dh-subscribe-btn{border:0;border-radius:22px;padding:10px 17px;background:#e5c477;color:#172019;font-size:13px;font-weight:800;cursor:pointer}.dh-subscribe-btn.subscribed{background:#303943;color:#f1f5f9;border:1px solid #596273}.dh-subscribe-btn:disabled{opacity:.6;cursor:wait}.dh-subscribe-status{width:100%;font-size:11px;color:#9ca3af;min-height:14px}
-@media(max-width:650px){.dh-channel-box{padding:12px}.dh-channel-avatar{width:38px;height:38px}}
-
-.dh-channel-page{display:none;max-width:1200px;margin:0 auto;padding:8px 0 30px}
-.dh-channel-banner{min-height:155px;border-radius:16px;background:linear-gradient(115deg,#063d2d,#087b55 55%,#c5a45b);display:flex;align-items:end;padding:22px;color:#fff;box-shadow:0 8px 28px #0003}
-.dh-channel-profile{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0 24px;padding:18px;background:#1b2029;border:1px solid #343946;border-radius:14px}
-.dh-channel-page-avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#087b55,#d6b66a);border:3px solid #f0d48b;color:#fff;font-size:27px;font-weight:900;flex-shrink:0}
-.dh-channel-page-details{flex:1;min-width:180px}.dh-channel-page-details h2{margin:0 0 7px;font-size:21px}.dh-channel-page-details p{margin:0;color:#aab2c0;font-size:13px;line-height:1.6}
-.dh-channel-page-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dh-channel-page-actions small{color:#aab2c0}
-.dh-channel-page .dh-heading{margin:24px 0 16px}
-.dh-channel-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px}
-.dh-stat-card{background:linear-gradient(145deg,#1c2925,#1b2029);border:1px solid #34483f;border-radius:13px;padding:15px;min-width:0;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
-.dh-stat-card span{grid-row:span 2;color:#6ee7b7;font-size:22px;width:30px;height:30px;display:grid;place-items:center}
-.dh-stat-card b{font-size:21px;line-height:1.2;overflow-wrap:anywhere}
-.dh-stat-card small{font-size:11px;color:#aab2c0;margin-top:3px}
-@media(max-width:650px){.dh-channel-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dh-stat-card{padding:12px}.dh-stat-card b{font-size:18px}.dh-stat-card span{font-size:19px}}
-
-@media(max-width:650px){.dh-channel-page{padding:4px 0 24px}.dh-channel-banner{min-height:105px;padding:15px}.dh-channel-profile{padding:13px;gap:12px}.dh-channel-page-avatar{width:58px;height:58px;font-size:21px}.dh-channel-page-details h2{font-size:17px}.dh-channel-page-actions{width:100%}}
-
-
-.dh-brand-edit{border:1px solid #e5c477;background:#17251fdd;color:#f7dda0;border-radius:20px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer}
-.dh-banner-edit{margin-left:auto;align-self:flex-end;white-space:nowrap}
-.dh-channel-banner{background-size:cover;background-position:center;position:relative;overflow:hidden;gap:12px}
-.dh-channel-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#061b15b8,#061b1530);pointer-events:none}
-.dh-channel-banner>*{position:relative;z-index:1}
-.dh-channel-page-avatar{overflow:hidden}
-.dh-channel-page-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-.dh-brand-status{width:100%;font-size:12px;color:#6ee7b7;min-height:15px}
-@media(max-width:650px){.dh-banner-edit{font-size:11px;padding:8px 10px}.dh-channel-banner{gap:6px}}
-
-.dh-channel-tabs{display:flex;gap:24px;overflow-x:auto;border-bottom:1px solid #343946;margin:4px 0 22px;scrollbar-width:none}
-.dh-channel-tabs button{background:transparent;color:#aab2c0;border:0;border-bottom:3px solid transparent;padding:13px 5px;font-weight:700;white-space:nowrap}
-.dh-channel-tabs button.active{color:#e5c477;border-bottom-color:#e5c477}
-.dh-channel-welcome,.dh-channel-about{background:#1b2029;border:1px solid #343946;border-radius:14px;padding:20px;margin-bottom:22px;line-height:1.7;color:#d6dae2}
-.dh-channel-welcome p,.dh-channel-about p{color:#aab2c0;font-size:14px}
-.dh-channel-welcome button{background:#e5c477;color:#172019;border:0;border-radius:20px;padding:10px 16px;font-weight:800}
-.dh-channel-about h3{margin-top:0;color:#f5f6fa}
-@media(max-width:650px){.dh-channel-tabs{gap:18px}.dh-channel-welcome,.dh-channel-about{padding:15px}}
-
-.dh-channel-playlist-card{background:#1b2028;border:1px solid #303743;border-radius:13px;overflow:hidden;min-width:0}.dh-channel-playlist-card .dh-playlist-cover{height:125px}.dh-channel-playlist-card .dh-playlist-copy{padding:12px}.dh-channel-playlist-card .dh-playlist-copy b{font-size:14px}.dh-channel-playlist-card .dh-playlist-copy p{font-size:11px;color:#aab2c0;line-height:1.5;margin:7px 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.dh-channel-playlist-actions{display:flex;gap:7px;padding:0 12px 12px}.dh-channel-playlist-actions button{border:0;border-radius:18px;padding:8px 11px;font-size:11px;font-weight:700}.dh-channel-playlist-actions .open{background:#303943;color:#f3f4f6}.dh-channel-playlist-actions .play{background:#10b981;color:#062419}
-
-.dh-dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.dh-dash-card{min-width:0;padding:11px;border-radius:10px;background:#202a28;border:1px solid #34443e}
-.dh-dash-card small{display:block;color:#aab2c0;font-size:11px;margin-bottom:6px}
-.dh-dash-card b{display:block;color:#f5f6fa;font-size:22px;overflow-wrap:anywhere}
-.dh-dash-bar{height:7px;border-radius:9px;background:#303a36;overflow:hidden;margin-top:5px}
-.dh-dash-bar span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#10b981,#e5c477)}
-@media(max-width:480px){.dh-dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dh-dash-card b{font-size:19px}}
-</style>
-
-<header class="dh-top">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f1115">
- <div class="dh-logo"><div class="dh-symbol">▶</div>DeHaTube</div>
- <div class="dh-search">
-  <input id="dhSearch" type="search" aria-label="Cari video" placeholder="Cari judul, deskripsi, atau kategori..." oninput="dhSearchVideo()" onkeydown="if(event.key==='Enter')dhSearchVideo()">
-  <button onclick="dhSearchVideo()">⌕</button>
- </div>
- <div class="dh-notify-wrap">
-  <button type="button" class="dh-notify-btn" aria-label="Notifikasi" title="Notifikasi" onclick="dhToggleNotifications()">♧<span id="dhNotifyBadge" class="dh-notify-badge">0</span></button>
-  <div id="dhNotifyPanel" class="dh-notify-panel" aria-live="polite">
-   <div class="dh-notify-head"><span>Notifikasi DeHaTube</span><button type="button" onclick="dhMarkNotificationsRead()">Tandai dibaca</button></div>
-   <div id="dhNotifyList"><div class="dh-notify-empty">Memuat notifikasi...</div></div>
-  </div>
- </div>
- <button class="dh-admin" onclick="dhOpenAdmin()">＋ Upload</button>
-</header>
-
-<div class="dh-layout">
- <aside class="dh-sidebar">
-  <div class="dh-nav active" onclick="dhHome()"><span>⌂</span> Beranda</div>
-  <div class="dh-nav" onclick="dhCategory('Trending')"><span>♨</span> Trending</div>
-  <div class="dh-nav" onclick="dhCategory('Musik')"><span>♫</span> Musik</div>
-  <div class="dh-nav" onclick="dhCategory('Kajian Kitab')"><span>☪</span> Kajian Kitab</div>
-  <div class="dh-nav" onclick="dhCategory('Pendidikan')"><span>▣</span> Pendidikan</div>
-  <div class="dh-nav" onclick="dhCategory('Dokumenter')"><span>▤</span> Dokumenter</div>
-  <div class="dh-side-title">KOLEKSI ANDA</div>
-  <div class="dh-nav" onclick="dhHistory()"><span>◷</span> Riwayat</div>
-  <div class="dh-nav" onclick="dhShowPlaylists()"><span>▤</span> Playlist</div>
-  <div class="dh-side-title">DARUL HIKAM</div>
-  <div class="dh-nav" onclick="dhShowChannel()"><span>✦</span> Channel Darul Hikam</div>
- </aside>
-
- <main class="dh-main">
-  <div id="dhHomeArea">
-   <div class="dh-categories" id="dhCategories">
-    <button class="dh-chip active" data-category="Semua" onclick="dhCategory('Semua')">Semua</button>
-    <button class="dh-chip" data-category="Kajian Kitab" onclick="dhCategory('Kajian Kitab')">Kajian Kitab</button>
-    <button class="dh-chip" data-category="Pengajian" onclick="dhCategory('Pengajian')">Pengajian</button>
-    <button class="dh-chip" data-category="Ceramah" onclick="dhCategory('Ceramah')">Ceramah</button>
-    <button class="dh-chip" data-category="Musik" onclick="dhCategory('Musik')">Musik</button>
-    <button class="dh-chip" data-category="Pendidikan" onclick="dhCategory('Pendidikan')">Pendidikan</button>
-    <button class="dh-chip" data-category="Dokumentasi" onclick="dhCategory('Dokumentasi')">Dokumentasi</button>
-    <button class="dh-chip" data-category="Darul Hikam" onclick="dhCategory('Darul Hikam')">Darul Hikam</button>
-    <button class="dh-chip" data-category="Kajian" onclick="dhCategory('Kajian')">Kajian (lama)</button>
-    <button class="dh-chip" data-category="Dokumenter" onclick="dhCategory('Dokumenter')">Dokumenter (lama)</button>
-   </div>
-   <div id="dhPlaylistSection" style="display:none"><div class="dh-heading">Playlist DeHaTube</div><div id="dhPlaylistGrid" class="dh-playlist-row"></div></div>
-   <section id="dhPlaylistDetail" class="dh-playlist-detail"></section>
-   <section id="dhContinueSection" style="display:none;margin:18px 0 22px"><div class="dh-heading">▶ Lanjutkan Menonton</div><div id="dhContinueGrid" class="dh-grid"></div></section>
-   <section id="dhRecommendationSection" class="dh-recommendations" style="display:none">
-    <div class="dh-heading">✦ Video Pilihan</div><div id="dhFeaturedGrid" class="dh-grid"></div>
-    <div class="dh-heading" style="margin-top:28px">◷ Video Terbaru</div><div id="dhLatestGrid" class="dh-grid"></div>
-   </section>
-   <div class="dh-heading" id="dhHeading">Video pilihan untuk Anda</div>
-   <div id="dhGrid" class="dh-grid">
-    <div class="dh-loading">Memuat video DeHaTube...</div>
-   </div>
-  </div>
-
-  <section class="dh-channel-page" id="dhChannelPage">
-   <div class="dh-channel-banner" id="dhChannelBanner"><div><div style="font-size:12px;letter-spacing:2px;font-weight:800">CHANNEL RESMI</div><div style="font-size:clamp(22px,4vw,34px);font-weight:900;margin-top:6px">DARUL HIKAM</div></div><button type="button" class="dh-brand-edit dh-banner-edit" id="dhBannerEditButton" style="display:none" onclick="document.getElementById('dhBannerFile').click()">▧ Ubah Banner</button></div>
-   <input type="file" id="dhBannerFile" accept="image/jpeg,image/png,image/webp" hidden onchange="dhUploadChannelImage('banner',this)">
-   <input type="file" id="dhProfileFile" accept="image/jpeg,image/png,image/webp" hidden onchange="dhUploadChannelImage('profile',this)">
-   <div class="dh-channel-profile">
-    <div class="dh-channel-page-avatar" id="dhChannelAvatar">DH</div>
-    <div class="dh-channel-page-details"><h2>Darul Hikam Official ✓</h2><p><span id="dhChannelPageCount">0</span> pelanggan · Channel video resmi Darul Hikam<br>Kajian kitab, pengajian, pendidikan, musik, dan dokumentasi kegiatan.</p></div>
-    <div class="dh-channel-page-actions"><button type="button" class="dh-brand-edit" id="dhProfileEditButton" style="display:none" onclick="document.getElementById('dhProfileFile').click()">◎ Ubah Foto Profil</button><button type="button" class="dh-subscribe-btn" id="dhChannelPageSubscribeButton" onclick="dhToggleSubscribe()">＋ Subscribe</button></div>
-    <div id="dhBrandStatus" class="dh-brand-status" aria-live="polite"></div>
-   </div>
-   <section class="dh-channel-stats" aria-label="Statistik Channel Darul Hikam">
-    <div class="dh-stat-card"><span>▶</span><b id="dhStatVideos">0</b><small>Video</small></div>
-    <div class="dh-stat-card"><span>◉</span><b id="dhStatViews">0</b><small>Total penayangan</small></div>
-    <div class="dh-stat-card"><span>♧</span><b id="dhStatSubscribers">0</b><small>Pelanggan</small></div>
-    <div class="dh-stat-card"><span>▤</span><b id="dhStatPlaylists">0</b><small>Playlist</small></div>
-   </section>
-   <nav class="dh-channel-tabs" aria-label="Navigasi channel">
-    <button type="button" class="active" data-channel-tab="beranda" onclick="dhSetChannelTab('beranda')">Beranda</button>
-    <button type="button" data-channel-tab="video" onclick="dhSetChannelTab('video')">Video</button>
-    <button type="button" data-channel-tab="playlist" onclick="dhSetChannelTab('playlist')">Playlist</button>
-    <button type="button" data-channel-tab="tentang" onclick="dhSetChannelTab('tentang')">Tentang</button>
-   </nav>
-   <section id="dhChannelHomePanel" class="dh-channel-tab-panel">
-    <div class="dh-channel-welcome"><b>Selamat datang di Channel Darul Hikam</b><p>Temukan kajian kitab, pengajian, pendidikan, musik, dan dokumentasi kegiatan Pondok Pesantren Darul Hikam.</p><button type="button" onclick="dhSetChannelTab('video')">Jelajahi semua video →</button></div>
-    <div class="dh-heading">🔥 Video Terpopuler</div><div id="dhChannelPopularGrid" class="dh-grid"></div><div class="dh-heading" style="margin-top:28px">◷ Video terbaru di channel</div><div id="dhChannelHomeGrid" class="dh-grid"></div>
-   </section>
-   <section id="dhChannelVideosPanel" class="dh-channel-tab-panel" style="display:none">
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 14px">
-    <div class="dh-heading" style="margin:0">Video Channel <span id="dhChannelVideoCount" style="font-size:12px;color:#aab2c0;font-weight:normal"></span></div>
-    <div style="width:min(100%,330px)"><input id="dhChannelSearch" type="search" aria-label="Cari video di channel" placeholder="Cari video di channel ini..." oninput="dhFilterChannelVideos()" style="width:100%;padding:11px 15px;background:#11151c;color:#fff;border:1px solid #39404c;border-radius:22px;outline:none"></div>
-   </div>
-   <div class="dh-categories" id="dhChannelCategories" aria-label="Filter kategori channel">
-    <button type="button" class="dh-chip active" data-channel-category="Semua" onclick="dhSetChannelCategory('Semua')">Semua</button>
-    <button type="button" class="dh-chip" data-channel-category="Kajian Kitab" onclick="dhSetChannelCategory('Kajian Kitab')">Kajian Kitab</button>
-    <button type="button" class="dh-chip" data-channel-category="Pengajian" onclick="dhSetChannelCategory('Pengajian')">Pengajian</button>
-    <button type="button" class="dh-chip" data-channel-category="Ceramah" onclick="dhSetChannelCategory('Ceramah')">Ceramah</button>
-    <button type="button" class="dh-chip" data-channel-category="Musik" onclick="dhSetChannelCategory('Musik')">Musik</button>
-    <button type="button" class="dh-chip" data-channel-category="Pendidikan" onclick="dhSetChannelCategory('Pendidikan')">Pendidikan</button>
-    <button type="button" class="dh-chip" data-channel-category="Dokumentasi" onclick="dhSetChannelCategory('Dokumentasi')">Dokumentasi</button>
-    <button type="button" class="dh-chip" data-channel-category="Darul Hikam" onclick="dhSetChannelCategory('Darul Hikam')">Darul Hikam</button>
-    <button type="button" class="dh-chip" data-channel-category="Kajian" onclick="dhSetChannelCategory('Kajian')">Kajian (lama)</button>
-    <button type="button" class="dh-chip" data-channel-category="Dokumenter" onclick="dhSetChannelCategory('Dokumenter')">Dokumenter</button>
-   </div>
-   <div id="dhChannelVideoGrid" class="dh-grid"><div class="dh-loading">Memuat video channel...</div></div>
-   </section>
-   <section id="dhChannelPlaylistsPanel" class="dh-channel-tab-panel" style="display:none"><div class="dh-heading">Playlist Darul Hikam</div><div id="dhChannelPlaylistGrid" class="dh-playlist-row"></div></section>
-   <section id="dhChannelAboutPanel" class="dh-channel-tab-panel" style="display:none"><div class="dh-channel-about"><h3>Tentang Darul Hikam Official</h3><p>Channel resmi video Pondok Pesantren Darul Hikam.</p><p>Berisi kajian kitab salaf, pengajian, pendidikan, musik religi, ceramah, dan dokumentasi kegiatan pesantren.</p><p><b>Lokasi:</b> Pondok Gebang, Kuwarasan, Kebumen, Jawa Tengah.</p></div></section>
-  </section>
-
-  <section class="dh-player" id="dhPlayer">
-   <button class="dh-back" onclick="dhHome()">← Kembali ke beranda</button>
-   <div class="dh-screen" id="dhScreen"></div>
-   <div class="dh-video-title" id="dhVideoTitle"></div>
-   <div class="dh-queue-controls"><button type="button" onclick="dhPlayPrevious()">⏮ Sebelumnya</button><button type="button" onclick="dhPlayNext(false)">Berikutnya ⏭</button><button type="button" id="dhShuffleButton" onclick="dhToggleShuffle()">🔀 Acak</button><button type="button" id="dhRepeatButton" onclick="dhToggleRepeat()">🔁 Ulangi</button><span id="dhQueueLabel" style="align-self:center;color:#aab2c0;font-size:12px"></span></div>
-   <div class="dh-actions">
-     <button class="dh-react" id="dhLikeButton" onclick="dhReact('like')">♡ <span>Suka</span> <b id="dhLikeCount">0</b></button>
-     <button class="dh-react" id="dhDislikeButton" onclick="dhReact('dislike')">♧ <span>Tidak suka</span> <b id="dhDislikeCount">0</b></button>
-     <button onclick="dhShare()">↗ Bagikan</button>
-    </div>
-    <div class="dh-channel-box" id="dhChannelBox">
-     <div class="dh-channel-info"><div class="dh-channel-avatar">DH</div><div><b>Darul Hikam Official</b><small><span id="dhSubscriberCount">0</span> pelanggan</small></div></div>
-     <div class="dh-channel-actions"><button type="button" class="dh-subscribe-btn" id="dhSubscribeButton" onclick="dhToggleSubscribe()">＋ Subscribe</button></div>
-     <div class="dh-subscribe-status" id="dhSubscribeStatus" aria-live="polite"></div>
-    </div>
-    <div class="dh-view-count" id="dhViewCount">0 penonton unik</div>
-    <div class="dh-meta" id="dhVideoMeta"></div>
-    <section class="dh-engagement"><div class="dh-comments">
-      <h3>Komentar</h3>
-      <div class="dh-comment-form">
-       <input id="dhCommentName" maxlength="40" placeholder="Nama tampilan (opsional)">
-       <textarea id="dhCommentText" maxlength="1000" placeholder="Tulis komentar..."></textarea>
-       <button class="dh-primary" type="button" onclick="dhAddComment()">Kirim komentar</button>
-       <div class="dh-status" id="dhCommentStatus" aria-live="polite"></div>
-      </div>
-      <div id="dhCommentsList"><div class="dh-comment-empty">Memuat komentar...</div></div>
-     </div></section>
-    <h3>Video lainnya</h3>
-   <div id="dhRelated" class="dh-grid"></div>
-  </section>
- </main>
-</div>
-
-<nav class="dh-bottom">
- <button onclick="dhHome()"><span>⌂</span>Beranda</button>
- <button onclick="dhCategory('Trending')"><span>♨</span>Trending</button>
- <button onclick="dhOpenAdmin()"><span>⊕</span>Upload</button>
- <button onclick="dhHistory()"><span>◷</span>Riwayat</button>
-</nav>
-
-<div class="dh-modal" id="dhAdminModal">
- <div class="dh-modal-box">
-  <h2>DeHaTube Studio</h2>
-  <p style="color:#aab2c0;font-size:13px">Masuk sebagai administrator untuk mengelola video.</p>
-  <div id="dhLoginArea">
-   <div class="dh-field"><label>Email admin</label><input id="dhEmail" type="email"></div>
-   <div class="dh-field"><label>Password</label><input id="dhPassword" type="password"></div>
-   <button class="dh-primary" onclick="window.dhLogin()">Masuk</button>
-   <button type="button"
-  class="dh-primary"
-  onclick="window.dhGoogleLogin()"
-  style="width:100%;margin-top:10px;background:#fff;color:#222;border:1px solid #ddd;">
-  <span style="font-weight:bold;margin-right:8px;">G</span>
-  Masuk dengan Google
-</button>
-
-<div id="dhGoogleStatus"
-  style="margin-top:10px;font-size:13px;color:#6ee7b7;">
-</div> 
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المعهد الاسلامي السلفى دارالحكم | Al-Ma'had Al-Islami As-Salafi Darul Hikam</title>
     
-<div id="dhLoginStatus" style="margin-top:12px;color:#6ee7b7;font-size:13px"></div>
-  </div>
-  <div id="dhUploadArea" style="display:none">
-   <section id="dhAdminDashboard" style="margin:0 0 20px;padding:15px;border:1px solid #34443e;border-radius:14px;background:linear-gradient(145deg,#14251f,#191e25)">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div><h3 style="margin:0;color:#e5c477;font-size:18px">📊 Dashboard Admin</h3><small style="color:#aab2c0">Ringkasan aktivitas DeHaTube</small></div><button type="button" class="dh-secondary" onclick="dhRefreshDashboard()" style="padding:8px 11px">↻ Perbarui</button></div>
-    <div class="dh-dash-grid">
-     <div class="dh-dash-card"><small>Video Terbit</small><b id="dhDashVideos">—</b></div>
-     <div class="dh-dash-card"><small>Total Penayangan</small><b id="dhDashViews">—</b></div>
-     <div class="dh-dash-card"><small>Subscriber</small><b id="dhDashSubscribers">—</b></div>
-     <div class="dh-dash-card"><small>Komentar</small><b id="dhDashComments">—</b></div>
-     <div class="dh-dash-card"><small>Playlist</small><b id="dhDashPlaylists">—</b></div>
-     <div class="dh-dash-card"><small>Video di Sampah</small><b id="dhDashTrash">—</b></div>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts: Kaligrafi Arab (Aref Ruqaa & Amiri & Scheherazade New untuk nuansa Diwani/Klasik) & Inter/Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emeraldDeep: '#0f3d2e',
+                        emeraldDark: '#09261c',
+                        emeraldLight: '#185943',
+                        goldAccent: '#c59b27',
+                        goldLight: '#e5c158',
+                        ivoryBg: '#faf8f5',
+                        ivoryCard: '#ffffff',
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        diwani: ['"Aref Ruqaa"', '"Scheherazade New"', 'serif'],
+                        arabicBody: ['"Amiri"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Pola Geometris Islami Halus untuk Latar Belakang Header */
+        .islamic-pattern {
+            background-color: #0f3d2e;
+            background-image: radial-gradient(#c59b27 0.75px, transparent 0.75px), radial-gradient(#c59b27 0.75px, #0f3d2e 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+
+        /* Efek Bayangan Emas pada Kaligrafi Diwani Jali */
+        .diwani-calligraphy {
+            font-family: 'Aref Ruqaa', 'Scheherazade New', serif;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 0 0 25px rgba(197, 155, 39, 0.35);
+            line-height: 1.5;
+        }
+
+        /* Animasi Transisi Drawer Samping */
+        .drawer-transition {
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #faf8f5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0f3d2e;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c59b27;
+        }
+    </style>
+</head>
+<body class="bg-ivoryBg text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-goldAccent selection:text-white">
+
+    <!-- ==================== OVERLAY & SIDEBAR DRAWER (MENU SAMPING KELUAR-MASUK) ==================== -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden transition-opacity duration-300 opacity-0"></div>
+
+    <aside id="left-sidebar" class="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-emeraldDark text-ivoryBg z-50 shadow-2xl drawer-transition -translate-x-full flex flex-col border-r border-goldAccent/30">
+        <!-- Header Sidebar -->
+        <div class="p-5 bg-emeraldDeep border-b border-goldAccent/30 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-goldAccent/20 border border-goldAccent flex items-center justify-center text-goldAccent font-diwani text-xl">
+                    د
+                </div>
+                <div>
+                    <p class="font-diwani text-lg text-goldLight leading-tight" dir="rtl">دارالحكم</p>
+                    <p class="text-xs text-emerald-200 tracking-wider uppercase">Menu Navigasi & Info</p>
+                </div>
+            </div>
+            <button onclick="toggleSidebar(false)" aria-label="Tutup Menu Samping" class="p-2 rounded-lg text-emerald-200 hover:text-white hover:bg-emeraldLight/50 transition">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Isi Sidebar (Scrollable) -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-6">
+            <!-- Navigasi Cepat -->
+            <div>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-goldAccent mb-3 px-2">Menu Utama Ma'had</h3>
+                <nav class="space-y-1" id="sidebar-nav-list">
+                    <!-- Diisi secara dinamis oleh JS agar sinkron dengan menu horizontal -->
+                </nav>
+            </div>
+
+            <!-- Jadwal Harian Santri -->
+            <div class="bg-emeraldDeep/80 rounded-2xl p-4 border border-goldAccent/20">
+                <div class="flex items-center gap-2 text-goldLight font-semibold text-sm mb-3">
+                    <i class="fa-regular fa-clock"></i>
+                    <span>Jadwal Harian Santri</span>
+                </div>
+                <ul class="space-y-2.5 text-xs text-emerald-100">
+                    <li class="flex justify-between border-b border-emerald-800/70 pb-1.5">
+                        <span class="text-goldLight font-medium">03.30 WIB</span>
+                        <span>Qiyamul Lail & Shalat Subuh</span>
+                    </li>
+                    <li class="flex justify-between border-b border-emerald-800/70 pb-1.5">
+                        <span class="text-goldLight font-medium">05.30 WIB</span>
+                        <span>Sorogan Al-Qur'an & Kitab</span>
+                    </li>
+                    <li class="flex justify-between border-b border-emerald-800/70 pb-1.5">
+                        <span class="text-goldLight font-medium">07.30 WIB</span>
+                        <span>Madrasah Diniyah Salafiyah</span>
+                    </li>
+                    <li class="flex justify-between border-b border-emerald-800/70 pb-1.5">
+                        <span class="text-goldLight font-medium">16.00 WIB</span>
+                        <span>Bandongan Kitab Kuning</span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span class="text-goldLight font-medium">20.00 WIB</span>
+                        <span>Musyawarah & Takror Malam</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Informasi Kontak Cepat -->
+            <div class="bg-emeraldDeep/50 rounded-2xl p-4 border border-emerald-800 text-xs space-y-2 text-emerald-100">
+                <p class="font-semibold text-goldLight"><i class="fa-solid fa-mosque mr-1.5"></i> Sekretariat Ma'had</p>
+                <p>Jl. Pondok Pesantren Salafiyah No. 99, Kompleks Darul Hikam</p>
+                <p><i class="fa-brands fa-whatsapp text-goldAccent mr-1"></i> +62 812-3456-7890</p>
+            </div>
+        </div>
+
+        <!-- Footer Sidebar (Tombol Akses Admin) -->
+        <div class="p-4 border-t border-goldAccent/30 bg-emeraldDeep">
+            <button onclick="navigateTo('admin'); toggleSidebar(false);" class="w-full py-2.5 px-4 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-sm transition flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-user-shield"></i>
+                <span id="sidebar-admin-btn-text">Lembar Administrator</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Tombol Mengambang (Floating Tab) di Sisi Kiri untuk Membuka Menu Samping -->
+    <button onclick="toggleSidebar(true)" title="Buka Menu Samping" class="fixed left-0 top-1/2 -translate-y-1/2 z-30 bg-emeraldDeep hover:bg-goldAccent text-goldLight hover:text-emeraldDark border-y border-r border-goldAccent py-3.5 px-2.5 rounded-r-2xl shadow-xl transition-all duration-300 flex flex-col items-center gap-1.5 group">
+        <i class="fa-solid fa-angles-right text-sm group-hover:translate-x-0.5 transition-transform"></i>
+        <span class="text-[10px] font-bold uppercase tracking-widest [writing-mode:vertical-rl] rotate-180">Menu</span>
+    </button>
+
+    <!-- ==================== HEADER UTAMA (KALIGRAFI DIWANI JALI) ==================== -->
+    <header class="relative islamic-pattern text-white border-b-4 border-goldAccent overflow-hidden">
+        <!-- Lapisan Gradien Gelap agar Kaligrafi Sangat Kontras & Elegan -->
+        <div class="absolute inset-0 bg-gradient-to-b from-emeraldDark/90 via-emeraldDeep/85 to-emeraldDark/95"></div>
+
+        <!-- Ornamen Sudut Islami Dekoratif -->
+        <div class="hidden md:block absolute top-3 left-4 text-goldAccent/30 text-4xl select-none">۞</div>
+        <div class="hidden md:block absolute top-3 right-4 text-goldAccent/30 text-4xl select-none">۞</div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 text-center">
+            <!-- Baris Atas: Tombol Sidebar & Tanggal Hijriah/Masehi -->
+            <div class="flex items-center justify-between text-xs sm:text-sm text-emerald-100 mb-4 border-b border-goldAccent/20 pb-3">
+                <button onclick="toggleSidebar(true)" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emeraldLight/60 hover:bg-goldAccent hover:text-emeraldDark text-goldLight border border-goldAccent/40 transition font-medium">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                    <span>Menu Samping</span>
+                </button>
+
+                <div class="hidden sm:flex items-center gap-2 text-goldLight font-arabicBody text-base">
+                    <span>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</span>
+                </div>
+
+                <div class="flex items-center gap-2 text-emerald-200">
+                    <i class="fa-regular fa-calendar text-goldAccent"></i>
+                    <span id="current-date-display">Tahun Ajaran 1447 / 1448 H</span>
+                </div>
+            </div>
+
+            <!-- Ornamen Pembuka Kaligrafi -->
+            <div class="flex items-center justify-center gap-3 text-goldAccent mb-1">
+                <span class="h-[1px] w-12 sm:w-24 bg-gradient-to-r from-transparent to-goldAccent"></span>
+                <i class="fa-solid fa-star-and-crescent text-sm sm:text-base"></i>
+                <span class="h-[1px] w-12 sm:w-24 bg-gradient-to-l from-transparent to-goldAccent"></span>
+            </div>
+
+            <!-- Tulisan Arab Utama Gaya Diwani Jali -->
+            <h1 dir="rtl" lang="ar" class="diwani-calligraphy text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-goldLight tracking-wide py-2 px-2 select-none">
+                المعهد الاسلامي السلفى دارالحكم
+            </h1>
+
+            <!-- Nama Latin & Motto Pesantren -->
+            <p class="mt-2 text-base sm:text-xl md:text-2xl font-bold tracking-wider text-white uppercase">
+                Al-Ma'had Al-Islami As-Salafi Darul Hikam
+            </p>
+            <p class="mt-1 text-xs sm:text-sm text-emerald-200 max-w-2xl mx-auto">
+                Lembaga Pendidikan Islam Tafaqquh Fiddin • Berbasis Turats Salafus Shalih & Berakhlakul Karimah
+            </p>
+        </div>
+    </header>
+
+    <!-- ==================== MENU HORIZONTAL DI BAWAH HEADER ==================== -->
+    <nav class="sticky top-0 z-30 bg-emeraldDark/95 backdrop-blur-md border-b border-goldAccent/40 shadow-lg">
+        <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14">
+                <!-- Daftar Menu Horizontal (Scrollable di layar kecil agar tidak terpotong) -->
+                <div id="horizontal-nav-list" class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar py-1 w-full">
+                    <!-- Diisi secara dinamis via JavaScript -->
+                </div>
+
+                <!-- Tombol Login / Panel Admin di Kanan Menu Horizontal -->
+                <div class="pl-2 shrink-0">
+                    <button onclick="navigateTo('admin')" id="top-admin-btn" class="px-3.5 py-2 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>Admin</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== NOTIFIKASI TOAST (PENGGANTI ALERT) ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== KONTEN UTAMA DINAMIS ==================== -->
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Konten akan dirender secara dinamis sesuai menu yang aktif -->
+    </main>
+
+    <!-- ==================== MODAL DETAIL ARTIKEL / POSTINGAN ==================== -->
+    <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+        <div class="bg-ivoryCard rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl border border-goldAccent/40 flex flex-col">
+            <div class="p-5 bg-emeraldDeep text-white flex items-center justify-between border-b border-goldAccent/30">
+                <span id="modal-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-goldAccent text-emeraldDark uppercase tracking-wider">Kategori</span>
+                <button onclick="closeArticleModal()" class="p-2 rounded-xl hover:bg-emeraldLight text-emerald-100 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 sm:p-8 overflow-y-auto space-y-4">
+                <!-- Isi detail artikel -->
+            </div>
+            <div class="p-4 bg-ivoryBg border-t border-slate-200 flex justify-end">
+                <button onclick="closeArticleModal()" class="px-5 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm transition">
+                    Tutup Bacaan
+                </button>
+            </div>
+        </div>
     </div>
-    <div style="margin-top:16px;padding:12px;border-radius:11px;background:#101a17;border:1px solid #2c4038"><b style="font-size:13px">🏆 5 Video Paling Banyak Ditonton</b><div id="dhDashTopVideos" style="display:grid;gap:10px;margin-top:12px"><small style="color:#9ca3af">Memuat statistik...</small></div></div>
-    <div style="margin-top:14px;padding:12px;border-radius:11px;background:#101a17;border:1px solid #2c4038"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:13px">📊 Statistik Penonton per Video</b><small style="color:#9ca3af">Semua video terbit</small></div><div id="dhDashAllVideoStats" style="display:grid;gap:11px;margin-top:12px"><small style="color:#9ca3af">Memuat statistik...</small></div></div>
-    <p id="dhDashStatus" style="font-size:11px;color:#aab2c0;margin:10px 0 0" aria-live="polite">Menyiapkan statistik...</p>
-   </section>
-   <div class="dh-field"><label>Judul video</label><input id="dhTitle" placeholder="Masukkan judul video"></div>
-   <div class="dh-field"><label>Deskripsi</label><input id="dhDescription" placeholder="Deskripsi video"></div>
-   <div class="dh-field"><label>Kategori</label>
-    <select id="dhCategory">
-     <option>Musik</option><option>Kajian Kitab</option><option>Pengajian</option>
-     <option>Ceramah</option><option>Pendidikan</option><option>Dokumentasi</option>
-     <option>Darul Hikam</option><option>Kajian</option><option>Dokumenter</option>
-    </select>
-   </div>
-   <div class="dh-field"><label>Masukkan video ke playlist (boleh pilih lebih dari satu)</label><div id="dhPlaylistChecks" class="dh-checklist"><span style="color:#9ca3af">Memuat playlist...</span></div></div>
-   <hr style="border-color:#343946;margin:20px 0">
-   <h3 style="font-size:16px">Buat Playlist Baru</h3>
-   <div class="dh-field"><label>Nama playlist</label><input id="dhNewPlaylistName" maxlength="70" placeholder="Contoh: Kajian Kitab Kuning"></div>
-   <div class="dh-field"><label>Deskripsi playlist</label><input id="dhNewPlaylistDesc" maxlength="220" placeholder="Keterangan singkat playlist"></div>
-   <div class="dh-field"><label>URL gambar sampul (opsional)</label><input id="dhNewPlaylistCover" placeholder="https://..."></div>
-   <button type="button" class="dh-secondary" style="width:100%" onclick="dhCreatePlaylist()">＋ Buat Playlist</button>
-   <p class="dh-status" id="dhPlaylistStatus"></p>
-   <div class="dh-field"><label>Kelola playlist</label><div id="dhPlaylistAdminList" style="display:grid;gap:7px"></div></div><div class="dh-field"><label>Atur urutan video dalam playlist</label><select id="dhOrderPlaylist" onchange="dhRenderOrderAdmin()"><option value="">Pilih playlist...</option></select><div id="dhOrderAdminList" style="display:grid;gap:7px;margin-top:9px"></div><p class="dh-status">Gunakan tombol naik/turun, lalu tekan Simpan Urutan.</p><button type="button" class="dh-secondary" style="width:100%;margin-top:8px" onclick="dhSavePlaylistOrder()">Simpan Urutan Video</button></div>
-   <div class="dh-field"><label>Sumber video</label>
-    <select id="dhSource" onchange="dhSourceChange()">
-     <option value="youtube">Tautan YouTube</option>
-     <option value="upload">Upload MP4</option>
-    </select>
-   </div>
-   <div class="dh-field" id="dhYoutubeField">
-    <label>URL YouTube</label><input id="dhYoutube" placeholder="https://youtube.com/watch?v=...">
-   </div>
-   <div class="dh-field" id="dhFileField" style="display:none">
-    <label>File video MP4</label><input id="dhFile" type="file" accept="video/mp4,video/webm">
-   </div>
-   <div class="dh-field" id="dhManualThumbField" style="display:none">
-    <label>Pilih gambar thumbnail sendiri (opsional)</label>
-    <input id="dhThumbnailFile" type="file" accept="image/jpeg,image/png,image/webp">
-    <small style="display:block;margin-top:5px;opacity:.75">Format JPG, PNG, atau WebP. Maksimal 10 MB. Jika dikosongkan, gambar otomatis digunakan.</small>
-   </div>
-   <div class="dh-field"><label>URL thumbnail (opsional)</label><input id="dhThumbnail" placeholder="https://..."></div>
-   <button class="dh-primary" id="dhPublishButton" onclick="dhPublish()">Publikasikan Video</button>
-   <button class="dh-primary" id="dhSaveEditButton" style="display:none" onclick="dhSaveVideoEdit()">Simpan Perubahan</button>
-   <button class="dh-secondary" id="dhCancelEditButton" style="display:none;margin-top:8px" onclick="dhCancelVideoEdit()">Batalkan Edit</button>
-   <div class="dh-field" id="dhEditThumbField" style="display:none;margin-top:12px">
-    <label>Ganti gambar thumbnail (opsional)</label>
-    <input id="dhEditThumbnailFile" type="file" accept="image/jpeg,image/png,image/webp">
-    <small style="display:block;margin-top:5px;opacity:.75">JPG, PNG, atau WebP. Maksimal 10 MB.</small>
-   </div>
-   <p class="dh-status" id="dhStatus"></p>
-   <hr style="border-color:#343946;margin:20px 0">
-   <h3 style="font-size:16px">Kelola Video Terbit</h3>
-   <div id="dhAdminVideoList" style="display:grid;gap:8px"><small style="color:#9ca3af">Memuat daftar video...</small></div>
-   <hr style="border-color:#343946;margin:20px 0">
-   <h3 style="font-size:16px">🗑️ Sampah Video <span id="dhTrashCount" style="font-size:12px;color:#9ca3af;font-weight:normal">(0)</span></h3>
-   <p style="font-size:12px;color:#aab2c0">Video yang dihapus sementara tersimpan di sini. Admin dapat memulihkan atau menghapusnya secara permanen.</p>
-   <div id="dhTrashVideoList" style="display:grid;gap:8px"><small style="color:#9ca3af">Memuat Sampah...</small></div>
-   <button type="button" class="dh-secondary" id="dhEmptyTrashButton" style="width:100%;margin-top:10px;border-color:#8b3b45;color:#ff9aa5;display:none" onclick="dhEmptyTrash()">Kosongkan Sampah</button>
-   <button class="dh-secondary" style="margin-top:12px" onclick="dhLogout()">Keluar Admin</button>
-  </div>
-  <button class="dh-secondary" style="margin-top:15px;width:100%" onclick="dhCloseAdmin()">Tutup</button>
- </div>
-</div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>
-const DH_FIREBASE = {
-  apiKey: "AIzaSyBn1pMCN-0TGe7mDPZJezU9TCZFcVeyqS4",
-  authDomain: "decoded-app-515700-j0.firebaseapp.com",
-  projectId: "decoded-app-515700-j0",
-  storageBucket: "decoded-app-515700-j0.firebasestorage.app",
-  messagingSenderId: "142646553553",
-  appId: "1:142646553553:web:daec30e64cc8ae108dcef0",
-  measurementId: "G-JZLR5DY28V"
-};
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-emeraldDark text-emerald-100 border-t-4 border-goldAccent mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                <div class="text-center md:text-left">
+                    <p dir="rtl" class="font-diwani text-3xl text-goldLight mb-1">المعهد الاسلامي السلفى دارالحكم</p>
+                    <p class="font-bold text-white text-sm">Al-Ma'had Al-Islami As-Salafi Darul Hikam</p>
+                    <p class="text-xs text-emerald-300 mt-2">Mencetak generasi ulama yang mengamalkan ilmu, menjaga sanad keilmuan salaf, dan berkhidmat untuk umat.</p>
+                </div>
 
-const DH_CLOUD_NAME = "q9sknwmd";
-const DH_UPLOAD_PRESET = "dehatube_mp4";
-const DH_ADMINS=["abishaqdaf@gmail.com"];
+                <div class="text-center space-y-2 text-xs">
+                    <p class="text-goldAccent font-semibold uppercase tracking-wider">Akses Cepat Menu</p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="navigateTo('beranda')" class="hover:text-goldLight transition">Beranda</button>
+                        <span>•</span>
+                        <button onclick="navigateTo('profil')" class="hover:text-goldLight transition">Profil</button>
+                        <span>•</span>
+                        <button onclick="navigateTo('sistem-pendidikan')" class="hover:text-goldLight transition">Sistem Pendidikan</button>
+                        <span>•</span>
+                        <button onclick="navigateTo('pendaftaran')" class="hover:text-goldLight transition">Pendaftaran</button>
+                    </div>
+                </div>
 
-let dhDB=null,dhAuth=null,dhVideos=[],dhTrashVideos=[],dhCurrent=null,dhFilter="Semua",dhChannelCategory="Semua",dhPlaylists=[],dhQueue=[],dhQueueIndex=-1,dhYTPlayer=null,dhShuffle=false,dhRepeat=false,dhOrderDraft=[],dhProgressTimer=null,dhResumeSeek=0;
-let dhEditingVideoId=null;
+                <div class="text-center md:text-right text-xs space-y-1.5">
+                    <p class="text-goldLight font-semibold">Hubungi Sekretariat</p>
+                    <p><i class="fa-solid fa-location-dot text-goldAccent mr-1"></i> Jl. Darul Hikam No. 99, Jawa Tengah, Indonesia</p>
+                    <p><i class="fa-solid fa-envelope text-goldAccent mr-1"></i> info@darulhikam-salaf.sch.id</p>
+                </div>
+            </div>
+            <div class="border-t border-emerald-800/80 mt-8 pt-5 text-center text-xs text-emerald-400">
+                &copy; 2026 المعهد الاسلامي السلفى دارالحكم (Al-Ma'had Al-Islami As-Salafi Darul Hikam). Seluruh Hak Cipta Dilindungi.
+            </div>
+        </div>
+    </footer>
 
-function dhReady(){
- try{
-  if(DH_FIREBASE.apiKey==="ISI_API_KEY")return false;
-  if(!firebase.apps.length)firebase.initializeApp(DH_FIREBASE);
-  dhDB=firebase.firestore();
-  dhAuth=firebase.auth();
-  dhAuth.onAuthStateChanged(user=>{
-    const allowed=!!(user&&user.email&&DH_ADMINS.includes(user.email.toLowerCase()));
-    document.getElementById("dhLoginArea").style.display=allowed?"none":"block";
-    document.getElementById("dhUploadArea").style.display=allowed?"block":"none";
-    dhRenderPlaylistAdmin();
-    dhRenderAdminVideos();
-    dhRenderTrashVideos();
-    dhSetBrandEditVisibility();
-    dhLoadChannelBranding();
-    if(allowed)dhRefreshDashboard();
-    if(!user) dhAuth.signInAnonymously().then(()=>{if(dhCurrent)dhLoadSubscription();}).catch(err=>console.error("Auth anonim:",err));
-    else if(dhCurrent) dhLoadSubscription();
-  });
-  return true;
- }catch(e){console.error(e);return false}
-}
+    <!-- Firebase Authentication: Email/Password dan Google -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-window.dhGoogleLogin = async function() {
-  const status = document.getElementById("dhGoogleStatus");
-  if (!status) return;
-  if (typeof firebase === "undefined" || !dhAuth) {
-    status.textContent = "Firebase belum terhubung. Periksa konfigurasi.";
-    return;
-  }
-  status.textContent = "Menghubungkan ke Google...";
-  try {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    const result = await dhAuth.signInWithPopup(provider);
-    const email = (result.user.email || "").toLowerCase();
-    if (!DH_ADMINS.map(e => e.toLowerCase()).includes(email)) {
-      await dhAuth.signOut();
-      status.textContent = "Akun Google ini tidak memiliki akses administrator.";
-      return;
-    }
-    status.textContent = "Login Google berhasil! Selamat datang di DeHaTube Studio.";
-  } catch (error) {
-    console.error("Google Login Error:", error);
-    if (error.code === "auth/popup-blocked") {
-      status.textContent = "Popup diblokir browser. Silakan izinkan popup lalu coba lagi.";
-    } else {
-      status.textContent = "Login Google gagal: " + error.message;
-    }
-  }
-}; 
-  
-function dhYoutubeId(url){
- try{
-  let u=new URL(url);
-  if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);
-  if(u.pathname==="/watch")return u.searchParams.get("v");
-  let m=u.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/);
-  return m?m[2]:null;
- }catch(e){return null}
-}
+    <!-- ==================== SCRIPT LOGIKA APLIKASI & STORAGE ==================== -->
+    <script>
+        // 1. KONFIGURASI MENU UTAMA PESANTREN
+        const MENU_ITEMS = [
+            { id: 'beranda', label: 'Beranda', icon: 'fa-house' },
+            { id: 'profil', label: 'Profil Ma\'had', icon: 'fa-mosque' },
+            { id: 'sistem-pendidikan', label: 'Sistem Pendidikan', icon: 'fa-book-quran' },
+            { id: 'pendaftaran', label: 'Pendaftaran Santri', icon: 'fa-file-signature' },
+            { id: 'kajian-kitab', label: 'Kajian & Kitab', icon: 'fa-scroll' },
+            { id: 'berita', label: 'Berita & Pengumuman', icon: 'fa-bullhorn' },
+            { id: 'kontak', label: 'Kontak', icon: 'fa-address-book' }
+        ];
 
-function dhThumb(v){
- if(v.thumbnail)return v.thumbnail;
- if(v.source==="youtube")return "https://img.youtube.com/vi/"+v.videoId+"/hqdefault.jpg";
- return "";
-}
+        // Kategori yang dapat dipilih admin saat membuat postingan
+        const POST_CATEGORIES = [
+            { id: 'pendaftaran', label: 'Pendaftaran Santri' },
+            { id: 'sistem-pendidikan', label: 'Sistem Pendidikan' },
+            { id: 'profil', label: 'Profil Ma\'had' },
+            { id: 'kajian-kitab', label: 'Kajian & Kitab' },
+            { id: 'berita', label: 'Berita & Pengumuman' }
+        ];
 
-const DH_NOTIFY_SEEN_KEY="dehatube_notifications_seen_v1";
-let dhNotifyItems=[];
-function dhNotifyTime(v){
- const d=v?.createdAt?.toDate?v.createdAt.toDate():(v?.createdAt?.seconds?new Date(v.createdAt.seconds*1000):null);
- if(!d)return "Video baru";
- try{return d.toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return "Video baru"}
-}
-function dhGetNotifySeen(){
- try{return Number(localStorage.getItem(DH_NOTIFY_SEEN_KEY)||0)}catch(e){return 0}
-}
-function dhRenderNotifications(){
- const list=document.getElementById("dhNotifyList"),badge=document.getElementById("dhNotifyBadge");
- if(!list||!badge)return;
- const sorted=dhVideos.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
- dhNotifyItems=sorted.slice(0,12);
- let seen=dhGetNotifySeen();
- const newest=sorted.reduce((m,v)=>Math.max(m,v.createdAt?.seconds||0),0);
- try{if(!localStorage.getItem(DH_NOTIFY_SEEN_KEY)){localStorage.setItem(DH_NOTIFY_SEEN_KEY,String(newest));seen=newest;}}catch(e){seen=newest;}
- const unread=sorted.filter(v=>(v.createdAt?.seconds||0)>seen).length;
- badge.textContent=unread>99?"99+":String(unread);
- badge.style.display=unread?"grid":"none";
- list.innerHTML=dhNotifyItems.length?dhNotifyItems.map(v=>{
-  const isNew=(v.createdAt?.seconds||0)>seen;
-  return `<div class="dh-notify-item" role="button" tabindex="0" onclick="dhOpenNotificationVideo('${v.id}')"><span class="dh-notify-dot" style="opacity:${isNew?1:0.25}"></span><div class="dh-notify-copy"><b>${isNew?"Video baru: ":""}${dhEscape(v.title||"Video tanpa judul")}</b><small>${dhEscape(v.category||"Video")} · ${dhNotifyTime(v)}</small></div></div>`;
- }).join(""):'<div class="dh-notify-empty">Belum ada video atau notifikasi.</div>';
-}
-function dhToggleNotifications(){
- const panel=document.getElementById("dhNotifyPanel");if(!panel)return;
- panel.classList.toggle("open");
- if(panel.classList.contains("open"))dhRenderNotifications();
-}
-function dhMarkNotificationsRead(){
- const newest=dhVideos.reduce((m,v)=>Math.max(m,v.createdAt?.seconds||0),0);
- try{localStorage.setItem(DH_NOTIFY_SEEN_KEY,String(newest));}catch(e){}
- dhRenderNotifications();
-}
-function dhOpenNotificationVideo(id){
- const panel=document.getElementById("dhNotifyPanel");if(panel)panel.classList.remove("open");
- dhMarkNotificationsRead();dhPlay(id);
-}
-document.addEventListener("click",function(e){
- const wrap=document.querySelector("#dehatube .dh-notify-wrap");
- const panel=document.getElementById("dhNotifyPanel");
- if(wrap&&panel&&!wrap.contains(e.target))panel.classList.remove("open");
-});
+        // Firebase khusus Website Darul Hikam (terpisah dari proyek DeHaTube).
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEeGdlLEEbu-PVr9HaXLbNZHRJeOJmExg",
+            authDomain: "darul-hikam-website.firebaseapp.com",
+            projectId: "darul-hikam-website",
+            storageBucket: "darul-hikam-website.firebasestorage.app",
+            messagingSenderId: "658003464339",
+            appId: "1:658003464339:web:3f31fbe028ff559ef8fd66",
+            measurementId: "G-JNNQSRPRPD"
+        };
+        const DH_ADMINS = ["abishaqdaf@gmail.com"];
+        let dhAuth = null;
+        let dhDb = null;
+        let dhGoogleProvider = null;
+        const POSTS_COLLECTION = 'darul_hikam_posts';
 
-function dhLoad(){
- if(!dhDB){
-  document.getElementById("dhGrid").innerHTML=
-  '<div class="dh-empty" style="grid-column:1/-1"><b>▶</b><strong>Selamat datang di DeHaTube</strong><p>Platform video Darul Hikam.</p><p>Hubungkan Firebase untuk mulai menampilkan video.</p></div>';
-  return;
- }
- dhDB.collection("videos").where("published","==",true).limit(100)
- .get().then(snap=>{
-  const allVideos=snap.docs.map(d=>({id:d.id,...d.data()}));
-  dhVideos=allVideos.filter(v=>!v.deleted);
-  dhTrashVideos=allVideos.filter(v=>!!v.deleted);
-  dhVideos.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-  dhTrashVideos.sort((a,b)=>(b.deletedAt?.seconds||0)-(a.deletedAt?.seconds||0));
-  dhLoadPlaylists();
-  dhRenderChannelStats();
-  dhRender();
-  dhRenderNotifications();
-  dhRenderAdminVideos();
-  dhRenderTrashVideos();
-  dhRefreshDashboard();
- }).catch(e=>{
-  console.error(e);
-  document.getElementById("dhGrid").innerHTML='<div class="dh-empty">Gagal memuat video. Periksa konfigurasi dan aturan database.</div>';
- });
-}
+        const STORAGE_KEY_POSTS = 'darul_hikam_posts_v1';
+        const STORAGE_KEY_AUTH = 'darul_hikam_admin_session_v1';
 
-async function dhLoadPlaylists(){
- if(!dhDB)return;
- try{
-  const snap=await dhDB.collection("playlists").where("published","==",true).limit(80).get();
-  dhPlaylists=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||"").localeCompare(b.name||"","id"));
-  dhRenderPlaylistCards();dhRenderPlaylistChecks();dhRenderPlaylistAdmin();dhRenderChannelPlaylists();dhRenderChannelStats();dhRefreshDashboard();
- }catch(e){console.warn("Playlist belum dapat dimuat:",e);dhPlaylists=[];dhRenderPlaylistCards();dhRenderPlaylistChecks();dhRenderPlaylistAdmin();dhRenderChannelStats();}
-}
-function dhRenderPlaylistCards(){
- const section=document.getElementById("dhPlaylistSection"),grid=document.getElementById("dhPlaylistGrid");if(!section||!grid)return;
- section.style.display=dhPlaylists.length?"block":"none";
- grid.innerHTML=dhPlaylists.map(p=>'<button class="dh-playlist-card" type="button" onclick="dhOpenPlaylist(\''+p.id+'\')"><div class="dh-playlist-cover"'+(p.cover?' style="background-image:url(\''+dhEscape(p.cover)+'\');background-size:cover;background-position:center"':'')+'>♫</div><div class="dh-playlist-copy"><b>'+dhEscape(p.name||"Playlist")+'</b><small>'+dhVideos.filter(v=>Array.isArray(v.playlistIds)&&v.playlistIds.includes(p.id)).length+' video</small></div></button>').join("");
-}
-function dhRenderPlaylistChecks(){
- const box=document.getElementById("dhPlaylistChecks");if(!box)return;
- if(!dhPlaylists.length){box.innerHTML='<span style="color:#9ca3af">Belum ada playlist. Buat playlist terlebih dahulu.</span>';return;}
- box.innerHTML=dhPlaylists.map(p=>'<label><input type="checkbox" value="'+dhEscape(p.id)+'" class="dh-playlist-choice"> '+dhEscape(p.name)+'</label>').join("");
-}
-function dhRenderPlaylistAdmin(){
- const box=document.getElementById("dhPlaylistAdminList");if(!box)return;
- if(!dhIsAdmin()){box.innerHTML='<small style="color:#9ca3af">Login admin untuk mengelola playlist.</small>';return;}
- box.innerHTML=dhPlaylists.length?dhPlaylists.map(p=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#11151c;padding:9px;border-radius:8px"><span style="font-size:12px">'+dhEscape(p.name||"Playlist")+'</span><button type="button" class="dh-secondary" style="padding:6px 9px;color:#ffaaaa" onclick="dhDeletePlaylist(\''+p.id+'\')">Hapus</button></div>').join(""):'<small style="color:#9ca3af">Belum ada playlist.</small>';
+        // 2. DATA AWAL (SEED DATA) BERKUALITAS UNTUK SETIAP MENU
+        const DEFAULT_POSTS = [
+            {
+                id: 'post-1',
+                title: 'Penerimaan Santri Baru (PSB) Tahun Ajaran 1447/1448 H',
+                category: 'pendaftaran',
+                date: '2026-12-01',
+                author: 'Panitia PSB Darul Hikam',
+                image: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=900&q=80',
+                summary: 'Al-Ma\'had Al-Islami As-Salafi Darul Hikam membuka pendaftaran santri baru putra dan putri untuk jenjang Ula, Wustha, dan Ulya.',
+                content: `بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n\nAssalamu'alaikum Warahmatullahi Wabarakatuh.\n\nAl-Ma'had Al-Islami As-Salafi Darul Hikam kembali membuka Penerimaan Santri Baru (PSB) bagi putra-putri kaum muslimin yang ingin mendalami ilmu agama Islam (Tafaqquh Fiddin) secara intensif.\n\nSYARAT PENDAFTARAN:\n1. Niat yang ikhlas untuk menuntut ilmu syar'i dan siap menaati tata tertib Ma'had.\n2. Menyerahkan fotokopi Akta Kelahiran dan Kartu Keluarga (masing-masing 3 lembar).\n3. Menyerahkan surat keterangan sehat dari dokter/puskesmas.\n4. Didampingi orang tua/wali saat sowan penyerahan santri kepada Pengasuh.\n\nALUR PENDAFTARAN:\n- Gelombang I: 1 Rajab – 30 Sya'ban 1447 H\n- Gelombang II: 10 Syawal – 25 Dzulqa'dah 1447 H\n- Tes Seleksi: Membaca Al-Qur'an, Hafalan Surat Pendek, dan Wawancara Wali Santri.`
+            },
+            {
+                id: 'post-2',
+                title: 'Kurikulum Terpadu Madrasah Diniyah Salafiyah (Ula, Wustha, Ulya)',
+                category: 'sistem-pendidikan',
+                date: '2026-11-25',
+                author: 'Bagian Kurikulum & Pengajaran',
+                image: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=900&q=80',
+                summary: 'Sistem pendidikan berjenjang dengan metode Sorogan, Bandongan, Muhafadzah (hafalan nadhom), dan Musyawarah Bahtsul Masail.',
+                content: `Sistem pendidikan di المعهد الاسلامي السلفى دارالحكم memadukan tradisi keilmuan pesantren salaf murni dengan kedisiplinan manajemen modern.\n\nJENJANG PENDIDIKAN:\n1. Marhalah I'dadiyah (Persiapan 1 Tahun): Fokus pemantapan baca tulis Al-Qur'an (Tajwid), Imla', dan dasar-dasar Nahwu Shorof.\n2. Marhalah Ula (3 Tahun): Kajian dasar kitab Jurumiyah, Safinatun Najah, Aqidatul Awam, dan Nashaihul Ibad.\n3. Marhalah Wustha (3 Tahun): Pendalaman Alfiyah Ibnu Malik, Fathul Qarib, Riyadlus Shalihin, dan Tafsir Jalalain.\n4. Marhalah Ulya (3 Tahun): Kajian kitab tingkat lanjut seperti Fathul Mu'in, Kifayatul Akhyar, Jauharul Maknun, dan pelatihan Bahtsul Masail.\n\nMETODE PEMBELAJARAN:\n- Sorogan: Setoran bacaan kitab kuning secara individual di hadapan ustadz.\n- Bandongan (Wetonan): Pengajian kitab langsung oleh Kyai/Masyayikh.\n- Muhafadzah: Setoran hafalan nadhom (Aqidatul Awam, Imrithi, Alfiyah Ibnu Malik).`
+            },
+            {
+                id: 'post-3',
+                title: 'Sejarah, Visi, dan Misi Al-Ma\'had Al-Islami As-Salafi Darul Hikam',
+                category: 'profil',
+                date: '2026-11-10',
+                author: 'Sekretariat Ma\'had',
+                image: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=900&q=80',
+                summary: 'Mengenal lebih dekat perjalanan berdirinya المعهد الاسلامي السلفى دارالحكم sebagai benteng akidah Ahlussunnah wal Jama\'ah.',
+                content: `Al-Ma'had Al-Islami As-Salafi Darul Hikam didirikan atas dasar semangat menjaga kemurnian ajaran Islam sesuai pemahaman Salafus Shalih dengan sanad keilmuan yang bersambung hingga Rasulullah Shallallahu 'alaihi wa sallam.\n\nVISI MA'HAD:\n"Terwujudnya generasi muslim yang faqih fiddin, teguh memegang akidah Ahlussunnah wal Jama'ah, berakhlakul karimah, serta mandiri dalam berkhidmat kepada umat."\n\nMISI MA'HAD:\n1. Menyelenggarakan pengajaran kitab-kitab turats (kitab kuning) secara sistematis dan mendalam.\n2. Membiasakan santri dalam kehidupan ubudiyah sehari-hari (sholat berjamaah, qiyamul lail, dan dzikir).\n3. Menanamkan adab dan akhlak terhadap guru, orang tua, dan sesama sebelum mempelajari ilmu.\n4. Melatih kemandirian dan kesederhanaan hidup di lingkungan asrama pesantren.`
+            },
+            {
+                id: 'post-4',
+                title: 'Jadwal Pengajian Kitab Kuning Rutin Bersama Masyayikh',
+                category: 'kajian-kitab',
+                date: '2026-12-05',
+                author: 'Dewan Asatidz',
+                image: 'https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=900&q=80',
+                summary: 'Daftar kajian kitab tafsir, hadits, fikih, dan tasawuf yang dilaksanakan ba\'da Subuh, ba\'da Ashar, dan ba\'da Isya.',
+                content: `Berikut adalah jadwal pengajian bandongan kitab turats yang wajib diikuti oleh seluruh santri mukim dan terbuka bagi masyarakat sekitar:\n\n1. Ba'da Shalat Subuh:\n   - Kitab: Riyadlus Shalihin & Tafsir Al-Qur'an Al-'Adzim\n   - Tempat: Masjid Jami' Darul Hikam\n\n2. Ba'da Shalat Ashar:\n   - Kitab: Fathul Qarib Al-Mujib & Kifayatul Akhyar (Fikih Syafi'i)\n   - Tempat: Aula Utama Ma'had\n\n3. Ba'da Shalat Maghrib:\n   - Pengajian Al-Qur'an Bin-Nadhor & Bil-Ghoib (Tahfidz)\n\n4. Ba'da Shalat Isya:\n   - Kitab: Ta'limul Muta'allim & Bidayatul Hidayah (Adab & Akhlak)`
+            },
+            {
+                id: 'post-5',
+                title: 'Peringatan Haul Masyayikh & Musabaqah Qira\'atil Kutub (MQK)',
+                category: 'berita',
+                date: '2026-12-08',
+                author: 'Media Darul Hikam',
+                image: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=900&q=80',
+                summary: 'Rangkaian kegiatan lomba baca kitab kuning antar asrama dalam rangka menyemarakkan Haul Masyayikh dan Akhirussanah.',
+                content: `Dalam rangka menumbuhkan semangat kompetisi ilmiah di kalangan santri, pengurus bagian pendidikan menyelenggarakan Musabaqah Qira'atil Kutub (MQK) tingkat internal Ma'had.\n\nCabang perlombaan meliputi:\n- Musabaqah Qira'atil Kutub (Fathul Qarib & Fathul Mu'in)\n- Musabaqah Hifdzil Nadhom (Alfiyah Ibnu Malik 1000 Bait)\n- Cerdas Cermat Nahwu Shorof\n- Khitobah Bahasa Arab dan Bahasa Indonesia\n\nAcara puncak akan ditutup dengan Pengajian Akbar dan Doa Bersama wali santri pada akhir bulan ini.`
+            }
+        ];
 
- const sel=document.getElementById("dhOrderPlaylist");if(sel){const keep=sel.value;sel.innerHTML='<option value="">Pilih playlist...</option>'+dhPlaylists.map(p=>'<option value="'+dhEscape(p.id)+'">'+dhEscape(p.name||"Playlist")+'</option>').join("");if(dhPlaylists.some(p=>p.id===keep))sel.value=keep;}
- dhRenderOrderAdmin();
-}
+        // 3. STATE APLIKASI
+        let state = {
+            currentTab: 'beranda',
+            posts: [],
+            isAdminLoggedIn: false,
+            editingPostId: null,
+            searchQuery: ''
+        };
 
-function dhGetOrderedPlaylistVideos(id){
- const p=dhPlaylists.find(x=>x.id===id);
- let items=dhVideos.filter(v=>Array.isArray(v.playlistIds)&&v.playlistIds.includes(id));
- const order=Array.isArray(p&&p.videoOrder)?p.videoOrder:[];
- items.sort((a,b)=>{const ai=order.indexOf(a.id),bi=order.indexOf(b.id);if(ai<0&&bi<0)return (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0);if(ai<0)return 1;if(bi<0)return -1;return ai-bi;});
- return items;
-}
-function dhRenderOrderAdmin(){
- const sel=document.getElementById("dhOrderPlaylist"),box=document.getElementById("dhOrderAdminList");if(!sel||!box)return;
- const id=sel.value;if(!id){box.innerHTML='<small style="color:#9ca3af">Pilih playlist untuk mengatur urutan videonya.</small>';return;}
- dhOrderDraft=dhGetOrderedPlaylistVideos(id).map(v=>v.id);
- box.innerHTML=dhOrderDraft.length?dhOrderDraft.map((vid,i)=>{const v=dhVideos.find(x=>x.id===vid);return '<div style="display:flex;align-items:center;gap:7px;background:#11151c;padding:8px;border-radius:8px"><span style="color:#6ee7b7;font-size:12px;width:20px">'+(i+1)+'.</span><span style="font-size:12px;flex:1">'+dhEscape(v?v.title:vid)+'</span><button type="button" class="dh-secondary" style="padding:5px 9px" '+(i===0?'disabled':'')+' onclick="dhMoveOrder('+i+',-1)">↑</button><button type="button" class="dh-secondary" style="padding:5px 9px" '+(i===dhOrderDraft.length-1?'disabled':'')+' onclick="dhMoveOrder('+i+',1)">↓</button></div>';}).join(''):'<small style="color:#9ca3af">Belum ada video dalam playlist.</small>';
-}
-function dhMoveOrder(index,delta){const target=index+delta;if(target<0||target>=dhOrderDraft.length)return;const t=dhOrderDraft[index];dhOrderDraft[index]=dhOrderDraft[target];dhOrderDraft[target]=t;const box=document.getElementById("dhOrderAdminList");const sel=document.getElementById("dhOrderPlaylist");if(box&&sel){box.innerHTML=dhOrderDraft.map((vid,i)=>{const v=dhVideos.find(x=>x.id===vid);return '<div style="display:flex;align-items:center;gap:7px;background:#11151c;padding:8px;border-radius:8px"><span style="color:#6ee7b7;font-size:12px;width:20px">'+(i+1)+'.</span><span style="font-size:12px;flex:1">'+dhEscape(v?v.title:vid)+'</span><button type="button" class="dh-secondary" style="padding:5px 9px" '+(i===0?'disabled':'')+' onclick="dhMoveOrder('+i+',-1)">↑</button><button type="button" class="dh-secondary" style="padding:5px 9px" '+(i===dhOrderDraft.length-1?'disabled':'')+' onclick="dhMoveOrder('+i+',1)">↓</button></div>';}).join('');}}
-async function dhSavePlaylistOrder(){
- if(!dhIsAdmin()){alert("Login sebagai admin terlebih dahulu.");return;}
- const id=document.getElementById("dhOrderPlaylist").value;if(!id){alert("Pilih playlist terlebih dahulu.");return;}
- const status=document.getElementById("dhPlaylistStatus");status.textContent="Menyimpan urutan video...";
- try{await dhDB.collection("playlists").doc(id).update({videoOrder:dhOrderDraft,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});const p=dhPlaylists.find(x=>x.id===id);if(p)p.videoOrder=dhOrderDraft.slice();status.textContent="Urutan video berhasil disimpan.";if(dhFilter==="Playlist:"+id)dhRender();}
- catch(e){status.textContent="Gagal menyimpan urutan: "+e.message;}
-}
+        // 4. FIRESTORE: DATA POSTINGAN TERPUSAT
+        function initStorage() {
+            try {
+                const savedPosts = localStorage.getItem(STORAGE_KEY_POSTS);
+                state.posts = savedPosts ? JSON.parse(savedPosts) : [...DEFAULT_POSTS];
+            } catch (e) {
+                console.error('Gagal membaca cadangan browser:', e);
+                state.posts = [...DEFAULT_POSTS];
+            }
+            state.isAdminLoggedIn = false;
+        }
 
-async function dhDeletePlaylist(id){
- if(!dhIsAdmin()||!confirm("Hapus playlist ini? Video tidak akan dihapus."))return;
- const status=document.getElementById("dhPlaylistStatus");status.textContent="Menghapus playlist...";
- try{
-  const linked=await dhDB.collection("videos").where("playlistIds","array-contains",id).get();
-  for(let i=0;i<linked.docs.length;i+=400){
-   const batch=dhDB.batch();
-   linked.docs.slice(i,i+400).forEach(doc=>batch.update(doc.ref,{playlistIds:(doc.data().playlistIds||[]).filter(x=>x!==id)}));
-   await batch.commit();
-  }
-  await dhDB.collection("playlists").doc(id).delete();
-  status.textContent="Playlist berhasil dihapus. Video tetap tersimpan.";
-  await dhLoadPlaylists();dhLoad();
- }catch(e){console.error(e);status.textContent="Gagal menghapus playlist: "+e.message;}
-}
+        function savePostsToStorage() {
+            // Cadangan lokal saja; sumber utama data adalah Cloud Firestore.
+            try { localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(state.posts)); }
+            catch (e) { console.warn('Cadangan lokal tidak dapat disimpan:', e); }
+        }
 
-function dhShowPlaylists(){
- dhFilter="Semua";document.getElementById("dhHomeArea").style.display="block";document.getElementById("dhPlayer").style.display="none";document.getElementById("dhSearch").value="";
- const shelf=document.getElementById("dhPlaylistSection");if(shelf)shelf.style.display="block";
- const detail=document.getElementById("dhPlaylistDetail");if(detail)detail.style.display="none";
- document.getElementById("dhHeading").textContent="Semua Playlist";document.getElementById("dhGrid").innerHTML='<div class="dh-empty" style="grid-column:1/-1">Pilih salah satu playlist di atas untuk melihat videonya.</div>';
- window.scrollTo(0,0);
-}
-function dhOpenPlaylist(id){dhFilter="Playlist:"+id;document.getElementById("dhHomeArea").style.display="block";document.getElementById("dhPlayer").style.display="none";document.getElementById("dhSearch").value="";dhRender();window.scrollTo(0,0);}
-function dhPlayPlaylist(id){
- dhQueue=dhGetOrderedPlaylistVideos(id);
- if(dhShuffle)dhQueue=dhShuffleList(dhQueue);
- if(!dhQueue.length){alert("Playlist ini belum memiliki video.");return;}
- dhQueueIndex=0;dhPlay(dhQueue[0].id);
-}
-async function dhCreatePlaylist(){
- if(!dhIsAdmin()){alert("Login sebagai admin terlebih dahulu.");return;}
- const name=(document.getElementById("dhNewPlaylistName").value||"").trim();
- const description=(document.getElementById("dhNewPlaylistDesc").value||"").trim();
- const cover=(document.getElementById("dhNewPlaylistCover").value||"").trim();
- const status=document.getElementById("dhPlaylistStatus");
- if(!name){status.textContent="Nama playlist wajib diisi.";return;}
- status.textContent="Menyimpan playlist...";
- try{
-  await dhDB.collection("playlists").add({name:name.slice(0,70),description:description.slice(0,220),cover:cover,published:true,createdBy:dhAuth.currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  document.getElementById("dhNewPlaylistName").value="";document.getElementById("dhNewPlaylistDesc").value="";document.getElementById("dhNewPlaylistCover").value="";
-  status.textContent="Playlist berhasil dibuat.";await dhLoadPlaylists();
- }catch(e){console.error(e);status.textContent="Gagal membuat playlist: "+e.message;}
-}
+        function sortPosts(posts) {
+            return posts.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        }
 
-function dhGetProgress(){
- try{return JSON.parse(localStorage.getItem("dhProgress")||"{}");}catch(e){return {};}
-}
-function dhSaveProgress(id,time,duration){
- if(!id||!Number.isFinite(time)||!Number.isFinite(duration))return;
- const all=dhGetProgress();
- if(duration<=0||time>=duration-3){delete all[id];}else if(time>=3){all[id]={time:Math.floor(time),duration:Math.floor(duration),updatedAt:Date.now()};}
- try{localStorage.setItem("dhProgress",JSON.stringify(all));}catch(e){}
-}
-function dhRenderContinue(){
- const section=document.getElementById("dhContinueSection"),grid=document.getElementById("dhContinueGrid");if(!section||!grid)return;
- const progress=dhGetProgress();
- const items=Object.keys(progress).map(id=>({video:dhVideos.find(v=>v.id===id),p:progress[id]})).filter(x=>x.video&&x.p&&x.p.duration>0).sort((a,b)=>(b.p.updatedAt||0)-(a.p.updatedAt||0)).slice(0,8);
- section.style.display=items.length?"block":"none";
- grid.innerHTML=items.map(({video:v,p})=>{const pct=Math.min(99,Math.max(0,Math.round(p.time/p.duration*100)));const stamp=t=>{const n=Math.floor(t);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};return `<article class="dh-card" onclick="dhPlay('${v.id}')"><div class="dh-thumb"><img src="${dhEscape(dhThumb(v))}" loading="lazy"><span class="dh-duration">${stamp(p.time)} tersimpan</span></div><div class="dh-info"><div class="dh-avatar">▶</div><div style="flex:1;min-width:0"><div class="dh-title">${dhEscape(v.title)}</div><div class="dh-meta">Lanjutkan dari ${stamp(p.time)}</div><div style="height:4px;background:#343b46;border-radius:9px;margin-top:7px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#22c55e"></div></div></div></div></article>`}).join("");
-}
-function dhCaptureProgress(){
- if(!dhCurrent)return;
- if(dhCurrent.source==="youtube"&&dhYTPlayer&&typeof dhYTPlayer.getCurrentTime==="function"){
-  try{dhSaveProgress(dhCurrent.id,dhYTPlayer.getCurrentTime(),dhYTPlayer.getDuration());}catch(e){}
- }else{
-  const el=document.getElementById("dhNativeVideo");if(el)dhSaveProgress(dhCurrent.id,el.currentTime,el.duration);
- }
-}
-function dhVideoCard(v){
- const views=Number(v.views||0).toLocaleString("id-ID");
- return `<article class="dh-card" onclick="dhPlay('${v.id}')"><div class="dh-thumb"><img src="${dhEscape(dhThumb(v))}" loading="lazy" onerror="this.style.display='none'"><span class="dh-duration">${v.source==="youtube"?"YouTube":"MP4"}</span></div><div class="dh-info"><div class="dh-avatar">D</div><div style="min-width:0"><div class="dh-title">${dhEscape(v.title)}</div><div class="dh-meta">DeHaTube Official<br>${dhEscape(v.category||"Video")} · ${views} penonton</div></div></div></article>`;
-}
-function dhRenderRecommendationShelves(){
- const section=document.getElementById("dhRecommendationSection");
- const featured=document.getElementById("dhFeaturedGrid"),latest=document.getElementById("dhLatestGrid");
- if(!section||!featured||!latest)return;
- const show=dhFilter==="Semua"&&!(document.getElementById("dhSearch").value||"").trim();
- section.style.display=show&&dhVideos.length?"block":"none";
- if(!show)return;
- const popular=dhVideos.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0)||((b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))).slice(0,4);
- const newest=dhVideos.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,4);
- featured.innerHTML=popular.map(dhVideoCard).join("");
- latest.innerHTML=newest.map(dhVideoCard).join("");
-}
+        async function loadPostsFromFirestore() {
+            if (!dhDb) return;
+            try {
+                const snapshot = await dhDb.collection(POSTS_COLLECTION).get();
+                if (snapshot.empty) {
+                    // Pengunjung hanya membaca. Pengisian awal koleksi dilakukan setelah admin login.
+                    if (!state.isAdminLoggedIn) {
+                        state.posts = [...DEFAULT_POSTS];
+                        renderMainContent();
+                        return;
+                    }
+                    // Migrasi satu kali: isi koleksi kosong dari data browser, atau data awal.
+                    let initialPosts = [...state.posts];
+                    if (!initialPosts.length) initialPosts = [...DEFAULT_POSTS];
+                    const batch = dhDb.batch();
+                    initialPosts.forEach(post => {
+                        const id = String(post.id || ('post-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)));
+                        const ref = dhDb.collection(POSTS_COLLECTION).doc(id);
+                        const data = { ...post, id, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+                        batch.set(ref, data);
+                    });
+                    await batch.commit();
+                    state.posts = sortPosts(initialPosts);
+                } else {
+                    state.posts = sortPosts(snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })));
+                }
+                savePostsToStorage();
+                renderMainContent();
+            } catch (error) {
+                console.error('Firestore load error:', error);
+                showToast('Data online belum dapat dimuat. Periksa Firestore Database dan Rules.', 'error');
+            }
+        }
 
-function dhRender(){
- const q=(document.getElementById("dhSearch").value||"").trim().toLocaleLowerCase("id-ID");
- let list=dhVideos.filter(v=>{
-  const category=String(v.category||"Video").toLocaleLowerCase("id-ID");
-  const playlistMode=String(dhFilter).startsWith("Playlist:");
-  const playlistId=playlistMode?String(dhFilter).slice(9):"";
-  const matchesCategory=playlistMode?(Array.isArray(v.playlistIds)&&v.playlistIds.includes(playlistId)):(dhFilter==="Semua" || dhFilter==="Trending" || category===String(dhFilter).toLocaleLowerCase("id-ID"));
-  const searchable=[v.title,v.description,v.category].join(" ").toLocaleLowerCase("id-ID");
-  return matchesCategory && (!q || searchable.includes(q));
- });
- if(String(dhFilter).startsWith("Playlist:")){const pid=String(dhFilter).slice(9),ordered=dhGetOrderedPlaylistVideos(pid);list.sort((a,b)=>ordered.findIndex(x=>x.id===a.id)-ordered.findIndex(x=>x.id===b.id));}
- if(dhFilter==="Trending") list.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
- const activePlaylist=String(dhFilter).startsWith("Playlist:")?dhPlaylists.find(p=>p.id===String(dhFilter).slice(9)):null;
- const shelf=document.getElementById("dhPlaylistSection");if(shelf)shelf.style.display=(dhFilter==="Semua"&&!q&&dhPlaylists.length)?"block":"none";
- const heading=activePlaylist?activePlaylist.name:(dhFilter==="Semua"?"Video pilihan untuk Anda":(dhFilter==="Trending"?"Video Trending":dhFilter));
- document.getElementById("dhHeading").textContent=heading+" · "+list.length+" video";
- const detail=document.getElementById("dhPlaylistDetail");
- if(detail){
-  if(activePlaylist){detail.style.display="block";detail.innerHTML='<h2>'+dhEscape(activePlaylist.name||"Playlist")+'</h2><p>'+dhEscape(activePlaylist.description||"Koleksi video DeHaTube")+'</p><button type="button" onclick="dhPlayPlaylist(\''+activePlaylist.id+'\')">▶ Putar Semua ('+list.length+' video)</button>';}
-  else{detail.style.display="none";detail.innerHTML="";}
- }
- document.getElementById("dhGrid").innerHTML=list.length?list.map(v=>`
- <article class="dh-card" onclick="dhPlay('${v.id}')">
-  <div class="dh-thumb">
-   <img src="${dhEscape(dhThumb(v))}" loading="lazy" onerror="this.style.display='none'">
-   <span class="dh-duration">${v.source==="youtube"?"YouTube":"MP4"}</span>
-  </div>
-  <div class="dh-info">
-   <div class="dh-avatar">D</div>
-   <div><div class="dh-title">${dhEscape(v.title)}</div>
-   <div class="dh-meta">DeHaTube Official<br>${dhEscape(v.category||"Video")} · ${Number(v.views||0).toLocaleString("id-ID")} penonton</div></div>
-  </div>
- </article>`).join(""):'<div class="dh-empty" style="grid-column:1/-1"><b>⌕</b>Belum ada video ditemukan.<p>Coba kata kunci atau kategori lain.</p></div>';
- dhRenderContinue();
- dhRenderRecommendationShelves();
- if(document.getElementById("dhChannelHomePanel"))dhRenderChannelHome();
-}
-function dhEscape(s){
- return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function dhSearchVideo(){dhRender()}
-function dhCategory(c){
- dhQueue=[];dhQueueIndex=-1;
- dhFilter=c;
- document.getElementById("dhHomeArea").style.display="block";
- document.getElementById("dhChannelPage").style.display="none";
- document.getElementById("dhPlayer").style.display="none";
- document.getElementById("dhSearch").value="";
- document.querySelectorAll(".dh-chip").forEach(x=>x.classList.toggle("active",x.getAttribute("data-category")===c));
- dhRender();window.scrollTo(0,0);
-}
-function dhSetChannelCategory(category){
- dhChannelCategory=category||"Semua";
- document.querySelectorAll("#dhChannelCategories [data-channel-category]").forEach(button=>button.classList.toggle("active",button.getAttribute("data-channel-category")===dhChannelCategory));
- dhFilterChannelVideos();
-}
-function dhFilterChannelVideos(){
- const input=document.getElementById("dhChannelSearch");
- const grid=document.getElementById("dhChannelVideoGrid");
- if(!grid)return;
- const q=(input?.value||"").trim().toLocaleLowerCase("id-ID");
- const videos=dhVideos.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
- const filtered=videos.filter(v=>{
-  const text=[v.title,v.description,v.category].join(" ").toLocaleLowerCase("id-ID");
-  const categoryMatch=dhChannelCategory==="Semua"||String(v.category||"").toLocaleLowerCase("id-ID")===dhChannelCategory.toLocaleLowerCase("id-ID");
-  return categoryMatch&&text.includes(q);
- });
- const count=document.getElementById("dhChannelVideoCount");
- if(count)count.textContent="· "+filtered.length.toLocaleString("id-ID")+" dari "+videos.length.toLocaleString("id-ID")+" video";
- grid.innerHTML=filtered.length?filtered.map(dhVideoCard).join(''):'<div class="dh-empty" style="grid-column:1/-1">'+(q||dhChannelCategory!=="Semua"?'Video tidak ditemukan pada kategori ini.':'Belum ada video yang dipublikasikan.')+'</div>';
-}
-function dhRenderChannelStats(subscriberCount){
- const videos=dhVideos||[];
- const totalViews=videos.reduce((sum,v)=>sum+(Number(v.views)||0),0);
- const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=Number(value||0).toLocaleString("id-ID");};
- set("dhStatVideos",videos.length);
- set("dhStatViews",totalViews);
- set("dhStatPlaylists",(dhPlaylists||[]).length);
- if(subscriberCount!==undefined)set("dhStatSubscribers",subscriberCount);
- else {const el=document.getElementById("dhChannelPageCount");if(el)set("dhStatSubscribers",Number((el.textContent||"0").replace(/\./g,""))||0);}
-}
+        async function persistPost(post) {
+            if (!dhDb) throw new Error('Firestore belum siap.');
+            const cleanPost = { ...post };
+            delete cleanPost.updatedAt;
+            await dhDb.collection(POSTS_COLLECTION).doc(String(post.id)).set({
+                ...cleanPost, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+        }
 
-function dhSetChannelTab(tab){
- const panels={beranda:"dhChannelHomePanel",video:"dhChannelVideosPanel",playlist:"dhChannelPlaylistsPanel",tentang:"dhChannelAboutPanel"};
- Object.entries(panels).forEach(([key,id])=>{const el=document.getElementById(id);if(el)el.style.display=key===tab?"block":"none";});
- document.querySelectorAll("#dhChannelPage [data-channel-tab]").forEach(btn=>btn.classList.toggle("active",btn.getAttribute("data-channel-tab")===tab));
- if(tab==="beranda")dhRenderChannelHome();
- if(tab==="playlist")dhRenderChannelPlaylists();
-}
-function dhRenderChannelHome(){
- const grid=document.getElementById("dhChannelHomeGrid");if(!grid)return;
- const latest=dhVideos.slice().sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,6);
- grid.innerHTML=latest.length?latest.map(dhVideoCard).join(""):'<div class="dh-empty">Belum ada video yang dipublikasikan.</div>';
- dhRenderChannelPopular();
-}
-function dhRenderChannelPopular(){
- const grid=document.getElementById("dhChannelPopularGrid");if(!grid)return;
- const popular=dhVideos.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0)||((b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))).slice(0,8);
- grid.innerHTML=popular.length?popular.map(v=>dhVideoCard(v)).join(""):'<div class="dh-empty">Belum ada video populer.</div>';
-}
-function dhRenderChannelPlaylists(){
- const grid=document.getElementById("dhChannelPlaylistGrid");if(!grid)return;
- if(!dhPlaylists.length){grid.innerHTML='<div class="dh-empty">Belum ada playlist yang dipublikasikan.</div>';return;}
- grid.innerHTML=dhPlaylists.map(p=>{
-  const count=dhGetOrderedPlaylistVideos(p.id).length;
-  const cover=p.cover?' style="background-image:url(\''+dhEscape(p.cover)+'\');background-size:cover;background-position:center"':'';
-  return '<article class="dh-channel-playlist-card"><div class="dh-playlist-cover"'+cover+'>♫</div><div class="dh-playlist-copy"><b>'+dhEscape(p.name||"Playlist")+'</b><small>'+count+' video</small><p>'+dhEscape(p.description||"Koleksi video Darul Hikam")+'</p></div><div class="dh-channel-playlist-actions"><button type="button" class="open" onclick="dhOpenPlaylist(\''+p.id+'\')">Lihat playlist</button><button type="button" class="play" onclick="dhPlayPlaylist(\''+p.id+'\')">▶ Putar Semua</button></div></article>';
- }).join("");
-}
-const DH_CHANNEL_PROFILE_DOC="darul-hikam";
-function dhIsChannelAdmin(){const u=dhAuth&&dhAuth.currentUser;return !!(u&&u.email&&DH_ADMINS.includes(u.email.toLowerCase()));}
-function dhSetBrandEditVisibility(){const show=dhIsChannelAdmin();["dhBannerEditButton","dhProfileEditButton"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=show?"inline-flex":"none";});}
-async function dhLoadChannelBranding(){
- if(!dhDB)return;
- dhSetBrandEditVisibility();
- try{
-  const snap=await dhDB.collection("channelProfiles").doc(DH_CHANNEL_PROFILE_DOC).get();
-  if(!snap.exists)return;
-  const data=snap.data()||{};
-  const banner=document.getElementById("dhChannelBanner");
-  const avatar=document.getElementById("dhChannelAvatar");
-  if(banner&&data.bannerUrl){banner.style.backgroundImage="linear-gradient(90deg,#061b1580,#061b1520),url(\""+data.bannerUrl+"\")";banner.style.backgroundSize="cover";banner.style.backgroundPosition="center";}
-  if(avatar&&data.profileUrl){avatar.innerHTML='<img src="'+dhEscape(data.profileUrl)+'" alt="Foto profil Darul Hikam">';}
- }catch(e){console.warn("Profil channel belum dapat dimuat:",e);}
-}
-async function dhUploadChannelImage(kind,input){
- const file=input&&input.files&&input.files[0];if(!file)return;
- const status=document.getElementById("dhBrandStatus");
- try{
-  if(!dhIsChannelAdmin())throw Error("Hanya admin channel yang dapat mengubah foto.");
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Gunakan gambar JPG, PNG, atau WebP.");
-  if(file.size>10*1024*1024)throw Error("Ukuran gambar maksimal 10 MB.");
-  if(!DH_CLOUD_NAME||!DH_UPLOAD_PRESET||DH_CLOUD_NAME.startsWith("ISI_")||DH_UPLOAD_PRESET.startsWith("ISI_"))throw Error("Konfigurasi Cloudinary belum diisi.");
-  if(status)status.textContent="Mengunggah gambar ke Cloudinary...";
-  const fd=new FormData();fd.append("file",file);fd.append("upload_preset",DH_UPLOAD_PRESET);
-  const response=await fetch("https://api.cloudinary.com/v1_1/"+DH_CLOUD_NAME+"/image/upload",{method:"POST",body:fd});
-  const result=await response.json();if(!response.ok)throw Error(result.error?.message||"Upload gambar gagal.");
-  const field=kind==="banner"?"bannerUrl":"profileUrl";
-  await dhDB.collection("channelProfiles").doc(DH_CHANNEL_PROFILE_DOC).set({[field]:result.secure_url,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:dhAuth.currentUser.email.toLowerCase()},{merge:true});
-  if(status)status.textContent=(kind==="banner"?"Foto banner":"Foto profil")+" berhasil diperbarui!";
-  await dhLoadChannelBranding();
- }catch(e){if(status)status.textContent="Gagal: "+e.message;console.error("Upload foto channel:",e);}
- finally{if(input)input.value="";}
-}
+        async function removePostFromFirestore(postId) {
+            if (!dhDb) throw new Error('Firestore belum siap.');
+            await dhDb.collection(POSTS_COLLECTION).doc(String(postId)).delete();
+        }
 
-function dhShowChannel(){
- dhQueue=[];dhQueueIndex=-1;
- document.getElementById("dhHomeArea").style.display="none";
- document.getElementById("dhPlayer").style.display="none";
- const page=document.getElementById("dhChannelPage");page.style.display="block";
- const input=document.getElementById("dhChannelSearch");if(input)input.value="";
- dhSetChannelCategory("Semua");
- dhFilterChannelVideos();
- dhSetChannelTab("beranda");
- dhLoadSubscription();dhLoadChannelBranding();window.scrollTo(0,0);
-}
+        // 5. NOTIFIKASI TOAST (PENGGANTI ALERT)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-emeraldDeep border-goldAccent text-white' : 'bg-red-700 border-red-300 text-white';
+            const icon = type === 'success' ? 'fa-circle-check text-goldLight' : 'fa-circle-exclamation text-white';
 
-function dhHome(){
- dhQueue=[];dhQueueIndex=-1;
- document.getElementById("dhHomeArea").style.display="block";
- document.getElementById("dhChannelPage").style.display="none";
- document.getElementById("dhPlayer").style.display="none";
- document.getElementById("dhSearch").value="";
- dhRender();window.scrollTo(0,0);
-}
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${bgColor}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-lg"></i>
+                <p class="text-sm font-medium flex-1">${message}</p>
+            `;
 
-function dhLoadYouTubeAPI(){
- if(window.YT && window.YT.Player) return Promise.resolve();
- if(window.YT && typeof window.YT.Player === "function") return Promise.resolve();
- 
- return new Promise((resolve, reject)=>{
-  if(window.YT && window.YT.Player){ resolve(); return; }
-  
-  const prior = window.onYouTubeIframeAPIReady;
-  window.onYouTubeIframeAPIReady = function(){
-   if(typeof prior === "function") prior();
-   resolve();
-  };
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
 
-  let script = document.querySelector('script[data-dh-youtube-api]');
-  if(!script){
-   script = document.createElement("script");
-   script.src = "https://www.youtube.com/iframe_api";
-   script.async = true;
-   script.dataset.dhYoutubeApi = "1";
-   script.onerror = () => reject(new Error("YouTube Player API gagal dimuat."));
-   document.head.appendChild(script);
-  }
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
 
-  setTimeout(()=>{
-   if(window.YT && window.YT.Player) resolve();
-   else reject(new Error("Timeout memuat YouTube API"));
-  }, 3000);
- });
-}
+        // 6. KONTROL MENU SAMPING (SIDEBAR DRAWER KELUAR-MASUK)
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
 
-async function dhStartYouTube(videoId){
- let screen = document.getElementById("dhScreen");
- try{
-  await dhLoadYouTubeAPI();
-  if(!dhCurrent || dhCurrent.videoId !== videoId) return;
-  
-  screen.innerHTML = '<div id="dhYoutubePlayer" style="width:100%;height:100%"></div>';
-  
-  dhYTPlayer = new YT.Player("dhYoutubePlayer",{
-   width: "100%",
-   height: "100%",
-   videoId: videoId,
-   playerVars: { autoplay: 1, rel: 0, playsinline: 1, controls: 1 },
-   events: {
-    onReady: function(){
-     if(dhResumeSeek > 0 && dhYTPlayer && typeof dhYTPlayer.seekTo === "function"){
-      dhYTPlayer.seekTo(dhResumeSeek, true);
-      dhResumeSeek = 0;
-     }
-    },
-    onStateChange: function(event){
-     if(event.data === YT.PlayerState.ENDED){
-      if(dhCurrent) dhSaveProgress(dhCurrent.id, 0, 0);
-      dhPlayNext(true);
-     }
-    }
-   }
-  });
- }catch(e){
-  console.warn("Gagal menggunakan YT Player API, beralih ke fallback iframe:", e);
-  screen.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)+'?autoplay=1&rel=0" style="width:100%;height:100%;border:0;" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
- }
-}
+            if (open) {
+                backdrop.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    backdrop.classList.remove('opacity-0');
+                    sidebar.classList.remove('-translate-x-full');
+                });
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('opacity-0');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 300);
+            }
+        }
 
-function dhShuffleList(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function dhToggleShuffle(){dhShuffle=!dhShuffle;const b=document.getElementById("dhShuffleButton");if(b){b.classList.toggle("active",dhShuffle);b.textContent=dhShuffle?"🔀 Acak: Aktif":"🔀 Acak";}if(dhQueue.length&&dhCurrent){const rest=dhQueue.filter(v=>v.id!==dhCurrent.id);dhQueue=dhShuffle?[dhCurrent,...dhShuffleList(rest)]:dhQueue;dhQueueIndex=0;document.getElementById("dhQueueLabel").textContent="1 / "+dhQueue.length;}}
-function dhToggleRepeat(){dhRepeat=!dhRepeat;const b=document.getElementById("dhRepeatButton");if(b){b.classList.toggle("active",dhRepeat);b.textContent=dhRepeat?"🔁 Ulangi: Aktif":"🔁 Ulangi";}}
-function dhPlayNext(auto){
- if(dhQueueIndex<0)return;
- if(dhQueueIndex>=dhQueue.length-1){if(dhRepeat&&dhQueue.length){dhQueueIndex=0;dhPlay(dhQueue[0].id);return;}if(auto)document.getElementById("dhQueueLabel").textContent="Playlist selesai";return;}
- dhQueueIndex++;dhPlay(dhQueue[dhQueueIndex].id);
-}
-function dhPlayPrevious(){
- if(dhQueueIndex<=0)return;
- dhQueueIndex--;dhPlay(dhQueue[dhQueueIndex].id);
-}
+        // 7. RENDER NAVIGASI HORIZONTAL & SAMPING
+        function renderNavigations() {
+            const horizontalNav = document.getElementById('horizontal-nav-list');
+            const sidebarNav = document.getElementById('sidebar-nav-list');
+            const topAdminBtn = document.getElementById('top-admin-btn');
+            const sidebarAdminText = document.getElementById('sidebar-admin-btn-text');
 
-function dhPlay(id){
- let v=dhVideos.find(x=>x.id===id);if(!v)return;
- if(!dhQueue.length){
-  if(String(dhFilter).startsWith("Playlist:")){const pid=String(dhFilter).slice(9);dhQueue=dhGetOrderedPlaylistVideos(pid);if(dhShuffle)dhQueue=dhShuffleList(dhQueue);}
-  else dhQueue=dhVideos.slice();
-  dhQueueIndex=dhQueue.findIndex(x=>x.id===id);
-  if(dhQueueIndex<0){dhQueue=[v];dhQueueIndex=0;}
- }
- else{const qi=dhQueue.findIndex(x=>x.id===id);if(qi>=0)dhQueueIndex=qi;else{dhQueue=[v];dhQueueIndex=0;}}
- dhCaptureProgress();
- dhCurrent=v;
- dhLoadSubscription();
- const savedProgress=dhGetProgress()[id];dhResumeSeek=savedProgress&&savedProgress.time>5?savedProgress.time:0;
- if(dhProgressTimer){clearInterval(dhProgressTimer);dhProgressTimer=null;}
- document.getElementById("dhHomeArea").style.display="none";
- document.getElementById("dhChannelPage").style.display="none";
- document.getElementById("dhPlayer").style.display="block";
- document.getElementById("dhQueueLabel").textContent=(dhQueueIndex+1)+" / "+dhQueue.length;const sb=document.getElementById("dhShuffleButton"),rb=document.getElementById("dhRepeatButton");if(sb){sb.classList.toggle("active",dhShuffle);sb.textContent=dhShuffle?"🔀 Acak: Aktif":"🔀 Acak";}if(rb){rb.classList.toggle("active",dhRepeat);rb.textContent=dhRepeat?"🔁 Ulangi: Aktif":"🔁 Ulangi";}
- let screen=document.getElementById("dhScreen");
- if(dhYTPlayer&&typeof dhYTPlayer.destroy==="function"){try{dhYTPlayer.destroy();}catch(e){}dhYTPlayer=null;}
- if(v.source==="youtube"){
-  screen.innerHTML='<div id="dhYoutubePlayer" style="width:100%;height:100%"></div>';
-  dhStartYouTube(v.videoId);
- }else{
-  screen.innerHTML='<video id="dhNativeVideo" controls autoplay playsinline controlsList="nodownload" src="'+dhEscape(v.videoUrl)+'"></video>';
-  const nativeVideo=document.getElementById("dhNativeVideo");
-  nativeVideo.addEventListener("loadedmetadata",()=>{if(dhResumeSeek>0){nativeVideo.currentTime=dhResumeSeek;dhResumeSeek=0;}},{once:true});
-  nativeVideo.addEventListener("timeupdate",()=>dhSaveProgress(v.id,nativeVideo.currentTime,nativeVideo.duration));
-  nativeVideo.addEventListener("ended",()=>{dhSaveProgress(v.id,0,0);dhPlayNext(true);},{once:true});
- }
- dhProgressTimer=setInterval(dhCaptureProgress,5000);
- document.getElementById("dhVideoTitle").textContent=v.title;
- document.getElementById("dhVideoMeta").textContent=(v.category||"Video")+" • DeHaTube Official\n"+(v.description||"");
- document.getElementById("dhViewCount").textContent=Number(v.views||0).toLocaleString("id-ID")+" penonton unik";
- const relatedPool=dhVideos.filter(x=>x.id!==id);
- const sameCategory=relatedPool.filter(x=>String(x.category||"").toLocaleLowerCase("id-ID")===String(v.category||"").toLocaleLowerCase("id-ID"));
- const related=(sameCategory.length?sameCategory:relatedPool).slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0)||((b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))).slice(0,6);
- const relatedBox=document.getElementById("dhRelated");
- if(relatedBox)relatedBox.innerHTML=related.length?related.map(dhVideoCard).join(""):'<div class="dh-empty">Belum ada video serupa.</div>';
- let h=JSON.parse(localStorage.getItem("dhHistory")||"[]");
- h=[id,...h.filter(x=>x!==id)].slice(0,50);
- localStorage.setItem("dhHistory",JSON.stringify(h));
- dhRecordView(id);dhLoadReactions(id);dhLoadComments(id);dhRenderContinue();
- window.scrollTo(0,0);
-}
-const DH_CHANNEL_ID="darul-hikam";
-let dhSubscriptionBusy=false;
-async function dhLoadSubscription(){
- const buttons=[document.getElementById("dhSubscribeButton"),document.getElementById("dhChannelPageSubscribeButton")].filter(Boolean);
- const counts=[document.getElementById("dhSubscriberCount"),document.getElementById("dhChannelPageCount")].filter(Boolean);
- const status=document.getElementById("dhSubscribeStatus");
- if(!buttons.length||!dhDB)return;
- try{
-  const user=await dhUserReady();
-  const ownRef=dhDB.collection("channelSubscribers").doc(user.uid);
-  const results=await Promise.all([ownRef.get(),dhDB.collection("channelSubscribers").where("channelId","==",DH_CHANNEL_ID).get()]);
-  const subscribed=results[0].exists;
-  const count=results[1].size.toLocaleString("id-ID");
-  counts.forEach(el=>el.textContent=count);
-  dhRenderChannelStats(results[1].size);
-  buttons.forEach(button=>{button.textContent=subscribed?"✓ Subscribed":"＋ Subscribe";button.classList.toggle("subscribed",subscribed);button.disabled=false;});
-  if(status)status.textContent="";
- }catch(e){
-  console.error("Gagal memuat langganan:",e);
-  buttons.forEach(button=>button.disabled=false);
-  if(status)status.textContent="Langganan belum dapat dimuat. Periksa Firestore Rules.";
- }
-}
-async function dhToggleSubscribe(){
- const buttons=[document.getElementById("dhSubscribeButton"),document.getElementById("dhChannelPageSubscribeButton")].filter(Boolean);
- const status=document.getElementById("dhSubscribeStatus");
- if(dhSubscriptionBusy||!dhDB)return;
- dhSubscriptionBusy=true;buttons.forEach(b=>b.disabled=true);
- if(status)status.textContent="Memproses langganan...";
- try{
-  const user=await dhUserReady();
-  const ref=dhDB.collection("channelSubscribers").doc(user.uid);
-  const existing=await ref.get();
-  if(existing.exists){
-   await ref.delete();
-   if(status)status.textContent="Anda berhenti berlangganan.";
-  }else{
-   await ref.set({uid:user.uid,channelId:DH_CHANNEL_ID,channelName:"Darul Hikam Official",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-   if(status)status.textContent="Berhasil berlangganan Darul Hikam!";
-  }
-  await dhLoadSubscription();
- }catch(e){
-  console.error("Gagal mengubah langganan:",e);
-  if(status)status.textContent="Gagal: periksa Firestore Rules untuk channelSubscribers.";
-  buttons.forEach(b=>b.disabled=false);
- }finally{dhSubscriptionBusy=false;}
-}
+            horizontalNav.innerHTML = MENU_ITEMS.map(item => {
+                const isActive = state.currentTab === item.id;
+                return `
+                    <button onclick="navigateTo('${item.id}')"
+                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 ${
+                            isActive 
+                            ? 'bg-emeraldLight text-goldLight border border-goldAccent/50 shadow-inner font-semibold' 
+                            : 'text-emerald-100 hover:bg-emeraldDeep hover:text-goldLight'
+                        }">
+                        <i class="fa-solid ${item.icon} text-xs ${isActive ? 'text-goldAccent' : 'text-emerald-300'}"></i>
+                        <span>${item.label}</span>
+                    </button>
+                `;
+            }).join('');
 
-function dhUserReady(){
- if(!dhAuth)return Promise.reject(new Error("Firebase Authentication belum siap."));
- if(dhAuth.currentUser)return Promise.resolve(dhAuth.currentUser);
- return dhAuth.signInAnonymously().then(r=>r.user);
-}
-async function dhRecordView(videoId){
- if(!dhDB||!videoId)return;
- try{
-  const user=await dhUserReady();
-  const videoRef=dhDB.collection("videos").doc(videoId);
-  const viewerRef=videoRef.collection("views").doc(user.uid);
-  let count=null;
-  await dhDB.runTransaction(async tx=>{
-   const viewerSnap=await tx.get(viewerRef);
-   const videoSnap=await tx.get(videoRef);
-   if(!videoSnap.exists||videoSnap.data().published!==true)return;
-   if(viewerSnap.exists){count=Number(videoSnap.data().views||0);return;}
-   count=Number(videoSnap.data().views||0)+1;
-   tx.set(viewerRef,{uid:user.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-   tx.update(videoRef,{views:count});
-  });
-  if(count!==null){
-   document.getElementById("dhViewCount").textContent=count.toLocaleString("id-ID")+" penonton unik";
-   const item=dhVideos.find(x=>x.id===videoId);if(item)item.views=count;
-   dhRenderChannelStats();
-  }
- }catch(e){console.error("Gagal mencatat penonton:",e);}
-}
-async function dhLoadReactions(videoId){
- if(!dhDB||!videoId)return;
- try{
-  const user=await dhUserReady(),ref=dhDB.collection("videos").doc(videoId).collection("reactions");
-  const mine=await ref.doc(user.uid).get();
-  const [likes,dislikes]=await Promise.all([ref.where("type","==","like").get(),ref.where("type","==","dislike").get()]);
-  document.getElementById("dhLikeCount").textContent=likes.size.toLocaleString("id-ID");
-  document.getElementById("dhDislikeCount").textContent=dislikes.size.toLocaleString("id-ID");
-  document.getElementById("dhLikeButton").classList.toggle("active",mine.exists&&mine.data().type==="like");
-  document.getElementById("dhDislikeButton").classList.toggle("active",mine.exists&&mine.data().type==="dislike");
- }catch(e){console.error("Gagal memuat reaksi:",e);}
-}
-async function dhReact(type){
- if(!dhCurrent||!dhDB)return;
- try{
-  const user=await dhUserReady(),ref=dhDB.collection("videos").doc(dhCurrent.id).collection("reactions").doc(user.uid);
-  const snap=await ref.get();
-  if(snap.exists&&snap.data().type===type)await ref.delete();
-  else await ref.set({type:type,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  await dhLoadReactions(dhCurrent.id);
- }catch(e){alert("Reaksi belum dapat disimpan: "+e.message);}
-}
-function dhIsAdmin(){
- const u=dhAuth&&dhAuth.currentUser;
- return !!(u&&u.email&&DH_ADMINS.includes(u.email.toLowerCase()));
-}
-async function dhLoadComments(videoId){
- const list=document.getElementById("dhCommentsList");if(!dhDB||!videoId)return;
- list.innerHTML='<div class="dh-comment-empty">Memuat komentar...</div>';
- try{
-  const base=dhDB.collection("videos").doc(videoId);
-  const snap=await base.collection("comments").orderBy("createdAt","desc").limit(30).get();
-  if(snap.empty){list.innerHTML='<div class="dh-comment-empty">Belum ada komentar. Jadilah yang pertama berkomentar.</div>';return;}
-  const admin=dhIsAdmin();
-  const cards=await Promise.all(snap.docs.map(async doc=>{
-   const c=doc.data(),date=c.createdAt&&c.createdAt.toDate?c.createdAt.toDate().toLocaleString("id-ID"):"Baru saja";
-   let repliesHtml='';
-   try{
-    const rs=await base.collection("comments").doc(doc.id).collection("replies").orderBy("createdAt","asc").limit(50).get();
-    repliesHtml=rs.docs.map(rd=>{const r=rd.data(),dt=r.createdAt&&r.createdAt.toDate?r.createdAt.toDate().toLocaleString("id-ID"):"Baru saja";return '<div class="dh-reply"><div class="dh-comment-name">'+dhEscape(r.name||"Pengunjung")+'</div><div class="dh-comment-text">'+dhEscape(r.text||"")+'</div><div class="dh-comment-date">'+dhEscape(dt)+'</div></div>';}).join('');
-   }catch(re){console.warn("Balasan belum dapat dimuat:",re);repliesHtml='<div class="dh-comment-empty">Balasan belum dapat dimuat.</div>';}
-   const id=doc.id;
-   return '<article class="dh-comment" id="dh-comment-'+id+'"><div class="dh-comment-name">'+dhEscape(c.name||"Pengunjung")+'</div><div class="dh-comment-text">'+dhEscape(c.text||"")+'</div><div class="dh-comment-date">'+dhEscape(date)+'</div><div class="dh-comment-tools"><button type="button" onclick="dhToggleReply(\''+id+'\')">↩ Balas</button>'+(admin?'<button type="button" class="dh-delete" data-dh-delete="'+dhEscape(id)+'">Hapus komentar</button>':'')+'</div><div class="dh-reply-list">'+repliesHtml+'</div><div class="dh-reply-form" id="dh-reply-form-'+id+'"><input maxlength="40" id="dh-reply-name-'+id+'" placeholder="Nama tampilan (opsional)"><textarea maxlength="1000" id="dh-reply-text-'+id+'" placeholder="Tulis balasan..."></textarea><button type="button" onclick="dhAddReply(\''+id+'\')">Kirim balasan</button><div class="dh-status" id="dh-reply-status-'+id+'" aria-live="polite"></div></div></article>';
-  }));
-  list.innerHTML=cards.join("");
- }catch(e){console.error("Gagal memuat komentar:",e);list.innerHTML='<div class="dh-comment-empty">Komentar belum dapat dimuat. Periksa Firestore Rules. ('+dhEscape(e.message||'')+')</div>';}
-}
-function dhToggleReply(commentId){
- const form=document.getElementById("dh-reply-form-"+commentId);if(form)form.classList.toggle("open");
-}
-async function dhAddReply(commentId){
- if(!dhCurrent||!dhDB)return;
- const textEl=document.getElementById("dh-reply-text-"+commentId),nameEl=document.getElementById("dh-reply-name-"+commentId),status=document.getElementById("dh-reply-status-"+commentId);
- const text=(textEl.value||"").trim(),name=(nameEl.value||"").trim()||"Pengunjung";
- if(!text){status.textContent="Tulis balasan terlebih dahulu.";return;}
- status.textContent="Mengirim balasan...";
- try{
-  const user=await dhUserReady();
-  await dhDB.collection("videos").doc(dhCurrent.id).collection("comments").doc(commentId).collection("replies").add({uid:user.uid,name:name.slice(0,40),text:text.slice(0,1000),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  status.textContent="Balasan berhasil dikirim.";await dhLoadComments(dhCurrent.id);
- }catch(e){console.error("Gagal mengirim balasan:",e);status.textContent="Balasan gagal dikirim: "+e.message;}
-}
-window.dhDeleteComment = async function(commentId){
- if(!dhCurrent){alert("Video belum dipilih. Buka kembali video tersebut.");return;}
- if(!dhDB){alert("Firebase Firestore belum terhubung.");return;}
- if(!dhIsAdmin()){alert("Sesi admin tidak terdeteksi. Silakan login kembali.");return;}
- if(!confirm("Yakin ingin menghapus komentar ini beserta seluruh balasannya?"))return;
- const videoId=dhCurrent.id;
- const ref=dhDB.collection("videos").doc(videoId).collection("comments").doc(commentId);
- try{
-  const replies=await ref.collection("replies").get();
-  if(replies.size>450)throw new Error("Balasan terlalu banyak untuk dihapus sekaligus.");
-  if(!replies.empty){
-   const batch=dhDB.batch();
-   replies.docs.forEach(doc=>batch.delete(doc.ref));
-   await batch.commit();
-  }
-  await ref.delete();
-  await dhLoadComments(videoId);
-  alert("Komentar berhasil dihapus.");
- }catch(e){
-  console.error("Gagal menghapus komentar:",e);
-  alert("Komentar gagal dihapus: "+(e.message||e));
- }
-};
+            sidebarNav.innerHTML = MENU_ITEMS.map(item => {
+                const isActive = state.currentTab === item.id;
+                return `
+                    <button onclick="navigateTo('${item.id}'); toggleSidebar(false);"
+                        class="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-3 ${
+                            isActive
+                            ? 'bg-goldAccent text-emeraldDark font-bold shadow-md'
+                            : 'text-emerald-100 hover:bg-emeraldDeep hover:text-goldLight'
+                        }">
+                        <i class="fa-solid ${item.icon} w-5 text-center"></i>
+                        <span>${item.label}</span>
+                    </button>
+                `;
+            }).join('');
 
-async function dhAddComment(){
- if(!dhCurrent||!dhDB)return;
- const text=document.getElementById("dhCommentText").value.trim();
- const name=document.getElementById("dhCommentName").value.trim()||"Pengunjung";
- const status=document.getElementById("dhCommentStatus");
- if(!text){status.textContent="Tulis komentar terlebih dahulu.";return;}
- status.textContent="Mengirim komentar...";
- try{
-  const user=await dhUserReady();
-  await dhDB.collection("videos").doc(dhCurrent.id).collection("comments").add({
-   uid:user.uid,name:name.slice(0,40),text:text.slice(0,1000),
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  document.getElementById("dhCommentText").value="";
-  status.textContent="Komentar berhasil dikirim.";await dhLoadComments(dhCurrent.id);
- }catch(e){console.error("Gagal mengirim komentar:",e);status.textContent="Komentar gagal dikirim: "+e.message;}
-}
-function dhShare(){
- if(!dhCurrent)return;
- let url=location.href.split("#")[0]+"#video="+dhCurrent.id;
- if(navigator.share)navigator.share({title:dhCurrent.title,url});
- else navigator.clipboard.writeText(url).then(()=>alert("Link video disalin"));
-}
-function dhHistory(){
- let h=JSON.parse(localStorage.getItem("dhHistory")||"[]");
- let list=h.map(id=>dhVideos.find(v=>v.id===id)).filter(Boolean);
- document.getElementById("dhHomeArea").style.display="block";
- document.getElementById("dhPlayer").style.display="none";
- document.getElementById("dhHeading").textContent="Riwayat tontonan";
- document.getElementById("dhGrid").innerHTML=list.map(v=>`
- <article class="dh-card" onclick="dhPlay('${v.id}')">
- <div class="dh-thumb"><img src="${dhEscape(dhThumb(v))}"></div>
- <div class="dh-info"><div class="dh-title">${dhEscape(v.title)}</div></div></article>`).join("")||'<div class="dh-empty">Belum ada riwayat tontonan.</div>';
-}
-function dhOpenAdmin(){document.getElementById("dhAdminModal").style.display="flex"}
-function dhCloseAdmin(){document.getElementById("dhAdminModal").style.display="none"}
-function dhSourceChange(){
- let upload=document.getElementById("dhSource").value==="upload";
- document.getElementById("dhFileField").style.display=upload?"block":"none";
- document.getElementById("dhManualThumbField").style.display=upload?"block":"none";
- document.getElementById("dhYoutubeField").style.display=upload?"none":"block";
-}
+            if (state.isAdminLoggedIn) {
+                topAdminBtn.innerHTML = `<i class="fa-solid fa-gauge-high"></i><span>Dashboard Admin</span>`;
+                sidebarAdminText.textContent = 'Dashboard Administrator';
+            } else {
+                topAdminBtn.innerHTML = `<i class="fa-solid fa-lock"></i><span>Login Admin</span>`;
+                sidebarAdminText.textContent = 'Login Administrator';
+            }
+        }
 
-window.dhLogin = async function() {
-  const status = document.getElementById("dhLoginStatus");
-  const email = document.getElementById("dhEmail").value.trim();
-  const password = document.getElementById("dhPassword").value;
+        // 8. NAVIGASI HALAMAN
+        function navigateTo(tabId) {
+            state.currentTab = tabId;
+            state.editingPostId = null;
+            renderNavigations();
+            renderMainContent();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
-  if (!status) return;
-  if (typeof firebase === "undefined") {
-    status.textContent = "Firebase SDK belum berhasil dimuat.";
-    return;
-  }
-  if (!dhAuth) {
-    status.textContent = "Firebase belum terhubung. Periksa konfigurasi.";
-    return;
-  }
-  if (!email || !password) {
-    status.textContent = "Email dan password harus diisi.";
-    return;
-  }
-  status.textContent = "Sedang memeriksa akun...";
-  try {
-    const result = await dhAuth.signInWithEmailAndPassword(email, password);
-    if (!DH_ADMINS.includes((result.user.email||"").toLowerCase())) {
-      await dhAuth.signOut();
-      status.textContent = "Email ini bukan administrator.";
-      return;
-    }
-    status.textContent = "Login berhasil! Selamat datang di DeHaTube Studio.";
-  } catch (error) {
-    status.textContent = "Login gagal: " + error.message;
-  }
-};
+        // 9. RENDER KONTEN UTAMA BERDASARKAN MENU
+        function renderMainContent() {
+            const main = document.getElementById('main-content');
 
-function dhLogout(){if(dhAuth)dhAuth.signOut()}
+            if (state.currentTab === 'beranda') {
+                renderHomePage(main);
+            } else if (state.currentTab === 'kontak') {
+                renderContactPage(main);
+            } else if (state.currentTab === 'admin') {
+                renderAdminPage(main);
+            } else {
+                // Render halaman kategori (Profil, Sistem Pendidikan, Pendaftaran, Kajian & Kitab, Berita)
+                renderCategoryPage(main, state.currentTab);
+            }
+        }
 
-async function dhRefreshDashboard(){
- const status=document.getElementById("dhDashStatus");
- const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=Number(value||0).toLocaleString("id-ID");};
- if(!dhDB){if(status)status.textContent="Firebase belum terhubung.";return;}
- if(!dhAuth||!dhAuth.currentUser||!DH_ADMINS.includes((dhAuth.currentUser.email||"").toLowerCase())){if(status)status.textContent="Login sebagai admin untuk melihat statistik.";return;}
- if(status)status.textContent="Memperbarui statistik...";
- try{
-  const videos=dhVideos||[],trash=dhTrashVideos||[];
-  set("dhDashVideos",videos.length);set("dhDashViews",videos.reduce((sum,v)=>sum+(Number(v.views)||0),0));
-  set("dhDashPlaylists",(dhPlaylists||[]).length);set("dhDashTrash",trash.length);
-  const [subsSnap,commentCounts]=await Promise.all([
-   dhDB.collection("channelSubscribers").where("channelId","==",DH_CHANNEL_ID).get(),
-   Promise.all(videos.map(async v=>{try{return (await dhDB.collection("videos").doc(v.id).collection("comments").get()).size;}catch(e){console.warn("Hitung komentar gagal untuk",v.id,e);return 0;}}))
-  ]);
-  set("dhDashSubscribers",subsSnap.size);set("dhDashComments",commentCounts.reduce((a,b)=>a+b,0));
-  const top=videos.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0)).slice(0,5);
-  const box=document.getElementById("dhDashTopVideos");
-  if(box){
-   if(!top.length)box.innerHTML='<small style="color:#9ca3af">Belum ada video terbit.</small>';
-   else{const max=Math.max(1,...top.map(v=>Number(v.views)||0));box.innerHTML=top.map((v,i)=>'<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(i+1)+'. '+dhEscape(v.title||"Tanpa judul")+'</span><b style="white-space:nowrap;color:#e5c477">'+(Number(v.views)||0).toLocaleString("id-ID")+' tayangan</b></div><div class="dh-dash-bar"><span style="width:'+Math.max(2,((Number(v.views)||0)/max)*100)+'%"></span></div></div>').join('');}
-  }
-  const allBox=document.getElementById("dhDashAllVideoStats");
-  if(allBox){
-   const ranked=videos.slice().sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0)||((b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)));
-   if(!ranked.length){allBox.innerHTML='<small style="color:#9ca3af">Belum ada video terbit.</small>';}
-   else{
-    const maxAll=Math.max(1,...ranked.map(v=>Number(v.views)||0));
-    allBox.innerHTML=ranked.map((v,i)=>{
-     const views=Number(v.views)||0;
-     return '<div style="display:flex;gap:9px;align-items:center;padding:8px;background:#17221f;border:1px solid #2c4038;border-radius:9px"><span style="font-size:12px;color:#e5c477;font-weight:700;min-width:20px">'+(i+1)+'.</span><img src="'+dhEscape(dhThumb(v))+'" alt="" loading="lazy" onerror="this.style.opacity=.25" style="width:76px;height:48px;object-fit:cover;border-radius:6px;background:#263342;flex-shrink:0"><div style="min-width:0;flex:1"><b style="display:block;font-size:12px;line-height:1.4;overflow-wrap:anywhere">'+dhEscape(v.title||"Tanpa judul")+'</b><small style="color:#9ca3af">'+dhEscape(v.category||"Video")+' · '+views.toLocaleString("id-ID")+' tayangan</small><div class="dh-dash-bar"><span style="width:'+Math.max(1,(views/maxAll)*100)+'%"></span></div></div></div>';
-    }).join('');
-   }
-  }
-  if(status)status.textContent="Statistik diperbarui · "+new Date().toLocaleString("id-ID");
- }catch(e){console.error("Dashboard gagal diperbarui:",e);if(status)status.textContent="Sebagian statistik tidak dapat dimuat: "+(e.message||e);}
-}
+        // 10. HALAMAN BERANDA
+        function renderHomePage(container) {
+            const latestPosts = state.posts.slice(0, 6);
 
-function dhRenderAdminVideos(){
- const box=document.getElementById("dhAdminVideoList");
- if(!box)return;
- const isAdmin=dhAuth&&dhAuth.currentUser&&dhAuth.currentUser.email&&DH_ADMINS.includes(dhAuth.currentUser.email.toLowerCase());
- if(!isAdmin){box.innerHTML='<small style="color:#9ca3af">Login sebagai admin untuk mengelola video.</small>';return;}
- if(!dhVideos.length){box.innerHTML='<small style="color:#9ca3af">Belum ada video terbit.</small>';return;}
- box.innerHTML=dhVideos.map(v=>'<div style="display:flex;align-items:center;gap:9px;padding:9px;background:#111923;border:1px solid #293545;border-radius:10px"><img src="'+dhEscape(dhThumb(v))+'" alt="" style="width:76px;height:48px;object-fit:cover;border-radius:6px;background:#263342"><div style="min-width:0;flex:1"><b style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+dhEscape(v.title||"Tanpa judul")+'</b><small style="color:#9ca3af">'+dhEscape(v.category||"Video")+' · '+(v.source==="upload"?"MP4":"YouTube")+'</small></div><button type="button" class="dh-secondary" style="padding:7px 10px" onclick="dhStartVideoEdit(\''+v.id+'\')">Edit</button><button type="button" class="dh-secondary" style="padding:7px 10px;border-color:#8b3b45;color:#ff9aa5" onclick="dhDeleteVideo(\''+v.id+'\')">Hapus</button></div>').join('');
-}
+            container.innerHTML = `
+                <!-- Hero Banner Sambutan -->
+                <section class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-goldAccent/30 mb-10 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-goldAccent/10 rounded-bl-full pointer-events-none"></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-8 space-y-4">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emeraldDeep/10 text-emeraldDeep text-xs font-bold uppercase tracking-wider">
+                                <i class="fa-solid fa-star-and-crescent text-goldAccent"></i>
+                                Ahlan Wa Sahlan Bi Hudhurikum
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-emeraldDeep leading-tight">
+                                Mencetak Generasi Berilmu Amaliyah, Beramal Ilmiyah, & Berakhlak Salafiyah
+                            </h2>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                                Selamat datang di portal resmi <strong class="text-emeraldDeep">المعهد الاسلامي السلفى دارالحكم (Al-Ma'had Al-Islami As-Salafi Darul Hikam)</strong>. Kami berkomitmen menjaga tradisi pengkajian kitab-kitab kuning (turats) klasik dengan metode sorogan dan bandongan serta pembinaan karakter santri yang beradab.
+                            </p>
+                            <div class="pt-2 flex flex-wrap gap-3">
+                                <button onclick="navigateTo('pendaftaran')" class="px-6 py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm shadow-md transition flex items-center gap-2">
+                                    <i class="fa-solid fa-file-signature text-goldLight"></i>
+                                    <span>Info Pendaftaran Santri</span>
+                                </button>
+                                <button onclick="navigateTo('sistem-pendidikan')" class="px-6 py-3 rounded-xl bg-ivoryBg hover:bg-goldAccent/20 text-emeraldDeep border border-emeraldDeep/30 font-semibold text-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-book-open"></i>
+                                    <span>Sistem Pendidikan</span>
+                                </button>
+                            </div>
+                        </div>
 
+                        <!-- Kartu Kutipan Arab / Mahfudzot -->
+                        <div class="lg:col-span-4 bg-emeraldDeep text-white rounded-2xl p-6 border-2 border-goldAccent/50 shadow-lg text-center space-y-3">
+                            <p class="text-xs uppercase tracking-widest text-goldLight font-semibold">Mutiara Hikmah Salaf</p>
+                            <p dir="rtl" class="font-arabicBody text-2xl sm:text-3xl text-goldLight leading-loose">
+                                مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ
+                            </p>
+                            <p class="text-xs sm:text-sm text-emerald-100 italic">
+                                "Barangsiapa yang Allah kehendaki kebaikan baginya, niscaya Allah akan memahamkannya dalam urusan agama."
+                            </p>
+                            <p class="text-[11px] text-goldAccent font-semibold">(HR. Bukhari & Muslim)</p>
+                        </div>
+                    </div>
+                </section>
 
-function dhRenderTrashVideos(){
- const box=document.getElementById("dhTrashVideoList");
- const count=document.getElementById("dhTrashCount");
- const empty=document.getElementById("dhEmptyTrashButton");
- if(!box)return;
- const isAdmin=dhAuth&&dhAuth.currentUser&&dhAuth.currentUser.email&&DH_ADMINS.includes(dhAuth.currentUser.email.toLowerCase());
- if(!isAdmin){box.innerHTML='<small style="color:#9ca3af">Login sebagai admin untuk melihat Sampah.</small>';if(count)count.textContent='(0)';if(empty)empty.style.display='none';return;}
- if(count)count.textContent='('+dhTrashVideos.length+')';
- if(empty)empty.style.display=dhTrashVideos.length?'block':'none';
- if(!dhTrashVideos.length){box.innerHTML='<small style="color:#9ca3af">Sampah masih kosong.</small>';return;}
- box.innerHTML=dhTrashVideos.map(v=>'<div style="display:flex;align-items:center;gap:9px;padding:9px;background:#111923;border:1px solid #293545;border-radius:10px"><img src="'+dhEscape(dhThumb(v))+'" alt="" style="width:76px;height:48px;object-fit:cover;border-radius:6px;background:#263342"><div style="min-width:0;flex:1"><b style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+dhEscape(v.title||"Tanpa judul")+'</b><small style="color:#9ca3af">'+dhEscape(v.category||"Video")+' · Di Sampah</small></div><button type="button" class="dh-secondary" style="padding:7px 9px" onclick="dhRestoreVideo(\''+v.id+'\')">Pulihkan</button><button type="button" class="dh-secondary" style="padding:7px 9px;border-color:#8b3b45;color:#ff9aa5" onclick="dhPermanentlyDeleteVideo(\''+v.id+'\')">Hapus Permanen</button></div>').join('');
-}
+                <!-- Kartu Pintasan Pilar Pendidikan -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+                    <div onclick="navigateTo('sistem-pendidikan')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-goldAccent shadow-xs hover:shadow-md transition group">
+                        <div class="w-12 h-12 rounded-xl bg-emeraldDeep/10 text-emeraldDeep group-hover:bg-emeraldDeep group-hover:text-goldLight flex items-center justify-center text-xl mb-3 transition">
+                            <i class="fa-solid fa-book-quran"></i>
+                        </div>
+                        <h3 class="font-bold text-emeraldDeep text-base">Kajian Turats Salaf</h3>
+                        <p class="text-xs text-slate-500 mt-1">Pendalaman Nahwu, Shorof, Fikih, Tauhid, Tafsir, dan Hadits bersanad.</p>
+                    </div>
 
-async function dhDeleteVideo(id){
- const v=dhVideos.find(x=>x.id===id);if(!v)return;
- if(!dhAuth||!dhAuth.currentUser||!DH_ADMINS.includes((dhAuth.currentUser.email||"").toLowerCase())){alert("Silakan login sebagai admin.");return;}
- if(!confirm('Pindahkan video "'+(v.title||"video ini")+'" ke Sampah?\n\nVideo tidak akan tampil untuk penonton. Komentar, balasan, dan reaksi tetap disimpan agar dapat dipulihkan.'))return;
- const status=document.getElementById("dhStatus");if(status)status.textContent="Memindahkan video ke Sampah...";
- try{
-  await dhDB.collection("videos").doc(id).update({deleted:true,deletedAt:firebase.firestore.FieldValue.serverTimestamp(),deletedBy:(dhAuth.currentUser.email||"").toLowerCase()});
-  if(dhCurrent&&dhCurrent.id===id){dhCurrent=null;const player=document.getElementById("dhPlayer");if(player)player.style.display="none";const home=document.getElementById("dhHomeArea");if(home)home.style.display="block";}
-  dhVideos=dhVideos.filter(x=>x.id!==id);
-  dhTrashVideos.unshift({...v,deleted:true,deletedAt:{seconds:Math.floor(Date.now()/1000)}});
-  dhRender();dhRenderAdminVideos();dhRenderTrashVideos();dhRenderChannelStats();
-  if(status)status.textContent="Video berhasil dipindahkan ke Sampah.";
-  alert("Video berhasil dipindahkan ke Sampah. Video dapat dipulihkan kapan saja.");
- }catch(e){console.error("Gagal memindahkan video ke Sampah:",e);if(status)status.textContent="Gagal: "+e.message;alert("Gagal memindahkan video: "+(e.message||e));}
-}
+                    <div onclick="navigateTo('kajian-kitab')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-goldAccent shadow-xs hover:shadow-md transition group">
+                        <div class="w-12 h-12 rounded-xl bg-emeraldDeep/10 text-emeraldDeep group-hover:bg-emeraldDeep group-hover:text-goldLight flex items-center justify-center text-xl mb-3 transition">
+                            <i class="fa-solid fa-mosque"></i>
+                        </div>
+                        <h3 class="font-bold text-emeraldDeep text-base">Sorogan & Bandongan</h3>
+                        <p class="text-xs text-slate-500 mt-1">Bimbingan intensif membaca kitab gundul secara langsung bersama ustadz.</p>
+                    </div>
 
-async function dhRestoreVideo(id){
- const v=dhTrashVideos.find(x=>x.id===id);if(!v)return;
- if(!dhAuth||!dhAuth.currentUser||!DH_ADMINS.includes((dhAuth.currentUser.email||"").toLowerCase())){alert("Silakan login sebagai admin.");return;}
- if(!confirm('Pulihkan video "'+(v.title||"video ini")+'" ke daftar video terbit?'))return;
- try{
-  await dhDB.collection("videos").doc(id).update({deleted:false,deletedAt:firebase.firestore.FieldValue.delete(),deletedBy:firebase.firestore.FieldValue.delete()});
-  dhTrashVideos=dhTrashVideos.filter(x=>x.id!==id);dhVideos.unshift({...v,deleted:false});
-  dhRender();dhRenderAdminVideos();dhRenderTrashVideos();dhRenderChannelStats();
-  alert("Video berhasil dipulihkan.");
- }catch(e){alert("Gagal memulihkan video: "+(e.message||e));}
-}
+                    <div onclick="navigateTo('profil')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-goldAccent shadow-xs hover:shadow-md transition group">
+                        <div class="w-12 h-12 rounded-xl bg-emeraldDeep/10 text-emeraldDeep group-hover:bg-emeraldDeep group-hover:text-goldLight flex items-center justify-center text-xl mb-3 transition">
+                            <i class="fa-solid fa-hands-praying"></i>
+                        </div>
+                        <h3 class="font-bold text-emeraldDeep text-base">Pembinaan Adab</h3>
+                        <p class="text-xs text-slate-500 mt-1">Pembiasaan shalat berjamaah, qiyamul lail, dan akhlakul karimah 24 jam.</p>
+                    </div>
 
-async function dhPermanentlyDeleteVideo(id){
- const v=dhTrashVideos.find(x=>x.id===id);if(!v)return;
- if(!dhAuth||!dhAuth.currentUser||!DH_ADMINS.includes((dhAuth.currentUser.email||"").toLowerCase())){alert("Silakan login sebagai admin.");return;}
- if(!confirm('Hapus permanen video "'+(v.title||"video ini")+'" beserta komentar, balasan, dan reaksinya?\n\nTindakan ini tidak dapat dibatalkan.'))return;
- try{await dhHardDeleteVideoDocument(id);dhTrashVideos=dhTrashVideos.filter(x=>x.id!==id);dhRenderTrashVideos();alert("Video berhasil dihapus permanen.");}
- catch(e){console.error(e);alert("Gagal menghapus permanen: "+(e.message||e));}
-}
+                    <div onclick="navigateTo('pendaftaran')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-goldAccent shadow-xs hover:shadow-md transition group">
+                        <div class="w-12 h-12 rounded-xl bg-goldAccent/20 text-emeraldDeep group-hover:bg-goldAccent flex items-center justify-center text-xl mb-3 transition">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                        <h3 class="font-bold text-emeraldDeep text-base">Pendaftaran Santri</h3>
+                        <p class="text-xs text-slate-500 mt-1">Informasi syarat, jadwal seleksi, dan gelombang penerimaan santri baru.</p>
+                    </div>
+                </section>
 
-async function dhHardDeleteVideoDocument(id){
- const videoRef=dhDB.collection("videos").doc(id);
- const commentsSnap=await videoRef.collection("comments").get();
- for(const commentDoc of commentsSnap.docs){
-  const repliesSnap=await commentDoc.ref.collection("replies").get();
-  for(let i=0;i<repliesSnap.docs.length;i+=400){const batch=dhDB.batch();repliesSnap.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit();}
- }
- for(let i=0;i<commentsSnap.docs.length;i+=400){const batch=dhDB.batch();commentsSnap.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit();}
- const reactionsSnap=await videoRef.collection("reactions").get();
- for(let i=0;i<reactionsSnap.docs.length;i+=400){const batch=dhDB.batch();reactionsSnap.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit();}
- await videoRef.delete();
-}
+                <!-- Daftar Informasi & Postingan Terbaru dari Semua Menu -->
+                <section>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-emeraldDeep">Informasi & Maklumat Terbaru Ma'had</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Kabar terkini seputar pendaftaran, sistem pendidikan, kajian kitab, dan kegiatan santri.</p>
+                        </div>
+                    </div>
 
-async function dhEmptyTrash(){
- if(!dhTrashVideos.length){alert("Sampah sudah kosong.");return;}
- if(!dhAuth||!dhAuth.currentUser||!DH_ADMINS.includes((dhAuth.currentUser.email||"").toLowerCase())){alert("Silakan login sebagai admin.");return;}
- if(!confirm('Kosongkan Sampah dan hapus permanen '+dhTrashVideos.length+' video beserta seluruh komentar, balasan, dan reaksinya?\n\nTindakan ini tidak dapat dibatalkan.'))return;
- const button=document.getElementById("dhEmptyTrashButton");if(button){button.disabled=true;button.textContent="Menghapus...";}
- try{
-  const ids=dhTrashVideos.map(v=>v.id);
-  for(const id of ids)await dhHardDeleteVideoDocument(id);
-  dhTrashVideos=[];dhRenderTrashVideos();alert("Sampah berhasil dikosongkan.");
- }catch(e){console.error(e);alert("Sebagian penghapusan gagal: "+(e.message||e));dhLoad();}
- finally{if(button){button.disabled=false;button.textContent="Kosongkan Sampah";}}
-}
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${latestPosts.map(post => renderPostCard(post)).join('')}
+                    </div>
+                </section>
+            `;
+        }
 
-function dhStartVideoEdit(id){
- const v=dhVideos.find(x=>x.id===id);if(!v)return;
- if(!dhAuth||!dhAuth.currentUser||!DH_ADMINS.includes((dhAuth.currentUser.email||"").toLowerCase())){alert("Silakan login sebagai admin.");return;}
- dhEditingVideoId=id;
- document.getElementById("dhTitle").value=v.title||"";
- document.getElementById("dhDescription").value=v.description||"";
- document.getElementById("dhCategory").value=v.category||"Musik";
- document.getElementById("dhSource").value=v.source||"youtube";
- document.getElementById("dhSource").disabled=true;
- document.getElementById("dhYoutube").value=v.source==="youtube"?("https://www.youtube.com/watch?v="+(v.videoId||"")):"";
- document.getElementById("dhThumbnail").value=v.thumbnail||"";
- document.getElementById("dhFile").value="";
- document.getElementById("dhThumbnailFile").value="";
- document.getElementById("dhEditThumbnailFile").value="";
- document.querySelectorAll("#dhPlaylistChecks .dh-playlist-choice").forEach(c=>c.checked=Array.isArray(v.playlistIds)&&v.playlistIds.includes(c.value));
- document.getElementById("dhFileField").style.display="none";
- document.getElementById("dhManualThumbField").style.display="none";
- document.getElementById("dhYoutubeField").style.display="none";
- document.getElementById("dhEditThumbField").style.display="block";
- document.getElementById("dhPublishButton").style.display="none";
- document.getElementById("dhSaveEditButton").style.display="block";
- document.getElementById("dhCancelEditButton").style.display="block";
- document.getElementById("dhStatus").textContent="Mode edit: "+(v.title||"video");
- document.getElementById("dhAdminModal").scrollTop=0;
- document.querySelector("#dhAdminModal .dh-modal-box").scrollTop=0;
-}
+        // 11. HALAMAN KATEGORI MENU (PENDAFTARAN, SISTEM PENDIDIKAN, PROFIL, DLL)
+        function renderCategoryPage(container, categoryId) {
+            const menuObj = MENU_ITEMS.find(m => m.id === categoryId) || { label: 'Informasi', icon: 'fa-folder-open' };
+            const filteredPosts = state.posts.filter(p => p.category === categoryId);
 
-function dhCancelVideoEdit(){
- dhEditingVideoId=null;
- document.getElementById("dhSource").disabled=false;
- document.getElementById("dhEditThumbField").style.display="none";
- document.getElementById("dhSaveEditButton").style.display="none";
- document.getElementById("dhCancelEditButton").style.display="none";
- document.getElementById("dhPublishButton").style.display="block";
- document.getElementById("dhTitle").value="";
- document.getElementById("dhDescription").value="";
- document.getElementById("dhThumbnail").value="";
- document.getElementById("dhYoutube").value="";
- document.getElementById("dhEditThumbnailFile").value="";
- document.querySelectorAll("#dhPlaylistChecks .dh-playlist-choice").forEach(c=>c.checked=false);
- dhSourceChange();
- document.getElementById("dhStatus").textContent="Mode edit dibatalkan.";
-}
+            // Banner Khusus untuk Halaman Pendaftaran
+            const extraBanner = categoryId === 'pendaftaran' ? `
+                <div class="bg-emeraldDeep text-white rounded-3xl p-6 sm:p-8 mb-8 border-2 border-goldAccent/40 shadow-md">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div class="space-y-2">
+                            <span class="px-3 py-1 rounded-full bg-goldAccent text-emeraldDark text-xs font-bold uppercase">Tahun Ajaran 1447/1448 H</span>
+                            <h3 class="text-xl sm:text-2xl font-bold text-goldLight">Pendaftaran Santri Baru Putra & Putri</h3>
+                            <p class="text-sm text-emerald-100 max-w-2xl">
+                                Pendaftaran dapat dilakukan secara langsung di Kantor Sekretariat المعهد الاسلامي السلفى دارالحكم setiap hari Sabtu – Kamis pukul 08.00 – 15.00 WIB (Hari Jum'at Libur).
+                            </p>
+                        </div>
+                        <button onclick="navigateTo('kontak')" class="shrink-0 px-5 py-3 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-sm transition shadow-md">
+                            <i class="fa-brands fa-whatsapp mr-1.5"></i> Hubungi Panitia PSB
+                        </button>
+                    </div>
+                </div>
+            ` : '';
 
-async function dhSaveVideoEdit(){
- if(!dhEditingVideoId)return;
- if(!dhAuth||!dhAuth.currentUser||!DH_ADMINS.includes((dhAuth.currentUser.email||"").toLowerCase())){alert("Silakan login sebagai admin.");return;}
- const status=document.getElementById("dhStatus");
- const title=document.getElementById("dhTitle").value.trim();
- if(!title){alert("Judul video harus diisi.");return;}
- status.textContent="Menyimpan perubahan...";
- try{
-  const patch={title,description:document.getElementById("dhDescription").value.trim(),category:document.getElementById("dhCategory").value,playlistIds:Array.from(document.querySelectorAll("#dhPlaylistChecks .dh-playlist-choice:checked")).map(x=>x.value),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  const thumbUrl=document.getElementById("dhThumbnail").value.trim();
-  const imageFile=document.getElementById("dhEditThumbnailFile").files[0];
-  if(imageFile){
-   if(!imageFile.type.startsWith("image/"))throw Error("File thumbnail harus berupa gambar.");
-   if(imageFile.size>10*1024*1024)throw Error("Ukuran thumbnail maksimal 10 MB.");
-   if(!DH_CLOUD_NAME||!DH_UPLOAD_PRESET||DH_CLOUD_NAME.startsWith("ISI_")||DH_UPLOAD_PRESET.startsWith("ISI_"))throw Error("Konfigurasi Cloudinary belum diisi.");
-   status.textContent="Mengunggah thumbnail baru...";
-   const fd=new FormData();fd.append("file",imageFile);fd.append("upload_preset",DH_UPLOAD_PRESET);
-   const response=await fetch("https://api.cloudinary.com/v1_1/"+DH_CLOUD_NAME+"/image/upload",{method:"POST",body:fd});
-   const result=await response.json();if(!response.ok)throw Error(result.error?.message||"Upload thumbnail gagal.");
-   patch.thumbnail=result.secure_url;
-  }else if(thumbUrl){patch.thumbnail=thumbUrl;}
-  await dhDB.collection("videos").doc(dhEditingVideoId).update(patch);
-  status.textContent="Perubahan video berhasil disimpan!";
-  dhEditingVideoId=null;
-  document.getElementById("dhSource").disabled=false;
-  document.getElementById("dhEditThumbField").style.display="none";
-  document.getElementById("dhSaveEditButton").style.display="none";
-  document.getElementById("dhCancelEditButton").style.display="none";
-  document.getElementById("dhPublishButton").style.display="block";
-  document.getElementById("dhTitle").value="";document.getElementById("dhDescription").value="";document.getElementById("dhThumbnail").value="";document.getElementById("dhEditThumbnailFile").value="";
-  document.querySelectorAll("#dhPlaylistChecks .dh-playlist-choice").forEach(c=>c.checked=false);
-  dhSourceChange();dhLoad();
- }catch(e){status.textContent="Gagal menyimpan: "+e.message;}
-}
+            container.innerHTML = `
+                <div class="mb-6 pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-emeraldDeep text-goldLight flex items-center justify-center text-xl shadow-sm">
+                            <i class="fa-solid ${menuObj.icon}"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-emeraldDeep">${menuObj.label}</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">المعهد الاسلامي السلفى دارالحكم • Al-Ma'had Al-Islami As-Salafi Darul Hikam</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emeraldDeep/10 text-emeraldDeep self-start sm:self-auto">
+                        ${filteredPosts.length} Informasi Tersedia
+                    </span>
+                </div>
 
-async function dhPublish(){
- if(!dhAuth||!dhAuth.currentUser||!dhAuth.currentUser.email||!DH_ADMINS.includes(dhAuth.currentUser.email.toLowerCase())){
-  alert("Silakan login sebagai admin.");return;
- }
- if(!dhDB){alert("Firebase belum siap.");return}
- let title=document.getElementById("dhTitle").value.trim();
- let description=document.getElementById("dhDescription").value.trim();
- let category=document.getElementById("dhCategory").value;
- let source=document.getElementById("dhSource").value;
- let thumbnail=document.getElementById("dhThumbnail").value.trim();
- let status=document.getElementById("dhStatus");
- if(!title){alert("Judul video harus diisi.");return}
- status.textContent="Memproses video...";
- try{
-  let playlistIds=Array.from(document.querySelectorAll("#dhPlaylistChecks .dh-playlist-choice:checked")).map(x=>x.value);
-  let data={title,description,category,source,thumbnail,playlistIds,published:true,views:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(source==="youtube"){
-   let id=dhYoutubeId(document.getElementById("dhYoutube").value.trim());
-   if(!id)throw Error("Tautan YouTube tidak valid.");
-   data.videoId=id;
-  }else{
-   let file=document.getElementById("dhFile").files[0];
-   let thumbnailFile=document.getElementById("dhThumbnailFile").files[0];
-   if(!file)throw Error("Pilih file video terlebih dahulu.");
-   if(file.size>500*1024*1024)throw Error("Ukuran file maksimal 500 MB.");
-   if(thumbnailFile){
-    if(!thumbnailFile.type.startsWith("image/"))throw Error("File thumbnail harus berupa gambar.");
-    if(thumbnailFile.size>10*1024*1024)throw Error("Ukuran thumbnail maksimal 10 MB.");
-   }
-   if(!DH_CLOUD_NAME.startsWith("ISI_")&&!DH_UPLOAD_PRESET.startsWith("ISI_")){
-    let fd=new FormData();
-    fd.append("file",file);
-    fd.append("upload_preset",DH_UPLOAD_PRESET);
-    let r=await fetch("https://api.cloudinary.com/v1_1/"+DH_CLOUD_NAME+"/video/upload",{method:"POST",body:fd});
-    let result=await r.json();
-    if(!r.ok)throw Error(result.error?.message||"Upload video gagal.");
-    data.videoUrl=result.secure_url;
-    if(thumbnailFile){
-     status.textContent="Video terunggah. Mengunggah gambar thumbnail...";
-     let imageData=new FormData();
-     imageData.append("file",thumbnailFile);
-     imageData.append("upload_preset",DH_UPLOAD_PRESET);
-     let imageResponse=await fetch("https://api.cloudinary.com/v1_1/"+DH_CLOUD_NAME+"/image/upload",{method:"POST",body:imageData});
-     let imageResult=await imageResponse.json();
-     if(!imageResponse.ok)throw Error(imageResult.error?.message||"Upload thumbnail gagal.");
-     data.thumbnail=imageResult.secure_url;
-    }else if(!thumbnail){
-     data.thumbnail=result.secure_url.replace("/upload/","/upload/so_0/").replace(/\.[^/.]+$/,".jpg");
-    }
-   }else throw Error("Konfigurasi Cloudinary belum diisi.");
-  }
-  await dhDB.collection("videos").add(data);
-  status.textContent="Video berhasil dipublikasikan!";
-  ["dhTitle","dhDescription","dhYoutube","dhThumbnail"].forEach(id=>document.getElementById(id).value="");
-  document.getElementById("dhFile").value="";
-  document.getElementById("dhThumbnailFile").value="";
-  dhLoad();
- }catch(e){status.textContent="Gagal: "+e.message}
-}
+                ${extraBanner}
 
-document.addEventListener("click", function(event){
- const target=event.target && event.target.nodeType===1 ? event.target : event.target.parentElement;
- const button=target && target.closest ? target.closest("#dehatube [data-dh-delete]") : null;
- if(!button) return;
- event.preventDefault();
- event.stopPropagation();
- const commentId=button.getAttribute("data-dh-delete");
- button.disabled=true;
- button.textContent="Memproses...";
- if(typeof window.dhDeleteComment!=="function"){
-  button.disabled=false;
-  button.textContent="Hapus komentar";
-  alert("Diagnostik: tombol terdeteksi, tetapi fungsi penghapusan tidak ditemukan. Muat ulang halaman.");
-  return;
- }
- Promise.resolve(window.dhDeleteComment(commentId)).finally(function(){
-  if(document.body.contains(button)){
-   button.disabled=false;
-   button.textContent="Hapus komentar";
-  }
- });
-}, true);
+                ${filteredPosts.length > 0 ? `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${filteredPosts.map(post => renderPostCard(post)).join('')}
+                    </div>
+                ` : `
+                    <div class="bg-white rounded-3xl p-12 text-center border border-slate-200">
+                        <i class="fa-regular fa-folder-open text-4xl text-slate-300 mb-3"></i>
+                        <h3 class="text-lg font-bold text-slate-700">Belum Ada Postingan di Menu Ini</h3>
+                        <p class="text-sm text-slate-500 mt-1">Administrator dapat menambahkan informasi baru melalui Lembar Administrator.</p>
+                    </div>
+                `}
+            `;
+        }
 
-dhReady();
-dhLoad();
-</script>
-</div>
+        // 12. KOMPONEN KARTU POSTINGAN
+        function renderPostCard(post) {
+            const catObj = POST_CATEGORIES.find(c => c.id === post.category);
+            const catLabel = catObj ? catObj.label : post.category;
+            const fallbackImg = `https://placehold.co/800x450/0f3d2e/e5c158?text=Darul+Hikam`;
+            const imgSrc = post.image && post.image.trim() !== '' ? post.image : fallbackImg;
 
+            return `
+                <article class="bg-white rounded-3xl overflow-hidden border border-slate-200/90 hover:border-goldAccent shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col">
+                    <div class="relative h-48 overflow-hidden bg-emeraldDark">
+                        <img src="${imgSrc}" alt="${escapeHtml(post.title)}" onerror="this.onerror=null;this.src='${fallbackImg}';" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-emeraldDeep/90 text-goldLight border border-goldAccent/40 backdrop-blur-xs">
+                            ${catLabel}
+                        </span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="flex items-center gap-3 text-xs text-slate-400 mb-2">
+                            <span><i class="fa-regular fa-calendar mr-1 text-goldAccent"></i>${post.date}</span>
+                            <span>•</span>
+                            <span class="truncate"><i class="fa-regular fa-user mr-1 text-goldAccent"></i>${escapeHtml(post.author)}</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-emeraldDeep leading-snug mb-2 line-clamp-2">
+                            ${escapeHtml(post.title)}
+                        </h3>
+                        <p class="text-sm text-slate-600 line-clamp-3 mb-4 flex-1">
+                            ${escapeHtml(post.summary)}
+                        </p>
+                        <button onclick="openArticleModal('${post.id}')" class="w-full py-2.5 px-4 rounded-xl bg-ivoryBg hover:bg-emeraldDeep text-emeraldDeep hover:text-white border border-emeraldDeep/20 font-semibold text-xs transition flex items-center justify-center gap-2">
+                            <span>Baca Selengkapnya</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        // 13. MODAL BACA ARTIKEL LENGKAP
+        function openArticleModal(postId) {
+            const post = state.posts.find(p => p.id === postId);
+            if (!post) return;
+
+            const catObj = POST_CATEGORIES.find(c => c.id === post.category);
+            const fallbackImg = `https://placehold.co/900x450/0f3d2e/e5c158?text=Al-Ma'had+Darul+Hikam`;
+            const imgSrc = post.image && post.image.trim() !== '' ? post.image : fallbackImg;
+
+            document.getElementById('modal-category-badge').textContent = catObj ? catObj.label : post.category;
+            document.getElementById('modal-body').innerHTML = `
+                <img src="${imgSrc}" alt="${escapeHtml(post.title)}" onerror="this.onerror=null;this.src='${fallbackImg}';" class="w-full h-56 sm:h-72 object-cover rounded-2xl border border-slate-200">
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                    <span><i class="fa-regular fa-calendar text-goldAccent mr-1"></i> Diterbitkan: ${post.date}</span>
+                    <span>•</span>
+                    <span><i class="fa-regular fa-user text-goldAccent mr-1"></i> Penulis: ${escapeHtml(post.author)}</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-emeraldDeep leading-tight">${escapeHtml(post.title)}</h2>
+                <div class="p-4 rounded-2xl bg-ivoryBg border-l-4 border-goldAccent text-sm font-medium text-slate-700">
+                    ${escapeHtml(post.summary)}
+                </div>
+                <div class="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line font-normal">
+                    ${escapeHtml(post.content)}
+                </div>
+            `;
+
+            const modal = document.getElementById('article-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeArticleModal() {
+            const modal = document.getElementById('article-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 14. HALAMAN KONTAK PESANTREN
+        function renderContactPage(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-emeraldDeep">Kontak & Lokasi Ma'had</h2>
+                        <p class="text-sm text-slate-500 mt-1">Silakan hubungi sekretariat kami untuk informasi pendaftaran santri maupun kunjungan silaturahmi.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-5">
+                            <h3 class="font-bold text-lg text-emeraldDeep border-b border-slate-100 pb-3">Alamat & Informasi Resmi</h3>
+                            <div class="space-y-4 text-sm">
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-10 h-10 rounded-xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-slate-800">Alamat Kompleks Pesantren</p>
+                                        <p class="text-slate-600">Jl. Pondok Pesantren Salafiyah No. 99, Desa Darul Hikam, Jawa Tengah, Indonesia</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-10 h-10 rounded-xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center shrink-0">
+                                        <i class="fa-brands fa-whatsapp"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-slate-800">Layanan WhatsApp Sekretariat / PSB</p>
+                                        <p class="text-slate-600">+62 812-3456-7890 (Ustadz Ahmad Fauzi)</p>
+                                        <p class="text-slate-600">+62 857-9876-5432 (Kantor Putra/Putri)</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-10 h-10 rounded-xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-clock"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-slate-800">Jam Pelayanan Tamu & Wali Santri</p>
+                                        <p class="text-slate-600">Sabtu – Kamis: 08.00 – 16.00 WIB</p>
+                                        <p class="text-red-600 text-xs font-medium">*Hari Jum'at Sekretariat Libur</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs">
+                            <h3 class="font-bold text-lg text-emeraldDeep border-b border-slate-100 pb-3 mb-4">Kirim Pesan / Pertanyaan</h3>
+                            <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap / Wali Santri</label>
+                                    <input type="text" required placeholder="Masukkan nama Anda" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp / Email</label>
+                                    <input type="text" required placeholder="Contoh: 08123456789" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pesan atau Pertanyaan</label>
+                                    <textarea rows="3" required placeholder="Tuliskan pertanyaan seputar pendaftaran atau pendidikan..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md">
+                                    <i class="fa-solid fa-paper-plane mr-1.5 text-goldLight"></i> Kirim Pesan ke Sekretariat
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('Jazakumullahu Khairan! Pesan Anda telah dicatat oleh Sekretariat Ma\'had.');
+        }
+
+        // 15. LEMBAR ADMINISTRATOR (LOGIN EMAIL & DASHBOARD POSTING)
+        function renderAdminPage(container) {
+            if (!state.isAdminLoggedIn) {
+                // TAMPILAN FORM LOGIN EMAIL ADMINISTRATOR
+                container.innerHTML = `
+                    <div class="max-w-md mx-auto my-6">
+                        <div class="bg-white rounded-3xl shadow-lg border border-goldAccent/40 overflow-hidden">
+                            <div class="bg-emeraldDeep p-6 text-center text-white border-b-2 border-goldAccent">
+                                <div class="w-14 h-14 rounded-2xl bg-goldAccent/20 border border-goldAccent text-goldLight flex items-center justify-center text-2xl mx-auto mb-3">
+                                    <i class="fa-solid fa-user-shield"></i>
+                                </div>
+                                <h2 class="text-xl font-bold">Lembar Administrator</h2>
+                                <p class="text-xs text-emerald-200 mt-1">المعهد الاسلامي السلفى دارالحكم</p>
+                            </div>
+
+                            <form onsubmit="handleAdminLogin(event)" class="p-6 sm:p-8 space-y-4">
+                                <p class="text-sm text-slate-600 text-center">Masuk menggunakan akun terdaftar. Dashboard hanya dapat dibuka oleh administrator Darul Hikam.</p>
+                                <div>
+                                    <label for="admin-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email Admin</label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                        <input type="email" id="admin-email" required autocomplete="username" placeholder="nama@email.com"
+                                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="admin-password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                        <input type="password" id="admin-password" required autocomplete="current-password" placeholder="Masukkan kata sandi"
+                                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-right-to-bracket text-goldLight"></i>
+                                    <span>Masuk ke Lembar Admin</span>
+                                </button>
+                                <div class="relative py-1">
+                                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                                    <div class="relative flex justify-center"><span class="px-3 bg-white text-xs text-slate-400">atau</span></div>
+                                </div>
+                                <button type="button" onclick="handleGoogleLogin()" class="w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-3">
+                                    <i class="fa-brands fa-google text-lg"></i><span>Masuk dengan Google</span>
+                                </button>
+                                <p class="text-[11px] leading-relaxed text-slate-400 text-center">Akun email dan kata sandi harus sudah terdaftar di Firebase Authentication.</p>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // TAMPILAN DASHBOARD ADMINISTRATOR SETELAH LOGIN
+            const editingPost = state.editingPostId ? state.posts.find(p => p.id === state.editingPostId) : null;
+
+            container.innerHTML = `
+                <div class="space-y-8">
+                    <!-- Header Dashboard Admin -->
+                    <div class="bg-emeraldDeep text-white rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-4 border-goldAccent shadow-md">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-goldAccent text-emeraldDark flex items-center justify-center text-xl font-bold">
+                                <i class="fa-solid fa-pen-nib"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-bold">Lembar Pengelolaan Konten Ma'had</h2>
+                                <p class="text-xs text-emerald-200">Login sebagai: <span class="text-goldLight font-semibold">${escapeHtml(state.adminEmail || "")}</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetDefaultPosts()" title="Kembalikan data contoh bawaan" class="px-3.5 py-2 rounded-xl bg-emeraldLight hover:bg-emerald-700 text-xs font-semibold text-emerald-100 transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Contoh
+                            </button>
+                            <button onclick="handleAdminLogout()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                <span>Keluar (Logout)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <!-- Kolom Kiri: Form Buat / Edit Postingan -->
+                        <div class="lg:col-span-5">
+                            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs sticky top-20">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                                    <h3 class="font-bold text-lg text-emeraldDeep">
+                                        ${editingPost ? '<i class="fa-solid fa-pen-to-square text-goldAccent mr-1.5"></i> Edit Postingan' : '<i class="fa-solid fa-plus-circle text-goldAccent mr-1.5"></i> Buat Postingan Baru'}
+                                    </h3>
+                                    ${editingPost ? `<button onclick="cancelEditPost()" class="text-xs text-red-600 hover:underline font-semibold">Batal Edit</button>` : ''}
+                                </div>
+
+                                <form onsubmit="handleSavePost(event)" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Menu / Kategori Tujuan *</label>
+                                        <select id="post-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-emeraldDeep text-sm font-medium text-emeraldDeep">
+                                            ${POST_CATEGORIES.map(cat => `
+                                                <option value="${cat.id}" ${editingPost && editingPost.category === cat.id ? 'selected' : ''}>
+                                                    Menu: ${cat.label}
+                                                </option>
+                                            `).join('')}
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Postingan / Informasi *</label>
+                                        <input type="text" id="post-title" required value="${editingPost ? escapeHtml(editingPost.title) : ''}" placeholder="Contoh: Jadwal Tes Seleksi Santri Baru..."
+                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
+                                            <input type="date" id="post-date" required value="${editingPost ? editingPost.date : new Date().toISOString().split('T')[0]}"
+                                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Penulis / Bagian</label>
+                                            <input type="text" id="post-author" required value="${editingPost ? escapeHtml(editingPost.author) : 'Admin Ma\'had'}"
+                                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">URL Gambar Ilustrasi (Opsional)</label>
+                                        <input type="url" id="post-image" value="${editingPost ? escapeHtml(editingPost.image || '') : ''}" placeholder="https://contoh.com/gambar.jpg"
+                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan Singkat *</label>
+                                        <textarea id="post-summary" rows="2" required placeholder="Ringkasan yang tampil di kartu halaman depan..."
+                                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">${editingPost ? escapeHtml(editingPost.summary) : ''}</textarea>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Isi Lengkap Artikel / Pengumuman *</label>
+                                        <textarea id="post-content" rows="5" required placeholder="Tuliskan detail lengkap pengumuman, kurikulum, atau kajian di sini..."
+                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">${editingPost ? escapeHtml(editingPost.content) : ''}</textarea>
+                                    </div>
+
+                                    <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-floppy-disk text-goldLight"></i>
+                                        <span>${editingPost ? 'Simpan Perubahan' : 'Terbitkan ke Website'}</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Kolom Kanan: Daftar Semua Postingan per Menu -->
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+                                    <div>
+                                        <h3 class="font-bold text-lg text-emeraldDeep">Daftar Postingan Terbit (${state.posts.length})</h3>
+                                        <p class="text-xs text-slate-500">Kelola artikel yang tampil pada setiap menu website.</p>
+                                    </div>
+                                    <input type="text" oninput="filterAdminPosts(this.value)" value="${escapeHtml(state.searchQuery)}" placeholder="Cari judul postingan..."
+                                        class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-emeraldDeep w-full sm:w-56">
+                                </div>
+
+                                <div class="space-y-3" id="admin-posts-list">
+                                    ${renderAdminPostsList()}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAdminPostsList() {
+            const filtered = state.posts.filter(p => 
+                p.title.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
+                p.category.toLowerCase().includes(state.searchQuery.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                return `<p class="text-center text-sm text-slate-500 py-8">Tidak ada postingan yang sesuai pencarian.</p>`;
+            }
+
+            return filtered.map(post => {
+                const catObj = POST_CATEGORIES.find(c => c.id === post.category);
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 hover:border-goldAccent/60 bg-ivoryBg/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition">
+                        <div class="space-y-1 flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldDeep text-goldLight">
+                                    ${catObj ? catObj.label : post.category}
+                                </span>
+                                <span class="text-xs text-slate-400">${post.date}</span>
+                            </div>
+                            <h4 class="font-bold text-sm sm:text-base text-slate-800 truncate">${escapeHtml(post.title)}</h4>
+                            <p class="text-xs text-slate-500 line-clamp-1">${escapeHtml(post.summary)}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="navigateTo('${post.category}')" title="Lihat di Menu Publik" class="p-2 rounded-xl bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-white border border-slate-200 text-xs transition">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button onclick="startEditPost('${post.id}')" title="Edit Postingan" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-xs transition flex items-center gap-1">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </button>
+                            <button onclick="deletePost('${post.id}')" title="Hapus Postingan" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-600 text-red-700 hover:text-white font-semibold text-xs transition flex items-center gap-1">
+                                <i class="fa-solid fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 16. AKSI LOGIN, LOGOUT, TAMBAH, EDIT, HAPUS POSTINGAN
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            if (!dhAuth) return showToast('Firebase belum siap. Muat ulang halaman.', 'error');
+            const email = document.getElementById('admin-email').value.trim();
+            const password = document.getElementById('admin-password').value;
+            try {
+                await dhAuth.signInWithEmailAndPassword(email, password);
+            } catch (error) {
+                showToast(firebaseAuthError(error), 'error');
+            }
+        }
+
+        async function handleGoogleLogin() {
+            if (!dhAuth || !dhGoogleProvider) return showToast('Firebase belum siap. Muat ulang halaman.', 'error');
+            try {
+                dhGoogleProvider.setCustomParameters({ prompt: 'select_account' });
+                await dhAuth.signInWithPopup(dhGoogleProvider);
+            } catch (error) {
+                showToast(firebaseAuthError(error), 'error');
+            }
+        }
+
+        async function handleAdminLogout() {
+            try {
+                if (dhAuth) await dhAuth.signOut();
+                state.isAdminLoggedIn = false;
+                state.adminEmail = '';
+                state.editingPostId = null;
+                showToast('Anda telah keluar dari Lembar Administrator.');
+                navigateTo('beranda');
+            } catch (error) {
+                showToast(firebaseAuthError(error), 'error');
+            }
+        }
+
+        function firebaseAuthError(error) {
+            const code = error && error.code ? error.code : '';
+            const messages = {
+                'auth/invalid-credential': 'Email atau kata sandi tidak sesuai.',
+                'auth/user-not-found': 'Akun belum terdaftar.',
+                'auth/wrong-password': 'Kata sandi tidak benar.',
+                'auth/invalid-email': 'Format email tidak valid.',
+                'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi nanti.',
+                'auth/popup-closed-by-user': 'Jendela login Google ditutup.',
+                'auth/popup-blocked': 'Popup diblokir browser. Izinkan popup untuk website ini.',
+                'auth/unauthorized-domain': 'Domain website belum diizinkan di Firebase.',
+                'auth/operation-not-allowed': 'Metode login belum diaktifkan di Firebase.'
+            };
+            return messages[code] || ('Login gagal: ' + (error && error.message ? error.message : 'Kesalahan tidak diketahui.'));
+        }
+
+        function initFirebaseAuth() {
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                dhAuth = firebase.auth();
+                dhDb = firebase.firestore();
+                dhGoogleProvider = new firebase.auth.GoogleAuthProvider();
+                loadPostsFromFirestore();
+                dhAuth.onAuthStateChanged(async (user) => {
+                    const email = user && user.email ? user.email.toLowerCase() : '';
+                    const allowed = !!user && DH_ADMINS.includes(email);
+                    if (user && !allowed) {
+                        await dhAuth.signOut();
+                        state.isAdminLoggedIn = false;
+                        state.adminEmail = '';
+                        showToast('Akun ini belum memiliki hak administrator Darul Hikam.', 'error');
+                    } else {
+                        state.isAdminLoggedIn = allowed;
+                        state.adminEmail = allowed ? user.email : '';
+                        if (allowed) {
+                            showToast('Berhasil masuk sebagai administrator Darul Hikam.');
+                            loadPostsFromFirestore();
+                        }
+                    }
+                    renderNavigations();
+                    if (state.currentTab === 'admin') renderMainContent();
+                });
+            } catch (error) {
+                console.error('Firebase initialization error:', error);
+                showToast('Firebase gagal diinisialisasi. Periksa konfigurasi Firebase.', 'error');
+            }
+        }
+
+        async function handleSavePost(e) {
+            e.preventDefault();
+            if (!state.isAdminLoggedIn) return showToast('Silakan masuk sebagai administrator.', 'error');
+            const category = document.getElementById('post-category').value;
+            const title = document.getElementById('post-title').value.trim();
+            const date = document.getElementById('post-date').value;
+            const author = document.getElementById('post-author').value.trim();
+            const image = document.getElementById('post-image').value.trim();
+            const summary = document.getElementById('post-summary').value.trim();
+            const content = document.getElementById('post-content').value.trim();
+            const isEdit = !!state.editingPostId;
+            const post = isEdit
+                ? { ...state.posts.find(p => p.id === state.editingPostId), category, title, date, author, image, summary, content }
+                : { id: 'post-' + Date.now(), category, title, date, author, image, summary, content };
+            try {
+                await persistPost(post);
+                if (isEdit) {
+                    const index = state.posts.findIndex(p => p.id === state.editingPostId);
+                    if (index !== -1) state.posts[index] = post;
+                    state.editingPostId = null;
+                    showToast('Perubahan postingan berhasil disimpan ke database online!');
+                } else {
+                    state.posts.unshift(post);
+                    showToast('Postingan berhasil diterbitkan ke database online!');
+                }
+                state.posts = sortPosts(state.posts);
+                savePostsToStorage();
+                renderMainContent();
+            } catch (error) {
+                console.error('Firestore save error:', error);
+                showToast('Gagal menyimpan. Periksa Firestore Rules dan koneksi internet.', 'error');
+            }
+        }
+
+        function startEditPost(postId) {
+            state.editingPostId = postId;
+            renderMainContent();
+            window.scrollTo({ top: 180, behavior: 'smooth' });
+        }
+
+        function cancelEditPost() {
+            state.editingPostId = null;
+            renderMainContent();
+        }
+
+        async function deletePost(postId) {
+            if (!state.isAdminLoggedIn) return showToast('Silakan masuk sebagai administrator.', 'error');
+            if (!confirm('Hapus postingan ini dari website?')) return;
+            try {
+                await removePostFromFirestore(postId);
+                state.posts = state.posts.filter(p => p.id !== postId);
+                if (state.editingPostId === postId) state.editingPostId = null;
+                savePostsToStorage();
+                showToast('Postingan berhasil dihapus dari database online.');
+                renderMainContent();
+            } catch (error) {
+                console.error('Firestore delete error:', error);
+                showToast('Gagal menghapus postingan. Periksa Firestore Rules.', 'error');
+            }
+        }
+
+        function filterAdminPosts(query) {
+            state.searchQuery = query;
+            const listEl = document.getElementById('admin-posts-list');
+            if (listEl) {
+                listEl.innerHTML = renderAdminPostsList();
+            }
+        }
+
+        async function resetDefaultPosts() {
+            if (!state.isAdminLoggedIn) return showToast('Silakan masuk sebagai administrator.', 'error');
+            if (!confirm('Pulihkan data contoh? Semua postingan saat ini akan diganti.')) return;
+            try {
+                const snapshot = await dhDb.collection(POSTS_COLLECTION).get();
+                const batch = dhDb.batch();
+                snapshot.docs.forEach(doc => batch.delete(doc.ref));
+                DEFAULT_POSTS.forEach(post => {
+                    const ref = dhDb.collection(POSTS_COLLECTION).doc(String(post.id));
+                    batch.set(ref, { ...post, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                });
+                await batch.commit();
+                state.posts = [...DEFAULT_POSTS];
+                state.editingPostId = null;
+                savePostsToStorage();
+                showToast('Data contoh berhasil dipulihkan ke database online.');
+                renderMainContent();
+            } catch (error) {
+                console.error('Firestore reset error:', error);
+                showToast('Gagal memulihkan data. Periksa Firestore Rules.', 'error');
+            }
+        }
+
+        // Helper Keamanan HTML (Mencegah XSS saat input teks)
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // 17. JALANKAN SAAT HALAMAN DIMUAT
+        window.addEventListener('DOMContentLoaded', () => {
+            initStorage();
+            renderNavigations();
+            renderMainContent();
+            initFirebaseAuth();
+        });
+    </script>
+</body>
+</html>
