@@ -1,288 +1,3479 @@
-<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html b:version='2' class='v2' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<html lang="id">
 <head>
-  <meta charset='UTF-8'/>
-  <meta content='width=device-width, initial-scale=1.0' name='viewport'/>
-  <meta content='IE=edge' http-equiv='X-UA-Compatible'/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DehaBook - Media Sosial Islami</title>
+    <style>
+        :root {
+            --islami-dark: #0b3d2e;
+            --islami-primary: #146c43;
+            --islami-accent: #c59b27;
+            --islami-accent-soft: #f6eed6;
+            --bg-app: #eef3f0;
+            --surface: #ffffff;
+            --surface-soft: #f7faf8;
+            --text-main: #16241d;
+            --text-muted: #5c6e65;
+            --border-soft: #dce6e0;
+        }
 
-  <title><data:blog.pageTitle/></title>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-  <b:if cond='data:blog.metaDescription != &quot;&quot;'>
-    <meta expr:content='data:blog.metaDescription' name='description'/>
-  </b:if>
-  <meta expr:content='data:blog.canonicalUrl' name='canonical'/>
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
 
-  <b:include data='blog' name='all-head-content'/>
+        /* Halaman Login / Daftar */
+        #authScreen {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background:
+                radial-gradient(circle at top right, rgba(197, 155, 39, 0.22), transparent 45%),
+                linear-gradient(160deg, var(--islami-dark) 0%, var(--islami-primary) 100%);
+        }
 
-  <style>
-    /* ============================================================
-       RESET DASAR
-       ============================================================ */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+        .auth-card {
+            background: var(--surface);
+            width: 100%;
+            max-width: 430px;
+            border-radius: 20px;
+            padding: 28px 24px;
+            box-shadow: 0 14px 32px rgba(11, 61, 46, 0.25);
+            border: 1px solid rgba(197, 155, 39, 0.35);
+        }
 
-    html {
-      scroll-behavior: smooth;
-    }
+        .auth-brand {
+            text-align: center;
+            margin-bottom: 18px;
+        }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      font-size: 16px;
-      line-height: 1.6;
-      color: #222;
-      background: #ffffff;
-      -webkit-font-smoothing: antialiased;
-      -webkit-tap-highlight-color: transparent;
-    }
+        .auth-brand .bismillah {
+            font-size: 13px;
+            color: var(--islami-accent);
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
 
-    a {
-      color: #1a73e8;
-      text-decoration: none;
-      transition: color .2s;
-    }
-    a:hover { color: #0d47a1; }
+        .auth-brand h1 {
+            color: var(--islami-dark);
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
 
-    img {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
+        .auth-brand p {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
 
-    /* ============================================================
-       LAYOUT
-       ============================================================ */
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
+        /* Menu Metode Login: Email | Telepon | Gmail */
+        .auth-method-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: var(--surface-soft);
+            padding: 5px;
+            border-radius: 13px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-soft);
+        }
 
-    /* ============================================================
-       HEADER
-       ============================================================ */
-    header {
-      border-bottom: 1px solid #eee;
-      padding: 20px 0;
-      margin-bottom: 40px;
-    }
-    header .container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .blog-title {
-      font-size: 22px;
-      font-weight: 700;
-    }
-    .blog-title a {
-      color: #222;
-    }
-    .blog-description {
-      font-size: 13px;
-      color: #888;
-      margin-top: 4px;
-    }
+        .auth-method-btn {
+            border: 1px solid transparent;
+            background: transparent;
+            padding: 8px 6px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
 
-    /* ============================================================
-       MAIN
-       ============================================================ */
-    main {
-      min-height: 60vh;
-    }
+        .auth-method-btn:hover {
+            color: var(--islami-dark);
+            background: rgba(255, 255, 255, 0.65);
+        }
 
-    /* ============================================================
-       POST LIST
-       ============================================================ */
-    .post-list {
-      display: flex;
-      flex-direction: column;
-      gap: 40px;
-    }
-    .post-item {
-      padding-bottom: 30px;
-      border-bottom: 1px solid #eee;
-    }
-    .post-item:last-child {
-      border-bottom: none;
-    }
-    .post-item h2 {
-      font-size: 22px;
-      margin-bottom: 10px;
-      line-height: 1.35;
-    }
-    .post-item h2 a {
-      color: #222;
-    }
-    .post-item h2 a:hover {
-      color: #1a73e8;
-    }
-    .post-meta {
-      font-size: 13px;
-      color: #888;
-      margin-bottom: 14px;
-    }
-    .post-meta span + span::before {
-      content: " · ";
-      margin: 0 4px;
-    }
-    .post-snippet {
-      color: #555;
-      margin-bottom: 10px;
-    }
-    .read-more {
-      font-size: 14px;
-      font-weight: 600;
-    }
+        .auth-method-btn.active {
+            background: #ffffff;
+            color: var(--islami-dark);
+            border-color: rgba(197, 155, 39, 0.45);
+            box-shadow: 0 2px 6px rgba(11, 61, 46, 0.1);
+        }
 
-    /* ============================================================
-       POST SINGLE
-       ============================================================ */
-    .post-single h1 {
-      font-size: 28px;
-      line-height: 1.3;
-      margin-bottom: 14px;
-    }
-    .post-single .post-meta {
-      margin-bottom: 30px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid #eee;
-    }
-    .post-body {
-      font-size: 16px;
-      line-height: 1.8;
-    }
-    .post-body h2, .post-body h3, .post-body h4 {
-      margin: 28px 0 12px;
-      line-height: 1.35;
-    }
-    .post-body h2 { font-size: 22px; }
-    .post-body h3 { font-size: 19px; }
-    .post-body h4 { font-size: 17px; }
-    .post-body p { margin-bottom: 16px; }
-    .post-body ul, .post-body ol {
-      margin: 0 0 16px 24px;
-    }
-    .post-body li { margin-bottom: 6px; }
-    .post-body blockquote {
-      border-left: 3px solid #1a73e8;
-      padding: 8px 16px;
-      margin: 20px 0;
-      color: #555;
-      background: #f8f9fa;
-    }
-    .post-body code {
-      background: #f1f3f5;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 14px;
-    }
-    .post-body pre {
-      background: #f1f3f5;
-      padding: 16px;
-      border-radius: 6px;
-      overflow-x: auto;
-      margin: 16px 0;
-    }
-    .post-body img {
-      border-radius: 6px;
-      margin: 16px 0;
-    }
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--surface-soft);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-soft);
+        }
 
-    /* ============================================================
-       PAGINATION
-       ============================================================ */
-    .pagination {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 40px 0;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .pagination a {
-      padding: 10px 18px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      font-size: 14px;
-      color: #222;
-    }
-    .pagination a:hover {
-      background: #f8f9fa;
-      border-color: #1a73e8;
-    }
+        .auth-tab {
+            border: none;
+            background: transparent;
+            padding: 9px 8px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+            transition: all 0.2s;
+        }
 
-    /* ============================================================
-       FOOTER
-       ============================================================ */
-    footer {
-      border-top: 1px solid #eee;
-      margin-top: 60px;
-      padding: 30px 0;
-      text-align: center;
-      font-size: 13px;
-      color: #888;
-    }
-    footer a {
-      color: #888;
-    }
-    footer a:hover {
-      color: #1a73e8;
-    }
+        .auth-tab.active {
+            background: var(--islami-dark);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(11, 61, 46, 0.18);
+        }
 
-    /* ============================================================
-       RESPONSIVE
-       ============================================================ */
-    @media (max-width: 600px) {
-      .post-single h1 { font-size: 24px; }
-      .post-item h2 { font-size: 20px; }
-      header { padding: 16px 0; margin-bottom: 30px; }
-    }
-  </style>
+        .auth-form .form-group input[type="email"],
+        .auth-form .form-group input[type="password"],
+        .auth-form .form-group input[type="tel"],
+        .auth-form .form-group input[type="text"] {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            font-size: 14px;
+            background: var(--surface-soft);
+            outline: none;
+        }
+
+        .auth-form .form-group input:focus {
+            border-color: var(--islami-primary);
+            background: #ffffff;
+        }
+
+        .phone-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .phone-prefix {
+            padding: 11px 12px;
+            background: var(--islami-accent-soft);
+            border: 1px solid rgba(197, 155, 39, 0.45);
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--islami-dark);
+            flex-shrink: 0;
+        }
+
+        .auth-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        .auth-submit-btn {
+            width: 100%;
+            padding: 11px;
+            font-size: 15px;
+            margin-top: 6px;
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 16px 0 14px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .auth-divider span {
+            padding: 0 10px;
+        }
+
+        .quick-auth-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-gmail {
+            width: 100%;
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-soft);
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .btn-gmail:hover {
+            border-color: #db4437;
+            background: #fff9f8;
+        }
+
+        .btn-gmail:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-phone-quick {
+            width: 100%;
+            background: var(--surface-soft);
+            color: var(--islami-dark);
+            border: 1px solid var(--border-soft);
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-phone-quick:hover {
+            border-color: var(--islami-primary);
+            background: var(--islami-accent-soft);
+        }
+
+        .gmail-panel-box {
+            background: var(--surface-soft);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .gmail-panel-box p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .auth-error {
+            color: #9b1c1c;
+            background: #fdf2f2;
+            border: 1px solid #f8b4b4;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .auth-info {
+            color: var(--islami-dark);
+            background: var(--islami-accent-soft);
+            border: 1px solid rgba(197, 155, 39, 0.5);
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        /* Wrapper Aplikasi Utama */
+        #appWrapper {
+            display: none;
+            padding-bottom: 36px;
+        }
+
+        /* Bilah Navigasi Atas Elegan Islami */
+        .navbar {
+            background: linear-gradient(135deg, var(--islami-dark) 0%, var(--islami-primary) 100%);
+            color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid var(--islami-accent);
+            box-shadow: 0 4px 14px rgba(11, 61, 46, 0.16);
+        }
+
+        .navbar .logo {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .navbar .logo img.brand-logo-img {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1.5px solid var(--islami-accent);
+            background: var(--surface);
+            flex-shrink: 0;
+        }
+
+        .navbar .search-bar {
+            flex: 1;
+            max-width: 340px;
+        }
+
+        .navbar .search-bar input {
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            width: 100%;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            outline: none;
+        }
+
+        .navbar .search-bar input::placeholder {
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        .navbar .search-bar input:focus {
+            background: #ffffff;
+            color: var(--text-main);
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .navbar .nav-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .navbar .nav-links a:hover,
+        .navbar .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.18);
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background-color: rgba(231, 76, 60, 0.92);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 7px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .btn-logout:hover {
+            background-color: #c0392b;
+        }
+
+        /* Tata Letak Utama Responsif: Desktop 3 Kolom */
+        .container {
+            max-width: 1240px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr) 280px;
+            gap: 20px;
+            padding: 0 20px;
+            align-items: start;
+        }
+
+        .left-sidebar {
+            position: sticky;
+            top: 76px;
+        }
+
+        .right-sidebar {
+            position: sticky;
+            top: 76px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 4px 14px rgba(11, 61, 46, 0.06);
+            border: 1px solid var(--border-soft);
+            margin-bottom: 16px;
+        }
+
+        .card:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Kartu Profil Ringkas */
+        .profile-summary {
+            text-align: center;
+            background: linear-gradient(180deg, var(--surface-soft) 0%, var(--surface) 100%);
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 10px;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--islami-primary), var(--islami-dark));
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            font-weight: bold;
+            overflow: hidden;
+            object-fit: cover;
+            border: 2px solid var(--islami-accent);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-edit-badge {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--islami-accent);
+            color: var(--islami-dark);
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .menu-list {
+            list-style: none;
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .menu-list li {
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--surface-soft);
+            border: 1px solid var(--border-soft);
+            transition: all 0.2s;
+        }
+
+        .menu-list li:hover,
+        .menu-list li.active {
+            background: var(--islami-dark);
+            color: #ffffff;
+            border-color: var(--islami-dark);
+        }
+
+        /* Lembar Profil Lengkap & Identitas */
+        .profile-banner {
+            background:
+                radial-gradient(circle at right, rgba(197, 155, 39, 0.35), transparent 55%),
+                linear-gradient(125deg, var(--islami-dark), var(--islami-primary));
+            height: 124px;
+            border-radius: 14px;
+            margin-bottom: -44px;
+            border: 1px solid rgba(197, 155, 39, 0.4);
+        }
+
+        .profile-handle {
+            text-align: center;
+            font-size: 13px;
+            color: var(--islami-primary);
+            font-weight: 700;
+            margin-top: 2px;
+            margin-bottom: 6px;
+        }
+
+        .profile-actions-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .profile-subtabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-soft);
+            margin-bottom: 14px;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .profile-subtab {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .profile-subtab.active {
+            color: var(--islami-dark);
+            border-bottom-color: var(--islami-accent);
+        }
+
+        .profile-tab-content {
+            display: none;
+        }
+
+        .profile-tab-content.active {
+            display: block;
+        }
+
+        .identity-sheet {
+            padding-top: 4px;
+        }
+
+        .identity-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .identity-item {
+            background: var(--surface-soft);
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .identity-label {
+            display: block;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--islami-primary);
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .identity-value {
+            font-size: 14px;
+            color: var(--text-main);
+            word-break: break-word;
+            min-height: 20px;
+        }
+
+        .identity-value a {
+            color: var(--islami-primary);
+            text-decoration: underline;
+        }
+
+        /* Bagian Konten (Halaman Dinamis) */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* Buat Postingan */
+        .create-post textarea {
+            width: 100%;
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 12px;
+            resize: none;
+            height: 86px;
+            margin-bottom: 10px;
+            background: var(--surface-soft);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .create-post textarea:focus {
+            border-color: var(--islami-primary);
+            background: #ffffff;
+        }
+
+        .post-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .media-upload-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .media-upload-status {
+            font-size: 12px;
+            color: var(--islami-primary);
+            font-weight: 600;
+            margin-top: 8px;
+            min-height: 16px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--islami-dark), var(--islami-primary));
+            color: #ffffff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            box-shadow: 0 3px 10px rgba(11, 61, 46, 0.16);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: var(--islami-accent-soft);
+            color: var(--islami-dark);
+            border: 1px solid rgba(197, 155, 39, 0.45);
+            padding: 8px 13px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #efe2b8;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-danger-small {
+            background-color: #d93829;
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .btn-danger-small:hover {
+            background-color: #b52b1e;
+        }
+
+        /* Pratinjau Media */
+        #mediaPreviewContainer {
+            margin-bottom: 12px;
+            display: none;
+            background: var(--surface-soft);
+            padding: 10px;
+            border-radius: 14px;
+            border: 1px dashed rgba(20, 108, 67, 0.45);
+            text-align: center;
+        }
+
+        #mediaPreviewContainer img,
+        #mediaPreviewContainer video {
+            max-height: 260px;
+            max-width: 100%;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto 8px;
+        }
+
+        /* Postingan Feed */
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .post-avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--islami-primary), var(--islami-dark));
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1.5px solid var(--islami-accent);
+        }
+
+        .post-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .post-author {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-main);
+        }
+
+        .post-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .post-content {
+            margin-bottom: 14px;
+            line-height: 1.55;
+            font-size: 14px;
+        }
+
+        .post-media {
+            width: 100%;
+            max-height: 440px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            background: #0b1913;
+        }
+
+        .post-actions {
+            border-top: 1px solid var(--border-soft);
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .post-actions button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 7px 12px;
+            border-radius: 10px;
+        }
+
+        .post-actions button:hover {
+            background-color: var(--surface-soft);
+            color: var(--islami-primary);
+        }
+
+        /* Notifikasi Angka pada Tombol Komentar */
+        .comment-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .comment-badge {
+            background-color: var(--islami-primary);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+            line-height: 1.4;
+        }
+
+        .comment-badge.has-new {
+            background-color: #d93829;
+            color: #ffffff;
+        }
+
+        /* Menu Bagikan ke Media Sosial Lain */
+        .share-menu-box {
+            display: none;
+            margin-top: 10px;
+            padding: 12px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+        }
+
+        .share-menu-box.open {
+            display: block;
+        }
+
+        .share-menu-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--islami-dark);
+            margin-bottom: 8px;
+        }
+
+        .share-links-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .share-social-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-soft);
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .share-social-link:hover {
+            border-color: var(--islami-primary);
+            background: var(--islami-accent-soft);
+            color: var(--islami-dark);
+        }
+
+        .share-social-link.fb:hover {
+            border-color: #1877f2;
+            color: #1877f2;
+        }
+
+        .share-social-link.wa:hover {
+            border-color: #16a34a;
+            color: #15803d;
+        }
+
+        .share-social-link.tg:hover {
+            border-color: #0284c7;
+            color: #0369a1;
+        }
+
+        .share-social-link.x:hover {
+            border-color: var(--islami-dark);
+            color: var(--islami-dark);
+        }
+
+        /* Kolom Komentar */
+        .comment-box {
+            display: none;
+            margin-top: 12px;
+            border-top: 1px solid var(--border-soft);
+            padding-top: 10px;
+        }
+
+        .comment-input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .comment-input-group input {
+            flex: 1;
+            padding: 9px 14px;
+            border: 1px solid var(--border-soft);
+            border-radius: 18px;
+            background: var(--surface-soft);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .comment-input-group input:focus {
+            border-color: var(--islami-primary);
+            background: #ffffff;
+        }
+
+        .comment-item {
+            background-color: var(--surface-soft);
+            border: 1px solid var(--border-soft);
+            padding: 8px 12px;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        /* Daftar Semua Teman & Widget Pendukung */
+        .friend-item, .list-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .friend-item:last-child, .list-row:last-child {
+            border-bottom: none;
+        }
+
+        .friend-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .mini-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--islami-primary), var(--islami-dark));
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .mini-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            background-color: #16a34a;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Menu Grup Komunitas */
+        .group-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .group-create-panel {
+            display: none;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .group-create-panel.open {
+            display: block;
+        }
+
+        .group-badge {
+            display: inline-block;
+            background: var(--islami-accent-soft);
+            color: var(--islami-dark);
+            border: 1px solid rgba(197, 155, 39, 0.4);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 6px;
+        }
+
+        .group-card-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .group-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--islami-dark), var(--islami-primary));
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .group-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .group-room-card {
+            display: none;
+        }
+
+        .group-room-card.open {
+            display: block;
+        }
+
+        .group-msg-sender {
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 2px;
+            color: var(--islami-primary);
+        }
+
+        /* Chat Pribadi */
+        .chat-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .chat-partner-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-partner-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .chat-box {
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border-soft);
+            padding: 12px;
+            border-radius: 14px;
+            margin: 12px 0;
+            background: var(--surface-soft);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-msg {
+            margin-bottom: 8px;
+            padding: 9px 13px;
+            border-radius: 14px;
+            max-width: 78%;
+            font-size: 14px;
+            word-break: break-word;
+        }
+
+        .chat-msg.received {
+            background: #ffffff;
+            border: 1px solid var(--border-soft);
+            color: var(--text-main);
+            align-self: flex-start;
+        }
+
+        .chat-msg.sent {
+            background: linear-gradient(135deg, var(--islami-dark), var(--islami-primary));
+            color: #ffffff;
+            align-self: flex-end;
+        }
+
+        .chat-msg-time {
+            display: block;
+            font-size: 10px;
+            opacity: 0.78;
+            margin-top: 3px;
+        }
+
+        .chat-empty-state {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
+            margin: auto;
+        }
+
+        /* Form Pengaturan */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group input[type="url"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            font-size: 14px;
+            background: var(--surface-soft);
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--islami-primary);
+            background: #ffffff;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .profile-upload-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px;
+            background: var(--surface-soft);
+            border-radius: 14px;
+            border: 1px solid var(--border-soft);
+        }
+
+        /* Bottom Bar Navigasi Cepat Khusus HP */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--border-soft);
+            grid-template-columns: repeat(4, 1fr);
+            padding: 6px 8px;
+            box-shadow: 0 -4px 16px rgba(11, 61, 46, 0.08);
+        }
+
+        .mobile-bottom-btn {
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            padding: 6px 4px;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+        }
+
+        .mobile-bottom-btn span {
+            font-size: 16px;
+            line-height: 1.1;
+        }
+
+        .mobile-bottom-btn.active {
+            color: var(--islami-dark);
+            background: var(--islami-accent-soft);
+        }
+
+        /* Notifikasi Toast */
+        #toast {
+            visibility: hidden;
+            min-width: 240px;
+            max-width: 90vw;
+            background-color: var(--islami-dark);
+            color: #ffffff;
+            border: 1px solid var(--islami-accent);
+            text-align: center;
+            border-radius: 12px;
+            padding: 12px 16px;
+            position: fixed;
+            z-index: 200;
+            left: 50%;
+            bottom: 28px;
+            transform: translateX(-50%);
+            font-size: 13px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.25s, fadeout 0.25s 2.25s;
+        }
+
+        @keyframes fadein { from {bottom: 12px; opacity: 0;} to {bottom: 28px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 28px; opacity: 1;} to {bottom: 12px; opacity: 0;} }
+
+        /* Breakpoint Tablet (641px - 1023px): 2 Kolom */
+        @media (max-width: 1023px) and (min-width: 641px) {
+            .container {
+                max-width: 960px;
+                grid-template-columns: 235px minmax(0, 1fr);
+                gap: 16px;
+                padding: 0 16px;
+            }
+
+            .right-sidebar {
+                position: static;
+                grid-column: 1 / -1;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+
+            .navbar {
+                padding: 12px 16px;
+            }
+
+            .navbar .search-bar {
+                max-width: 210px;
+            }
+        }
+
+        /* Breakpoint HP (<= 640px): 1 Kolom + Bottom Nav */
+        @media (max-width: 640px) {
+            #appWrapper {
+                padding-bottom: 84px;
+            }
+
+            .navbar {
+                padding: 12px 14px;
+            }
+
+            .navbar .logo img.brand-logo-img {
+                width: 24px;
+                height: 24px;
+            }
+
+            .navbar .search-bar,
+            .navbar .nav-links a {
+                display: none;
+            }
+
+            .container {
+                max-width: 100%;
+                margin: 12px auto;
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+                padding: 0 12px;
+            }
+
+            .left-sidebar,
+            .right-sidebar {
+                position: static;
+            }
+
+            .menu-list {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+                text-align: center;
+            }
+
+            .menu-list li {
+                padding: 9px 6px;
+                font-size: 12px;
+            }
+
+            .identity-grid,
+            .form-row-2,
+            .quick-auth-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .mobile-bottom-nav {
+                display: grid;
+            }
+
+            #toast {
+                bottom: 76px;
+            }
+        }
+    </style>
 </head>
-
 <body>
 
-<!-- ============================================================
-     HEADER
-     ============================================================ -->
+    <!-- Input File Tersembunyi untuk Upload Foto Profil Lokal -->
+    <input type="file" id="localAvatarFileInput" accept="image/*" style="display: none;">
 
+    <!-- Input File Tersembunyi untuk Unggah Foto & Video Postingan -->
+    <input type="file" id="postPhotoInput" accept="image/jpeg,image/png,image/gif,image/webp" style="display: none;">
+    <input type="file" id="postVideoInput" accept="video/mp4,video/webm,video/quicktime,video/ogg" style="display: none;">
 
-<!-- ============================================================
-     KONTEN UTAMA
-     ============================================================ -->
-<main>
-<div >
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbw0SZKmQYN2IL_YwAg_QCxnJWAKqIzbwL0PmwbphC_S3v8uuTbAUUO9A_EaqaXAUBbX/exec?app=1" style="width:100%;height:727px;border:0;border-radius:12px;"
-    loading="lazy"
-    allow="clipboard-write" >
-  </iframe>
-</div>
+    <!-- HALAMAN LOGIN & DAFTAR -->
+    <div id="authScreen">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
+                <h1>DehaBook</h1>
+                <p>Ruang silaturahmi & berbagi kebaikan bernuansa islami</p>
+            </div>
 
-</main>
+            <!-- Menu Metode Login: Email | Telepon | Gmail -->
+            <div class="auth-method-tabs" role="tablist" aria-label="Metode Masuk">
+                <button type="button" class="auth-method-btn active" id="methodEmailBtn" onclick="switchAuthMethod('email')">
+                    ✉️ Email
+                </button>
+                <button type="button" class="auth-method-btn" id="methodPhoneBtn" onclick="switchAuthMethod('phone')">
+                    📱 Telepon
+                </button>
+                <button type="button" class="auth-method-btn" id="methodGmailBtn" onclick="switchAuthMethod('gmail')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#EA4335" d="M12 11v3.8h5.4c-.2 1.4-1.6 4.1-5.4 4.1-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.3 14.6 3.4 12 3.4 6.9 3.4 2.8 7.5 2.8 12.6s4.1 9.2 9.2 9.2c5.3 0 8.8-3.7 8.8-9 0-.6-.1-1.1-.2-1.8H12z"/>
+                    </svg>
+                    Gmail
+                </button>
+            </div>
 
+            <div id="authError" class="auth-error"></div>
+            <div id="authInfo" class="auth-info"></div>
 
+            <!-- PANEL 1: LOGIN / DAFTAR EMAIL -->
+            <div id="authMethodEmailPanel">
+                <div class="auth-tabs" role="tablist">
+                    <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true">Masuk</button>
+                    <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">Daftar</button>
+                </div>
 
+                <form id="authForm" class="auth-form">
+                    <div class="form-group" id="registerNameGroup" style="display: none;">
+                        <label for="authName">Nama Lengkap</label>
+                        <input type="text" id="authName" placeholder="Masukkan nama lengkap">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="authEmail">Email</label>
+                        <input type="email" id="authEmail" required placeholder="nama@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="authPassword">Kata Sandi</label>
+                        <input type="password" id="authPassword" required minlength="6" placeholder="Minimal 6 karakter">
+                    </div>
+
+                    <button type="submit" class="btn-primary auth-submit-btn" id="authSubmitBtn">Masuk</button>
+                </form>
+            </div>
+
+            <!-- PANEL 2: LOGIN DENGAN NOMOR TELEPON (OTP SMS) -->
+            <div id="authMethodPhonePanel" style="display: none;">
+                <form id="phoneAuthForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="authPhoneName">Nama Lengkap (untuk pengguna baru)</label>
+                        <input type="text" id="authPhoneName" placeholder="Contoh: Ahmad Fauzi">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="authPhoneNumber">Nomor Telepon (HP / WhatsApp)</label>
+                        <div class="phone-input-wrap">
+                            <span class="phone-prefix">+62</span>
+                            <input type="tel" id="authPhoneNumber" inputmode="numeric" placeholder="81234567890" required>
+                        </div>
+                        <div class="auth-hint">Masukkan nomor tanpa angka 0 di depan atau dengan kode negara (contoh: 81234567890).</div>
+                    </div>
+
+                    <div class="form-group" id="otpCodeGroup" style="display: none;">
+                        <label for="authOtpCode">Kode Verifikasi OTP (6 Digit)</label>
+                        <input type="text" id="authOtpCode" inputmode="numeric" maxlength="6" placeholder="Masukkan 6 digit kode SMS">
+                    </div>
+
+                    <div id="recaptcha-container" style="margin-bottom: 10px;"></div>
+
+                    <button type="button" class="btn-primary auth-submit-btn" id="btnSendOtp" onclick="sendPhoneOtp()">Kirim Kode OTP</button>
+                    <button type="button" class="btn-primary auth-submit-btn" id="btnVerifyOtp" style="display: none;" onclick="verifyPhoneOtp()">Verifikasi & Masuk</button>
+                    <button type="button" class="btn-secondary" id="btnResetPhone" style="display: none; width: 100%; justify-content: center; margin-top: 8px;" onclick="resetPhoneAuthStep()">Ganti Nomor Telepon</button>
+                </form>
+            </div>
+
+            <!-- PANEL 3: LOGIN DENGAN GMAIL (GOOGLE) -->
+            <div id="authMethodGmailPanel" style="display: none;">
+                <div class="gmail-panel-box">
+                    <p>Masuk lebih cepat dan aman menggunakan akun <strong>Gmail / Google</strong> Anda tanpa perlu mengingat kata sandi baru.</p>
+                    <button type="button" class="btn-gmail" id="btnGmailDirectLogin" onclick="loginWithGoogle()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 10.6 0 12.3s.6 3.3 1.6 5.3l3.7-2.8z"/>
+                            <path fill="#34A853" d="M12 23.6c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8c1.9 3.9 5.8 6.9 10.4 6.9z"/>
+                        </svg>
+                        Lanjutkan dengan Gmail
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pintasan Cepat Bawah -->
+            <div id="quickLoginFooter">
+                <div class="auth-divider"><span>atau masuk cepat dengan</span></div>
+                <div class="quick-auth-buttons">
+                    <button type="button" class="btn-gmail" id="btnQuickGmail" onclick="loginWithGoogle()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 10.6 0 12.3s.6 3.3 1.6 5.3l3.7-2.8z"/>
+                            <path fill="#34A853" d="M12 23.6c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8c1.9 3.9 5.8 6.9 10.4 6.9z"/>
+                        </svg>
+                        Masuk Gmail
+                    </button>
+                    <button type="button" class="btn-phone-quick" onclick="switchAuthMethod('phone')">
+                        📱 Masuk Telepon
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APLIKASI UTAMA DEHABOOK -->
+    <div id="appWrapper">
+        <!-- Navigasi Atas -->
+        <nav class="navbar">
+            <div class="logo" onclick="switchPage('beranda', this)">
+                <img src="https://imgur.com/hSYCn7J" alt="Logo DehaBook" class="brand-logo-img" onerror="this.onerror=null;this.src='https://i.imgur.com/hSYCn7J.png';">
+                <span>DehaBook</span>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" onkeyup="filterPosts()" placeholder="Cari postingan...">
+            </div>
+            <div class="nav-links">
+                <a href="#" class="nav-btn active" onclick="switchPage('beranda', this); return false;">Beranda</a>
+                <a href="#" class="nav-btn" onclick="switchPage('grup', this); return false;">Grup</a>
+                <a href="#" class="nav-btn" onclick="switchPage('pesan', this); return false;">Pesan</a>
+                <a href="#" class="nav-btn" onclick="switchPage('notifikasi', this); return false;">Notif (1)</a>
+                <button type="button" class="btn-logout" onclick="logoutUser()">Keluar</button>
+            </div>
+        </nav>
+
+        <!-- Konten Utama Responsif (Komputer, Tablet, HP) -->
+        <div class="container">
+
+            <!-- Sidebar Kiri: Ringkasan Profil & Menu Navigasi -->
+            <aside class="left-sidebar">
+                <div class="card profile-summary">
+                    <div class="avatar-wrapper" onclick="openProfilePhotoUploader()" title="Klik untuk ganti foto profil">
+                        <div class="avatar" id="sidebarAvatar"></div>
+                        <div class="avatar-edit-badge">📷</div>
+                    </div>
+                    <h3 id="sidebarName"></h3>
+                    <div class="profile-handle" id="sidebarUsername"></div>
+                    <p id="sidebarBio" style="font-size: 13px; color: var(--text-muted);"></p>
+                    <ul class="menu-list">
+                        <li class="side-btn active" onclick="switchPage('beranda', this)">Beranda</li>
+                        <li class="side-btn" onclick="switchPage('profil', this)">Profil</li>
+                        <li class="side-btn" onclick="switchPage('teman', this)">Teman</li>
+                        <li class="side-btn" onclick="switchPage('pesan', this)">Pesan</li>
+                        <li class="side-btn" onclick="switchPage('grup', this)">Grup</li>
+                        <li class="side-btn" onclick="switchPage('pengaturan', this)">Pengaturan</li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Kolom Tengah: Halaman Aktif -->
+            <main>
+                <!-- 1. HALAMAN BERANDA -->
+                <section id="page-beranda" class="page-section active">
+                    <div class="card create-post">
+                        <textarea id="postInput" placeholder="Bagikan nasihat, doa, atau kabar baik hari ini..."></textarea>
+
+                        <div id="mediaPreviewContainer">
+                            <img id="previewImg" src="" alt="Pratinjau Foto" style="display: none;">
+                            <video id="previewVideo" src="" controls style="display: none;"></video>
+                            <button type="button" class="btn-danger-small" onclick="clearUploadedMedia()">✕ Hapus Media</button>
+                        </div>
+
+                        <div class="post-tools">
+                            <div class="media-upload-buttons">
+                                <button type="button" class="btn-secondary" id="btnUploadPhoto" onclick="openPostMediaUploader('image')">🖼️ Foto</button>
+                                <button type="button" class="btn-secondary" id="btnUploadVideo" onclick="openPostMediaUploader('video')">🎥 Video</button>
+                            </div>
+                            <button class="btn-primary" id="btnPublishPost" onclick="createPost()">Kirim</button>
+                        </div>
+                        <div class="media-upload-status" id="mediaUploadStatus"></div>
+                    </div>
+
+                    <div id="feedContainer">
+                        <div class="card" style="text-align: center; color: var(--text-muted);">
+                            Memuat postingan dari database Firebase...
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. HALAMAN PROFIL SAYA (LEMBAR IDENTITAS LENGKAP) -->
+                <section id="page-profil" class="page-section">
+                    <div class="card">
+                        <div class="profile-banner"></div>
+                        <div class="avatar-wrapper" style="width: 88px; height: 88px;" onclick="openProfilePhotoUploader()" title="Ganti Foto Profil">
+                            <div class="avatar" id="profilePageAvatar" style="border: 3px solid var(--islami-accent);"></div>
+                            <div class="avatar-edit-badge">📷</div>
+                        </div>
+
+                        <h2 id="profilePageName" style="text-align: center;"></h2>
+                        <div class="profile-handle" id="profilePageUsername"></div>
+                        <p id="profilePageBio" style="text-align: center; color: var(--text-muted); margin-bottom: 12px; font-size: 14px;"></p>
+
+                        <div class="profile-actions-bar">
+                            <button type="button" class="btn-secondary" onclick="openProfilePhotoUploader()">📷 Ganti Foto Profil</button>
+                            <button type="button" class="btn-primary" onclick="openProfileTab('edit')">✏️ Edit Identitas</button>
+                        </div>
+
+                        <div class="profile-subtabs">
+                            <button type="button" class="profile-subtab active" id="subtab-identitas" onclick="openProfileTab('identitas')">Lembar Identitas</button>
+                            <button type="button" class="profile-subtab" id="subtab-edit" onclick="openProfileTab('edit')">Edit Identitas</button>
+                            <button type="button" class="profile-subtab" id="subtab-postingan" onclick="openProfileTab('postingan')">Postingan Saya</button>
+                        </div>
+
+                        <div class="profile-tab-content active" id="profileTab-identitas">
+                            <div class="identity-sheet">
+                                <h4>Lembar Identitas Pengguna</h4>
+                                <div class="identity-grid">
+                                    <div class="identity-item">
+                                        <span class="identity-label">Nama Lengkap</span>
+                                        <div class="identity-value" id="sheetFullName"></div>
+                                    </div>
+                                    <div class="identity-item">
+                                        <span class="identity-label">Nama Pengguna (@Username)</span>
+                                        <div class="identity-value" id="sheetUsername"></div>
+                                    </div>
+                                    <div class="identity-item">
+                                        <span class="identity-label">Email / Kontak Akun</span>
+                                        <div class="identity-value" id="sheetEmail"></div>
+                                    </div>
+                                    <div class="identity-item">
+                                        <span class="identity-label">Jenis Kelamin</span>
+                                        <div class="identity-value" id="sheetGender"></div>
+                                    </div>
+                                    <div class="identity-item">
+                                        <span class="identity-label">Tanggal Lahir</span>
+                                        <div class="identity-value" id="sheetBirthDate"></div>
+                                    </div>
+                                    <div class="identity-item">
+                                        <span class="identity-label">Kota / Domisili</span>
+                                        <div class="identity-value" id="sheetLocation"></div>
+                                    </div>
+                                    <div class="identity-item">
+                                        <span class="identity-label">Pekerjaan / Status</span>
+                                        <div class="identity-value" id="sheetOccupation"></div>
+                                    </div>
+                                    <div class="identity-item">
+                                        <span class="identity-label">Situs / Tautan</span>
+                                        <div class="identity-value" id="sheetWebsite"></div>
+                                    </div>
+                                </div>
+
+                                <div class="identity-item" style="margin-top: 12px;">
+                                    <span class="identity-label">Tentang Saya</span>
+                                    <div class="identity-value" id="sheetAbout"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-tab-content" id="profileTab-edit">
+                            <h4 style="margin-bottom: 12px;">Perbarui Lembar Identitas</h4>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="editFullName">Nama Lengkap</label>
+                                    <input type="text" id="editFullName" placeholder="Nama lengkap">
+                                </div>
+                                <div class="form-group">
+                                    <label for="editUsername">Username (tanpa @)</label>
+                                    <input type="text" id="editUsername" placeholder="contoh: pengguna01">
+                                </div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="editGender">Jenis Kelamin</label>
+                                    <select id="editGender">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="Laki-laki">Laki-laki</option>
+                                        <option value="Perempuan">Perempuan</option>
+                                        <option value="Lainnya">Lainnya</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editBirthDate">Tanggal Lahir</label>
+                                    <input type="date" id="editBirthDate">
+                                </div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="editLocation">Kota / Domisili</label>
+                                    <input type="text" id="editLocation" placeholder="Kota tempat tinggal">
+                                </div>
+                                <div class="form-group">
+                                    <label for="editOccupation">Pekerjaan / Status</label>
+                                    <input type="text" id="editOccupation" placeholder="Pekerjaan atau aktivitas">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editWebsite">Situs / Tautan</label>
+                                <input type="url" id="editWebsite" placeholder="https://contoh.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="editBio">Bio Singkat</label>
+                                <input type="text" id="editBio" placeholder="Kalimat singkat di bawah nama">
+                            </div>
+                            <div class="form-group">
+                                <label for="editAbout">Tentang Saya</label>
+                                <textarea id="editAbout" placeholder="Ceritakan tentang diri Anda..."></textarea>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" class="btn-primary" onclick="saveFullIdentityFromProfile()">Simpan Identitas</button>
+                                <button type="button" class="btn-secondary" onclick="openProfileTab('identitas')">Kembali ke Lembar</button>
+                            </div>
+                        </div>
+
+                        <div class="profile-tab-content" id="profileTab-postingan">
+                            <div id="myProfilePostsContainer">
+                                <p style="color:var(--text-muted); font-size:13px;">Belum ada postingan dari akun ini.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. HALAMAN SEMUA TEMAN -->
+                <section id="page-teman" class="page-section">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <h3>Sahabat Terdaftar (<span id="allFriendsCount">0</span>)</h3>
+                        </div>
+                        <div id="allFriendsList">
+                            <p style="color:var(--text-muted); font-size:13px;">Memuat daftar pengguna...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. HALAMAN MENU GRUP KOMUNITAS -->
+                <section id="page-grup" class="page-section">
+                    <div class="card">
+                        <div class="group-header-bar">
+                            <h3>Halaqah & Grup (<span id="groupsCount">0</span>)</h3>
+                            <button type="button" class="btn-primary" onclick="toggleCreateGroupPanel()">+ Buat Grup</button>
+                        </div>
+
+                        <div class="group-create-panel" id="createGroupPanel">
+                            <h4 style="margin-bottom: 10px;">Buat Grup Baru</h4>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="newGroupName">Nama Grup</label>
+                                    <input type="text" id="newGroupName" placeholder="Contoh: Kajian & Tilawah Harian">
+                                </div>
+                                <div class="form-group">
+                                    <label for="newGroupCategory">Kategori</label>
+                                    <select id="newGroupCategory">
+                                        <option value="Kajian & Ilmu">Kajian & Ilmu</option>
+                                        <option value="Silaturahmi">Silaturahmi</option>
+                                        <option value="Teknologi">Teknologi</option>
+                                        <option value="Keluarga">Keluarga</option>
+                                        <option value="Umum">Umum</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="newGroupDesc">Deskripsi Grup</label>
+                                <textarea id="newGroupDesc" placeholder="Jelaskan topik atau tujuan grup ini..."></textarea>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" class="btn-primary" onclick="createGroup()">Simpan & Buat Grup</button>
+                                <button type="button" class="btn-secondary" onclick="toggleCreateGroupPanel(false)">Batal</button>
+                            </div>
+                        </div>
+
+                        <div id="groupsListContainer">
+                            <p style="color:var(--text-muted); font-size:13px;">Memuat daftar grup...</p>
+                        </div>
+                    </div>
+
+                    <div class="card group-room-card" id="groupRoomCard">
+                        <div class="chat-header-bar">
+                            <div class="chat-partner-meta">
+                                <div class="group-icon" id="activeGroupIcon">GR</div>
+                                <div>
+                                    <h3 id="activeGroupTitle">Diskusi Grup</h3>
+                                    <div class="chat-partner-sub" id="activeGroupMeta"></div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-secondary" onclick="closeGroupRoom()">Tutup</button>
+                        </div>
+
+                        <div class="chat-box" id="groupChatBox">
+                            <div class="chat-empty-state">Belum ada diskusi di grup ini.</div>
+                        </div>
+
+                        <div class="comment-input-group" style="margin-bottom: 0;">
+                            <input type="text" id="groupChatInput" placeholder="Tulis pesan untuk anggota grup..." onkeydown="if(event.key==='Enter') sendGroupMessage()">
+                            <button type="button" class="btn-primary" id="sendGroupMsgBtn" onclick="sendGroupMessage()">Kirim</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. HALAMAN PENGATURAN & UPLOAD FOTO PROFIL -->
+                <section id="page-pengaturan" class="page-section">
+                    <div class="card">
+                        <h3>Pengaturan Profil</h3>
+
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label>Foto Profil</label>
+                            <div class="profile-upload-box">
+                                <div class="avatar" id="settingsAvatarPreview" style="width: 60px; height: 60px; flex-shrink: 0;"></div>
+                                <div>
+                                    <button type="button" class="btn-secondary" onclick="openProfilePhotoUploader()">📷 Unggah Foto Profil Baru</button>
+                                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Format JPG, PNG, atau WEBP.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nama Lengkap</label>
+                            <input type="text" id="inputName" value="" placeholder="Masukkan nama...">
+                        </div>
+                        <div class="form-group">
+                            <label>Bio Singkat</label>
+                            <input type="text" id="inputBio" value="" placeholder="Masukkan bio...">
+                        </div>
+                        <button class="btn-primary" onclick="saveSettings()">Simpan Perubahan</button>
+                    </div>
+                </section>
+
+                <!-- 6. HALAMAN KIRIM PESAN & CHAT PRIBADI -->
+                <section id="page-pesan" class="page-section">
+                    <div class="card">
+                        <div class="chat-header-bar">
+                            <div class="chat-partner-meta">
+                                <div class="mini-avatar" id="chatPartnerAvatar"></div>
+                                <div>
+                                    <h3 id="chatHeader">Chat Pribadi</h3>
+                                    <div class="chat-partner-sub" id="chatPartnerSub">Pilih sahabat dari menu Teman</div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-secondary" onclick="switchPage('teman', null)">Teman</button>
+                        </div>
+
+                        <div class="chat-box" id="chatBox">
+                            <div class="chat-empty-state">Belum ada percakapan dipilih. Klik "Pesan" pada salah satu sahabat.</div>
+                        </div>
+
+                        <div class="comment-input-group" style="margin-bottom: 0;">
+                            <input type="text" id="chatInput" placeholder="Ketik pesan pribadi..." onkeydown="if(event.key==='Enter') sendChat()">
+                            <button type="button" class="btn-primary" id="sendChatBtn" onclick="sendChat()">Kirim</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. HALAMAN NOTIFIKASI -->
+                <section id="page-notifikasi" class="page-section">
+                    <div class="card">
+                        <h3>Notifikasi Terbaru</h3>
+                        <div class="list-row">
+                            <span><strong>Sistem</strong> siap digunakan dengan tampilan islami responsif (Komputer, Tablet, HP) & unggah media foto/video.</span>
+                            <small style="color:var(--text-muted);">Baru saja</small>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Sidebar Kanan: Sahabat Aktif & Grup Saya -->
+            <aside class="right-sidebar">
+                <div class="card">
+                    <h4>Sahabat Aktif</h4>
+                    <div id="activeFriendsSidebar">
+                        <p style="color:var(--text-muted); font-size:12px; margin-top:8px;">Belum ada pengguna lain.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4>Grup Saya</h4>
+                    <div id="myGroupsSidebar">
+                        <p style="color:var(--text-muted); font-size:12px; margin-top:8px;">Belum bergabung ke grup.</p>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+
+        <!-- Navigasi Bawah Khusus HP -->
+        <nav class="mobile-bottom-nav" aria-label="Navigasi Bawah">
+            <button type="button" class="mobile-bottom-btn active" data-page="beranda" onclick="switchPage('beranda', this)">
+                <span>🕌</span>Beranda
+            </button>
+            <button type="button" class="mobile-bottom-btn" data-page="grup" onclick="switchPage('grup', this)">
+                <span>👥</span>Grup
+            </button>
+            <button type="button" class="mobile-bottom-btn" data-page="pesan" onclick="switchPage('pesan', this)">
+                <span>✉️</span>Pesan
+            </button>
+            <button type="button" class="mobile-bottom-btn" data-page="profil" onclick="switchPage('profil', this)">
+                <span>🌿</span>Profil
+            </button>
+        </nav>
+    </div>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast"></div>
+
+    <!-- Skrip Utama UI Masuk/Daftar (Selalu Aktif & Bisa Diklik) -->
+    <script>
+        (function() {
+            window.__dehabookAuthMode = 'login';
+            window.__dehabookAuthMethod = 'email';
+
+            window.hideAuthErrorUI = function() {
+                const el = document.getElementById('authError');
+                if (el) {
+                    el.textContent = '';
+                    el.style.display = 'none';
+                }
+            };
+
+            window.hideAuthInfoUI = function() {
+                const el = document.getElementById('authInfo');
+                if (el) {
+                    el.textContent = '';
+                    el.style.display = 'none';
+                }
+            };
+
+            window.showAuthErrorUI = function(msg) {
+                window.hideAuthInfoUI();
+                const el = document.getElementById('authError');
+                if (!el) return;
+                el.textContent = msg;
+                el.style.display = 'block';
+            };
+
+            window.showAuthInfoUI = function(msg) {
+                window.hideAuthErrorUI();
+                const el = document.getElementById('authInfo');
+                if (!el) return;
+                el.textContent = msg;
+                el.style.display = 'block';
+            };
+
+            window.switchAuthMethod = function(method) {
+                const valid = ['email', 'phone', 'gmail'];
+                window.__dehabookAuthMethod = valid.includes(method) ? method : 'email';
+
+                const btnEmail = document.getElementById('methodEmailBtn');
+                const btnPhone = document.getElementById('methodPhoneBtn');
+                const btnGmail = document.getElementById('methodGmailBtn');
+
+                const panelEmail = document.getElementById('authMethodEmailPanel');
+                const panelPhone = document.getElementById('authMethodPhonePanel');
+                const panelGmail = document.getElementById('authMethodGmailPanel');
+                const quickFooter = document.getElementById('quickLoginFooter');
+
+                if (btnEmail) btnEmail.classList.toggle('active', window.__dehabookAuthMethod === 'email');
+                if (btnPhone) btnPhone.classList.toggle('active', window.__dehabookAuthMethod === 'phone');
+                if (btnGmail) btnGmail.classList.toggle('active', window.__dehabookAuthMethod === 'gmail');
+
+                if (panelEmail) panelEmail.style.display = window.__dehabookAuthMethod === 'email' ? 'block' : 'none';
+                if (panelPhone) panelPhone.style.display = window.__dehabookAuthMethod === 'phone' ? 'block' : 'none';
+                if (panelGmail) panelGmail.style.display = window.__dehabookAuthMethod === 'gmail' ? 'block' : 'none';
+                if (quickFooter) quickFooter.style.display = window.__dehabookAuthMethod === 'gmail' ? 'none' : 'block';
+
+                window.hideAuthErrorUI();
+                window.hideAuthInfoUI();
+            };
+
+            window.switchAuthMode = function(mode) {
+                window.__dehabookAuthMode = mode === 'register' ? 'register' : 'login';
+                const isRegister = window.__dehabookAuthMode === 'register';
+                const tabLogin = document.getElementById('tabLogin');
+                const tabRegister = document.getElementById('tabRegister');
+                const nameGroup = document.getElementById('registerNameGroup');
+                const nameInput = document.getElementById('authName');
+                const submitBtn = document.getElementById('authSubmitBtn');
+
+                if (tabLogin) {
+                    tabLogin.classList.toggle('active', !isRegister);
+                    tabLogin.setAttribute('aria-selected', String(!isRegister));
+                }
+                if (tabRegister) {
+                    tabRegister.classList.toggle('active', isRegister);
+                    tabRegister.setAttribute('aria-selected', String(isRegister));
+                }
+                if (nameGroup) {
+                    nameGroup.style.display = isRegister ? 'block' : 'none';
+                }
+                if (nameInput) {
+                    nameInput.required = isRegister;
+                }
+                if (submitBtn) {
+                    submitBtn.textContent = isRegister ? 'Daftar Akun' : 'Masuk';
+                }
+                window.hideAuthErrorUI();
+            };
+
+            function bindAuthEvents() {
+                const tabLogin = document.getElementById('tabLogin');
+                const tabRegister = document.getElementById('tabRegister');
+                const authForm = document.getElementById('authForm');
+
+                if (tabLogin) {
+                    tabLogin.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        window.switchAuthMode('login');
+                    });
+                }
+                if (tabRegister) {
+                    tabRegister.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        window.switchAuthMode('register');
+                    });
+                }
+                if (authForm) {
+                    authForm.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        window.hideAuthErrorUI();
+                        if (typeof window.__dehabookSubmitAuth === 'function') {
+                            window.__dehabookSubmitAuth(window.__dehabookAuthMode);
+                        } else {
+                            window.showAuthErrorUI('Layanan autentikasi sedang dimuat, silakan coba sesaat lagi.');
+                        }
+                    });
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bindAuthEvents);
+            } else {
+                bindAuthEvents();
+            }
+        })();
+    </script>
+
+    <!-- Integrasi Firebase Auth & Realtime Database -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            GoogleAuthProvider,
+            signInWithPopup,
+            RecaptchaVerifier,
+            signInWithPhoneNumber,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getDatabase, ref, push, onValue, update, set, get, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCSFzSIe4Kh64r5tODPvTyAMACbJ5QkUCk",
+            authDomain: "dehabook-93252.firebaseapp.com",
+            databaseURL: "https://dehabook-93252-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "dehabook-93252",
+            storageBucket: "dehabook-93252.firebasestorage.app",
+            messagingSenderId: "397728551408",
+            appId: "1:397728551408:web:aa07cd42e8fd690740cd35",
+            measurementId: "G-02VYQHMYEW"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        auth.languageCode = 'id';
+        const db = getDatabase(app);
+        const postsRef = ref(db, 'posts');
+        const allUsersRef = ref(db, 'users');
+        const groupsRef = ref(db, 'groups');
+
+        const CLOUDINARY_CLOUD_NAME = 'q9sknwmd';
+        const CLOUDINARY_UPLOAD_PRESET = 'dehabook_media';
+        const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+        const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+
+        let currentUid = null;
+        let currentEmail = "";
+        let userProfileRef = null;
+        let unsubscribeProfile = null;
+        let unsubscribeAllUsers = null;
+        let unsubscribeChatMessages = null;
+        let unsubscribeGroups = null;
+        let unsubscribeGroupMessages = null;
+
+        let phoneConfirmationResult = null;
+        let recaptchaVerifierInstance = null;
+
+        let usersMap = {};
+        let groupsMap = {};
+        let postsList = [];
+        let selectedChatUid = null;
+        let activeGroupId = null;
+
+        let currentUser = "";
+        let currentUsername = "";
+        let currentInitials = "";
+        let currentBio = "";
+        let currentGender = "";
+        let currentBirthDate = "";
+        let currentLocation = "";
+        let currentOccupation = "";
+        let currentWebsite = "";
+        let currentAbout = "";
+        let currentProfilePhotoUrl = "";
+
+        let uploadedMediaUrl = "";
+        let uploadedMediaType = "";
+
+        // ============================================================
+        // LOGIN GMAIL (GOOGLE) & NOMOR TELEPON (OTP SMS)
+        // ============================================================
+        async function ensureSocialUserProfile(user, fallbackName) {
+            if (!user || !user.uid) return;
+            const uRef = ref(db, `users/${user.uid}`);
+            const snap = await get(uRef);
+            const defaultName = (fallbackName || user.displayName || (user.email ? user.email.split('@')[0] : '') || user.phoneNumber || 'Sahabat DehaBook').trim();
+
+            if (!snap.exists()) {
+                await set(uRef, {
+                    name: defaultName,
+                    username: "",
+                    bio: "",
+                    gender: "",
+                    birthDate: "",
+                    location: "",
+                    occupation: "",
+                    website: "",
+                    about: "",
+                    photoUrl: user.photoURL || ""
+                });
+            } else {
+                const existing = snap.val() || {};
+                const patch = {};
+                if (!existing.name && defaultName) patch.name = defaultName;
+                if (!existing.photoUrl && user.photoURL) patch.photoUrl = user.photoURL;
+                if (Object.keys(patch).length > 0) {
+                    await update(uRef, patch);
+                }
+            }
+        }
+
+        window.loginWithGoogle = async function() {
+            window.hideAuthErrorUI();
+            const btn1 = document.getElementById('btnGmailDirectLogin');
+            const btn2 = document.getElementById('btnQuickGmail');
+            if (btn1) btn1.disabled = true;
+            if (btn2) btn2.disabled = true;
+
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const result = await signInWithPopup(auth, provider);
+                await ensureSocialUserProfile(result.user, result.user.displayName);
+                showToast("Assalamu'alaikum, berhasil masuk dengan Gmail!");
+            } catch (err) {
+                window.showAuthErrorUI(formatAuthError(err.code, err.message));
+            } finally {
+                if (btn1) btn1.disabled = false;
+                if (btn2) btn2.disabled = false;
+            }
+        };
+
+        function normalizeIndonesianPhone(rawInput) {
+            let cleaned = String(rawInput || '').replace(/[\s\-().]/g, '');
+            if (!cleaned) return '';
+            if (cleaned.startsWith('+')) return cleaned;
+            if (cleaned.startsWith('62')) return '+' + cleaned;
+            if (cleaned.startsWith('0')) return '+62' + cleaned.slice(1);
+            return '+62' + cleaned;
+        }
+
+        function initPhoneRecaptcha() {
+            if (recaptchaVerifierInstance) return recaptchaVerifierInstance;
+            recaptchaVerifierInstance = new RecaptchaVerifier(auth, 'recaptcha-container', {
+                size: 'normal',
+                callback: () => {
+                    window.hideAuthErrorUI();
+                },
+                'expired-callback': () => {
+                    window.showAuthErrorUI('Verifikasi reCAPTCHA kedaluwarsa. Silakan centang ulang.');
+                }
+            });
+            return recaptchaVerifierInstance;
+        }
+
+        window.sendPhoneOtp = async function() {
+            window.hideAuthErrorUI();
+            const rawPhone = document.getElementById('authPhoneNumber').value.trim();
+            const formattedPhone = normalizeIndonesianPhone(rawPhone);
+
+            if (!formattedPhone || !/^\+[1-9]\d{8,14}$/.test(formattedPhone)) {
+                window.showAuthErrorUI('Nomor telepon tidak valid. Contoh: 81234567890');
+                return;
+            }
+
+            const btnSend = document.getElementById('btnSendOtp');
+            btnSend.disabled = true;
+            btnSend.textContent = 'Mengirim OTP...';
+
+            try {
+                const appVerifier = initPhoneRecaptcha();
+                phoneConfirmationResult = await signInWithPhoneNumber(auth, formattedPhone, appVerifier);
+
+                document.getElementById('otpCodeGroup').style.display = 'block';
+                document.getElementById('btnVerifyOtp').style.display = 'block';
+                document.getElementById('btnResetPhone').style.display = 'inline-flex';
+                btnSend.style.display = 'none';
+                document.getElementById('authPhoneNumber').disabled = true;
+
+                window.showAuthInfoUI(`Kode OTP telah dikirim via SMS ke ${formattedPhone}.`);
+                document.getElementById('authOtpCode').focus();
+            } catch (err) {
+                if (recaptchaVerifierInstance) {
+                    try { recaptchaVerifierInstance.clear(); } catch (_) {}
+                    recaptchaVerifierInstance = null;
+                }
+                window.showAuthErrorUI(formatAuthError(err.code, err.message));
+            } finally {
+                btnSend.disabled = false;
+                btnSend.textContent = 'Kirim Kode OTP';
+            }
+        };
+
+        window.verifyPhoneOtp = async function() {
+            window.hideAuthErrorUI();
+            const otpCode = document.getElementById('authOtpCode').value.trim();
+            const phoneName = document.getElementById('authPhoneName').value.trim();
+
+            if (!phoneConfirmationResult) {
+                window.showAuthErrorUI('Silakan kirim kode OTP terlebih dahulu.');
+                return;
+            }
+            if (!otpCode || otpCode.length < 6) {
+                window.showAuthErrorUI('Masukkan 6 digit kode OTP dari SMS.');
+                return;
+            }
+
+            const btnVerify = document.getElementById('btnVerifyOtp');
+            btnVerify.disabled = true;
+            btnVerify.textContent = 'Memverifikasi...';
+
+            try {
+                const cred = await phoneConfirmationResult.confirm(otpCode);
+                await ensureSocialUserProfile(cred.user, phoneName);
+                window.resetPhoneAuthStep();
+                showToast("Assalamu'alaikum, nomor telepon terverifikasi!");
+            } catch (err) {
+                window.showAuthErrorUI(formatAuthError(err.code, err.message));
+            } finally {
+                btnVerify.disabled = false;
+                btnVerify.textContent = 'Verifikasi & Masuk';
+            }
+        };
+
+        window.resetPhoneAuthStep = function() {
+            phoneConfirmationResult = null;
+            if (recaptchaVerifierInstance) {
+                try { recaptchaVerifierInstance.clear(); } catch (_) {}
+                recaptchaVerifierInstance = null;
+            }
+            const phoneInput = document.getElementById('authPhoneNumber');
+            const otpGroup = document.getElementById('otpCodeGroup');
+            const otpInput = document.getElementById('authOtpCode');
+            const btnSend = document.getElementById('btnSendOtp');
+            const btnVerify = document.getElementById('btnVerifyOtp');
+            const btnReset = document.getElementById('btnResetPhone');
+
+            if (phoneInput) {
+                phoneInput.disabled = false;
+                phoneInput.value = '';
+            }
+            if (otpInput) otpInput.value = '';
+            if (otpGroup) otpGroup.style.display = 'none';
+            if (btnSend) btnSend.style.display = 'block';
+            if (btnVerify) btnVerify.style.display = 'none';
+            if (btnReset) btnReset.style.display = 'none';
+            window.hideAuthErrorUI();
+            window.hideAuthInfoUI();
+        };
+
+        function getLastSeenCommentTime(postId) {
+            if (!currentUid || !postId) return 0;
+            const raw = localStorage.getItem(`dehabook_seen_comments_${currentUid}_${postId}`);
+            return raw ? Number(raw) : 0;
+        }
+
+        function setLastSeenCommentTime(postId, timestamp) {
+            if (!currentUid || !postId) return;
+            localStorage.setItem(`dehabook_seen_comments_${currentUid}_${postId}`, String(timestamp || Date.now()));
+        }
+
+        function getInitials(name) {
+            return name
+                ? name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase()
+                : "";
+        }
+
+        function renderAvatarElement(el, photoUrl, initialsText) {
+            if (!el) return;
+            if (photoUrl) {
+                el.innerHTML = `<img src="${escapeHTML(photoUrl)}" alt="">`;
+            } else {
+                el.textContent = initialsText || "";
+            }
+        }
+
+        function buildProfilePayload() {
+            return {
+                name: currentUser,
+                username: currentUsername,
+                bio: currentBio,
+                gender: currentGender,
+                birthDate: currentBirthDate,
+                location: currentLocation,
+                occupation: currentOccupation,
+                website: currentWebsite,
+                about: currentAbout,
+                photoUrl: currentProfilePhotoUrl
+            };
+        }
+
+        function formatBirthDate(isoDate) {
+            if (!isoDate) return "";
+            const parts = isoDate.split("-");
+            if (parts.length !== 3) return isoDate;
+            const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            if (Number.isNaN(dateObj.getTime())) return isoDate;
+            return dateObj.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+        }
+
+        function sanitizeUrl(url) {
+            const trimmed = (url || "").trim();
+            if (!trimmed) return "";
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return "https://" + trimmed;
+        }
+
+        function renderProfileIdentityUI() {
+            currentInitials = getInitials(currentUser);
+
+            const cleanHandle = currentUsername ? currentUsername.replace(/^@+/, "") : "";
+            const formattedHandle = cleanHandle ? `@${cleanHandle}` : "";
+
+            document.getElementById('sidebarName').textContent = currentUser;
+            document.getElementById('sidebarUsername').textContent = formattedHandle;
+            document.getElementById('sidebarBio').textContent = currentBio;
+
+            document.getElementById('profilePageName').textContent = currentUser;
+            document.getElementById('profilePageUsername').textContent = formattedHandle;
+            document.getElementById('profilePageBio').textContent = currentBio;
+
+            document.getElementById('sheetFullName').textContent = currentUser;
+            document.getElementById('sheetUsername').textContent = formattedHandle;
+            document.getElementById('sheetEmail').textContent = currentEmail;
+            document.getElementById('sheetGender').textContent = currentGender;
+            document.getElementById('sheetBirthDate').textContent = formatBirthDate(currentBirthDate);
+            document.getElementById('sheetLocation').textContent = currentLocation;
+            document.getElementById('sheetOccupation').textContent = currentOccupation;
+            document.getElementById('sheetAbout').textContent = currentAbout;
+
+            const websiteEl = document.getElementById('sheetWebsite');
+            if (currentWebsite) {
+                const safeHref = escapeHTML(sanitizeUrl(currentWebsite));
+                websiteEl.innerHTML = `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${escapeHTML(currentWebsite)}</a>`;
+            } else {
+                websiteEl.textContent = "";
+            }
+
+            document.getElementById('inputName').value = currentUser;
+            document.getElementById('inputBio').value = currentBio;
+
+            document.getElementById('editFullName').value = currentUser;
+            document.getElementById('editUsername').value = cleanHandle;
+            document.getElementById('editGender').value = currentGender;
+            document.getElementById('editBirthDate').value = currentBirthDate;
+            document.getElementById('editLocation').value = currentLocation;
+            document.getElementById('editOccupation').value = currentOccupation;
+            document.getElementById('editWebsite').value = currentWebsite;
+            document.getElementById('editBio').value = currentBio;
+            document.getElementById('editAbout').value = currentAbout;
+
+            renderAllAvatars();
+            renderMyProfilePosts();
+        }
+
+        window.openProfileTab = function(tabName) {
+            const validTabs = ['identitas', 'edit', 'postingan'];
+            const target = validTabs.includes(tabName) ? tabName : 'identitas';
+
+            document.querySelectorAll('.profile-subtab').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.profile-tab-content').forEach(sec => sec.classList.remove('active'));
+
+            const activeBtn = document.getElementById(`subtab-${target}`);
+            const activeContent = document.getElementById(`profileTab-${target}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            if (activeContent) activeContent.classList.add('active');
+
+            if (target === 'postingan') {
+                renderMyProfilePosts();
+            }
+        };
+
+        function renderMyProfilePosts() {
+            const container = document.getElementById('myProfilePostsContainer');
+            if (!container) return;
+
+            const mine = postsList.filter(p => currentUid && p.uid === currentUid);
+            if (mine.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">Belum ada postingan dari akun ini.</p>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            mine.forEach(post => {
+                const timeFormatted = post.timestamp
+                    ? new Date(post.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                    : '';
+                let mediaHTML = '';
+                if (post.mediaUrl) {
+                    const isVideo = post.mediaType === 'video' || post.mediaUrl.match(/\.(mp4|webm|mov|ogg)$/i);
+                    mediaHTML = isVideo
+                        ? `<video src="${escapeHTML(post.mediaUrl)}" controls class="post-media"></video>`
+                        : `<img src="${escapeHTML(post.mediaUrl)}" alt="Media Postingan" class="post-media">`;
+                }
+
+                const item = document.createElement('div');
+                item.className = 'card';
+                item.style.marginBottom = '12px';
+                item.innerHTML = `
+                    <div class="post-time" style="margin-bottom:6px;">Pukul ${escapeHTML(timeFormatted)} • ${post.likes || 0} Suka</div>
+                    <div class="post-content" style="margin-bottom:8px;">${escapeHTML(post.content || '')}</div>
+                    ${mediaHTML}
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // ============================================================
+        // MENU GRUP KOMUNITAS & DISKUSI GRUP REAL-TIME
+        // ============================================================
+        window.toggleCreateGroupPanel = function(forceState) {
+            const panel = document.getElementById('createGroupPanel');
+            if (!panel) return;
+            if (typeof forceState === 'boolean') {
+                panel.classList.toggle('open', forceState);
+            } else {
+                panel.classList.toggle('open');
+            }
+        };
+
+        window.createGroup = function() {
+            if (!currentUid) {
+                showToast("Silakan masuk terlebih dahulu.");
+                return;
+            }
+            const nameInput = document.getElementById('newGroupName');
+            const categoryInput = document.getElementById('newGroupCategory');
+            const descInput = document.getElementById('newGroupDesc');
+
+            const name = nameInput.value.trim();
+            const category = categoryInput.value;
+            const description = descInput.value.trim();
+
+            if (!name) {
+                showToast("Nama grup wajib diisi!");
+                return;
+            }
+
+            const newGroupRef = push(groupsRef);
+            set(newGroupRef, {
+                name: name,
+                category: category,
+                description: description,
+                createdBy: currentUid,
+                createdAt: Date.now(),
+                members: {
+                    [currentUid]: true
+                }
+            }).then(() => {
+                nameInput.value = '';
+                descInput.value = '';
+                toggleCreateGroupPanel(false);
+                showToast("Grup berhasil dibuat!");
+                window.openGroupRoom(newGroupRef.key);
+            }).catch((err) => {
+                showToast("Gagal membuat grup: " + (err.message || "Periksa izin database."));
+            });
+        };
+
+        window.joinGroup = function(groupId) {
+            if (!currentUid || !groupId) return;
+            set(ref(db, `groups/${groupId}/members/${currentUid}`), true)
+                .then(() => showToast("Anda bergabung ke grup!"))
+                .catch((err) => showToast("Gagal bergabung: " + (err.message || "Periksa izin database.")));
+        };
+
+        window.leaveGroup = function(groupId) {
+            if (!currentUid || !groupId) return;
+            remove(ref(db, `groups/${groupId}/members/${currentUid}`))
+                .then(() => {
+                    if (activeGroupId === groupId) {
+                        window.closeGroupRoom();
+                    }
+                    showToast("Anda keluar dari grup.");
+                })
+                .catch((err) => showToast("Gagal keluar grup: " + (err.message || "Periksa izin database.")));
+        };
+
+        window.openGroupRoom = function(groupId) {
+            const group = groupsMap[groupId];
+            if (!group) return;
+
+            const membersObj = group.members || {};
+            if (!membersObj[currentUid]) {
+                showToast("Bergabung terlebih dahulu untuk membuka diskusi grup.");
+                return;
+            }
+
+            activeGroupId = groupId;
+            switchPage('grup', null);
+
+            const roomCard = document.getElementById('groupRoomCard');
+            roomCard.classList.add('open');
+
+            const memberCount = Object.keys(membersObj).length;
+            document.getElementById('activeGroupIcon').textContent = getInitials(group.name) || 'GR';
+            document.getElementById('activeGroupTitle').textContent = group.name;
+            document.getElementById('activeGroupMeta').textContent = `${group.category || 'Umum'} • ${memberCount} Anggota`;
+
+            if (unsubscribeGroupMessages) {
+                unsubscribeGroupMessages();
+                unsubscribeGroupMessages = null;
+            }
+
+            const msgRef = ref(db, `groups/${groupId}/messages`);
+            const box = document.getElementById('groupChatBox');
+            box.innerHTML = `<div class="chat-empty-state">Memuat diskusi grup...</div>`;
+
+            unsubscribeGroupMessages = onValue(msgRef, (snapshot) => {
+                box.innerHTML = '';
+                if (!snapshot.exists()) {
+                    box.innerHTML = `<div class="chat-empty-state">Belum ada pesan di grup ini. Mulai diskusi sekarang!</div>`;
+                    return;
+                }
+
+                snapshot.forEach((childSnap) => {
+                    const msg = childSnap.val();
+                    const isSent = msg.senderUid === currentUid;
+                    const senderProfile = usersMap[msg.senderUid];
+                    const senderName = (senderProfile && senderProfile.name) || msg.senderName || 'Anggota';
+                    const timeStr = msg.timestamp
+                        ? new Date(msg.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                        : '';
+
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `chat-msg ${isSent ? 'sent' : 'received'}`;
+                    msgDiv.innerHTML = `
+                        ${!isSent ? `<div class="group-msg-sender">${escapeHTML(senderName)}</div>` : ''}
+                        <div>${escapeHTML(msg.text || '')}</div>
+                        <span class="chat-msg-time">${escapeHTML(timeStr)}</span>
+                    `;
+                    box.appendChild(msgDiv);
+                });
+
+                box.scrollTop = box.scrollHeight;
+            }, (err) => {
+                box.innerHTML = `<div class="chat-empty-state">Gagal memuat pesan grup: ${escapeHTML(err.message || '')}</div>`;
+            });
+        };
+
+        window.closeGroupRoom = function() {
+            activeGroupId = null;
+            if (unsubscribeGroupMessages) {
+                unsubscribeGroupMessages();
+                unsubscribeGroupMessages = null;
+            }
+            const roomCard = document.getElementById('groupRoomCard');
+            if (roomCard) roomCard.classList.remove('open');
+        };
+
+        window.sendGroupMessage = function() {
+            if (!currentUid) {
+                showToast("Silakan masuk terlebih dahulu.");
+                return;
+            }
+            if (!activeGroupId) {
+                showToast("Buka salah satu grup terlebih dahulu.");
+                return;
+            }
+            const input = document.getElementById('groupChatInput');
+            const text = input.value.trim();
+            if (!text) {
+                showToast("Ketik pesan grup terlebih dahulu.");
+                return;
+            }
+
+            push(ref(db, `groups/${activeGroupId}/messages`), {
+                senderUid: currentUid,
+                senderName: currentUser || currentEmail || 'Anggota',
+                text: text,
+                timestamp: Date.now()
+            }).then(() => {
+                input.value = '';
+            }).catch((err) => {
+                showToast("Gagal mengirim pesan grup: " + (err.message || "Periksa izin database."));
+            });
+        };
+
+        function renderGroupsUI() {
+            const listContainer = document.getElementById('groupsListContainer');
+            const countEl = document.getElementById('groupsCount');
+            const myGroupsSidebar = document.getElementById('myGroupsSidebar');
+            if (!listContainer || !countEl || !myGroupsSidebar) return;
+
+            const entries = Object.entries(groupsMap).slice().reverse();
+            countEl.textContent = String(entries.length);
+
+            if (entries.length === 0) {
+                listContainer.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">Belum ada grup komunitas. Klik "+ Buat Grup" untuk membuat grup pertama.</p>`;
+                myGroupsSidebar.innerHTML = `<p style="color:var(--text-muted); font-size:12px; margin-top:8px;">Belum bergabung ke grup.</p>`;
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            myGroupsSidebar.innerHTML = '';
+            let myGroupCount = 0;
+
+            entries.forEach(([gid, grp]) => {
+                const membersObj = grp.members || {};
+                const memberCount = Object.keys(membersObj).length;
+                const isMember = Boolean(currentUid && membersObj[currentUid]);
+                const iconText = getInitials(grp.name) || 'GR';
+
+                const row = document.createElement('div');
+                row.className = 'list-row';
+                row.innerHTML = `
+                    <div class="group-card-info">
+                        <div class="group-icon">${escapeHTML(iconText)}</div>
+                        <div>
+                            <div>
+                                <strong>${escapeHTML(grp.name || '')}</strong>
+                                <span class="group-badge">${escapeHTML(grp.category || 'Umum')}</span>
+                            </div>
+                            <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">${escapeHTML(grp.description || '')}</div>
+                            <small style="color:var(--text-muted);">${memberCount} Anggota</small>
+                        </div>
+                    </div>
+                    <div class="group-actions">
+                        ${isMember
+                            ? `<button type="button" class="btn-primary" onclick="openGroupRoom('${escapeHTML(gid)}')">Buka Grup</button>
+                               <button type="button" class="btn-secondary" onclick="leaveGroup('${escapeHTML(gid)}')">Keluar</button>`
+                            : `<button type="button" class="btn-primary" onclick="joinGroup('${escapeHTML(gid)}')">Gabung</button>`
+                        }
+                    </div>
+                `;
+                listContainer.appendChild(row);
+
+                if (isMember) {
+                    myGroupCount++;
+                    const sideItem = document.createElement('div');
+                    sideItem.className = 'friend-item';
+                    sideItem.onclick = () => window.openGroupRoom(gid);
+                    sideItem.innerHTML = `
+                        <div class="friend-info">
+                            <div class="mini-avatar" style="width:28px; height:28px; border-radius:8px; font-size:11px;">${escapeHTML(iconText)}</div>
+                            <span>${escapeHTML(grp.name || '')}</span>
+                        </div>
+                    `;
+                    myGroupsSidebar.appendChild(sideItem);
+                }
+            });
+
+            if (myGroupCount === 0) {
+                myGroupsSidebar.innerHTML = `<p style="color:var(--text-muted); font-size:12px; margin-top:8px;">Belum bergabung ke grup.</p>`;
+            }
+
+            if (activeGroupId && groupsMap[activeGroupId]) {
+                const activeGrp = groupsMap[activeGroupId];
+                const cnt = Object.keys(activeGrp.members || {}).length;
+                document.getElementById('activeGroupTitle').textContent = activeGrp.name;
+                document.getElementById('activeGroupMeta').textContent = `${activeGrp.category || 'Umum'} • ${cnt} Anggota`;
+            }
+        }
+
+        // ============================================================
+        // DAFTAR SAHABAT & CHAT PRIBADI
+        // ============================================================
+        function renderFriendsAndSidebar() {
+            const listEl = document.getElementById('allFriendsList');
+            const countEl = document.getElementById('allFriendsCount');
+            const sidebarEl = document.getElementById('activeFriendsSidebar');
+            if (!listEl || !countEl || !sidebarEl) return;
+
+            const otherUsers = Object.entries(usersMap).filter(([uid]) => uid !== currentUid);
+            countEl.textContent = String(otherUsers.length);
+
+            if (otherUsers.length === 0) {
+                listEl.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">Belum ada pengguna lain yang terdaftar.</p>`;
+                sidebarEl.innerHTML = `<p style="color:var(--text-muted); font-size:12px; margin-top:8px;">Belum ada pengguna lain.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            sidebarEl.innerHTML = '';
+
+            otherUsers.forEach(([uid, u]) => {
+                const displayName = (u.name || "").trim();
+                const handle = u.username ? `@${String(u.username).replace(/^@+/, "")}` : "";
+                const bioText = (u.bio || u.occupation || "").trim();
+                const initials = getInitials(displayName);
+                const avatarHtml = u.photoUrl
+                    ? `<img src="${escapeHTML(u.photoUrl)}" alt="">`
+                    : escapeHTML(initials);
+
+                const row = document.createElement('div');
+                row.className = 'list-row';
+                row.innerHTML = `
+                    <div class="friend-info" onclick="openChatWithUser('${escapeHTML(uid)}')">
+                        <div class="mini-avatar">${avatarHtml}</div>
+                        <div>
+                            <div><strong>${escapeHTML(displayName)}</strong> ${handle ? `<small style="color:var(--islami-primary);">${escapeHTML(handle)}</small>` : ''}</div>
+                            <small style="color:var(--text-muted);">${escapeHTML(bioText)}</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="openChatWithUser('${escapeHTML(uid)}')">Pesan</button>
+                `;
+                listEl.appendChild(row);
+
+                const sideItem = document.createElement('div');
+                sideItem.className = 'friend-item';
+                sideItem.onclick = () => window.openChatWithUser(uid);
+                sideItem.innerHTML = `
+                    <div class="friend-info">
+                        <div class="status-dot"></div>
+                        <div class="mini-avatar" style="width:28px; height:28px; font-size:11px;">${avatarHtml}</div>
+                        <span>${escapeHTML(displayName)}</span>
+                    </div>
+                `;
+                sidebarEl.appendChild(sideItem);
+            });
+
+            if (selectedChatUid && usersMap[selectedChatUid]) {
+                updateChatPartnerHeader(selectedChatUid);
+            }
+        }
+
+        function getPrivateChatId(uid1, uid2) {
+            return [uid1, uid2].sort().join('_');
+        }
+
+        function updateChatPartnerHeader(partnerUid) {
+            const partner = usersMap[partnerUid];
+            const headerEl = document.getElementById('chatHeader');
+            const subEl = document.getElementById('chatPartnerSub');
+            const avatarEl = document.getElementById('chatPartnerAvatar');
+
+            if (!partner) {
+                headerEl.textContent = "Chat Pribadi";
+                subEl.textContent = "Pilih sahabat dari menu Teman";
+                renderAvatarElement(avatarEl, "", "");
+                return;
+            }
+
+            const partnerName = (partner.name || "").trim();
+            const handle = partner.username ? `@${String(partner.username).replace(/^@+/, "")}` : "";
+            headerEl.textContent = partnerName || "Chat Pribadi";
+            subEl.textContent = handle || (partner.location || "");
+            renderAvatarElement(avatarEl, partner.photoUrl || "", getInitials(partnerName));
+        }
+
+        window.openChatWithUser = function(partnerUid) {
+            if (!currentUid || !partnerUid || partnerUid === currentUid) return;
+            selectedChatUid = partnerUid;
+            switchPage('pesan', null);
+            updateChatPartnerHeader(partnerUid);
+
+            if (unsubscribeChatMessages) {
+                unsubscribeChatMessages();
+                unsubscribeChatMessages = null;
+            }
+
+            const chatId = getPrivateChatId(currentUid, partnerUid);
+            const messagesRef = ref(db, `chats/${chatId}/messages`);
+            const box = document.getElementById('chatBox');
+            box.innerHTML = `<div class="chat-empty-state">Memuat pesan...</div>`;
+
+            unsubscribeChatMessages = onValue(messagesRef, (snapshot) => {
+                box.innerHTML = '';
+                if (!snapshot.exists()) {
+                    box.innerHTML = `<div class="chat-empty-state">Belum ada pesan. Mulai obrolan pribadi sekarang.</div>`;
+                    return;
+                }
+
+                snapshot.forEach((childSnap) => {
+                    const msg = childSnap.val();
+                    const isSent = msg.senderUid === currentUid;
+                    const timeStr = msg.timestamp
+                        ? new Date(msg.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                        : '';
+
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `chat-msg ${isSent ? 'sent' : 'received'}`;
+                    msgDiv.innerHTML = `${escapeHTML(msg.text || '')}<span class="chat-msg-time">${escapeHTML(timeStr)}</span>`;
+                    box.appendChild(msgDiv);
+                });
+
+                box.scrollTop = box.scrollHeight;
+            }, (err) => {
+                box.innerHTML = `<div class="chat-empty-state">Gagal memuat pesan: ${escapeHTML(err.message || '')}</div>`;
+            });
+        };
+
+        window.sendChat = function() {
+            if (!currentUid) {
+                showToast("Silakan masuk terlebih dahulu.");
+                return;
+            }
+            if (!selectedChatUid) {
+                showToast("Pilih sahabat terlebih dahulu di menu Teman.");
+                return;
+            }
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) {
+                showToast("Ketik pesan terlebih dahulu.");
+                return;
+            }
+
+            const chatId = getPrivateChatId(currentUid, selectedChatUid);
+            const messagesRef = ref(db, `chats/${chatId}/messages`);
+
+            push(messagesRef, {
+                senderUid: currentUid,
+                receiverUid: selectedChatUid,
+                text: text,
+                timestamp: Date.now()
+            }).then(() => {
+                input.value = '';
+            }).catch((err) => {
+                showToast("Gagal mengirim pesan: " + (err.message || "Periksa izin database."));
+            });
+        };
+
+        function formatAuthError(code, fallbackMsg) {
+            switch (code) {
+                case 'auth/invalid-email':
+                    return 'Format email tidak valid.';
+                case 'auth/invalid-credential':
+                case 'auth/user-not-found':
+                case 'auth/wrong-password':
+                    return 'Email atau kata sandi salah.';
+                case 'auth/email-already-in-use':
+                    return 'Email sudah terdaftar. Silakan masuk.';
+                case 'auth/weak-password':
+                    return 'Kata sandi minimal 6 karakter.';
+                case 'auth/popup-closed-by-user':
+                    return 'Jendela login Gmail ditutup sebelum selesai.';
+                case 'auth/popup-blocked':
+                    return 'Pop-up diblokir browser. Izinkan pop-up untuk masuk dengan Gmail.';
+                case 'auth/unauthorized-domain':
+                    return 'Domain halaman ini belum diizinkan di Firebase Console > Authentication > Settings > Authorized domains.';
+                case 'auth/operation-not-allowed':
+                    return 'Metode login ini belum diaktifkan di Firebase Console > Authentication > Sign-in method.';
+                case 'auth/invalid-phone-number':
+                    return 'Nomor telepon tidak valid. Gunakan format +628xxxxxxxxxx.';
+                case 'auth/invalid-verification-code':
+                    return 'Kode OTP yang Anda masukkan salah.';
+                case 'auth/code-expired':
+                    return 'Kode OTP sudah kedaluwarsa. Silakan kirim ulang.';
+                case 'auth/too-many-requests':
+                    return 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.';
+                default:
+                    return fallbackMsg || 'Terjadi kesalahan autentikasi. Periksa pengaturan Sign-in method di Firebase Console.';
+            }
+        }
+
+        window.__dehabookSubmitAuth = function(mode) {
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const regName = document.getElementById('authName').value.trim();
+            const submitBtn = document.getElementById('authSubmitBtn');
+
+            if (mode === 'register' && !regName) {
+                window.showAuthErrorUI('Nama lengkap wajib diisi untuk mendaftar.');
+                return;
+            }
+
+            submitBtn.disabled = true;
+
+            if (mode === 'register') {
+                createUserWithEmailAndPassword(auth, email, password)
+                    .then((cred) => {
+                        const uid = cred.user.uid;
+                        currentUser = regName;
+                        return set(ref(db, `users/${uid}`), {
+                            name: regName,
+                            username: "",
+                            bio: "",
+                            gender: "",
+                            birthDate: "",
+                            location: "",
+                            occupation: "",
+                            website: "",
+                            about: "",
+                            photoUrl: ""
+                        });
+                    })
+                    .then(() => {
+                        document.getElementById('authForm').reset();
+                        showToast("Akun berhasil dibuat!");
+                    })
+                    .catch((err) => {
+                        window.showAuthErrorUI(formatAuthError(err.code, err.message));
+                    })
+                    .finally(() => {
+                        submitBtn.disabled = false;
+                    });
+            } else {
+                signInWithEmailAndPassword(auth, email, password)
+                    .then(() => {
+                        document.getElementById('authForm').reset();
+                        showToast("Assalamu'alaikum, berhasil masuk!");
+                    })
+                    .catch((err) => {
+                        window.showAuthErrorUI(formatAuthError(err.code, err.message));
+                    })
+                    .finally(() => {
+                        submitBtn.disabled = false;
+                    });
+            }
+        };
+
+        window.logoutUser = function() {
+            signOut(auth).then(() => {
+                showToast("Anda telah keluar.");
+            });
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            if (unsubscribeProfile) {
+                unsubscribeProfile();
+                unsubscribeProfile = null;
+            }
+            if (unsubscribeAllUsers) {
+                unsubscribeAllUsers();
+                unsubscribeAllUsers = null;
+            }
+            if (unsubscribeChatMessages) {
+                unsubscribeChatMessages();
+                unsubscribeChatMessages = null;
+            }
+            if (unsubscribeGroups) {
+                unsubscribeGroups();
+                unsubscribeGroups = null;
+            }
+            if (unsubscribeGroupMessages) {
+                unsubscribeGroupMessages();
+                unsubscribeGroupMessages = null;
+            }
+
+            if (user) {
+                currentUid = user.uid;
+                currentEmail = user.email || user.phoneNumber || "";
+                userProfileRef = ref(db, `users/${currentUid}`);
+                document.getElementById('authScreen').style.display = 'none';
+                document.getElementById('appWrapper').style.display = 'block';
+
+                unsubscribeProfile = onValue(userProfileRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        const data = snapshot.val();
+                        currentUser = data.name || user.displayName || "";
+                        currentUsername = data.username || "";
+                        currentBio = data.bio || "";
+                        currentGender = data.gender || "";
+                        currentBirthDate = data.birthDate || "";
+                        currentLocation = data.location || "";
+                        currentOccupation = data.occupation || "";
+                        currentWebsite = data.website || "";
+                        currentAbout = data.about || "";
+                        currentProfilePhotoUrl = data.photoUrl || user.photoURL || "";
+                    } else {
+                        currentUser = user.displayName || "";
+                        currentUsername = "";
+                        currentBio = "";
+                        currentGender = "";
+                        currentBirthDate = "";
+                        currentLocation = "";
+                        currentOccupation = "";
+                        currentWebsite = "";
+                        currentAbout = "";
+                        currentProfilePhotoUrl = user.photoURL || "";
+                    }
+
+                    renderProfileIdentityUI();
+                });
+
+                unsubscribeAllUsers = onValue(allUsersRef, (snapshot) => {
+                    usersMap = snapshot.exists() ? snapshot.val() : {};
+                    renderFriendsAndSidebar();
+                });
+
+                unsubscribeGroups = onValue(groupsRef, (snapshot) => {
+                    groupsMap = snapshot.exists() ? snapshot.val() : {};
+                    renderGroupsUI();
+                });
+            } else {
+                currentUid = null;
+                currentEmail = "";
+                userProfileRef = null;
+                usersMap = {};
+                groupsMap = {};
+                selectedChatUid = null;
+                activeGroupId = null;
+                currentUser = "";
+                currentUsername = "";
+                currentInitials = "";
+                currentBio = "";
+                currentGender = "";
+                currentBirthDate = "";
+                currentLocation = "";
+                currentOccupation = "";
+                currentWebsite = "";
+                currentAbout = "";
+                currentProfilePhotoUrl = "";
+                renderProfileIdentityUI();
+                renderFriendsAndSidebar();
+                renderGroupsUI();
+                updateChatPartnerHeader(null);
+                window.closeGroupRoom();
+                document.getElementById('appWrapper').style.display = 'none';
+                document.getElementById('authScreen').style.display = 'flex';
+            }
+        });
+
+        function renderAllAvatars() {
+            const avatarContainers = [
+                document.getElementById('sidebarAvatar'),
+                document.getElementById('profilePageAvatar'),
+                document.getElementById('settingsAvatarPreview')
+            ];
+
+            avatarContainers.forEach(el => {
+                renderAvatarElement(el, currentProfilePhotoUrl, currentInitials);
+            });
+        }
+
+        function persistProfilePhoto(photoUrl) {
+            currentProfilePhotoUrl = photoUrl;
+            renderAllAvatars();
+
+            if (userProfileRef) {
+                update(userProfileRef, { photoUrl: currentProfilePhotoUrl })
+                    .then(() => showToast("Foto profil berhasil diperbarui!"))
+                    .catch(() => showToast("Foto profil tampil lokal; periksa izin database."));
+            } else {
+                showToast("Foto profil berhasil diperbarui!");
+            }
+        }
+
+        window.saveFullIdentityFromProfile = function() {
+            currentUser = document.getElementById('editFullName').value.trim();
+            currentUsername = document.getElementById('editUsername').value.trim().replace(/^@+/, "");
+            currentGender = document.getElementById('editGender').value;
+            currentBirthDate = document.getElementById('editBirthDate').value;
+            currentLocation = document.getElementById('editLocation').value.trim();
+            currentOccupation = document.getElementById('editOccupation').value.trim();
+            currentWebsite = document.getElementById('editWebsite').value.trim();
+            currentBio = document.getElementById('editBio').value.trim();
+            currentAbout = document.getElementById('editAbout').value.trim();
+
+            renderProfileIdentityUI();
+            window.openProfileTab('identitas');
+
+            if (userProfileRef) {
+                set(userProfileRef, buildProfilePayload())
+                    .then(() => showToast("Lembar identitas berhasil disimpan!"))
+                    .catch(() => showToast("Identitas diperbarui di layar; periksa aturan Firebase."));
+            } else {
+                showToast("Lembar identitas berhasil diperbarui!");
+            }
+        };
+
+        // ============================================================
+        // 1. UPLOAD FOTO PROFIL (File Lokal)
+        // ============================================================
+        const localAvatarInput = document.getElementById('localAvatarFileInput');
+        if (localAvatarInput) {
+            localAvatarInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    if (typeof reader.result === 'string') {
+                        persistProfilePhoto(reader.result);
+                    }
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+            });
+        }
+
+        window.openProfilePhotoUploader = function() {
+            if (localAvatarInput) {
+                localAvatarInput.click();
+            }
+        };
+
+        // ============================================================
+        // 2. MENU UNGGAH FOTO & VIDEO POSTINGAN (SIMPEL)
+        // ============================================================
+        const postPhotoInput = document.getElementById('postPhotoInput');
+        const postVideoInput = document.getElementById('postVideoInput');
+
+        function setMediaUploadBusy(busy, statusText) {
+            const btnPhoto = document.getElementById('btnUploadPhoto');
+            const btnVideo = document.getElementById('btnUploadVideo');
+            const btnPublish = document.getElementById('btnPublishPost');
+            const statusEl = document.getElementById('mediaUploadStatus');
+
+            if (btnPhoto) btnPhoto.disabled = busy;
+            if (btnVideo) btnVideo.disabled = busy;
+            if (btnPublish) btnPublish.disabled = busy;
+            if (statusEl && typeof statusText === 'string') {
+                statusEl.textContent = statusText;
+            }
+        }
+
+        function showMediaPreview(url, type) {
+            const previewContainer = document.getElementById('mediaPreviewContainer');
+            const previewImg = document.getElementById('previewImg');
+            const previewVideo = document.getElementById('previewVideo');
+
+            previewContainer.style.display = 'block';
+            if (type === 'video') {
+                previewImg.style.display = 'none';
+                previewImg.src = '';
+                previewVideo.src = url;
+                previewVideo.style.display = 'block';
+            } else {
+                previewVideo.style.display = 'none';
+                previewVideo.src = '';
+                previewImg.src = url;
+                previewImg.style.display = 'block';
+            }
+        }
+
+        async function uploadPostMediaFile(file, kind) {
+            if (!file) return;
+            const isVideo = kind === 'video';
+            const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_PHOTO_BYTES;
+
+            if (file.size > maxBytes) {
+                showToast(isVideo ? "Ukuran video maksimal 50 MB." : "Ukuran foto maksimal 10 MB.");
+                return;
+            }
+
+            setMediaUploadBusy(true, `Mengunggah ${isVideo ? 'video' : 'foto'}...`);
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+                formData.append('folder', 'dehabook');
+
+                const resourceType = isVideo ? 'video' : 'image';
+                const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+                const response = await fetch(endpoint, { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (!response.ok || !data.secure_url) {
+                    throw new Error((data.error && data.error.message) || 'Gagal mengunggah media.');
+                }
+
+                uploadedMediaUrl = data.secure_url;
+                uploadedMediaType = isVideo ? 'video' : 'image';
+                showMediaPreview(uploadedMediaUrl, uploadedMediaType);
+                setMediaUploadBusy(false, `${isVideo ? 'Video' : 'Foto'} siap dikirim.`);
+                showToast(`${isVideo ? 'Video' : 'Foto'} berhasil diunggah!`);
+            } catch (err) {
+                setMediaUploadBusy(false, '');
+                showToast("Gagal unggah: " + (err.message || "Periksa koneksi atau preset Cloudinary."));
+            }
+        }
+
+        if (postPhotoInput) {
+            postPhotoInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                e.target.value = '';
+                if (file) uploadPostMediaFile(file, 'image');
+            });
+        }
+
+        if (postVideoInput) {
+            postVideoInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                e.target.value = '';
+                if (file) uploadPostMediaFile(file, 'video');
+            });
+        }
+
+        window.openPostMediaUploader = function(type) {
+            if (type === 'video') {
+                if (postVideoInput) postVideoInput.click();
+            } else {
+                if (postPhotoInput) postPhotoInput.click();
+            }
+        };
+
+        window.clearUploadedMedia = function() {
+            uploadedMediaUrl = "";
+            uploadedMediaType = "";
+            if (postPhotoInput) postPhotoInput.value = '';
+            if (postVideoInput) postVideoInput.value = '';
+            document.getElementById('previewImg').src = "";
+            document.getElementById('previewImg').style.display = 'none';
+            document.getElementById('previewVideo').src = "";
+            document.getElementById('previewVideo').style.display = 'none';
+            document.getElementById('mediaPreviewContainer').style.display = 'none';
+            const statusEl = document.getElementById('mediaUploadStatus');
+            if (statusEl) statusEl.textContent = '';
+            showToast("Media dihapus dari draf.");
+        };
+
+        // ============================================================
+        // 3. MEMBACA POSTINGAN REAL-TIME DARI FIREBASE
+        // ============================================================
+        onValue(postsRef, (snapshot) => {
+            const feed = document.getElementById('feedContainer');
+            postsList = [];
+
+            if (snapshot.exists()) {
+                snapshot.forEach((childSnapshot) => {
+                    postsList.push({
+                        id: childSnapshot.key,
+                        ...childSnapshot.val()
+                    });
+                });
+                postsList.reverse();
+            }
+
+            renderMyProfilePosts();
+
+            if (!feed) return;
+            feed.innerHTML = '';
+
+            if (postsList.length === 0) {
+                feed.innerHTML = `<div class="card" style="text-align: center; color: var(--text-muted);">Belum ada postingan.</div>`;
+                return;
+            }
+
+            postsList.forEach((post) => {
+                const likes = post.likes || 0;
+                const timeFormatted = new Date(post.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+                const commentEntries = post.comments ? Object.values(post.comments) : [];
+                const commentCount = commentEntries.length;
+                const lastSeenTime = getLastSeenCommentTime(post.id);
+                const newCommentCount = commentEntries.filter(
+                    c => c.timestamp && c.timestamp > lastSeenTime && c.uid !== currentUid
+                ).length;
+
+                let commentsHTML = '';
+                commentEntries.forEach(c => {
+                    const cAuthor = c.author ? `<strong>${escapeHTML(c.author)}:</strong> ` : '';
+                    commentsHTML += `<div class="comment-item">${cAuthor}${escapeHTML(c.text)}</div>`;
+                });
+
+                const badgeClass = newCommentCount > 0 ? 'comment-badge has-new' : 'comment-badge';
+                const badgeText = newCommentCount > 0 ? `${commentCount} (+${newCommentCount} baru)` : `${commentCount}`;
+                const latestCommentTs = commentEntries.reduce((maxTs, c) => Math.max(maxTs, Number(c.timestamp || 0)), Date.now());
+
+                const avatarContent = post.authorPhoto
+                    ? `<img src="${escapeHTML(post.authorPhoto)}" alt="">`
+                    : escapeHTML(post.initials || '');
+
+                let mediaHTML = '';
+                if (post.mediaUrl) {
+                    const isVideo = post.mediaType === 'video' || post.mediaUrl.match(/\.(mp4|webm|mov|ogg)$/i);
+                    if (isVideo) {
+                        mediaHTML = `<video src="${escapeHTML(post.mediaUrl)}" controls class="post-media"></video>`;
+                    } else {
+                        mediaHTML = `<img src="${escapeHTML(post.mediaUrl)}" alt="Media Postingan" class="post-media">`;
+                    }
+                }
+
+                const shareText = `${post.author || 'Pengguna DehaBook'}: ${post.content || ''}`.trim();
+                const shareUrl = post.mediaUrl && /^https?:\/\//i.test(post.mediaUrl)
+                    ? post.mediaUrl
+                    : window.location.href;
+                const encodedUrl = encodeURIComponent(shareUrl);
+                const encodedText = encodeURIComponent(shareText);
+
+                const fbShareHref = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`;
+                const waShareHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareText} ${shareUrl}`.trim())}`;
+                const tgShareHref = `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`;
+                const xShareHref = `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`;
+
+                const article = document.createElement('article');
+                article.className = 'card post-card';
+                article.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-avatar">${avatarContent}</div>
+                        <div>
+                            <div class="post-author">${escapeHTML(post.author || '')}</div>
+                            <div class="post-time">Pukul ${timeFormatted}</div>
+                        </div>
+                    </div>
+                    <div class="post-content">${escapeHTML(post.content)}</div>
+                    ${mediaHTML}
+                    <div class="post-actions">
+                        <button onclick="likePost('${post.id}', ${likes})">Suka (${likes})</button>
+                        <button type="button" class="comment-btn" onclick="toggleCommentBox(this, '${post.id}', ${latestCommentTs})">Komentar <span class="${badgeClass}">${escapeHTML(badgeText)}</span></button>
+                        <button type="button" onclick="toggleShareMenu(this)">Bagikan</button>
+                    </div>
+                    <div class="share-menu-box">
+                        <div class="share-menu-title">Bagikan ke Media Sosial Lain:</div>
+                        <div class="share-links-grid">
+                            <a href="${escapeHTML(fbShareHref)}" target="_blank" rel="noopener noreferrer" class="share-social-link fb" onclick="showToast('Membuka Facebook...')">📘 Facebook</a>
+                            <a href="${escapeHTML(waShareHref)}" target="_blank" rel="noopener noreferrer" class="share-social-link wa" onclick="showToast('Membuka WhatsApp...')">💬 WhatsApp</a>
+                            <a href="${escapeHTML(tgShareHref)}" target="_blank" rel="noopener noreferrer" class="share-social-link tg" onclick="showToast('Membuka Telegram...')">✈️ Telegram</a>
+                            <a href="${escapeHTML(xShareHref)}" target="_blank" rel="noopener noreferrer" class="share-social-link x" onclick="showToast('Membuka X (Twitter)...')">𝕏 X / Twitter</a>
+                            <button type="button" class="share-social-link" onclick="copyShareLink('${escapeHTML(shareUrl)}')">🔗 Salin Tautan</button>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <div class="comment-input-group">
+                            <input type="text" id="comment-input-${post.id}" placeholder="Tulis komentar...">
+                            <button class="btn-primary" onclick="submitComment('${post.id}')">Kirim</button>
+                        </div>
+                        <div class="comment-list">${commentsHTML}</div>
+                    </div>
+                `;
+                feed.appendChild(article);
+            });
+        });
+
+        // 4. Kirim Postingan ke Firebase
+        window.createPost = function() {
+            if (!currentUid) {
+                showToast("Silakan masuk terlebih dahulu.");
+                return;
+            }
+            const input = document.getElementById('postInput');
+            const text = input.value.trim();
+
+            if (!text && !uploadedMediaUrl) {
+                showToast("Tulis sesuatu atau unggah foto/video terlebih dahulu!");
+                return;
+            }
+
+            push(postsRef, {
+                uid: currentUid,
+                author: currentUser,
+                initials: currentInitials,
+                authorPhoto: currentProfilePhotoUrl,
+                content: text,
+                mediaUrl: uploadedMediaUrl,
+                mediaType: uploadedMediaType,
+                likes: 0,
+                timestamp: Date.now()
+            }).then(() => {
+                input.value = '';
+                clearUploadedMedia();
+                showToast("Postingan berhasil dikirim!");
+            });
+        };
+
+        // 5. Like & Komentar
+        window.likePost = function(postId, currentLikes) {
+            update(ref(db, `posts/${postId}`), { likes: currentLikes + 1 });
+        };
+
+        window.submitComment = function(postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const now = Date.now();
+            setLastSeenCommentTime(postId, now);
+
+            push(ref(db, `posts/${postId}/comments`), {
+                uid: currentUid,
+                author: currentUser,
+                text: text,
+                timestamp: now
+            }).then(() => { input.value = ''; });
+        };
+
+        // Navigasi & Fungsi UI Pendukung
+        window.switchPage = function(pageId, element) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            const targetSec = document.getElementById('page-' + pageId);
+            if (targetSec) targetSec.classList.add('active');
+
+            document.querySelectorAll('.nav-btn, .side-btn').forEach(btn => btn.classList.remove('active'));
+            if (element && element.classList) element.classList.add('active');
+
+            document.querySelectorAll('.mobile-bottom-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.page === pageId);
+            });
+
+            if (pageId === 'profil') {
+                window.openProfileTab('identitas');
+            }
+        };
+
+        window.toggleCommentBox = function(btn, postId, latestTimestamp) {
+            const box = btn.closest('.post-card').querySelector('.comment-box');
+            const isOpening = box.style.display !== 'block';
+            box.style.display = isOpening ? 'block' : 'none';
+
+            if (isOpening && postId) {
+                setLastSeenCommentTime(postId, latestTimestamp || Date.now());
+                const badge = btn.querySelector('.comment-badge');
+                if (badge) {
+                    badge.classList.remove('has-new');
+                    const totalText = badge.textContent.split(' ')[0];
+                    if (totalText) badge.textContent = totalText;
+                }
+            }
+        };
+
+        window.toggleShareMenu = function(btn) {
+            const card = btn.closest('.post-card');
+            const menu = card ? card.querySelector('.share-menu-box') : null;
+            if (!menu) return;
+            menu.classList.toggle('open');
+        };
+
+        window.copyShareLink = function(url) {
+            const textToCopy = url || window.location.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy)
+                    .then(() => showToast("Tautan berhasil disalin!"))
+                    .catch(() => showToast("Tautan disalin!"));
+            } else {
+                showToast("Tautan disalin!");
+            }
+        };
+
+        window.sharePost = function() { showToast("Tautan disalin!"); };
+
+        window.saveSettings = function() {
+            currentUser = document.getElementById('inputName').value.trim();
+            currentBio = document.getElementById('inputBio').value.trim();
+
+            renderProfileIdentityUI();
+
+            if (userProfileRef) {
+                set(userProfileRef, buildProfilePayload())
+                    .then(() => showToast("Profil & pengaturan berhasil disimpan!"))
+                    .catch(() => showToast("Profil diperbarui di layar; periksa aturan Firebase."));
+            } else {
+                showToast("Profil & pengaturan berhasil disimpan!");
+            }
+        };
+
+        window.filterPosts = function() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('.post-card').forEach(post => {
+                post.style.display = post.textContent.toLowerCase().includes(keyword) ? 'block' : 'none';
+            });
+        };
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+    </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
