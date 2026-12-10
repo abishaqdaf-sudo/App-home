@@ -1298,5 +1298,126 @@
             initFirebaseAuth();
         });
     </script>
+
+ <!-- === FLOATING RADIO PLAYER DARUL HIKAM === -->
+<style type='text/css'>
+  #dh-radio-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
+    border-top: 2px solid #d4af37;
+    color: #fffdf5;
+    z-index: 9999;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.35);
+    font-family: &#39;Roboto&#39;, sans-serif;
+  }
+  .dh-radio-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .dh-radio-btn {
+    background: #d4af37;
+    color: #022c22;
+    border: none;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .dh-radio-btn:hover {
+    background: #f3d266;
+    transform: scale(1.05);
+  }
+  .dh-radio-text h4 {
+    margin: 0;
+    font-size: 13.5px;
+    color: #f3d266;
+    font-weight: 700;
+  }
+  .dh-radio-text p {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: #d1fae5;
+  }
+  .dh-radio-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #dh-radio-vol {
+    width: 80px;
+    accent-color: #d4af37;
+    cursor: pointer;
+  }
+  body {
+    padding-bottom: 58px !important; /* Agar footer tidak tertutup player */
+  }
+  @media (max-width: 480px) {
+    #dh-radio-vol { display: none; }
+    .dh-radio-text h4 { font-size: 12.5px; }
+  }
+</style>
+
+<div id='dh-radio-bar'>
+  <div class='dh-radio-info'>
+    <button class='dh-radio-btn' id='dh-play-btn' onclick='toggleDhRadio()' title='Putar / Jeda Radio'>&#9654;</button>
+    <div class='dh-radio-text'>
+      <h4>Radio Streaming Darul Hikam</h4>
+      <p id='dh-radio-status'>Siaran Kajian &amp; Murottal Al-Qur&#39;an (Klik Play)</p>
+    </div>
+  </div>
+  <div class='dh-radio-controls'>
+    <span style='font-size:12px;color:#e6d293;'>Vol</span>
+    <input id='dh-radio-vol' max='1' min='0' onchange='setDhVolume(this.value)' step='0.1' type='range' value='0.8'/>
+  </div>
+  <!-- GANTI URL STREAMING DI BAWAH INI DENGAN LINK STREAMING RADIO ANDA -->
+  <audio id='dh-audio-stream' preload='none'>
+    <source src='https://stream.zeno.fm/aqthwogyblxvv' type='audio/mpeg'/>
+  </audio>
+</div>
+
+<script type='text/javascript'>
+//<![CDATA[
+  var dhAudio = document.getElementById("dh-audio-stream");
+  var dhBtn = document.getElementById("dh-play-btn");
+  var dhStatus = document.getElementById("dh-radio-status");
+
+  function toggleDhRadio() {
+    if (dhAudio.paused) {
+      dhStatus.innerText = "Menghubungkan siaran...";
+      dhAudio.play().then(function() {
+        dhBtn.innerHTML = "&#10074;&#10074;";
+        dhStatus.innerText = "Sedang Mengudara (LIVE)";
+      }).catch(function(err) {
+        dhStatus.innerText = "Gagal memuat siaran. Coba lagi.";
+      });
+    } else {
+      dhAudio.pause();
+      dhBtn.innerHTML = "&#9654;";
+      dhStatus.innerText = "Siaran Dijeda";
+    }
+  }
+
+  function setDhVolume(val) {
+    dhAudio.volume = val;
+  }
+//]]>
+</script>
+<!-- === END FLOATING RADIO PLAYER === --> 
+
+    
 </body>
 </html>
