@@ -1,1302 +1,1685 @@
 <!DOCTYPE html>
-<html lang="id" dir="ltr">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>المعهد الاسلامي السلفى دارالحكم | Al-Ma'had Al-Islami As-Salafi Darul Hikam</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#031b0f">
+    <title>Radio Streaming Darul Hikam - Suara Kebaikan</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Font Awesome untuk Ikon -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Google Fonts: Kaligrafi Arab (Aref Ruqaa & Amiri & Scheherazade New untuk nuansa Diwani/Klasik) & Inter/Plus Jakarta Sans -->
+
+    <!-- Google Fonts: Cinzel, Playfair Display, Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        emeraldDeep: '#0f3d2e',
-                        emeraldDark: '#09261c',
-                        emeraldLight: '#185943',
-                        goldAccent: '#c59b27',
-                        goldLight: '#e5c158',
-                        ivoryBg: '#faf8f5',
-                        ivoryCard: '#ffffff',
-                    },
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        diwani: ['"Aref Ruqaa"', '"Scheherazade New"', 'serif'],
-                        arabicBody: ['"Amiri"', 'serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
-        /* Pola Geometris Islami Halus untuk Latar Belakang Header */
-        .islamic-pattern {
-            background-color: #0f3d2e;
-            background-image: radial-gradient(#c59b27 0.75px, transparent 0.75px), radial-gradient(#c59b27 0.75px, #0f3d2e 0.75px);
-            background-size: 30px 30px;
-            background-position: 0 0, 15px 15px;
+        :root {
+            --emerald-deepest: #02120a;
+            --emerald-dark: #042414;
+            --emerald-mid: #0a4226;
+            --emerald-light: #15693f;
+            --gold-bright: #FFF9D6;
+            --gold-light: #F7E29C;
+            --gold-main: #D4AF37;
+            --gold-dark: #9B6E10;
+            --neon-green: #22e559;
         }
 
-        /* Efek Bayangan Emas pada Kaligrafi Diwani Jali */
-        .diwani-calligraphy {
-            font-family: 'Aref Ruqaa', 'Scheherazade New', serif;
-            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 0 0 25px rgba(197, 155, 39, 0.35);
-            line-height: 1.5;
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* Animasi Transisi Drawer Samping */
-        .drawer-transition {
-            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 15%, #0c4d2d 0%, #042113 55%, #010d07 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #ffffff;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+
+        /* Pola Geometris Islami */
+        .islamic-geo-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='68' height='68' viewBox='0 0 68 68' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='0.7' stroke-opacity='0.14'%3E%3Cpath d='M34 0 L42 26 L68 34 L42 42 L34 68 L26 42 L0 34 L26 26 Z'/%3E%3Ccircle cx='34' cy='34' r='13'/%3E%3Cpath d='M0 0 L68 68 M68 0 L0 68' stroke-opacity='0.06'/%3E%3C/g%3E%3C/svg%3E");
         }
-        ::-webkit-scrollbar-track {
-            background: #faf8f5;
+
+        /* Bingkai Emas Metalik */
+        .gold-ring-gradient {
+            background: conic-gradient(from 30deg, #D4AF37, #FFF9D6, #F7E29C, #9B6E10, #F7E29C, #D4AF37);
         }
-        ::-webkit-scrollbar-thumb {
-            background: #0f3d2e;
-            border-radius: 9999px;
+
+        /* Tombol Utama Play/Pause Emas 3D */
+        .btn-gold-play-3d {
+            background: radial-gradient(circle at 32% 28%, #FFFBE0 0%, #F7E29C 34%, #D4AF37 74%, #96680B 100%);
+            box-shadow:
+                0 0 32px rgba(247, 226, 156, 0.65),
+                inset 0 2px 5px rgba(255, 255, 255, 0.95),
+                inset 0 -4px 9px rgba(105, 68, 5, 0.85),
+                0 10px 22px rgba(0, 0, 0, 0.8);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #c59b27;
+        .btn-gold-play-3d:hover {
+            transform: scale(1.06);
+            box-shadow:
+                0 0 42px rgba(255, 249, 214, 0.85),
+                inset 0 2px 6px rgba(255, 255, 255, 1),
+                inset 0 -4px 9px rgba(105, 68, 5, 0.85),
+                0 12px 26px rgba(0, 0, 0, 0.85);
         }
+        .btn-gold-play-3d:active {
+            transform: scale(0.94);
+        }
+
+        /* Tombol Bulat Gelap Sekunder (Shuffle, Prev, Next, Repeat) */
+        .btn-dark-circle {
+            background: radial-gradient(circle at 35% 30%, #152b20 0%, #07120c 90%);
+            border: 1.5px solid rgba(212, 175, 55, 0.65);
+            box-shadow:
+                0 6px 15px rgba(0, 0, 0, 0.7),
+                inset 0 1px 1.5px rgba(255, 255, 255, 0.16);
+            transition: all 0.2s ease;
+        }
+        .btn-dark-circle:hover {
+            border-color: #FFF9D6;
+            box-shadow: 0 0 16px rgba(247, 226, 156, 0.45);
+            transform: scale(1.06);
+        }
+        .btn-dark-circle:active {
+            transform: scale(0.93);
+        }
+        .btn-dark-circle.toggle-on {
+            border-color: #22e559;
+            color: #4ade80;
+            box-shadow: 0 0 14px rgba(34, 229, 89, 0.4);
+        }
+
+        /* Animasi Ayunan Lentera */
+        @keyframes lanternSway {
+            0%, 100% { transform: rotate(-2.5deg); }
+            50% { transform: rotate(2.5deg); }
+        }
+        .lantern-left {
+            transform-origin: top center;
+            animation: lanternSway 5.4s ease-in-out infinite;
+        }
+        .lantern-right {
+            transform-origin: top center;
+            animation: lanternSway 6.1s ease-in-out infinite reverse;
+        }
+
+        /* Animasi Logo Berputar Lembut */
+        @keyframes slowLogoSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .logo-rotating {
+            animation: slowLogoSpin 32s linear infinite;
+        }
+
+        /* Visualizer Gelombang Audio Horizontal Emas */
+        @keyframes wavePulse {
+            0%, 100% { transform: scaleY(0.32); }
+            50% { transform: scaleY(1); }
+        }
+        .wave-bar {
+            width: 3px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #FFF9D6 0%, #F7E29C 35%, #D4AF37 70%, #8e630c 100%);
+            box-shadow: 0 0 7px rgba(247, 226, 156, 0.65);
+            transform-origin: center;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .wave-container.active .wave-bar {
+            animation: wavePulse 0.85s ease-in-out infinite;
+        }
+
+        /* Slider Hijau Terang dengan Knob Emas (Seperti Referensi) */
+        input[type="range"].emerald-gold-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"].emerald-gold-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #FFF9D6 0%, #F7E29C 45%, #B8861B 100%);
+            border: 1.5px solid #FFF7CC;
+            box-shadow: 0 0 10px rgba(247, 226, 156, 0.9), 0 2px 5px rgba(0, 0, 0, 0.75);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].emerald-gold-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        input[type="range"].emerald-gold-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #FFF9D6 0%, #F7E29C 45%, #B8861B 100%);
+            border: 1.5px solid #FFF7CC;
+            box-shadow: 0 0 10px rgba(247, 226, 156, 0.9), 0 2px 5px rgba(0, 0, 0, 0.75);
+            cursor: pointer;
+        }
+
+        /* Kartu Glassmorphism Panel */
+        .islamic-glass-panel {
+            background: linear-gradient(180deg, rgba(13, 62, 37, 0.65) 0%, rgba(4, 29, 17, 0.88) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Tata Letak Responsif: Smartphone, Tablet, dan Desktop */
+        .viewport-shell {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .responsive-grid {
+            width: 100%;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .viewport-shell {
+                padding: 24px 16px;
+            }
+            .responsive-grid {
+                max-width: 540px;
+                margin: 0 auto;
+                min-height: 820px;
+                border-radius: 36px;
+                border: 2px solid rgba(212, 175, 55, 0.7);
+                box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
+                overflow: hidden;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .viewport-shell {
+                padding: 22px 28px;
+            }
+            .responsive-grid {
+                width: 100%;
+                max-width: 1180px;
+                min-height: auto;
+                display: grid;
+                grid-template-columns: 445px 1fr;
+                gap: 28px;
+                align-items: stretch;
+            }
+        }
+    
+
+        /* =====================================================
+           MOBILE FIXED HEADER + BOTTOM NAVIGATION
+           Khusus layar HP; tampilan desktop tidak diubah.
+           ===================================================== */
+        @media screen and (max-width: 767px) {
+            /* Header tetap menempel di bagian paling atas layar */
+            #heroPlayerCard > header {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                z-index: 1000 !important;
+                padding-top: max(10px, env(safe-area-inset-top)) !important;
+                padding-bottom: 8px !important;
+                background: rgba(3, 27, 15, 0.97) !important;
+                -webkit-backdrop-filter: blur(12px);
+                backdrop-filter: blur(12px);
+                border-bottom: 1px solid rgba(212, 175, 55, 0.4);
+            }
+
+            /* Ruang untuk header agar isi halaman tidak tertutup */
+            #heroPlayerCard {
+                padding-top: 68px !important;
+            }
+
+            /* Menu Home, Live Radio, Playlist, Settings, Pendengar tetap di bawah */
+            .responsive-grid > nav.lg\:hidden {
+                position: fixed !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+                width: 100% !important;
+                z-index: 999 !important;
+                padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+                background: rgba(11, 19, 15, 0.97) !important;
+                -webkit-backdrop-filter: blur(14px);
+                backdrop-filter: blur(14px);
+                border-top: 1px solid rgba(212, 175, 55, 0.5);
+                border-radius: 20px 20px 0 0;
+            }
+
+            /* Sisakan ruang di bawah konten agar tidak tertutup menu */
+            .responsive-grid {
+                padding-bottom: 92px !important;
+            }
+
+            /* Toast tetap muncul di atas menu bawah */
+            #toastBanner {
+                bottom: 100px !important;
+            }
+        }
+
     </style>
 </head>
-<body class="bg-ivoryBg text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-goldAccent selection:text-white">
+<body class="islamic-geo-pattern">
 
-    <!-- ==================== OVERLAY & SIDEBAR DRAWER (MENU SAMPING KELUAR-MASUK) ==================== -->
-    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden transition-opacity duration-300 opacity-0"></div>
+    <!-- Elemen Audio HTML5 -->
+    <audio id="radioAudio" crossorigin="anonymous" preload="none"></audio>
 
-    <aside id="left-sidebar" class="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-emeraldDark text-ivoryBg z-50 shadow-2xl drawer-transition -translate-x-full flex flex-col border-r border-goldAccent/30">
-        <!-- Header Sidebar -->
-        <div class="p-5 bg-emeraldDeep border-b border-goldAccent/30 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-goldAccent/20 border border-goldAccent flex items-center justify-center text-goldAccent font-diwani text-xl">
-                    د
-                </div>
-                <div>
-                    <p class="font-diwani text-lg text-goldLight leading-tight" dir="rtl">دارالحكم</p>
-                    <p class="text-xs text-emerald-200 tracking-wider uppercase">Menu Navigasi & Info</p>
-                </div>
-            </div>
-            <button onclick="toggleSidebar(false)" aria-label="Tutup Menu Samping" class="p-2 rounded-lg text-emerald-200 hover:text-white hover:bg-emeraldLight/50 transition">
-                <i class="fa-solid fa-xmark text-xl"></i>
-            </button>
-        </div>
+    <div class="viewport-shell">
+        <div class="responsive-grid bg-gradient-to-b from-[#042414] via-[#06321c] to-[#02120a] lg:bg-none">
 
-        <!-- Isi Sidebar (Scrollable) -->
-        <div class="flex-1 overflow-y-auto p-4 space-y-6">
-            <!-- Navigasi Cepat -->
-            <div>
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-goldAccent mb-3 px-2">Menu Utama Ma'had</h3>
-                <nav class="space-y-1" id="sidebar-nav-list">
-                    <!-- Diisi secara dinamis oleh JS agar sinkron dengan menu horizontal -->
-                </nav>
-            </div>
+            <!-- =============================================================== -->
+            <!-- KOLOM KIRI: PEMUTAR RADIO UTAMA (PERSIS DESAIN GAMBAR)          -->
+            <!-- =============================================================== -->
+            <div id="heroPlayerCard" class="relative flex-1 lg:flex-none flex flex-col justify-between bg-gradient-to-b from-[#052917] via-[#07361e] to-[#02130a] lg:rounded-[34px] lg:border-[2px] lg:border-[#D4AF37]/75 lg:shadow-[0_24px_65px_rgba(0,0,0,0.9)] overflow-hidden">
 
-            <!-- Jadwal Harian Santri -->
-            <div class="bg-emeraldDeep/80 rounded-2xl p-4 border border-goldAccent/20">
-                <div class="flex items-center gap-2 text-goldLight font-semibold text-sm mb-3">
-                    <i class="fa-regular fa-clock"></i>
-                    <span>Jadwal Harian Santri</span>
-                </div>
-                <ul class="space-y-2.5 text-xs text-emerald-100">
-                    <li class="flex justify-between border-b border-emerald-800/70 pb-1.5">
-                        <span class="text-goldLight font-medium">03.30 WIB</span>
-                        <span>Qiyamul Lail & Shalat Subuh</span>
-                    </li>
-                    <li class="flex justify-between border-b border-emerald-800/70 pb-1.5">
-                        <span class="text-goldLight font-medium">05.30 WIB</span>
-                        <span>Sorogan Al-Qur'an & Kitab</span>
-                    </li>
-                    <li class="flex justify-between border-b border-emerald-800/70 pb-1.5">
-                        <span class="text-goldLight font-medium">07.30 WIB</span>
-                        <span>Madrasah Diniyah Salafiyah</span>
-                    </li>
-                    <li class="flex justify-between border-b border-emerald-800/70 pb-1.5">
-                        <span class="text-goldLight font-medium">16.00 WIB</span>
-                        <span>Bandongan Kitab Kuning</span>
-                    </li>
-                    <li class="flex justify-between">
-                        <span class="text-goldLight font-medium">20.00 WIB</span>
-                        <span>Musyawarah & Takror Malam</span>
-                    </li>
-                </ul>
-            </div>
+                <!-- LAPISAN VISUAL LATAR: MIHRAB, LENTERA, MASJID & PITA EMAS -->
+                <div class="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
+                    <!-- Pola Geometris Atas -->
+                    <div class="absolute top-0 left-0 right-0 h-[44%] islamic-geo-pattern opacity-90"></div>
 
-            <!-- Informasi Kontak Cepat -->
-            <div class="bg-emeraldDeep/50 rounded-2xl p-4 border border-emerald-800 text-xs space-y-2 text-emerald-100">
-                <p class="font-semibold text-goldLight"><i class="fa-solid fa-mosque mr-1.5"></i> Sekretariat Ma'had</p>
-                <p>Jl. Pondok Pesantren Salafiyah Darul Hikam Pondokgebangsari Kuwarasan Kebumen Jawa Tengah</p>
-                <p><i class="fa-brands fa-whatsapp text-goldAccent mr-1"></i> +62 812-3456-7890</p>
-            </div>
-        </div>
+                    <!-- Cahaya Fajar Emas di Belakang Logo -->
+                    <div class="absolute top-[18%] left-1/2 -translate-x-1/2 w-[260px] h-[260px] rounded-full bg-[#FFF9D6]/30 blur-2xl"></div>
 
-        <!-- Footer Sidebar (Tombol Akses Admin) -->
-        <div class="p-4 border-t border-goldAccent/30 bg-emeraldDeep">
-            <button onclick="navigateTo('admin'); toggleSidebar(false);" class="w-full py-2.5 px-4 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-sm transition flex items-center justify-center gap-2 shadow-md">
-                <i class="fa-solid fa-user-shield"></i>
-                <span id="sidebar-admin-btn-text">Lembar Administrator</span>
-            </button>
-        </div>
-    </aside>
+                    <!-- Bingkai Lengkungan Mihrab Bertingkat Atas -->
+                    <svg class="absolute top-0 left-0 w-full h-[185px]" viewBox="0 0 420 190" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="goldMihrabLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#9B6E10"/>
+                                <stop offset="22%" stop-color="#F7E29C"/>
+                                <stop offset="50%" stop-color="#FFFBE0"/>
+                                <stop offset="78%" stop-color="#F7E29C"/>
+                                <stop offset="100%" stop-color="#9B6E10"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Lengkungan Luar -->
+                        <path d="M 0,185 Q 8,125 65,112 Q 95,62 152,54 Q 185,32 210,6 Q 235,32 268,54 Q 325,62 355,112 Q 412,125 420,185" fill="none" stroke="url(#goldMihrabLine)" stroke-width="3.2"/>
+                        <!-- Lengkungan Dalam Tipis -->
+                        <path d="M 0,190 Q 14,132 70,119 Q 100,69 156,61 Q 188,39 210,14 Q 232,39 264,61 Q 320,69 350,119 Q 406,132 420,190" fill="none" stroke="url(#goldMihrabLine)" stroke-width="1" opacity="0.55"/>
+                    </svg>
 
-    <!-- Tombol Mengambang (Floating Tab) di Sisi Kiri untuk Membuka Menu Samping -->
-    <button onclick="toggleSidebar(true)" title="Buka Menu Samping" class="fixed left-0 top-1/2 -translate-y-1/2 z-30 bg-emeraldDeep hover:bg-goldAccent text-goldLight hover:text-emeraldDark border-y border-r border-goldAccent py-3.5 px-2.5 rounded-r-2xl shadow-xl transition-all duration-300 flex flex-col items-center gap-1.5 group">
-        <i class="fa-solid fa-angles-right text-sm group-hover:translate-x-0.5 transition-transform"></i>
-        <span class="text-[10px] font-bold uppercase tracking-widest [writing-mode:vertical-rl] rotate-180">Menu</span>
-    </button>
+                    <!-- Lentera Emas Gantung Kiri -->
+                    <div class="absolute top-[48px] left-[16px] md:left-[24px] w-[46px] md:w-[52px] lantern-left">
+                        <svg viewBox="0 0 80 185" class="w-full h-auto drop-shadow-[0_0_16px_rgba(247,226,156,0.75)]">
+                            <defs>
+                                <radialGradient id="glowLanternL" cx="50%" cy="55%" r="50%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="38%" stop-color="#FFF9D6"/>
+                                    <stop offset="82%" stop-color="#D4AF37"/>
+                                    <stop offset="100%" stop-color="#7c5008"/>
+                                </radialGradient>
+                                <linearGradient id="metalLanternL" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#9B6E10"/>
+                                    <stop offset="50%" stop-color="#FFF9D6"/>
+                                    <stop offset="100%" stop-color="#9B6E10"/>
+                                </linearGradient>
+                            </defs>
+                            <line x1="40" y1="0" x2="40" y2="42" stroke="url(#metalLanternL)" stroke-width="2"/>
+                            <circle cx="40" cy="45" r="4.5" fill="none" stroke="url(#metalLanternL)" stroke-width="2"/>
+                            <path d="M20,74 Q40,46 60,74 Z" fill="url(#metalLanternL)"/>
+                            <rect x="16" y="74" width="48" height="5" rx="2" fill="url(#metalLanternL)"/>
+                            <polygon points="20,79 60,79 54,136 26,136" fill="url(#glowLanternL)" stroke="url(#metalLanternL)" stroke-width="2.5"/>
+                            <line x1="33" y1="79" x2="35" y2="136" stroke="#8a5a0d" stroke-width="1.5"/>
+                            <line x1="47" y1="79" x2="45" y2="136" stroke="#8a5a0d" stroke-width="1.5"/>
+                            <path d="M20,98 Q40,89 60,98" fill="none" stroke="#8a5a0d" stroke-width="1.4"/>
+                            <rect x="22" y="136" width="36" height="5" rx="2" fill="url(#metalLanternL)"/>
+                            <polygon points="26,141 54,141 40,162" fill="url(#metalLanternL)"/>
+                            <circle cx="40" cy="167" r="2.8" fill="#FFF9D6"/>
+                        </svg>
+                    </div>
 
-    <!-- ==================== HEADER UTAMA (KALIGRAFI DIWANI JALI) ==================== -->
-    <header class="relative islamic-pattern text-white border-b-4 border-goldAccent overflow-hidden">
-        <!-- Lapisan Gradien Gelap agar Kaligrafi Sangat Kontras & Elegan -->
-        <div class="absolute inset-0 bg-gradient-to-b from-emeraldDark/90 via-emeraldDeep/85 to-emeraldDark/95"></div>
+                    <!-- Lentera Emas Gantung Kanan -->
+                    <div class="absolute top-[48px] right-[16px] md:right-[24px] w-[46px] md:w-[52px] lantern-right">
+                        <svg viewBox="0 0 80 185" class="w-full h-auto drop-shadow-[0_0_16px_rgba(247,226,156,0.75)]">
+                            <defs>
+                                <radialGradient id="glowLanternR" cx="50%" cy="55%" r="50%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="38%" stop-color="#FFF9D6"/>
+                                    <stop offset="82%" stop-color="#D4AF37"/>
+                                    <stop offset="100%" stop-color="#7c5008"/>
+                                </radialGradient>
+                                <linearGradient id="metalLanternR" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#9B6E10"/>
+                                    <stop offset="50%" stop-color="#FFF9D6"/>
+                                    <stop offset="100%" stop-color="#9B6E10"/>
+                                </linearGradient>
+                            </defs>
+                            <line x1="40" y1="0" x2="40" y2="42" stroke="url(#metalLanternR)" stroke-width="2"/>
+                            <circle cx="40" cy="45" r="4.5" fill="none" stroke="url(#metalLanternR)" stroke-width="2"/>
+                            <path d="M20,74 Q40,46 60,74 Z" fill="url(#metalLanternR)"/>
+                            <rect x="16" y="74" width="48" height="5" rx="2" fill="url(#metalLanternR)"/>
+                            <polygon points="20,79 60,79 54,136 26,136" fill="url(#glowLanternR)" stroke="url(#metalLanternR)" stroke-width="2.5"/>
+                            <line x1="33" y1="79" x2="35" y2="136" stroke="#8a5a0d" stroke-width="1.5"/>
+                            <line x1="47" y1="79" x2="45" y2="136" stroke="#8a5a0d" stroke-width="1.5"/>
+                            <path d="M20,98 Q40,89 60,98" fill="none" stroke="#8a5a0d" stroke-width="1.4"/>
+                            <rect x="22" y="136" width="36" height="5" rx="2" fill="url(#metalLanternR)"/>
+                            <polygon points="26,141 54,141 40,162" fill="url(#metalLanternR)"/>
+                            <circle cx="40" cy="167" r="2.8" fill="#FFF9D6"/>
+                        </svg>
+                    </div>
 
-        <!-- Ornamen Sudut Islami Dekoratif -->
-        <div class="hidden md:block absolute top-3 left-4 text-goldAccent/30 text-4xl select-none">۞</div>
-        <div class="hidden md:block absolute top-3 right-4 text-goldAccent/30 text-4xl select-none">۞</div>
+                    <!-- Siluet Masjid Zamrud & Gelombang Pita Hijau-Emas Tengah -->
+                    <svg class="absolute top-[24%] left-0 w-full h-[185px]" viewBox="0 0 420 185" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="ribbonGreenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#0b4f2c"/>
+                                <stop offset="50%" stop-color="#187847"/>
+                                <stop offset="100%" stop-color="#083d22"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Siluet Masjid Kiri & Kanan -->
+                        <path d="M0,145 L0,108 L26,108 L26,75 L31,58 L36,75 L36,108 L54,108 Q76,72 98,108 L114,108 L114,48 L119,30 L124,48 L124,108 L296,108 L296,48 L301,30 L306,48 L306,108 L322,108 Q344,72 366,108 L384,108 L384,75 L389,58 L394,75 L394,108 L420,108 L420,145 Z" fill="#06381f" opacity="0.72"/>
+                        <!-- Pita Gelombang Hijau Zamrud & Garis Emas -->
+                        <path d="M 0,115 Q 95,155 210,132 Q 325,110 420,145 L 420,185 L 0,185 Z" fill="#031b0f"/>
+                        <path d="M 0,110 Q 95,150 210,126 Q 325,104 420,138 L 420,152 Q 325,118 210,140 Q 95,164 0,124 Z" fill="url(#ribbonGreenGrad)"/>
+                        <path d="M 0,110 Q 95,150 210,126 Q 325,104 420,138" fill="none" stroke="url(#goldMihrabLine)" stroke-width="2.6"/>
+                        <path d="M 0,124 Q 95,164 210,140 Q 325,118 420,152" fill="none" stroke="url(#goldMihrabLine)" stroke-width="1.2" opacity="0.75"/>
+                    </svg>
 
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 text-center">
-            <!-- Baris Atas: Tombol Sidebar & Tanggal Hijriah/Masehi -->
-            <div class="flex items-center justify-between text-xs sm:text-sm text-emerald-100 mb-4 border-b border-goldAccent/20 pb-3">
-                <button onclick="toggleSidebar(true)" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emeraldLight/60 hover:bg-goldAccent hover:text-emeraldDark text-goldLight border border-goldAccent/40 transition font-medium">
-                    <i class="fa-solid fa-bars-staggered"></i>
-                    <span>Menu Samping</span>
-                </button>
-
-                <div class="hidden sm:flex items-center gap-2 text-goldLight font-arabicBody text-base">
-                    <span>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</span>
-                </div>
-
-                <div class="flex items-center gap-2 text-emerald-200">
-                    <i class="fa-regular fa-calendar text-goldAccent"></i>
-                    <span id="current-date-display">Tahun Ajaran 1447 / 1448 H</span>
-                </div>
-            </div>
-
-            <!-- Ornamen Pembuka Kaligrafi -->
-            <div class="flex items-center justify-center gap-3 text-goldAccent mb-1">
-                <span class="h-[1px] w-12 sm:w-24 bg-gradient-to-r from-transparent to-goldAccent"></span>
-                <i class="fa-solid fa-star-and-crescent text-sm sm:text-base"></i>
-                <span class="h-[1px] w-12 sm:w-24 bg-gradient-to-l from-transparent to-goldAccent"></span>
-            </div>
-
-            <!-- Tulisan Arab Utama Gaya Diwani Jali -->
-            <h1 dir="rtl" lang="ar" class="diwani-calligraphy text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-goldLight tracking-wide py-2 px-2 select-none">
-                المعهد الاسلامي السلفى دارالحكم
-            </h1>
-
-            <!-- Nama Latin & Motto Pesantren -->
-            <p class="mt-2 text-base sm:text-xl md:text-2xl font-bold tracking-wider text-white uppercase">
-                Al-Ma'had Al-Islami As-Salafi Darul Hikam
-            </p>
-            <p class="mt-1 text-xs sm:text-sm text-emerald-200 max-w-2xl mx-auto">
-                Lembaga Pendidikan Islam Tafaqquh Fiddin • Berbasis Turats Salafus Shalih & Berakhlakul Karimah
-            </p>
-        </div>
-    </header>
-
-    <!-- ==================== MENU HORIZONTAL DI BAWAH HEADER ==================== -->
-    <nav class="sticky top-0 z-30 bg-emeraldDark/95 backdrop-blur-md border-b border-goldAccent/40 shadow-lg">
-        <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-14">
-                <!-- Daftar Menu Horizontal (Scrollable di layar kecil agar tidak terpotong) -->
-                <div id="horizontal-nav-list" class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar py-1 w-full">
-                    <!-- Diisi secara dinamis via JavaScript -->
+                    <!-- Gelombang Pita Hijau-Emas Bagian Bawah (Di Atas Tab Bar) -->
+                    <svg class="absolute bottom-[56px] lg:bottom-0 left-0 w-full h-[64px]" viewBox="0 0 420 64" preserveAspectRatio="none">
+                        <path d="M 0,18 Q 105,48 210,28 Q 315,8 420,34 L 420,64 L 0,64 Z" fill="#021109"/>
+                        <path d="M 0,12 Q 105,42 210,22 Q 315,2 420,28 L 420,42 Q 315,16 210,36 Q 105,56 0,26 Z" fill="url(#ribbonGreenGrad)"/>
+                        <path d="M 0,12 Q 105,42 210,22 Q 315,2 420,28" fill="none" stroke="url(#goldMihrabLine)" stroke-width="2.4"/>
+                    </svg>
                 </div>
 
-                <!-- Tombol Login / Panel Admin di Kanan Menu Horizontal -->
-                <div class="pl-2 shrink-0">
-                    <button onclick="navigateTo('admin')" id="top-admin-btn" class="px-3.5 py-2 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-lock"></i>
-                        <span>Admin</span>
+                <!-- HEADER ATAS: MENU HAMBURGER & SHARE -->
+                <header class="relative z-20 flex items-center justify-between px-5 pt-4 pb-1">
+                    <button id="btnOpenDrawer" aria-label="Buka Menu Stasiun" class="w-10 h-10 rounded-full flex items-center justify-center text-white hover:text-[#F7E29C] hover:bg-white/10 active:scale-95 transition">
+                        <svg class="w-6 h-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
                     </button>
+
+                    <!-- Badge Sleep Timer Aktif -->
+                    <div id="sleepHeaderPill" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-[#02140b]/90 border border-[#D4AF37]/70 text-[11px] font-semibold text-[#F7E29C] shadow">
+                        <i data-lucide="moon" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                        <span id="sleepTimerDisplay">00:00</span>
+                    </div>
+
+                    <button id="btnShare" aria-label="Bagikan Radio Darul Hikam" class="w-10 h-10 rounded-full flex items-center justify-center text-white hover:text-[#F7E29C] hover:bg-white/10 active:scale-95 transition">
+                        <svg class="w-5 h-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="18" cy="5" r="3" fill="currentColor"/>
+                            <circle cx="6" cy="12" r="3" fill="currentColor"/>
+                            <circle cx="18" cy="19" r="3" fill="currentColor"/>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                        </svg>
+                    </button>
+                </header>
+
+                <!-- KONTEN UTAMA HERO PLAYER -->
+                <main id="mobileHomeSection" class="relative z-10 flex-1 flex flex-col items-center justify-between px-5 md:px-7 pb-6 lg:pb-8">
+
+                    <!-- LOGO LINGKARAN BESAR BERBINGKAI EMAS GANDA -->
+                    <div class="relative flex items-center justify-center mt-1">
+                        <div class="w-[172px] h-[172px] md:w-[186px] md:h-[186px] lg:w-[164px] lg:h-[164px] rounded-full p-[4.5px] gold-ring-gradient shadow-[0_0_32px_rgba(247,226,156,0.55),0_14px_28px_rgba(0,0,0,0.85)]">
+                            <div class="w-full h-full rounded-full p-[3px] bg-[#042615]">
+                                <div class="w-full h-full rounded-full p-[2.5px] gold-ring-gradient overflow-hidden bg-[#05331d] flex items-center justify-center relative">
+                                    <!-- Gambar Logo Resmi -->
+                                    <img
+                                        id="stationLogoImg"
+                                        src="https://images.zeno.fm/EyaB_rJIj9lZoxhmeaS328Aplox840WkUbQsk9LnKK4/rs:fill:304:304/q:75/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvMjY2ZGYxNTItOWZjNC00YmNjLWEyMzItMjJiZjg5ZTFjZGZkL2ltYWdlLz91PTE3MTg0NjM3ODQwMDA"
+                                        alt="Logo Radio Streaming Darul Hikam"
+                                        class="w-full h-full object-cover rounded-full transition-transform duration-700"
+                                        onerror="this.style.display='none'; document.getElementById('svgLogoFallback').classList.remove('hidden');"
+                                    />
+
+                                    <!-- Fallback SVG Identik Gambar (Kubah Masjid, Bulan Bintang, Kitab, DARUL HIKAM FM) -->
+                                    <div id="svgLogoFallback" class="hidden w-full h-full rounded-full bg-gradient-to-b from-[#0a4a2b] to-[#032112] flex flex-col items-center justify-center p-2 text-center">
+                                        <svg viewBox="0 0 140 72" class="w-28 h-14">
+                                            <defs>
+                                                <linearGradient id="goldEmblemGrad" x1="0" y1="0" x2="1" y2="1">
+                                                    <stop offset="0%" stop-color="#FFF9D6"/>
+                                                    <stop offset="50%" stop-color="#F7E29C"/>
+                                                    <stop offset="100%" stop-color="#B8861B"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <!-- Bulan Sabit & Bintang -->
+                                            <path d="M70,4 A8,8 0 1,0 77,14 A6.5,6.5 0 1,1 70,4 Z" fill="url(#goldEmblemGrad)"/>
+                                            <polygon points="73,6 74.2,8.5 77,8.8 75,10.6 75.5,13.3 73,12 70.5,13.3 71,10.6 69,8.8 71.8,8.5" fill="url(#goldEmblemGrad)"/>
+                                            <!-- Kubah Tengah & Menara Kiri Kanan -->
+                                            <path d="M50,48 Q50,24 70,18 Q90,24 90,48 Z" fill="#FFF9D6"/>
+                                            <rect x="33" y="24" width="6" height="24" fill="#FFF9D6"/>
+                                            <polygon points="32,24 36,15 40,24" fill="#FFF9D6"/>
+                                            <rect x="101" y="24" width="6" height="24" fill="#FFF9D6"/>
+                                            <polygon points="100,24 104,15 108,24" fill="#FFF9D6"/>
+                                            <!-- Kitab Terbuka Emas -->
+                                            <path d="M16,54 Q45,45 70,56 Q95,45 124,54 L120,60 Q94,51 70,62 Q46,51 20,60 Z" fill="url(#goldEmblemGrad)"/>
+                                        </svg>
+                                        <span class="font-cinzel text-[13px] font-extrabold text-[#FFF9D6] leading-none tracking-wide">DARUL</span>
+                                        <span class="font-cinzel text-[13px] font-extrabold text-[#F7E29C] leading-tight tracking-wide">HIKAM</span>
+                                        <span class="text-[9px] font-bold text-[#D4AF37] tracking-[0.25em] leading-none mt-0.5">— FM —</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LENCANA LIVE CAPSULE -->
+                    <div class="mt-2">
+                        <div id="liveBadgePill" class="inline-flex items-center gap-2.5 px-5 py-1.5 rounded-full bg-[#041d11]/95 border border-[#22e559]/70 shadow-[0_0_18px_rgba(34,229,89,0.35)] transition-all duration-300">
+                            <span class="relative flex h-3 w-3">
+                                <span id="liveDotPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-[#39ff6a] opacity-80"></span>
+                                <span id="liveDotCore" class="relative inline-flex rounded-full h-3 w-3 bg-[#22e559] shadow-[0_0_10px_#22e559]"></span>
+                            </span>
+                            <span id="liveStatusText" class="text-[12.5px] font-bold tracking-[0.14em] text-white">LIVE</span>
+                        </div>
+                    </div>
+
+                    <!-- JUDUL, TAGLINE & ORNAMEN BUNGA EMAS -->
+                    <div class="text-center mt-1">
+                        <p class="text-[18px] md:text-[20px] font-semibold text-white tracking-wide leading-tight drop-shadow">
+                            Radio Streaming
+                        </p>
+                        <h1 class="text-[34px] md:text-[38px] lg:text-[34px] font-extrabold text-white tracking-tight leading-tight drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)]">
+                            Darul Hikam
+                        </h1>
+                        <p class="text-[13px] md:text-[14px] text-[#e7f2ec] font-medium tracking-wide mt-1">
+                            Suara Kebaikan &nbsp;&bull;&nbsp; Dakwah &amp; Ketenangan Hati
+                        </p>
+
+                        <!-- Garis Emas dengan Ornamen Bunga Segi Delapan -->
+                        <div class="flex items-center justify-center gap-2.5 mt-2 px-4">
+                            <span class="flex-1 h-[1.2px] bg-gradient-to-r from-transparent via-[#D4AF37] to-[#F7E29C]"></span>
+                            <svg class="w-5 h-5 text-[#F7E29C] drop-shadow-[0_0_6px_rgba(247,226,156,0.8)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/>
+                                <rect x="7.5" y="7.5" width="9" height="9" transform="rotate(45 12 12)"/>
+                                <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                            </svg>
+                            <span class="flex-1 h-[1.2px] bg-gradient-to-l from-transparent via-[#D4AF37] to-[#F7E29C]"></span>
+                        </div>
+                    </div>
+
+                    <!-- VISUALIZER GELOMBANG AUDIO HORIZONTAL EMAS (WAVEFORM) -->
+                    <div id="goldWaveformContainer" class="wave-container w-full h-11 flex items-center justify-center gap-[3px] px-2 my-1" aria-hidden="true">
+                        <!-- Diisi 42 batang waveform emas simetris via JS -->
+                    </div>
+
+                    <!-- 5 TOMBOL KONTROL HORIZONTAL: Shuffle | Prev | PLAY/PAUSE 3D | Next | Repeat -->
+                    <div class="w-full flex items-center justify-center gap-3.5 md:gap-5 my-1">
+                        <!-- 1. Shuffle -->
+                        <button id="btnShuffle" title="Acak Program Unggulan" aria-label="Acak Program" class="btn-dark-circle w-11 h-11 rounded-full flex items-center justify-center text-white/90">
+                            <i data-lucide="shuffle" class="w-4 h-4"></i>
+                        </button>
+
+                        <!-- 2. Previous / Reload Stream -->
+                        <button id="btnPrevReload" title="Muat Ulang Siaran" aria-label="Muat Ulang Siaran" class="btn-dark-circle w-12 h-12 rounded-full flex items-center justify-center text-white">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                            </svg>
+                        </button>
+
+                        <!-- 3. Tombol Utama Tengah: PLAY / PAUSE EMAS METALIK 3D -->
+                        <div class="relative flex items-center justify-center">
+                            <div id="playGlowRing" class="hidden absolute w-[86px] h-[86px] rounded-full border-2 border-[#FFF9D6] animate-ping opacity-30 pointer-events-none"></div>
+                            <button id="btnPlayPause" aria-label="Putar atau Jeda Radio" class="btn-gold-play-3d relative w-[78px] h-[78px] md:w-[84px] md:h-[84px] rounded-full flex items-center justify-center text-[#1d1403] border-2 border-[#FFFBE0]">
+                                <svg id="iconPlay" class="w-9 h-9 ml-1" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5.14v14l11-7-11-7z"/>
+                                </svg>
+                                <svg id="iconPause" class="hidden w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+                                    <rect x="6" y="5" width="4.4" height="14" rx="1.2"/>
+                                    <rect x="13.6" y="5" width="4.4" height="14" rx="1.2"/>
+                                </svg>
+                                <svg id="iconSpinner" class="hidden w-8 h-8 animate-spin text-[#1d1403]" viewBox="0 0 24 24" fill="none">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
+                                    <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- 4. Next / Info Siaran -->
+                        <button id="btnNextInfo" title="Info Acara Mengudara" aria-label="Info Acara" class="btn-dark-circle w-12 h-12 rounded-full flex items-center justify-center text-white">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                            </svg>
+                        </button>
+
+                        <!-- 5. Repeat / Auto-Reconnect -->
+                        <button id="btnRepeatToggle" title="Auto-Reconnect Aktif" aria-label="Auto Reconnect" class="btn-dark-circle toggle-on w-11 h-11 rounded-full flex items-center justify-center">
+                            <i data-lucide="repeat" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- BARIS PROGRES DURASI MENDENGARKAN & SLIDER VOLUME HIJAU-EMAS -->
+                    <div class="w-full space-y-2.5 mt-1">
+                        <!-- Baris 1: Timer Durasi Dengar (00:00 ---●--- LIVE) -->
+                        <div class="flex items-center gap-3">
+                            <span id="listenElapsedText" class="text-[12px] font-mono font-medium text-white/90 w-11 text-left">00:00</span>
+                            <input id="streamProgressSlider" type="range" min="0" max="100" value="35" aria-label="Progres Siaran" class="emerald-gold-slider flex-1">
+                            <span id="streamRightLabel" class="text-[12px] font-mono font-semibold text-[#F7E29C] w-11 text-right">LIVE</span>
+                        </div>
+
+                        <!-- Baris 2: Kontrol Volume (Speaker Kiri ---●--- Speaker Kanan) -->
+                        <div class="flex items-center gap-3">
+                            <button id="btnMute" aria-label="Bisukan Suara" class="text-white hover:text-[#F7E29C] transition active:scale-90">
+                                <svg id="volIconLeft" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                                </svg>
+                            </button>
+                            <input id="volumeSlider" type="range" min="0" max="100" value="75" aria-label="Pengatur Volume" class="emerald-gold-slider flex-1">
+                            <button id="btnMaxVol" aria-label="Volume Maksimal" class="text-white hover:text-[#F7E29C] transition active:scale-90">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- KOLOM KANAN: PANEL JADWAL, PLAYLIST & PENGATURAN                -->
+            <!-- =============================================================== -->
+            <div id="secondaryDashboard" class="hidden lg:flex flex-col flex-1 lg:rounded-[34px] lg:border-[2px] lg:border-[#D4AF37]/65 lg:shadow-[0_24px_65px_rgba(0,0,0,0.88)] bg-gradient-to-br from-[#052716]/95 via-[#031c10]/98 to-[#010e07] p-5 md:p-7">
+
+                <!-- Header Dashboard Desktop -->
+                <div class="hidden lg:flex items-center justify-between gap-4 pb-4 mb-4 border-b border-[#D4AF37]/30">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-[#135937] border border-[#22e559]/45 text-[11px] font-semibold text-[#86efac]">
+                                ON AIR 24 JAM
+                            </span>
+                            <span id="wibClockBadge" class="text-xs font-mono text-[#F7E29C] bg-black/40 px-2.5 py-0.5 rounded-full border border-[#D4AF37]/35">
+                                00:00 WIB
+                            </span>
+                        </div>
+                        <h2 id="desktopActiveTitle" class="font-cinzel text-lg font-bold text-[#F7E29C] mt-1.5">
+                            Murottal Al-Qur'an &amp; Kajian Islami
+                        </h2>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#02120a] border border-[#D4AF37]/45">
+                        <button data-desk-tab="view-live-radio" class="desk-tab-btn active px-3.5 py-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-[#D4AF37] to-[#F7E29C] text-[#1a1203]">
+                            Live Radio
+                        </button>
+                        <button data-desk-tab="view-playlist" class="desk-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition text-white/80 hover:text-white">
+                            Playlist
+                        </button>
+                        <button data-desk-tab="view-settings" class="desk-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition text-white/80 hover:text-white">
+                            Settings
+                        </button>
+                        <button data-desk-tab="view-comments" class="desk-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition text-white/80 hover:text-white">
+                            Pendengar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Konten Sub-Halaman -->
+                <div class="flex-1 flex flex-col">
+
+                    <!-- SUB-VIEW 1: LIVE RADIO (JADWAL SIARAN HARIAN) -->
+                    <section id="view-live-radio" class="sub-view-panel flex-1 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-cinzel text-lg font-bold text-[#F7E29C]">Jadwal Siaran Harian</h3>
+                                <p id="nowScheduleSubtitle" class="text-xs text-[#a7f3d0]">Otomatis Waktu Indonesia Barat (WIB)</p>
+                            </div>
+                        </div>
+
+                        <div id="scheduleGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            <!-- Diisi otomatis via JavaScript -->
+                        </div>
+                    </section>
+
+                    <!-- SUB-VIEW 2: PLAYLIST (PROGRAM UNGGULAN) -->
+                    <section id="view-playlist" class="sub-view-panel hidden flex-1 flex-col">
+                        <div class="mb-3">
+                            <h3 class="font-cinzel text-lg font-bold text-[#F7E29C]">Playlist &amp; Program Unggulan</h3>
+                            <p class="text-xs text-white/75">Sajian Dakwah &amp; Ketenangan Hati Darul Hikam FM</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="islamic-glass-panel rounded-2xl p-4 flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37]/50 flex items-center justify-center shrink-0 text-[#F7E29C]">
+                                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-[#F7E29C]">Murottal Al-Qur'an 30 Juz</h4>
+                                    <p class="text-xs text-white/80 mt-1 leading-relaxed">Lantunan tartil dan tilawah merdu Qari pilihan untuk menenangkan hati sepanjang hari.</p>
+                                </div>
+                            </div>
+
+                            <div class="islamic-glass-panel rounded-2xl p-4 flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37]/50 flex items-center justify-center shrink-0 text-[#F7E29C]">
+                                    <i data-lucide="sunrise" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-[#F7E29C]">Kajian Subuh &amp; Tafsir</h4>
+                                    <p class="text-xs text-white/80 mt-1 leading-relaxed">Tausiyah pagi membahas tafsir Al-Qur'an, hadits pilihan, serta fiqih ibadah sehari-hari.</p>
+                                </div>
+                            </div>
+
+                            <div class="islamic-glass-panel rounded-2xl p-4 flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37]/50 flex items-center justify-center shrink-0 text-[#F7E29C]">
+                                    <i data-lucide="mic" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-[#F7E29C]">Syiar Islam &amp; Dialog Pesantren</h4>
+                                    <p class="text-xs text-white/80 mt-1 leading-relaxed">Kajian tematik Ahlussunnah wal Jamaah, pendidikan karakter, dan keluarga sakinah.</p>
+                                </div>
+                            </div>
+
+                            <div class="islamic-glass-panel rounded-2xl p-4 flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37]/50 flex items-center justify-center shrink-0 text-[#F7E29C]">
+                                    <i data-lucide="heart" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-[#F7E29C]">Sholawat &amp; Dzikir Petang</h4>
+                                    <p class="text-xs text-white/80 mt-1 leading-relaxed">Alunan sholawat Nabi Muhammad SAW dan doa-doa ma'tsurat penyejuk jiwa.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SUB-VIEW 3: SETTINGS (SLEEP TIMER & TENTANG PESANTREN) -->
+                    <section id="view-settings" class="sub-view-panel hidden flex-1 flex-col">
+                        <div class="mb-3">
+                            <h3 class="font-cinzel text-lg font-bold text-[#F7E29C]">Settings &amp; Informasi Stasiun</h3>
+                            <p class="text-xs text-white/75">Pengatur Waktu Tidur &amp; Profil Radio Darul Hikam</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <!-- Sleep Timer -->
+                            <div class="islamic-glass-panel rounded-2xl p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-bold text-[#F7E29C] flex items-center gap-2">
+                                        <i data-lucide="moon" class="w-4 h-4"></i> Sleep Timer (Waktu Tidur)
+                                    </span>
+                                    <span id="sleepStatusBadge" class="text-xs font-semibold text-[#86efac]">Nonaktif</span>
+                                </div>
+                                <p class="text-xs text-white/75 mb-3">Hentikan pemutaran siaran radio secara otomatis setelah durasi pilihan:</p>
+                                <div class="grid grid-cols-5 gap-2">
+                                    <button onclick="configureSleepTimer(15)" class="py-2 rounded-xl text-xs font-semibold bg-[#042314] border border-[#D4AF37]/50 hover:border-[#F7E29C] text-white transition">15 Mnt</button>
+                                    <button onclick="configureSleepTimer(30)" class="py-2 rounded-xl text-xs font-semibold bg-[#042314] border border-[#D4AF37]/50 hover:border-[#F7E29C] text-white transition">30 Mnt</button>
+                                    <button onclick="configureSleepTimer(45)" class="py-2 rounded-xl text-xs font-semibold bg-[#042314] border border-[#D4AF37]/50 hover:border-[#F7E29C] text-white transition">45 Mnt</button>
+                                    <button onclick="configureSleepTimer(60)" class="py-2 rounded-xl text-xs font-semibold bg-[#042314] border border-[#D4AF37]/50 hover:border-[#F7E29C] text-white transition">60 Mnt</button>
+                                    <button onclick="configureSleepTimer(0)" class="py-2 rounded-xl text-xs font-semibold bg-red-950/80 border border-red-400/50 text-red-200 transition">Batal</button>
+                                </div>
+                            </div>
+
+                            <!-- Informasi Pesantren & Keterangan -->
+                            <div class="islamic-glass-panel rounded-2xl p-4">
+                                <h4 class="text-sm font-bold text-[#F7E29C] mb-1">Media Informasi Pesantren Darul Hikam</h4>
+                                <p class="text-xs text-white/80 leading-relaxed">
+                                    Pondok Gebangsari, Kuwarasan, Kebumen, Jawa Tengah, Indonesia. Menyiarkan dakwah Islam, murottal Al-Qur'an, dan informasi kegiatan pesantren 24 jam nonstop.
+                                </p>
+                                <div class="mt-3 pt-3 border-t border-[#D4AF37]/25 flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-[11px] font-mono text-[#F7E29C] break-all">https://stream.zeno.fm/aqthwogyblxvv</span>
+                                    <button id="btnCopyUrl" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F7E29C] text-[#1a1203] font-bold text-xs">
+                                        Salin URL Stream
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SUB-VIEW 4: RUANG KOMENTAR PENDENGAR -->
+                    <section id="view-comments" class="sub-view-panel hidden flex-1 flex-col">
+                        <div class="mb-3">
+                            <h3 class="font-cinzel text-lg font-bold text-[#F7E29C]">Ruang Komentar Pendengar</h3>
+                            <p class="text-xs text-white/75">Sampaikan salam, berbagi kebaikan, dan berinteraksi bersama pendengar Radio Darul Hikam.</p>
+                        </div>
+
+                        <div id="rdh-auth-panel" class="islamic-glass-panel rounded-2xl p-4 mb-3">
+                            <div class="flex items-center gap-2 mb-3">
+                                <i data-lucide="user-round" class="w-5 h-5 text-[#F7E29C]"></i>
+                                <h4 id="rdh-auth-title" class="font-bold text-sm text-[#F7E29C]">Masuk Pendengar</h4>
+                            </div>
+                            <div id="rdh-register-name-wrap" class="hidden">
+                                <label class="block text-xs text-white/80 mb-1" for="rdh-register-name">Nama pendengar</label>
+                                <input id="rdh-register-name" type="text" maxlength="50" autocomplete="name" placeholder="Nama yang tampil di komentar" class="w-full rounded-xl bg-black/30 border border-[#D4AF37]/35 px-3 py-2.5 text-sm text-white placeholder:text-white/40 outline-none focus:border-[#F7E29C] mb-3">
+                            </div>
+                            <label class="block text-xs text-white/80 mb-1" for="rdh-email">Email</label>
+                            <input id="rdh-email" type="email" autocomplete="email" placeholder="nama@email.com" class="w-full rounded-xl bg-black/30 border border-[#D4AF37]/35 px-3 py-2.5 text-sm text-white placeholder:text-white/40 outline-none focus:border-[#F7E29C] mb-3">
+                            <label class="block text-xs text-white/80 mb-1" for="rdh-password">Password</label>
+                            <input id="rdh-password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" class="w-full rounded-xl bg-black/30 border border-[#D4AF37]/35 px-3 py-2.5 text-sm text-white placeholder:text-white/40 outline-none focus:border-[#F7E29C] mb-3">
+                            <div id="rdh-login-actions" class="flex flex-wrap gap-2">
+                                <button id="rdh-login-btn" type="button" class="rounded-xl px-4 py-2 text-xs font-bold bg-gradient-to-r from-[#D4AF37] to-[#F7E29C] text-[#1a1203]">Masuk</button>
+                                <button id="rdh-show-register" type="button" class="rounded-xl px-4 py-2 text-xs font-semibold border border-[#D4AF37]/50 text-[#F7E29C]">Daftar akun</button>
+                            </div>
+                            <div id="rdh-register-actions" class="hidden flex-wrap gap-2">
+                                <button id="rdh-register-btn" type="button" class="rounded-xl px-4 py-2 text-xs font-bold bg-gradient-to-r from-[#D4AF37] to-[#F7E29C] text-[#1a1203]">Buat akun</button>
+                                <button id="rdh-show-login" type="button" class="rounded-xl px-4 py-2 text-xs font-semibold border border-[#D4AF37]/50 text-[#F7E29C]">Kembali</button>
+                            </div>
+                            <p id="rdh-auth-status" role="status" class="text-xs text-[#F7E29C] mt-3" aria-live="polite"></p>
+                        </div>
+
+                        <div id="rdh-member-panel" class="hidden">
+                            <div class="islamic-glass-panel rounded-2xl p-3 mb-3">
+                                <div class="flex items-center gap-3">
+                                    <img id="rdh-profile-avatar" src="https://www.gravatar.com/avatar/?d=mp&s=100" alt="Foto profil" class="w-11 h-11 rounded-full object-cover border border-[#D4AF37]/60 bg-[#052917]">
+                                    <div class="min-w-0 flex-1">
+                                        <p id="rdh-profile-name" class="text-sm font-bold text-[#F7E29C] truncate">Pendengar</p>
+                                        <p id="rdh-profile-email" class="text-[10px] text-white/60 truncate"></p>
+                                    </div>
+                                    <button id="rdh-logout-btn" type="button" class="rounded-lg px-3 py-2 text-[11px] border border-white/20 text-white/80">Keluar</button>
+                                </div>
+                                <details class="mt-3 border-t border-[#D4AF37]/20 pt-3">
+                                    <summary class="cursor-pointer text-xs font-semibold text-[#F7E29C]">Ubah profil pendengar</summary>
+                                    <div class="mt-3">
+                                        <label class="block text-xs text-white/80 mb-1" for="rdh-profile-edit-name">Nama</label>
+                                        <input id="rdh-profile-edit-name" type="text" maxlength="50" class="w-full rounded-xl bg-black/30 border border-[#D4AF37]/35 px-3 py-2 text-sm text-white mb-2">
+                                        <label class="block text-xs text-white/80 mb-1" for="rdh-profile-edit-photo">URL foto profil (HTTPS)</label>
+                                        <input id="rdh-profile-edit-photo" type="url" placeholder="https://..." class="w-full rounded-xl bg-black/30 border border-[#D4AF37]/35 px-3 py-2 text-sm text-white mb-2">
+                                        <p class="text-[10px] text-white/55 mb-2">Versi ini menggunakan tautan foto. Upload langsung memerlukan Firebase Storage.</p>
+                                        <button id="rdh-save-profile" type="button" class="rounded-lg px-3 py-2 text-xs font-bold bg-[#176b49] text-white">Simpan profil</button>
+                                    </div>
+                                </details>
+                            </div>
+
+                            <div class="islamic-glass-panel rounded-2xl p-4 mb-3">
+                                <h4 class="text-sm font-bold text-[#F7E29C] mb-2">💬 Tulis komentar</h4>
+                                <textarea id="rdh-comment-input" maxlength="1000" rows="3" placeholder="Tulis salam atau komentar Anda..." class="w-full rounded-xl bg-black/30 border border-[#D4AF37]/35 px-3 py-3 text-sm text-white placeholder:text-white/40 outline-none focus:border-[#F7E29C] resize-y"></textarea>
+                                <div class="flex flex-wrap gap-1.5 mb-3" aria-label="Pilihan emoji">
+                                    <button type="button" class="rdh-emoji-btn rounded-lg bg-white/10 px-2 py-1 text-lg" data-emoji="😊">😊</button>
+                                    <button type="button" class="rdh-emoji-btn rounded-lg bg-white/10 px-2 py-1 text-lg" data-emoji="❤️">❤️</button>
+                                    <button type="button" class="rdh-emoji-btn rounded-lg bg-white/10 px-2 py-1 text-lg" data-emoji="🙏">🙏</button>
+                                    <button type="button" class="rdh-emoji-btn rounded-lg bg-white/10 px-2 py-1 text-lg" data-emoji="👍">👍</button>
+                                    <button type="button" class="rdh-emoji-btn rounded-lg bg-white/10 px-2 py-1 text-lg" data-emoji="🌹">🌹</button>
+                                    <button type="button" class="rdh-emoji-btn rounded-lg bg-white/10 px-2 py-1 text-lg" data-emoji="📻">📻</button>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span id="rdh-post-status" class="text-[11px] text-[#F7E29C]" aria-live="polite"></span>
+                                    <button id="rdh-send-comment" type="button" class="rounded-xl px-4 py-2.5 text-xs font-bold bg-gradient-to-r from-[#D4AF37] to-[#F7E29C] text-[#1a1203]">Kirim komentar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="islamic-glass-panel rounded-2xl p-4">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="text-sm font-bold text-[#F7E29C]">🗨️ Komentar pendengar</h4>
+                                <span class="text-[10px] text-white/55">Terbaru</span>
+                            </div>
+                            <div id="rdh-comments-list" class="space-y-3">
+                                <p class="text-center text-xs text-white/60 py-5">Masuk untuk melihat komentar pendengar.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Footer Desktop -->
+                <div class="hidden lg:flex items-center justify-between pt-3 mt-4 border-t border-[#D4AF37]/25 text-[11px] text-white/60">
+                    <span class="font-playfair italic text-[#F7E29C]/90">"Suara Kebaikan &bull; Dakwah &amp; Ketenangan Hati"</span>
+                    <span>&copy; Radio Streaming Darul Hikam</span>
                 </div>
             </div>
-        </div>
-    </nav>
 
-    <!-- ==================== NOTIFIKASI TOAST (PENGGANTI ALERT) ==================== -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-    <!-- ==================== KONTEN UTAMA DINAMIS ==================== -->
-    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Konten akan dirender secara dinamis sesuai menu yang aktif -->
-    </main>
-
-    <!-- ==================== MODAL DETAIL ARTIKEL / POSTINGAN ==================== -->
-    <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-        <div class="bg-ivoryCard rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl border border-goldAccent/40 flex flex-col">
-            <div class="p-5 bg-emeraldDeep text-white flex items-center justify-between border-b border-goldAccent/30">
-                <span id="modal-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-goldAccent text-emeraldDark uppercase tracking-wider">Kategori</span>
-                <button onclick="closeArticleModal()" class="p-2 rounded-xl hover:bg-emeraldLight text-emerald-100 hover:text-white transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+            <!-- =============================================================== -->
+            <!-- BILAH NAVIGASI BAWAH GELAP MELENGKUNG (4 TAB SEPERTI GAMBAR)    -->
+            <!-- =============================================================== -->
+            <nav class="lg:hidden relative z-30 bg-[#0b130f]/95 backdrop-blur-md border-t border-[#D4AF37]/40 rounded-t-[24px] px-2 py-2 grid grid-cols-5 gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.85)]">
+                <!-- Tab 1: Home -->
+                <button data-mob-tab="home" class="mob-nav-btn active relative flex flex-col items-center justify-center py-1 text-[#F7E29C] transition">
+                    <i data-lucide="home" class="w-5 h-5 mb-1"></i>
+                    <span class="text-[11px] font-semibold">Home</span>
+                    <span class="mob-active-line w-10 h-[2.5px] rounded-full bg-[#F7E29C] mt-1 shadow-[0_0_8px_#F7E29C]"></span>
                 </button>
-            </div>
-            <div id="modal-body" class="p-6 sm:p-8 overflow-y-auto space-y-4">
-                <!-- Isi detail artikel -->
-            </div>
-            <div class="p-4 bg-ivoryBg border-t border-slate-200 flex justify-end">
-                <button onclick="closeArticleModal()" class="px-5 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm transition">
-                    Tutup Bacaan
+
+                <!-- Tab 2: Live Radio -->
+                <button data-mob-tab="live-radio" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 text-white/80 hover:text-white transition">
+                    <i data-lucide="radio-tower" class="w-5 h-5 mb-1"></i>
+                    <span class="text-[11px] font-medium">Live Radio</span>
+                    <span class="mob-active-line hidden w-10 h-[2.5px] rounded-full bg-[#F7E29C] mt-1 shadow-[0_0_8px_#F7E29C]"></span>
                 </button>
+
+                <!-- Tab 3: Playlist -->
+                <button data-mob-tab="playlist" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 text-white/80 hover:text-white transition">
+                    <i data-lucide="music" class="w-5 h-5 mb-1"></i>
+                    <span class="text-[11px] font-medium">Playlist</span>
+                    <span class="mob-active-line hidden w-10 h-[2.5px] rounded-full bg-[#F7E29C] mt-1 shadow-[0_0_8px_#F7E29C]"></span>
+                </button>
+
+                <!-- Tab 4: Settings -->
+                <button data-mob-tab="settings" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 text-white/80 hover:text-white transition">
+                    <i data-lucide="settings" class="w-5 h-5 mb-1"></i>
+                    <span class="text-[11px] font-medium">Settings</span>
+                    <span class="mob-active-line hidden w-10 h-[2.5px] rounded-full bg-[#F7E29C] mt-1 shadow-[0_0_8px_#F7E29C]"></span>
+                </button>
+                <button data-mob-tab="comments" class="mob-nav-btn relative flex flex-col items-center justify-center py-1 text-white/80 hover:text-white transition">
+                    <i data-lucide="messages-square" class="w-5 h-5 mb-1"></i>
+                    <span class="text-[10px] font-medium">Pendengar</span>
+                    <span class="mob-active-line hidden w-10 h-[2.5px] rounded-full bg-[#F7E29C] mt-1 shadow-[0_0_8px_#F7E29C]"></span>
+                </button>
+            </nav>
+
+            <!-- =============================================================== -->
+            <!-- DRAWER MENU SAMPING                                             -->
+            <!-- =============================================================== -->
+            <div id="drawerOverlay" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs"></div>
+            <aside id="sideMenuDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-[285px] bg-gradient-to-b from-[#042414] to-[#021109] border-r border-[#D4AF37]/60 p-5 flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-out shadow-2xl">
+                <div>
+                    <div class="flex items-center justify-between pb-4 border-b border-[#D4AF37]/30">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full p-[1.5px] gold-ring-gradient">
+                                <img src="https://images.zeno.fm/EyaB_rJIj9lZoxhmeaS328Aplox840WkUbQsk9LnKK4/rs:fill:304:304/q:75/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvMjY2ZGYxNTItOWZjNC00YmNjLWEyMzItMjJiZjg5ZTFjZGZkL2ltYWdlLz91PTE3MTg0NjM3ODQwMDA" alt="Mini Logo" class="w-full h-full rounded-full object-cover bg-[#05331d]">
+                            </div>
+                            <div>
+                                <p class="font-cinzel text-sm font-bold text-[#F7E29C]">Darul Hikam FM</p>
+                                <p class="text-[10px] text-white/70">Radio Streaming Islami</p>
+                            </div>
+                        </div>
+                        <button id="btnCloseDrawer" class="p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <div class="mt-5 space-y-2">
+                        <button onclick="goDrawerTab('home')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-white/90 hover:bg-[#D4AF37]/15 hover:text-[#F7E29C] transition">
+                            <i data-lucide="home" class="w-4 h-4 text-[#D4AF37]"></i>
+                            <span>Home (Pemutar Utama)</span>
+                        </button>
+                        <button onclick="goDrawerTab('live-radio')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-white/90 hover:bg-[#D4AF37]/15 hover:text-[#F7E29C] transition">
+                            <i data-lucide="radio-tower" class="w-4 h-4 text-[#D4AF37]"></i>
+                            <span>Jadwal Siaran (Live Radio)</span>
+                        </button>
+                        <button onclick="goDrawerTab('playlist')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-white/90 hover:bg-[#D4AF37]/15 hover:text-[#F7E29C] transition">
+                            <i data-lucide="music" class="w-4 h-4 text-[#D4AF37]"></i>
+                            <span>Playlist &amp; Program</span>
+                        </button>
+                        <button onclick="goDrawerTab('settings')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-white/90 hover:bg-[#D4AF37]/15 hover:text-[#F7E29C] transition">
+                            <i data-lucide="settings" class="w-4 h-4 text-[#D4AF37]"></i>
+                            <span>Settings &amp; Sleep Timer</span>
+                        </button>
+                        <button onclick="goDrawerTab('comments')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-white/90 hover:bg-[#D4AF37]/15 hover:text-[#F7E29C] transition">
+                            <i data-lucide="messages-square" class="w-4 h-4 text-[#D4AF37]"></i>
+                            <span>Ruang Komentar Pendengar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-[#D4AF37]/25 text-center">
+                    <p class="font-playfair italic text-xs text-[#F7E29C]">"Suara Kebaikan &bull; Dakwah &amp; Ketenangan Hati"</p>
+                    <p class="text-[10px] text-white/55 mt-1">Pesantren Darul Hikam Kebumen</p>
+                </div>
+            </aside>
+
+            <!-- NOTIFIKASI TOAST -->
+            <div id="toastBanner" class="pointer-events-none opacity-0 translate-y-3 transition-all duration-300 fixed bottom-20 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#031b0f]/95 border border-[#F7E29C] shadow-[0_8px_24px_rgba(0,0,0,0.85)] text-xs font-semibold text-[#F7E29C] whitespace-nowrap">
+                Notifikasi
             </div>
+
         </div>
     </div>
 
-    <!-- ==================== FOOTER ==================== -->
-    <footer class="bg-emeraldDark text-emerald-100 border-t-4 border-goldAccent mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
-                <div class="text-center md:text-left">
-                    <p dir="rtl" class="font-diwani text-3xl text-goldLight mb-1">المعهد الاسلامي السلفى دارالحكم</p>
-                    <p class="font-bold text-white text-sm">Al-Ma'had Al-Islami As-Salafi Darul Hikam</p>
-                    <p class="text-xs text-emerald-300 mt-2">Mencetak generasi ulama yang mengamalkan ilmu, menjaga sanad keilmuan salaf, dan berkhidmat untuk umat.</p>
-                </div>
-
-                <div class="text-center space-y-2 text-xs">
-                    <p class="text-goldAccent font-semibold uppercase tracking-wider">Akses Cepat Menu</p>
-                    <div class="flex flex-wrap justify-center gap-3">
-                        <a href="https://darul-hikam.pages.dev" class="hover:text-goldLight transition">Home</a>
-                        <span>•</span>
-                        <button onclick="navigateTo('profil')" class="hover:text-goldLight transition">Profil</button>
-                        <span>•</span>
-                        <button onclick="navigateTo('sistem-pendidikan')" class="hover:text-goldLight transition">Sistem Pendidikan</button>
-                        <span>•</span>
-                        <button onclick="navigateTo('pendaftaran')" class="hover:text-goldLight transition">Pendaftaran</button>
-                    </div>
-                </div>
-
-                <div class="text-center md:text-right text-xs space-y-1.5">
-                    <p class="text-goldLight font-semibold">Hubungi Sekretariat</p>
-                    <p><i class="fa-solid fa-location-dot text-goldAccent mr-1"></i>Pon Pes Darul Hikam Pondokgebangsri Kuwarasan Kebumen Jateng</p>
-                    <p><i class="fa-solid fa-envelope text-goldAccent mr-1"></i> info@darulhikam-salaf.sch.id</p>
-                </div>
-            </div>
-            <div class="border-t border-emerald-800/80 mt-8 pt-5 text-center text-xs text-emerald-400">
-                &copy; 2026 المعهد الاسلامي السلفى دارالحكم (Al-Ma'had Al-Islami As-Salafi Darul Hikam). Seluruh Hak Cipta Dilindungi.
-            </div>
-        </div>
-    </footer>
-
-    <!-- Firebase Authentication: Email/Password dan Google -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-    <!-- ==================== SCRIPT LOGIKA APLIKASI & STORAGE ==================== -->
     <script>
-        // 1. KONFIGURASI MENU UTAMA PESANTREN
-        const MENU_ITEMS = [
-            { id: 'beranda', label: 'Beranda', icon: 'fa-house' },
-            { id: 'profil', label: 'Profil Ma\'had', icon: 'fa-mosque' },
-            { id: 'sistem-pendidikan', label: 'Sistem Pendidikan', icon: 'fa-book-quran' },
-            { id: 'pendaftaran', label: 'Pendaftaran Santri', icon: 'fa-file-signature' },
-            { id: 'kajian-kitab', label: 'Kajian & Kitab', icon: 'fa-scroll' },
-            { id: 'berita', label: 'Berita & Pengumuman', icon: 'fa-bullhorn' },
-            { id: 'kontak', label: 'Kontak', icon: 'fa-address-book' }
+        // Inisialisasi Ikon Lucide
+        lucide.createIcons();
+
+        const STREAM_URL = "https://stream.zeno.fm/aqthwogyblxvv";
+
+        const audio = document.getElementById("radioAudio");
+        const btnPlayPause = document.getElementById("btnPlayPause");
+        const iconPlay = document.getElementById("iconPlay");
+        const iconPause = document.getElementById("iconPause");
+        const iconSpinner = document.getElementById("iconSpinner");
+        const playGlowRing = document.getElementById("playGlowRing");
+        const stationLogoImg = document.getElementById("stationLogoImg");
+        const waveformContainer = document.getElementById("goldWaveformContainer");
+
+        const liveDotPing = document.getElementById("liveDotPing");
+        const liveDotCore = document.getElementById("liveDotCore");
+        const liveStatusText = document.getElementById("liveStatusText");
+
+        const volumeSlider = document.getElementById("volumeSlider");
+        const streamProgressSlider = document.getElementById("streamProgressSlider");
+        const listenElapsedText = document.getElementById("listenElapsedText");
+
+        let isPlaying = false;
+        let userRequestedPlay = false;
+        let autoReconnectEnabled = true;
+        let reconnectTimer = null;
+        let lastVolume = 0.75;
+        let elapsedSeconds = 0;
+        let elapsedInterval = null;
+        let sleepTimerInterval = null;
+        let currentMobTab = "home";
+
+        // Bangun 42 Batang Gelombang Audio Emas Horizontal Simetris
+        const waveHeights = [
+            12, 12, 14, 14, 18, 28, 42, 65, 92, 68, 45, 26, 18,
+            24, 38, 62, 85, 55, 34, 48, 76, 98, 74, 46, 30,
+            44, 70, 95, 68, 42, 24, 36, 58, 86, 64, 40, 24, 16, 14, 12, 12
+        ];
+        waveformContainer.innerHTML = waveHeights.map((h, idx) => {
+            const delay = ((idx % 7) * 0.11).toFixed(2);
+            const dur = (0.65 + (idx % 5) * 0.12).toFixed(2);
+            return `<span class="wave-bar" style="height:${h}%; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+        }).join("");
+
+        // Jadwal Siaran Harian (WIB)
+        const dailySchedule = [
+            { start: 0, end: 4, time: "00:00 - 04:30", title: "Murottal Al-Qur'an Malam", desc: "Lantunan ayat suci penyejuk sepertiga malam" },
+            { start: 4, end: 6, time: "04:30 - 06:30", title: "Kajian Subuh & Tafsir", desc: "Tausiyah pagi & tadabbur ayat Al-Qur'an" },
+            { start: 6, end: 9, time: "06:30 - 09:30", title: "Sapa Pagi & Tilawah", desc: "Semangat pagi bersama lantunan tilawah & dzikir" },
+            { start: 9, end: 12, time: "09:30 - 12:00", title: "Syiar Islam & Dialog Pesantren", desc: "Kajian tematik keluarga & fiqih muamalah" },
+            { start: 12, end: 15, time: "12:00 - 15:00", title: "Kajian Dzuhur & Murottal", desc: "Untaian nasihat kebaikan di tengah hari" },
+            { start: 15, end: 18, time: "15:00 - 18:00", title: "Mutiara Hikmah Sore", desc: "Renungan islami & dzikir petang" },
+            { start: 18, end: 20, time: "18:00 - 20:00", title: "Gema Maghrib & Isya", desc: "Murottal merdu & kajian ba'da Maghrib" },
+            { start: 20, end: 24, time: "20:00 - 24:00", title: "Sholawat & Nasyid Religi", desc: "Alunan sholawat & kisah teladan sahabat" }
         ];
 
-        // Kategori yang dapat dipilih admin saat membuat postingan
-        const POST_CATEGORIES = [
-            { id: 'pendaftaran', label: 'Pendaftaran Santri' },
-            { id: 'sistem-pendidikan', label: 'Sistem Pendidikan' },
-            { id: 'profil', label: 'Profil Ma\'had' },
-            { id: 'kajian-kitab', label: 'Kajian & Kitab' },
-            { id: 'berita', label: 'Berita & Pengumuman' }
-        ];
-
-        // Firebase khusus Website Darul Hikam (terpisah dari proyek DeHaTube).
-        const firebaseConfig = {
-            apiKey: "AIzaSyAEeGdlLEEbu-PVr9HaXLbNZHRJeOJmExg",
-            authDomain: "darul-hikam-website.firebaseapp.com",
-            projectId: "darul-hikam-website",
-            storageBucket: "darul-hikam-website.firebasestorage.app",
-            messagingSenderId: "658003464339",
-            appId: "1:658003464339:web:3f31fbe028ff559ef8fd66",
-            measurementId: "G-JNNQSRPRPD"
-        };
-        const DH_ADMINS = ["abishaqdaf@gmail.com"];
-        let dhAuth = null;
-        let dhDb = null;
-        let dhGoogleProvider = null;
-        const POSTS_COLLECTION = 'darul_hikam_posts';
-
-        const STORAGE_KEY_POSTS = 'darul_hikam_posts_v1';
-        const STORAGE_KEY_AUTH = 'darul_hikam_admin_session_v1';
-
-        // 2. DATA AWAL (SEED DATA) BERKUALITAS UNTUK SETIAP MENU
-        const DEFAULT_POSTS = [
-            {
-                id: 'post-1',
-                title: 'Penerimaan Santri Baru (PSB) Tahun Ajaran 1447/1448 H',
-                category: 'pendaftaran',
-                date: '2026-12-01',
-                author: 'Panitia PSB Darul Hikam',
-                image: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=900&q=80',
-                summary: 'Al-Ma\'had Al-Islami As-Salafi Darul Hikam membuka pendaftaran santri baru putra dan putri untuk jenjang Ula, Wustha, dan Ulya.',
-                content: `بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n\nAssalamu'alaikum Warahmatullahi Wabarakatuh.\n\nAl-Ma'had Al-Islami As-Salafi Darul Hikam kembali membuka Penerimaan Santri Baru (PSB) bagi putra-putri kaum muslimin yang ingin mendalami ilmu agama Islam (Tafaqquh Fiddin) secara intensif.\n\nSYARAT PENDAFTARAN:\n1. Niat yang ikhlas untuk menuntut ilmu syar'i dan siap menaati tata tertib Ma'had.\n2. Menyerahkan fotokopi Akta Kelahiran dan Kartu Keluarga (masing-masing 3 lembar).\n3. Menyerahkan surat keterangan sehat dari dokter/puskesmas.\n4. Didampingi orang tua/wali saat sowan penyerahan santri kepada Pengasuh.\n\nALUR PENDAFTARAN:\n- Gelombang I: 1 Rajab – 30 Sya'ban 1447 H\n- Gelombang II: 10 Syawal – 25 Dzulqa'dah 1447 H\n- Tes Seleksi: Membaca Al-Qur'an, Hafalan Surat Pendek, dan Wawancara Wali Santri.`
-            },
-            {
-                id: 'post-2',
-                title: 'Kurikulum Terpadu Madrasah Diniyah Salafiyah (Ula, Wustha, Ulya)',
-                category: 'sistem-pendidikan',
-                date: '2026-11-25',
-                author: 'Bagian Kurikulum & Pengajaran',
-                image: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=900&q=80',
-                summary: 'Sistem pendidikan berjenjang dengan metode Sorogan, Bandongan, Muhafadzah (hafalan nadhom), dan Musyawarah Bahtsul Masail.',
-                content: `Sistem pendidikan di المعهد الاسلامي السلفى دارالحكم memadukan tradisi keilmuan pesantren salaf murni dengan kedisiplinan manajemen modern.\n\nJENJANG PENDIDIKAN:\n1. Marhalah I'dadiyah (Persiapan 1 Tahun): Fokus pemantapan baca tulis Al-Qur'an (Tajwid), Imla', dan dasar-dasar Nahwu Shorof.\n2. Marhalah Ula (3 Tahun): Kajian dasar kitab Jurumiyah, Safinatun Najah, Aqidatul Awam, dan Nashaihul Ibad.\n3. Marhalah Wustha (3 Tahun): Pendalaman Alfiyah Ibnu Malik, Fathul Qarib, Riyadlus Shalihin, dan Tafsir Jalalain.\n4. Marhalah Ulya (3 Tahun): Kajian kitab tingkat lanjut seperti Fathul Mu'in, Kifayatul Akhyar, Jauharul Maknun, dan pelatihan Bahtsul Masail.\n\nMETODE PEMBELAJARAN:\n- Sorogan: Setoran bacaan kitab kuning secara individual di hadapan ustadz.\n- Bandongan (Wetonan): Pengajian kitab langsung oleh Kyai/Masyayikh.\n- Muhafadzah: Setoran hafalan nadhom (Aqidatul Awam, Imrithi, Alfiyah Ibnu Malik).`
-            },
-            {
-                id: 'post-3',
-                title: 'Sejarah, Visi, dan Misi Al-Ma\'had Al-Islami As-Salafi Darul Hikam',
-                category: 'profil',
-                date: '2026-11-10',
-                author: 'Sekretariat Ma\'had',
-                image: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=900&q=80',
-                summary: 'Mengenal lebih dekat perjalanan berdirinya المعهد الاسلامي السلفى دارالحكم sebagai benteng akidah Ahlussunnah wal Jama\'ah.',
-                content: `Al-Ma'had Al-Islami As-Salafi Darul Hikam didirikan atas dasar semangat menjaga kemurnian ajaran Islam sesuai pemahaman Salafus Shalih dengan sanad keilmuan yang bersambung hingga Rasulullah Shallallahu 'alaihi wa sallam.\n\nVISI MA'HAD:\n"Terwujudnya generasi muslim yang faqih fiddin, teguh memegang akidah Ahlussunnah wal Jama'ah, berakhlakul karimah, serta mandiri dalam berkhidmat kepada umat."\n\nMISI MA'HAD:\n1. Menyelenggarakan pengajaran kitab-kitab turats (kitab kuning) secara sistematis dan mendalam.\n2. Membiasakan santri dalam kehidupan ubudiyah sehari-hari (sholat berjamaah, qiyamul lail, dan dzikir).\n3. Menanamkan adab dan akhlak terhadap guru, orang tua, dan sesama sebelum mempelajari ilmu.\n4. Melatih kemandirian dan kesederhanaan hidup di lingkungan asrama pesantren.`
-            },
-            {
-                id: 'post-4',
-                title: 'Jadwal Pengajian Kitab Kuning Rutin Bersama Masyayikh',
-                category: 'kajian-kitab',
-                date: '2026-12-05',
-                author: 'Dewan Asatidz',
-                image: 'https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=900&q=80',
-                summary: 'Daftar kajian kitab tafsir, hadits, fikih, dan tasawuf yang dilaksanakan ba\'da Subuh, ba\'da Ashar, dan ba\'da Isya.',
-                content: `Berikut adalah jadwal pengajian bandongan kitab turats yang wajib diikuti oleh seluruh santri mukim dan terbuka bagi masyarakat sekitar:\n\n1. Ba'da Shalat Subuh:\n   - Kitab: Riyadlus Shalihin & Tafsir Al-Qur'an Al-'Adzim\n   - Tempat: Masjid Jami' Darul Hikam\n\n2. Ba'da Shalat Ashar:\n   - Kitab: Fathul Qarib Al-Mujib & Kifayatul Akhyar (Fikih Syafi'i)\n   - Tempat: Aula Utama Ma'had\n\n3. Ba'da Shalat Maghrib:\n   - Pengajian Al-Qur'an Bin-Nadhor & Bil-Ghoib (Tahfidz)\n\n4. Ba'da Shalat Isya:\n   - Kitab: Ta'limul Muta'allim & Bidayatul Hidayah (Adab & Akhlak)`
-            },
-            {
-                id: 'post-5',
-                title: 'Peringatan Haul Masyayikh & Musabaqah Qira\'atil Kutub (MQK)',
-                category: 'berita',
-                date: '2026-12-08',
-                author: 'Media Darul Hikam',
-                image: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=900&q=80',
-                summary: 'Rangkaian kegiatan lomba baca kitab kuning antar asrama dalam rangka menyemarakkan Haul Masyayikh dan Akhirussanah.',
-                content: `Dalam rangka menumbuhkan semangat kompetisi ilmiah di kalangan santri, pengurus bagian pendidikan menyelenggarakan Musabaqah Qira'atil Kutub (MQK) tingkat internal Ma'had.\n\nCabang perlombaan meliputi:\n- Musabaqah Qira'atil Kutub (Fathul Qarib & Fathul Mu'in)\n- Musabaqah Hifdzil Nadhom (Alfiyah Ibnu Malik 1000 Bait)\n- Cerdas Cermat Nahwu Shorof\n- Khitobah Bahasa Arab dan Bahasa Indonesia\n\nAcara puncak akan ditutup dengan Pengajian Akbar dan Doa Bersama wali santri pada akhir bulan ini.`
-            }
-        ];
-
-        // 3. STATE APLIKASI
-        let state = {
-            currentTab: 'beranda',
-            posts: [],
-            isAdminLoggedIn: false,
-            editingPostId: null,
-            searchQuery: ''
-        };
-
-        // 4. FIRESTORE: DATA POSTINGAN TERPUSAT
-        function initStorage() {
-            try {
-                const savedPosts = localStorage.getItem(STORAGE_KEY_POSTS);
-                state.posts = savedPosts ? JSON.parse(savedPosts) : [...DEFAULT_POSTS];
-            } catch (e) {
-                console.error('Gagal membaca cadangan browser:', e);
-                state.posts = [...DEFAULT_POSTS];
-            }
-            state.isAdminLoggedIn = false;
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById("toastBanner");
+            toast.textContent = msg;
+            toast.classList.remove("opacity-0", "translate-y-3");
+            toast.classList.add("opacity-100", "translate-y-0");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove("opacity-100", "translate-y-0");
+                toast.classList.add("opacity-0", "translate-y-3");
+            }, 2600);
         }
 
-        function savePostsToStorage() {
-            // Cadangan lokal saja; sumber utama data adalah Cloud Firestore.
-            try { localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(state.posts)); }
-            catch (e) { console.warn('Cadangan lokal tidak dapat disimpan:', e); }
+        function getCurrentProgram() {
+            const h = new Date().getHours();
+            return dailySchedule.find(item => h >= item.start && h < item.end) || dailySchedule[0];
         }
 
-        function sortPosts(posts) {
-            return posts.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        // Penghitung Durasi Mendengarkan Real-Time (00:00)
+        function startElapsedCounter() {
+            clearInterval(elapsedInterval);
+            elapsedInterval = setInterval(() => {
+                elapsedSeconds++;
+                const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+                const secs = String(elapsedSeconds % 60).padStart(2, "0");
+                listenElapsedText.textContent = `${mins}:${secs}`;
+
+                const pct = Math.min(100, 25 + ((elapsedSeconds % 180) / 180) * 75);
+                streamProgressSlider.value = pct;
+                updateGreenSliderFill(streamProgressSlider, pct);
+            }, 1000);
         }
 
-        async function loadPostsFromFirestore() {
-            if (!dhDb) return;
-            try {
-                const snapshot = await dhDb.collection(POSTS_COLLECTION).get();
-                if (snapshot.empty) {
-                    // Pengunjung hanya membaca. Pengisian awal koleksi dilakukan setelah admin login.
-                    if (!state.isAdminLoggedIn) {
-                        state.posts = [...DEFAULT_POSTS];
-                        renderMainContent();
-                        return;
-                    }
-                    // Migrasi satu kali: isi koleksi kosong dari data browser, atau data awal.
-                    let initialPosts = [...state.posts];
-                    if (!initialPosts.length) initialPosts = [...DEFAULT_POSTS];
-                    const batch = dhDb.batch();
-                    initialPosts.forEach(post => {
-                        const id = String(post.id || ('post-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)));
-                        const ref = dhDb.collection(POSTS_COLLECTION).doc(id);
-                        const data = { ...post, id, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
-                        batch.set(ref, data);
-                    });
-                    await batch.commit();
-                    state.posts = sortPosts(initialPosts);
-                } else {
-                    state.posts = sortPosts(snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })));
-                }
-                savePostsToStorage();
-                renderMainContent();
-            } catch (error) {
-                console.error('Firestore load error:', error);
-                showToast('Data online belum dapat dimuat. Periksa Firestore Database dan Rules.', 'error');
+        function stopElapsedCounter() {
+            clearInterval(elapsedInterval);
+        }
+
+        // Pembaruan Status Visual Pemutar
+        function updatePlayerState(state) {
+            iconPlay.classList.add("hidden");
+            iconPause.classList.add("hidden");
+            iconSpinner.classList.add("hidden");
+            playGlowRing.classList.add("hidden");
+            liveDotPing.classList.add("hidden");
+            stationLogoImg.classList.remove("logo-rotating");
+            waveformContainer.classList.remove("active");
+
+            if (state === "playing") {
+                isPlaying = true;
+                iconPause.classList.remove("hidden");
+                playGlowRing.classList.remove("hidden");
+                stationLogoImg.classList.add("logo-rotating");
+                waveformContainer.classList.add("active");
+                liveDotPing.classList.remove("hidden");
+                liveDotCore.className = "relative inline-flex rounded-full h-3 w-3 bg-[#22e559] shadow-[0_0_10px_#22e559]";
+                liveStatusText.textContent = "LIVE";
+                startElapsedCounter();
+            } else if (state === "loading") {
+                iconSpinner.classList.remove("hidden");
+                liveDotCore.className = "relative inline-flex rounded-full h-3 w-3 bg-[#facc15] shadow-[0_0_8px_#facc15]";
+                liveStatusText.textContent = "MEMUAT...";
+            } else {
+                isPlaying = false;
+                iconPlay.classList.remove("hidden");
+                liveDotCore.className = "relative inline-flex rounded-full h-3 w-3 bg-[#22e559] shadow-[0_0_8px_#22e559]";
+                liveStatusText.textContent = "LIVE";
+                stopElapsedCounter();
             }
         }
 
-        async function persistPost(post) {
-            if (!dhDb) throw new Error('Firestore belum siap.');
-            const cleanPost = { ...post };
-            delete cleanPost.updatedAt;
-            await dhDb.collection(POSTS_COLLECTION).doc(String(post.id)).set({
-                ...cleanPost, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-        }
+        function startRadioStream() {
+            clearTimeout(reconnectTimer);
+            userRequestedPlay = true;
+            updatePlayerState("loading");
 
-        async function removePostFromFirestore(postId) {
-            if (!dhDb) throw new Error('Firestore belum siap.');
-            await dhDb.collection(POSTS_COLLECTION).doc(String(postId)).delete();
-        }
-
-        // 5. NOTIFIKASI TOAST (PENGGANTI ALERT)
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bgColor = type === 'success' ? 'bg-emeraldDeep border-goldAccent text-white' : 'bg-red-700 border-red-300 text-white';
-            const icon = type === 'success' ? 'fa-circle-check text-goldLight' : 'fa-circle-exclamation text-white';
-
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${bgColor}`;
-            toast.innerHTML = `
-                <i class="fa-solid ${icon} text-lg"></i>
-                <p class="text-sm font-medium flex-1">${message}</p>
-            `;
-
-            container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        // 6. KONTROL MENU SAMPING (SIDEBAR DRAWER KELUAR-MASUK)
-        function toggleSidebar(open) {
-            const sidebar = document.getElementById('left-sidebar');
-            const backdrop = document.getElementById('sidebar-backdrop');
-
-            if (open) {
-                backdrop.classList.remove('hidden');
-                requestAnimationFrame(() => {
-                    backdrop.classList.remove('opacity-0');
-                    sidebar.classList.remove('-translate-x-full');
+            audio.src = STREAM_URL;
+            audio.load();
+            audio.play()
+                .then(() => updatePlayerState("playing"))
+                .catch(() => {
+                    updatePlayerState("paused");
+                    showToast("Ketuk tombol Play untuk memulai siaran");
                 });
-            } else {
-                sidebar.classList.add('-translate-x-full');
-                backdrop.classList.add('opacity-0');
-                setTimeout(() => {
-                    backdrop.classList.add('hidden');
-                }, 300);
-            }
         }
 
-        // 7. RENDER NAVIGASI HORIZONTAL & SAMPING
-        function renderNavigations() {
-            const horizontalNav = document.getElementById('horizontal-nav-list');
-            const sidebarNav = document.getElementById('sidebar-nav-list');
-            const topAdminBtn = document.getElementById('top-admin-btn');
-            const sidebarAdminText = document.getElementById('sidebar-admin-btn-text');
+        function stopRadioStream() {
+            clearTimeout(reconnectTimer);
+            userRequestedPlay = false;
+            audio.pause();
+            audio.removeAttribute("src");
+            audio.load();
+            updatePlayerState("paused");
+        }
 
-            horizontalNav.innerHTML = MENU_ITEMS.map(item => {
-                const isActive = state.currentTab === item.id;
+        btnPlayPause.addEventListener("click", () => {
+            if (isPlaying) stopRadioStream();
+            else startRadioStream();
+        });
+
+        document.getElementById("btnPrevReload").addEventListener("click", () => {
+            elapsedSeconds = 0;
+            listenElapsedText.textContent = "00:00";
+            showToast("Memuat ulang siaran langsung...");
+            startRadioStream();
+        });
+
+        document.getElementById("btnNextInfo").addEventListener("click", () => {
+            const prog = getCurrentProgram();
+            showToast(`Mengudara: ${prog.title}`);
+        });
+
+        document.getElementById("btnShuffle").addEventListener("click", () => {
+            const randomProg = dailySchedule[Math.floor(Math.random() * dailySchedule.length)];
+            showToast(`Rekomendasi: ${randomProg.title} (${randomProg.time} WIB)`);
+        });
+
+        const btnRepeatToggle = document.getElementById("btnRepeatToggle");
+        btnRepeatToggle.addEventListener("click", () => {
+            autoReconnectEnabled = !autoReconnectEnabled;
+            btnRepeatToggle.classList.toggle("toggle-on", autoReconnectEnabled);
+            showToast(autoReconnectEnabled ? "Auto-Reconnect diaktifkan" : "Auto-Reconnect dimatikan");
+        });
+
+        audio.addEventListener("playing", () => updatePlayerState("playing"));
+        audio.addEventListener("waiting", () => { if (userRequestedPlay) updatePlayerState("loading"); });
+        audio.addEventListener("error", () => {
+            if (userRequestedPlay && autoReconnectEnabled) {
+                showToast("Koneksi terputus, menyambung ulang...");
+                reconnectTimer = setTimeout(() => { if (userRequestedPlay) startRadioStream(); }, 3000);
+            } else {
+                updatePlayerState("paused");
+            }
+        });
+
+        // Pewarnaan Hijau Terang pada Slider Progres & Volume
+        function updateGreenSliderFill(sliderEl, percent) {
+            sliderEl.style.background = `linear-gradient(to right, #22e559 0%, #22e559 ${percent}%, rgba(255,255,255,0.22) ${percent}%, rgba(255,255,255,0.22) 100%)`;
+        }
+
+        updateGreenSliderFill(streamProgressSlider, 35);
+        streamProgressSlider.addEventListener("input", (e) => {
+            const val = parseInt(e.target.value, 10);
+            updateGreenSliderFill(streamProgressSlider, val);
+            if (val >= 95 && isPlaying) {
+                showToast("Menyelaraskan ke titik Live Streaming terbaru...");
+                startRadioStream();
+            }
+        });
+
+        function applyVolumeLevel(val) {
+            updateGreenSliderFill(volumeSlider, val);
+            audio.volume = val / 100;
+        }
+        applyVolumeLevel(75);
+
+        volumeSlider.addEventListener("input", (e) => {
+            const v = parseInt(e.target.value, 10);
+            if (v > 0) lastVolume = v / 100;
+            applyVolumeLevel(v);
+        });
+
+        document.getElementById("btnMute").addEventListener("click", () => {
+            if (audio.volume > 0) {
+                lastVolume = audio.volume;
+                volumeSlider.value = 0;
+                applyVolumeLevel(0);
+                showToast("Suara dibisukan");
+            } else {
+                const restore = Math.round((lastVolume || 0.75) * 100);
+                volumeSlider.value = restore;
+                applyVolumeLevel(restore);
+                showToast(`Volume ${restore}%`);
+            }
+        });
+
+        document.getElementById("btnMaxVol").addEventListener("click", () => {
+            volumeSlider.value = 100;
+            lastVolume = 1;
+            applyVolumeLevel(100);
+            showToast("Volume Maksimal (100%)");
+        });
+
+        // Navigasi Responsif Mobile / Tablet vs Desktop
+        const heroPlayerCard = document.getElementById("heroPlayerCard");
+        const secondaryDashboard = document.getElementById("secondaryDashboard");
+        const mobNavBtns = document.querySelectorAll(".mob-nav-btn");
+        const deskTabBtns = document.querySelectorAll(".desk-tab-btn");
+        const subViewPanels = document.querySelectorAll(".sub-view-panel");
+
+        function switchDesktopSubView(viewId) {
+            subViewPanels.forEach(p => {
+                if (p.id === viewId) {
+                    p.classList.remove("hidden");
+                    p.classList.add("flex");
+                } else {
+                    p.classList.add("hidden");
+                    p.classList.remove("flex");
+                }
+            });
+            deskTabBtns.forEach(b => {
+                if (b.dataset.deskTab === viewId) {
+                    b.classList.add("active", "bg-gradient-to-r", "from-[#D4AF37]", "to-[#F7E29C]", "text-[#1a1203]", "font-bold");
+                    b.classList.remove("text-white/80");
+                } else {
+                    b.classList.remove("active", "bg-gradient-to-r", "from-[#D4AF37]", "to-[#F7E29C]", "text-[#1a1203]", "font-bold");
+                    b.classList.add("text-white/80");
+                }
+            });
+        }
+
+        function syncResponsiveLayout(tabName = currentMobTab) {
+            currentMobTab = tabName;
+            const isDesktop = window.innerWidth >= 1024;
+
+            if (isDesktop) {
+                heroPlayerCard.classList.remove("hidden");
+                heroPlayerCard.classList.add("flex");
+                secondaryDashboard.classList.remove("hidden");
+                secondaryDashboard.classList.add("flex");
+                if (tabName !== "home") switchDesktopSubView(`view-${tabName}`);
+            } else {
+                if (tabName === "home") {
+                    heroPlayerCard.classList.remove("hidden");
+                    heroPlayerCard.classList.add("flex");
+                    secondaryDashboard.classList.add("hidden");
+                    secondaryDashboard.classList.remove("flex");
+                } else {
+                    heroPlayerCard.classList.add("hidden");
+                    heroPlayerCard.classList.remove("flex");
+                    secondaryDashboard.classList.remove("hidden");
+                    secondaryDashboard.classList.add("flex");
+                    switchDesktopSubView(`view-${tabName}`);
+                }
+            }
+
+            mobNavBtns.forEach(btn => {
+                const line = btn.querySelector(".mob-active-line");
+                if (btn.dataset.mobTab === tabName) {
+                    btn.classList.add("active", "text-[#F7E29C]");
+                    btn.classList.remove("text-white/80");
+                    if (line) line.classList.remove("hidden");
+                } else {
+                    btn.classList.remove("active", "text-[#F7E29C]");
+                    btn.classList.add("text-white/80");
+                    if (line) line.classList.add("hidden");
+                }
+            });
+        }
+
+        mobNavBtns.forEach(btn => btn.addEventListener("click", () => syncResponsiveLayout(btn.dataset.mobTab)));
+        deskTabBtns.forEach(btn => btn.addEventListener("click", () => switchDesktopSubView(btn.dataset.deskTab)));
+        window.addEventListener("resize", () => syncResponsiveLayout(currentMobTab));
+
+        // Render Jadwal Siaran & Jam WIB
+        function renderScheduleGrid() {
+            const now = new Date();
+            const h = now.getHours();
+            const curProg = getCurrentProgram();
+
+            document.getElementById("desktopActiveTitle").textContent = curProg.title;
+            document.getElementById("nowScheduleSubtitle").textContent = `Sedang Mengudara: ${curProg.title}`;
+
+            const hh = String(now.getHours()).padStart(2, "0");
+            const mm = String(now.getMinutes()).padStart(2, "0");
+            document.getElementById("wibClockBadge").textContent = `${hh}:${mm} WIB`;
+
+            const grid = document.getElementById("scheduleGrid");
+            grid.innerHTML = dailySchedule.map(item => {
+                const isNow = h >= item.start && h < item.end;
                 return `
-                    <button onclick="navigateTo('${item.id}')"
-                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 ${
-                            isActive 
-                            ? 'bg-emeraldLight text-goldLight border border-goldAccent/50 shadow-inner font-semibold' 
-                            : 'text-emerald-100 hover:bg-emeraldDeep hover:text-goldLight'
-                        }">
-                        <i class="fa-solid ${item.icon} text-xs ${isActive ? 'text-goldAccent' : 'text-emerald-300'}"></i>
-                        <span>${item.label}</span>
-                    </button>
-                `;
-            }).join('');
-
-            sidebarNav.innerHTML = MENU_ITEMS.map(item => {
-                const isActive = state.currentTab === item.id;
-                return `
-                    <button onclick="navigateTo('${item.id}'); toggleSidebar(false);"
-                        class="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-3 ${
-                            isActive
-                            ? 'bg-goldAccent text-emeraldDark font-bold shadow-md'
-                            : 'text-emerald-100 hover:bg-emeraldDeep hover:text-goldLight'
-                        }">
-                        <i class="fa-solid ${item.icon} w-5 text-center"></i>
-                        <span>${item.label}</span>
-                    </button>
-                `;
-            }).join('');
-
-            if (state.isAdminLoggedIn) {
-                topAdminBtn.innerHTML = `<i class="fa-solid fa-gauge-high"></i><span>Dashboard Admin</span>`;
-                sidebarAdminText.textContent = 'Dashboard Administrator';
-            } else {
-                topAdminBtn.innerHTML = `<i class="fa-solid fa-lock"></i><span>Login Admin</span>`;
-                sidebarAdminText.textContent = 'Login Administrator';
-            }
-        }
-
-        // 8. NAVIGASI HALAMAN
-        function navigateTo(tabId) {
-            state.currentTab = tabId;
-            state.editingPostId = null;
-            renderNavigations();
-            renderMainContent();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // 9. RENDER KONTEN UTAMA BERDASARKAN MENU
-        function renderMainContent() {
-            const main = document.getElementById('main-content');
-
-            if (state.currentTab === 'beranda') {
-                renderHomePage(main);
-            } else if (state.currentTab === 'kontak') {
-                renderContactPage(main);
-            } else if (state.currentTab === 'admin') {
-                renderAdminPage(main);
-            } else {
-                // Render halaman kategori (Profil, Sistem Pendidikan, Pendaftaran, Kajian & Kitab, Berita)
-                renderCategoryPage(main, state.currentTab);
-            }
-        }
-
-        // 10. HALAMAN BERANDA
-        function renderHomePage(container) {
-            const latestPosts = state.posts.slice(0, 6);
-
-            container.innerHTML = `
-                <!-- Hero Banner Sambutan -->
-                <section class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-goldAccent/30 mb-10 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-40 h-40 bg-goldAccent/10 rounded-bl-full pointer-events-none"></div>
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                        <div class="lg:col-span-8 space-y-4">
-                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emeraldDeep/10 text-emeraldDeep text-xs font-bold uppercase tracking-wider">
-                                <i class="fa-solid fa-star-and-crescent text-goldAccent"></i>
-                                Ahlan Wa Sahlan Bi Hudhurikum
-                            </span>
-                            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-emeraldDeep leading-tight">
-                                Mencetak Generasi Berilmu Amaliyah, Beramal Ilmiyah, & Berakhlak Salafiyah
-                            </h2>
-                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                                Selamat datang di portal resmi <strong class="text-emeraldDeep">المعهد الاسلامي السلفى دارالحكم (Al-Ma'had Al-Islami As-Salafi Darul Hikam)</strong>. Kami berkomitmen menjaga tradisi pengkajian kitab-kitab kuning (turats) klasik dengan metode sorogan dan bandongan serta pembinaan karakter santri yang beradab.
-                            </p>
-                            <div class="pt-2 flex flex-wrap gap-3">
-                                <button onclick="navigateTo('pendaftaran')" class="px-6 py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm shadow-md transition flex items-center gap-2">
-                                    <i class="fa-solid fa-file-signature text-goldLight"></i>
-                                    <span>Info Pendaftaran Santri</span>
-                                </button>
-                                <button onclick="navigateTo('sistem-pendidikan')" class="px-6 py-3 rounded-xl bg-ivoryBg hover:bg-goldAccent/20 text-emeraldDeep border border-emeraldDeep/30 font-semibold text-sm transition flex items-center gap-2">
-                                    <i class="fa-solid fa-book-open"></i>
-                                    <span>Sistem Pendidikan</span>
-                                </button>
-                            </div>
+                    <div class="islamic-glass-panel rounded-2xl p-3.5 ${isNow ? 'border-[#22e559] bg-[#125433]/85 shadow-[0_0_16px_rgba(34,229,89,0.25)]' : ''}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-mono font-bold ${isNow ? 'text-[#86efac]' : 'text-[#F7E29C]'}">${item.time} WIB</span>
+                            ${isNow ? '<span class="text-[9px] px-2 py-0.5 rounded-full bg-[#22e559] text-[#02120a] font-extrabold uppercase">ON AIR</span>' : ''}
                         </div>
-
-                        <!-- Kartu Kutipan Arab / Mahfudzot -->
-                        <div class="lg:col-span-4 bg-emeraldDeep text-white rounded-2xl p-6 border-2 border-goldAccent/50 shadow-lg text-center space-y-3">
-                            <p class="text-xs uppercase tracking-widest text-goldLight font-semibold">Mutiara Hikmah Salaf</p>
-                            <p dir="rtl" class="font-arabicBody text-2xl sm:text-3xl text-goldLight leading-loose">
-                                مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ
-                            </p>
-                            <p class="text-xs sm:text-sm text-emerald-100 italic">
-                                "Barangsiapa yang Allah kehendaki kebaikan baginya, niscaya Allah akan memahamkannya dalam urusan agama."
-                            </p>
-                            <p class="text-[11px] text-goldAccent font-semibold">(HR. Bukhari & Muslim)</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Kartu Pintasan Pilar Pendidikan -->
-                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-                    <div onclick="navigateTo('sistem-pendidikan')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-goldAccent shadow-xs hover:shadow-md transition group">
-                        <div class="w-12 h-12 rounded-xl bg-emeraldDeep/10 text-emeraldDeep group-hover:bg-emeraldDeep group-hover:text-goldLight flex items-center justify-center text-xl mb-3 transition">
-                            <i class="fa-solid fa-book-quran"></i>
-                        </div>
-                        <h3 class="font-bold text-emeraldDeep text-base">Kajian Turats Salaf</h3>
-                        <p class="text-xs text-slate-500 mt-1">Pendalaman Nahwu, Shorof, Fikih, Tauhid, Tafsir, dan Hadits bersanad.</p>
-                    </div>
-
-                    <div onclick="navigateTo('kajian-kitab')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-goldAccent shadow-xs hover:shadow-md transition group">
-                        <div class="w-12 h-12 rounded-xl bg-emeraldDeep/10 text-emeraldDeep group-hover:bg-emeraldDeep group-hover:text-goldLight flex items-center justify-center text-xl mb-3 transition">
-                            <i class="fa-solid fa-mosque"></i>
-                        </div>
-                        <h3 class="font-bold text-emeraldDeep text-base">Sorogan & Bandongan</h3>
-                        <p class="text-xs text-slate-500 mt-1">Bimbingan intensif membaca kitab gundul secara langsung bersama ustadz.</p>
-                    </div>
-
-                    <div onclick="navigateTo('profil')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-goldAccent shadow-xs hover:shadow-md transition group">
-                        <div class="w-12 h-12 rounded-xl bg-emeraldDeep/10 text-emeraldDeep group-hover:bg-emeraldDeep group-hover:text-goldLight flex items-center justify-center text-xl mb-3 transition">
-                            <i class="fa-solid fa-hands-praying"></i>
-                        </div>
-                        <h3 class="font-bold text-emeraldDeep text-base">Pembinaan Adab</h3>
-                        <p class="text-xs text-slate-500 mt-1">Pembiasaan shalat berjamaah, qiyamul lail, dan akhlakul karimah 24 jam.</p>
-                    </div>
-
-                    <div onclick="navigateTo('pendaftaran')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-goldAccent shadow-xs hover:shadow-md transition group">
-                        <div class="w-12 h-12 rounded-xl bg-goldAccent/20 text-emeraldDeep group-hover:bg-goldAccent flex items-center justify-center text-xl mb-3 transition">
-                            <i class="fa-solid fa-user-plus"></i>
-                        </div>
-                        <h3 class="font-bold text-emeraldDeep text-base">Pendaftaran Santri</h3>
-                        <p class="text-xs text-slate-500 mt-1">Informasi syarat, jadwal seleksi, dan gelombang penerimaan santri baru.</p>
-                    </div>
-                </section>
-
-                <!-- Daftar Informasi & Postingan Terbaru dari Semua Menu -->
-                <section>
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-                        <div>
-                            <h2 class="text-xl sm:text-2xl font-bold text-emeraldDeep">Informasi & Maklumat Terbaru Ma'had</h2>
-                            <p class="text-xs sm:text-sm text-slate-500">Kabar terkini seputar pendaftaran, sistem pendidikan, kajian kitab, dan kegiatan santri.</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        ${latestPosts.map(post => renderPostCard(post)).join('')}
-                    </div>
-                </section>
-            `;
-        }
-
-        // 11. HALAMAN KATEGORI MENU (PENDAFTARAN, SISTEM PENDIDIKAN, PROFIL, DLL)
-        function renderCategoryPage(container, categoryId) {
-            const menuObj = MENU_ITEMS.find(m => m.id === categoryId) || { label: 'Informasi', icon: 'fa-folder-open' };
-            const filteredPosts = state.posts.filter(p => p.category === categoryId);
-
-            // Banner Khusus untuk Halaman Pendaftaran
-            const extraBanner = categoryId === 'pendaftaran' ? `
-                <div class="bg-emeraldDeep text-white rounded-3xl p-6 sm:p-8 mb-8 border-2 border-goldAccent/40 shadow-md">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                        <div class="space-y-2">
-                            <span class="px-3 py-1 rounded-full bg-goldAccent text-emeraldDark text-xs font-bold uppercase">Tahun Ajaran 1447/1448 H</span>
-                            <h3 class="text-xl sm:text-2xl font-bold text-goldLight">Pendaftaran Santri Baru Putra & Putri</h3>
-                            <p class="text-sm text-emerald-100 max-w-2xl">
-                                Pendaftaran dapat dilakukan secara langsung di Kantor Sekretariat المعهد الاسلامي السلفى دارالحكم setiap hari Sabtu – Kamis pukul 08.00 – 15.00 WIB (Hari Jum'at Libur).
-                            </p>
-                        </div>
-                        <button onclick="navigateTo('kontak')" class="shrink-0 px-5 py-3 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-sm transition shadow-md">
-                            <i class="fa-brands fa-whatsapp mr-1.5"></i> Hubungi Panitia PSB
-                        </button>
-                    </div>
-                </div>
-            ` : '';
-
-            container.innerHTML = `
-                <div class="mb-6 pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-emeraldDeep text-goldLight flex items-center justify-center text-xl shadow-sm">
-                            <i class="fa-solid ${menuObj.icon}"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl sm:text-3xl font-bold text-emeraldDeep">${menuObj.label}</h2>
-                            <p class="text-xs sm:text-sm text-slate-500">المعهد الاسلامي السلفى دارالحكم • Al-Ma'had Al-Islami As-Salafi Darul Hikam</p>
-                        </div>
-                    </div>
-                    <span class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emeraldDeep/10 text-emeraldDeep self-start sm:self-auto">
-                        ${filteredPosts.length} Informasi Tersedia
-                    </span>
-                </div>
-
-                ${extraBanner}
-
-                ${filteredPosts.length > 0 ? `
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        ${filteredPosts.map(post => renderPostCard(post)).join('')}
-                    </div>
-                ` : `
-                    <div class="bg-white rounded-3xl p-12 text-center border border-slate-200">
-                        <i class="fa-regular fa-folder-open text-4xl text-slate-300 mb-3"></i>
-                        <h3 class="text-lg font-bold text-slate-700">Belum Ada Postingan di Menu Ini</h3>
-                        <p class="text-sm text-slate-500 mt-1">Administrator dapat menambahkan informasi baru melalui Lembar Administrator.</p>
-                    </div>
-                `}
-            `;
-        }
-
-        // 12. KOMPONEN KARTU POSTINGAN
-        function renderPostCard(post) {
-            const catObj = POST_CATEGORIES.find(c => c.id === post.category);
-            const catLabel = catObj ? catObj.label : post.category;
-            const fallbackImg = `https://placehold.co/800x450/0f3d2e/e5c158?text=Darul+Hikam`;
-            const imgSrc = post.image && post.image.trim() !== '' ? post.image : fallbackImg;
-
-            return `
-                <article class="bg-white rounded-3xl overflow-hidden border border-slate-200/90 hover:border-goldAccent shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col">
-                    <div class="relative h-48 overflow-hidden bg-emeraldDark">
-                        <img src="${imgSrc}" alt="${escapeHtml(post.title)}" onerror="this.onerror=null;this.src='${fallbackImg}';" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
-                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-emeraldDeep/90 text-goldLight border border-goldAccent/40 backdrop-blur-xs">
-                            ${catLabel}
-                        </span>
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col">
-                        <div class="flex items-center gap-3 text-xs text-slate-400 mb-2">
-                            <span><i class="fa-regular fa-calendar mr-1 text-goldAccent"></i>${post.date}</span>
-                            <span>•</span>
-                            <span class="truncate"><i class="fa-regular fa-user mr-1 text-goldAccent"></i>${escapeHtml(post.author)}</span>
-                        </div>
-                        <h3 class="font-bold text-lg text-emeraldDeep leading-snug mb-2 line-clamp-2">
-                            ${escapeHtml(post.title)}
-                        </h3>
-                        <p class="text-sm text-slate-600 line-clamp-3 mb-4 flex-1">
-                            ${escapeHtml(post.summary)}
-                        </p>
-                        <button onclick="openArticleModal('${post.id}')" class="w-full py-2.5 px-4 rounded-xl bg-ivoryBg hover:bg-emeraldDeep text-emeraldDeep hover:text-white border border-emeraldDeep/20 font-semibold text-xs transition flex items-center justify-center gap-2">
-                            <span>Baca Selengkapnya</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </button>
-                    </div>
-                </article>
-            `;
-        }
-
-        // 13. MODAL BACA ARTIKEL LENGKAP
-        function openArticleModal(postId) {
-            const post = state.posts.find(p => p.id === postId);
-            if (!post) return;
-
-            const catObj = POST_CATEGORIES.find(c => c.id === post.category);
-            const fallbackImg = `https://placehold.co/900x450/0f3d2e/e5c158?text=Al-Ma'had+Darul+Hikam`;
-            const imgSrc = post.image && post.image.trim() !== '' ? post.image : fallbackImg;
-
-            document.getElementById('modal-category-badge').textContent = catObj ? catObj.label : post.category;
-            document.getElementById('modal-body').innerHTML = `
-                <img src="${imgSrc}" alt="${escapeHtml(post.title)}" onerror="this.onerror=null;this.src='${fallbackImg}';" class="w-full h-56 sm:h-72 object-cover rounded-2xl border border-slate-200">
-                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                    <span><i class="fa-regular fa-calendar text-goldAccent mr-1"></i> Diterbitkan: ${post.date}</span>
-                    <span>•</span>
-                    <span><i class="fa-regular fa-user text-goldAccent mr-1"></i> Penulis: ${escapeHtml(post.author)}</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-emeraldDeep leading-tight">${escapeHtml(post.title)}</h2>
-                <div class="p-4 rounded-2xl bg-ivoryBg border-l-4 border-goldAccent text-sm font-medium text-slate-700">
-                    ${escapeHtml(post.summary)}
-                </div>
-                <div class="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line font-normal">
-                    ${escapeHtml(post.content)}
-                </div>
-            `;
-
-            const modal = document.getElementById('article-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeArticleModal() {
-            const modal = document.getElementById('article-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // 14. HALAMAN KONTAK PESANTREN
-        function renderContactPage(container) {
-            container.innerHTML = `
-                <div class="max-w-4xl mx-auto">
-                    <div class="text-center mb-8">
-                        <h2 class="text-2xl sm:text-3xl font-bold text-emeraldDeep">Kontak & Lokasi Ma'had</h2>
-                        <p class="text-sm text-slate-500 mt-1">Silakan hubungi sekretariat kami untuk informasi pendaftaran santri maupun kunjungan silaturahmi.</p>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-5">
-                            <h3 class="font-bold text-lg text-emeraldDeep border-b border-slate-100 pb-3">Alamat & Informasi Resmi</h3>
-                            <div class="space-y-4 text-sm">
-                                <div class="flex items-start gap-3.5">
-                                    <div class="w-10 h-10 rounded-xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-location-dot"></i>
-                                    </div>
-                                    <div>
-                                        <p class="font-bold text-slate-800">Alamat Kompleks Pesantren</p>
-                                        <p class="text-slate-600">Jl. Pondok Pesantren Salafiyah No. 99, Desa Darul Hikam, Jawa Tengah, Indonesia</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-start gap-3.5">
-                                    <div class="w-10 h-10 rounded-xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center shrink-0">
-                                        <i class="fa-brands fa-whatsapp"></i>
-                                    </div>
-                                    <div>
-                                        <p class="font-bold text-slate-800">Layanan WhatsApp Sekretariat / PSB</p>
-                                        <p class="text-slate-600">+62 812-3456-7890 (Ustadz Ahmad Fauzi)</p>
-                                        <p class="text-slate-600">+62 857-9876-5432 (Kantor Putra/Putri)</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-start gap-3.5">
-                                    <div class="w-10 h-10 rounded-xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-clock"></i>
-                                    </div>
-                                    <div>
-                                        <p class="font-bold text-slate-800">Jam Pelayanan Tamu & Wali Santri</p>
-                                        <p class="text-slate-600">Sabtu – Kamis: 08.00 – 16.00 WIB</p>
-                                        <p class="text-red-600 text-xs font-medium">*Hari Jum'at Sekretariat Libur</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs">
-                            <h3 class="font-bold text-lg text-emeraldDeep border-b border-slate-100 pb-3 mb-4">Kirim Pesan / Pertanyaan</h3>
-                            <form onsubmit="handleContactSubmit(event)" class="space-y-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap / Wali Santri</label>
-                                    <input type="text" required placeholder="Masukkan nama Anda" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp / Email</label>
-                                    <input type="text" required placeholder="Contoh: 08123456789" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pesan atau Pertanyaan</label>
-                                    <textarea rows="3" required placeholder="Tuliskan pertanyaan seputar pendaftaran atau pendidikan..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm"></textarea>
-                                </div>
-                                <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md">
-                                    <i class="fa-solid fa-paper-plane mr-1.5 text-goldLight"></i> Kirim Pesan ke Sekretariat
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function handleContactSubmit(e) {
-            e.preventDefault();
-            e.target.reset();
-            showToast('Jazakumullahu Khairan! Pesan Anda telah dicatat oleh Sekretariat Ma\'had.');
-        }
-
-        // 15. LEMBAR ADMINISTRATOR (LOGIN EMAIL & DASHBOARD POSTING)
-        function renderAdminPage(container) {
-            if (!state.isAdminLoggedIn) {
-                // TAMPILAN FORM LOGIN EMAIL ADMINISTRATOR
-                container.innerHTML = `
-                    <div class="max-w-md mx-auto my-6">
-                        <div class="bg-white rounded-3xl shadow-lg border border-goldAccent/40 overflow-hidden">
-                            <div class="bg-emeraldDeep p-6 text-center text-white border-b-2 border-goldAccent">
-                                <div class="w-14 h-14 rounded-2xl bg-goldAccent/20 border border-goldAccent text-goldLight flex items-center justify-center text-2xl mx-auto mb-3">
-                                    <i class="fa-solid fa-user-shield"></i>
-                                </div>
-                                <h2 class="text-xl font-bold">Lembar Administrator</h2>
-                                <p class="text-xs text-emerald-200 mt-1">المعهد الاسلامي السلفى دارالحكم</p>
-                            </div>
-
-                            <form onsubmit="handleAdminLogin(event)" class="p-6 sm:p-8 space-y-4">
-                                <p class="text-sm text-slate-600 text-center">Masuk menggunakan akun terdaftar. Dashboard hanya dapat dibuka oleh administrator Darul Hikam.</p>
-                                <div>
-                                    <label for="admin-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email Admin</label>
-                                    <div class="relative">
-                                        <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                        <input type="email" id="admin-email" required autocomplete="username" placeholder="nama@email.com"
-                                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label for="admin-password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
-                                    <div class="relative">
-                                        <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                        <input type="password" id="admin-password" required autocomplete="current-password" placeholder="Masukkan kata sandi"
-                                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
-                                    <i class="fa-solid fa-right-to-bracket text-goldLight"></i>
-                                    <span>Masuk ke Lembar Admin</span>
-                                </button>
-                                <div class="relative py-1">
-                                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
-                                    <div class="relative flex justify-center"><span class="px-3 bg-white text-xs text-slate-400">atau</span></div>
-                                </div>
-                                <button type="button" onclick="handleGoogleLogin()" class="w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-3">
-                                    <i class="fa-brands fa-google text-lg"></i><span>Masuk dengan Google</span>
-                                </button>
-                                <p class="text-[11px] leading-relaxed text-slate-400 text-center">Akun email dan kata sandi harus sudah terdaftar di Firebase Authentication.</p>
-                                </button>
-                            </form>
-                        </div>
+                        <h4 class="text-sm font-bold text-white mt-1">${item.title}</h4>
+                        <p class="text-[11px] text-white/75 mt-0.5">${item.desc}</p>
                     </div>
                 `;
+            }).join("");
+        }
+        renderScheduleGrid();
+        setInterval(renderScheduleGrid, 60000);
+
+        // Sleep Timer
+        function configureSleepTimer(minutes) {
+            clearInterval(sleepTimerInterval);
+            const pill = document.getElementById("sleepHeaderPill");
+            const disp = document.getElementById("sleepTimerDisplay");
+            const badge = document.getElementById("sleepStatusBadge");
+
+            if (minutes <= 0) {
+                pill.classList.add("hidden");
+                pill.classList.remove("flex");
+                badge.textContent = "Nonaktif";
+                showToast("Sleep Timer dibatalkan");
                 return;
             }
 
-            // TAMPILAN DASHBOARD ADMINISTRATOR SETELAH LOGIN
-            const editingPost = state.editingPostId ? state.posts.find(p => p.id === state.editingPostId) : null;
+            let remaining = minutes * 60;
+            pill.classList.remove("hidden");
+            pill.classList.add("flex");
+            showToast(`Radio mati otomatis dalam ${minutes} menit`);
 
-            container.innerHTML = `
-                <div class="space-y-8">
-                    <!-- Header Dashboard Admin -->
-                    <div class="bg-emeraldDeep text-white rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-4 border-goldAccent shadow-md">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-2xl bg-goldAccent text-emeraldDark flex items-center justify-center text-xl font-bold">
-                                <i class="fa-solid fa-pen-nib"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-xl sm:text-2xl font-bold">Lembar Pengelolaan Konten Ma'had</h2>
-                                <p class="text-xs text-emerald-200">Login sebagai: <span class="text-goldLight font-semibold">${escapeHtml(state.adminEmail || "")}</span></p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="resetDefaultPosts()" title="Kembalikan data contoh bawaan" class="px-3.5 py-2 rounded-xl bg-emeraldLight hover:bg-emerald-700 text-xs font-semibold text-emerald-100 transition">
-                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Contoh
-                            </button>
-                            <button onclick="handleAdminLogout()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm">
-                                <i class="fa-solid fa-right-from-bracket"></i>
-                                <span>Keluar (Logout)</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                        <!-- Kolom Kiri: Form Buat / Edit Postingan -->
-                        <div class="lg:col-span-5">
-                            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs sticky top-20">
-                                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                                    <h3 class="font-bold text-lg text-emeraldDeep">
-                                        ${editingPost ? '<i class="fa-solid fa-pen-to-square text-goldAccent mr-1.5"></i> Edit Postingan' : '<i class="fa-solid fa-plus-circle text-goldAccent mr-1.5"></i> Buat Postingan Baru'}
-                                    </h3>
-                                    ${editingPost ? `<button onclick="cancelEditPost()" class="text-xs text-red-600 hover:underline font-semibold">Batal Edit</button>` : ''}
-                                </div>
-
-                                <form onsubmit="handleSavePost(event)" class="space-y-4">
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Menu / Kategori Tujuan *</label>
-                                        <select id="post-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-emeraldDeep text-sm font-medium text-emeraldDeep">
-                                            ${POST_CATEGORIES.map(cat => `
-                                                <option value="${cat.id}" ${editingPost && editingPost.category === cat.id ? 'selected' : ''}>
-                                                    Menu: ${cat.label}
-                                                </option>
-                                            `).join('')}
-                                        </select>
-                                    </div>
-
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Postingan / Informasi *</label>
-                                        <input type="text" id="post-title" required value="${editingPost ? escapeHtml(editingPost.title) : ''}" placeholder="Contoh: Jadwal Tes Seleksi Santri Baru..."
-                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
-                                    </div>
-
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div>
-                                            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
-                                            <input type="date" id="post-date" required value="${editingPost ? editingPost.date : new Date().toISOString().split('T')[0]}"
-                                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs font-bold text-slate-700 mb-1">Penulis / Bagian</label>
-                                            <input type="text" id="post-author" required value="${editingPost ? escapeHtml(editingPost.author) : 'Admin Ma\'had'}"
-                                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">URL Gambar Ilustrasi (Opsional)</label>
-                                        <input type="url" id="post-image" value="${editingPost ? escapeHtml(editingPost.image || '') : ''}" placeholder="https://contoh.com/gambar.jpg"
-                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">
-                                    </div>
-
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan Singkat *</label>
-                                        <textarea id="post-summary" rows="2" required placeholder="Ringkasan yang tampil di kartu halaman depan..."
-                                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">${editingPost ? escapeHtml(editingPost.summary) : ''}</textarea>
-                                    </div>
-
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Isi Lengkap Artikel / Pengumuman *</label>
-                                        <textarea id="post-content" rows="5" required placeholder="Tuliskan detail lengkap pengumuman, kurikulum, atau kajian di sini..."
-                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">${editingPost ? escapeHtml(editingPost.content) : ''}</textarea>
-                                    </div>
-
-                                    <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
-                                        <i class="fa-solid fa-floppy-disk text-goldLight"></i>
-                                        <span>${editingPost ? 'Simpan Perubahan' : 'Terbitkan ke Website'}</span>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-
-                        <!-- Kolom Kanan: Daftar Semua Postingan per Menu -->
-                        <div class="lg:col-span-7 space-y-4">
-                            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs">
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
-                                    <div>
-                                        <h3 class="font-bold text-lg text-emeraldDeep">Daftar Postingan Terbit (${state.posts.length})</h3>
-                                        <p class="text-xs text-slate-500">Kelola artikel yang tampil pada setiap menu website.</p>
-                                    </div>
-                                    <input type="text" oninput="filterAdminPosts(this.value)" value="${escapeHtml(state.searchQuery)}" placeholder="Cari judul postingan..."
-                                        class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-emeraldDeep w-full sm:w-56">
-                                </div>
-
-                                <div class="space-y-3" id="admin-posts-list">
-                                    ${renderAdminPostsList()}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderAdminPostsList() {
-            const filtered = state.posts.filter(p => 
-                p.title.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
-                p.category.toLowerCase().includes(state.searchQuery.toLowerCase())
-            );
-
-            if (filtered.length === 0) {
-                return `<p class="text-center text-sm text-slate-500 py-8">Tidak ada postingan yang sesuai pencarian.</p>`;
-            }
-
-            return filtered.map(post => {
-                const catObj = POST_CATEGORIES.find(c => c.id === post.category);
-                return `
-                    <div class="p-4 rounded-2xl border border-slate-200 hover:border-goldAccent/60 bg-ivoryBg/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition">
-                        <div class="space-y-1 flex-1 min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldDeep text-goldLight">
-                                    ${catObj ? catObj.label : post.category}
-                                </span>
-                                <span class="text-xs text-slate-400">${post.date}</span>
-                            </div>
-                            <h4 class="font-bold text-sm sm:text-base text-slate-800 truncate">${escapeHtml(post.title)}</h4>
-                            <p class="text-xs text-slate-500 line-clamp-1">${escapeHtml(post.summary)}</p>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button onclick="navigateTo('${post.category}')" title="Lihat di Menu Publik" class="p-2 rounded-xl bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-white border border-slate-200 text-xs transition">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
-                            <button onclick="startEditPost('${post.id}')" title="Edit Postingan" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-xs transition flex items-center gap-1">
-                                <i class="fa-solid fa-pen"></i> Edit
-                            </button>
-                            <button onclick="deletePost('${post.id}')" title="Hapus Postingan" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-600 text-red-700 hover:text-white font-semibold text-xs transition flex items-center gap-1">
-                                <i class="fa-solid fa-trash"></i> Hapus
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // 16. AKSI LOGIN, LOGOUT, TAMBAH, EDIT, HAPUS POSTINGAN
-        async function handleAdminLogin(e) {
-            e.preventDefault();
-            if (!dhAuth) return showToast('Firebase belum siap. Muat ulang halaman.', 'error');
-            const email = document.getElementById('admin-email').value.trim();
-            const password = document.getElementById('admin-password').value;
-            try {
-                await dhAuth.signInWithEmailAndPassword(email, password);
-            } catch (error) {
-                showToast(firebaseAuthError(error), 'error');
-            }
-        }
-
-        async function handleGoogleLogin() {
-            if (!dhAuth || !dhGoogleProvider) return showToast('Firebase belum siap. Muat ulang halaman.', 'error');
-            try {
-                dhGoogleProvider.setCustomParameters({ prompt: 'select_account' });
-                await dhAuth.signInWithPopup(dhGoogleProvider);
-            } catch (error) {
-                showToast(firebaseAuthError(error), 'error');
-            }
-        }
-
-        async function handleAdminLogout() {
-            try {
-                if (dhAuth) await dhAuth.signOut();
-                state.isAdminLoggedIn = false;
-                state.adminEmail = '';
-                state.editingPostId = null;
-                showToast('Anda telah keluar dari Lembar Administrator.');
-                navigateTo('beranda');
-            } catch (error) {
-                showToast(firebaseAuthError(error), 'error');
-            }
-        }
-
-        function firebaseAuthError(error) {
-            const code = error && error.code ? error.code : '';
-            const messages = {
-                'auth/invalid-credential': 'Email atau kata sandi tidak sesuai.',
-                'auth/user-not-found': 'Akun belum terdaftar.',
-                'auth/wrong-password': 'Kata sandi tidak benar.',
-                'auth/invalid-email': 'Format email tidak valid.',
-                'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi nanti.',
-                'auth/popup-closed-by-user': 'Jendela login Google ditutup.',
-                'auth/popup-blocked': 'Popup diblokir browser. Izinkan popup untuk website ini.',
-                'auth/unauthorized-domain': 'Domain website belum diizinkan di Firebase.',
-                'auth/operation-not-allowed': 'Metode login belum diaktifkan di Firebase.'
+            const updateClock = () => {
+                const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+                const s = String(remaining % 60).padStart(2, "0");
+                disp.textContent = `${m}:${s}`;
+                badge.textContent = `Sisa ${m}:${s}`;
             };
-            return messages[code] || ('Login gagal: ' + (error && error.message ? error.message : 'Kesalahan tidak diketahui.'));
-        }
+            updateClock();
 
-        function initFirebaseAuth() {
-            try {
-                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-                dhAuth = firebase.auth();
-                dhDb = firebase.firestore();
-                dhGoogleProvider = new firebase.auth.GoogleAuthProvider();
-                loadPostsFromFirestore();
-                dhAuth.onAuthStateChanged(async (user) => {
-                    const email = user && user.email ? user.email.toLowerCase() : '';
-                    const allowed = !!user && DH_ADMINS.includes(email);
-                    if (user && !allowed) {
-                        await dhAuth.signOut();
-                        state.isAdminLoggedIn = false;
-                        state.adminEmail = '';
-                        showToast('Akun ini belum memiliki hak administrator Darul Hikam.', 'error');
-                    } else {
-                        state.isAdminLoggedIn = allowed;
-                        state.adminEmail = allowed ? user.email : '';
-                        if (allowed) {
-                            showToast('Berhasil masuk sebagai administrator Darul Hikam.');
-                            loadPostsFromFirestore();
-                        }
-                    }
-                    renderNavigations();
-                    if (state.currentTab === 'admin') renderMainContent();
-                });
-            } catch (error) {
-                console.error('Firebase initialization error:', error);
-                showToast('Firebase gagal diinisialisasi. Periksa konfigurasi Firebase.', 'error');
-            }
-        }
-
-        async function handleSavePost(e) {
-            e.preventDefault();
-            if (!state.isAdminLoggedIn) return showToast('Silakan masuk sebagai administrator.', 'error');
-            const category = document.getElementById('post-category').value;
-            const title = document.getElementById('post-title').value.trim();
-            const date = document.getElementById('post-date').value;
-            const author = document.getElementById('post-author').value.trim();
-            const image = document.getElementById('post-image').value.trim();
-            const summary = document.getElementById('post-summary').value.trim();
-            const content = document.getElementById('post-content').value.trim();
-            const isEdit = !!state.editingPostId;
-            const post = isEdit
-                ? { ...state.posts.find(p => p.id === state.editingPostId), category, title, date, author, image, summary, content }
-                : { id: 'post-' + Date.now(), category, title, date, author, image, summary, content };
-            try {
-                await persistPost(post);
-                if (isEdit) {
-                    const index = state.posts.findIndex(p => p.id === state.editingPostId);
-                    if (index !== -1) state.posts[index] = post;
-                    state.editingPostId = null;
-                    showToast('Perubahan postingan berhasil disimpan ke database online!');
+            sleepTimerInterval = setInterval(() => {
+                remaining--;
+                if (remaining <= 0) {
+                    clearInterval(sleepTimerInterval);
+                    pill.classList.add("hidden");
+                    pill.classList.remove("flex");
+                    badge.textContent = "Nonaktif";
+                    stopRadioStream();
+                    showToast("Waktu tidur selesai. Radio dimatikan.");
                 } else {
-                    state.posts.unshift(post);
-                    showToast('Postingan berhasil diterbitkan ke database online!');
+                    updateClock();
                 }
-                state.posts = sortPosts(state.posts);
-                savePostsToStorage();
-                renderMainContent();
-            } catch (error) {
-                console.error('Firestore save error:', error);
-                showToast('Gagal menyimpan. Periksa Firestore Rules dan koneksi internet.', 'error');
-            }
+            }, 1000);
         }
 
-        function startEditPost(postId) {
-            state.editingPostId = postId;
-            renderMainContent();
-            window.scrollTo({ top: 180, behavior: 'smooth' });
+        // Drawer Menu Samping
+        const sideMenuDrawer = document.getElementById("sideMenuDrawer");
+        const drawerOverlay = document.getElementById("drawerOverlay");
+
+        function openSideDrawer() {
+            drawerOverlay.classList.remove("hidden");
+            sideMenuDrawer.classList.remove("-translate-x-full");
+        }
+        function closeSideDrawer() {
+            sideMenuDrawer.classList.add("-translate-x-full");
+            drawerOverlay.classList.add("hidden");
+        }
+        function goDrawerTab(tab) {
+            closeSideDrawer();
+            syncResponsiveLayout(tab);
         }
 
-        function cancelEditPost() {
-            state.editingPostId = null;
-            renderMainContent();
-        }
+        document.getElementById("btnOpenDrawer").addEventListener("click", openSideDrawer);
+        document.getElementById("btnCloseDrawer").addEventListener("click", closeSideDrawer);
+        drawerOverlay.addEventListener("click", closeSideDrawer);
 
-        async function deletePost(postId) {
-            if (!state.isAdminLoggedIn) return showToast('Silakan masuk sebagai administrator.', 'error');
-            if (!confirm('Hapus postingan ini dari website?')) return;
+        // Salin URL Stream & Tombol Share
+        function copyStreamToClipboard(text) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
             try {
-                await removePostFromFirestore(postId);
-                state.posts = state.posts.filter(p => p.id !== postId);
-                if (state.editingPostId === postId) state.editingPostId = null;
-                savePostsToStorage();
-                showToast('Postingan berhasil dihapus dari database online.');
-                renderMainContent();
-            } catch (error) {
-                console.error('Firestore delete error:', error);
-                showToast('Gagal menghapus postingan. Periksa Firestore Rules.', 'error');
+                document.execCommand("copy");
+                showToast("Tautan Radio Darul Hikam disalin!");
+            } catch (e) {
+                showToast("Gagal menyalin tautan");
             }
+            document.body.removeChild(ta);
         }
 
-        function filterAdminPosts(query) {
-            state.searchQuery = query;
-            const listEl = document.getElementById('admin-posts-list');
-            if (listEl) {
-                listEl.innerHTML = renderAdminPostsList();
+        document.getElementById("btnCopyUrl").addEventListener("click", () => copyStreamToClipboard(STREAM_URL));
+
+        document.getElementById("btnShare").addEventListener("click", async () => {
+            const sharePayload = {
+                title: "Radio Streaming Darul Hikam",
+                text: "Dengarkan Radio Streaming Darul Hikam - Suara Kebaikan • Dakwah & Ketenangan Hati",
+                url: window.location.href.startsWith("http") ? window.location.href : STREAM_URL
+            };
+            if (navigator.share) {
+                try { await navigator.share(sharePayload); } catch (e) {}
+            } else {
+                copyStreamToClipboard(sharePayload.url);
             }
-        }
-
-        async function resetDefaultPosts() {
-            if (!state.isAdminLoggedIn) return showToast('Silakan masuk sebagai administrator.', 'error');
-            if (!confirm('Pulihkan data contoh? Semua postingan saat ini akan diganti.')) return;
-            try {
-                const snapshot = await dhDb.collection(POSTS_COLLECTION).get();
-                const batch = dhDb.batch();
-                snapshot.docs.forEach(doc => batch.delete(doc.ref));
-                DEFAULT_POSTS.forEach(post => {
-                    const ref = dhDb.collection(POSTS_COLLECTION).doc(String(post.id));
-                    batch.set(ref, { ...post, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-                });
-                await batch.commit();
-                state.posts = [...DEFAULT_POSTS];
-                state.editingPostId = null;
-                savePostsToStorage();
-                showToast('Data contoh berhasil dipulihkan ke database online.');
-                renderMainContent();
-            } catch (error) {
-                console.error('Firestore reset error:', error);
-                showToast('Gagal memulihkan data. Periksa Firestore Rules.', 'error');
-            }
-        }
-
-        // Helper Keamanan HTML (Mencegah XSS saat input teks)
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // 17. JALANKAN SAAT HALAMAN DIMUAT
-        window.addEventListener('DOMContentLoaded', () => {
-            initStorage();
-            renderNavigations();
-            renderMainContent();
-            initFirebaseAuth();
         });
+
+        // Inisialisasi Awal
+        syncResponsiveLayout("home");
+        updatePlayerState("paused");
     </script>
+
+
+    <!-- FIREBASE: LOGIN EMAIL DAN RUANG KOMENTAR PENDENGAR -->
+    <script type="module">
+      import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+      import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+      import { getDatabase, ref, push, set, get, update, remove, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+      const rdhFirebaseConfig = {
+        apiKey: "AIzaSyDwje2L71VdUUhchSYxc6qYQvDG33swv00",
+        authDomain: "radio-darul-hikam.firebaseapp.com",
+        databaseURL: "https://radio-darul-hikam-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "radio-darul-hikam",
+        storageBucket: "radio-darul-hikam.firebasestorage.app",
+        messagingSenderId: "449074926415",
+        appId: "1:449074926415:web:243b2b8b9706ab33506b3a",
+        measurementId: "G-MZRSPTFC9P"
+      };
+
+      // UID akun admin yang diberikan pemilik Radio Darul Hikam
+      const RDH_ADMIN_UID = "yMVc17ld66SMeo0YsPSLrc6FoA33";
+
+      const rdhApp = getApps().length ? getApps()[0] : initializeApp(rdhFirebaseConfig);
+      const rdhAuth = getAuth(rdhApp);
+      const rdhDb = getDatabase(rdhApp);
+      const rdhEl = id => document.getElementById(id);
+      let rdhCurrentUser = null;
+      let rdhProfile = { name: "Pendengar", photo: "" };
+      let rdhStopComments = null;
+      let rdhRegisterMode = false;
+
+      function rdhStatus(id, message, isError = false) {
+        const el = rdhEl(id);
+        if (!el) return;
+        el.textContent = message;
+        el.classList.toggle("text-red-300", isError);
+        el.classList.toggle("text-[#F7E29C]", !isError);
+      }
+      function rdhPhotoIsValid(url) { return /^https:\/\/.+/i.test(url || ""); }
+      function rdhAvatar(url, name) {
+        const img = document.createElement("img");
+        img.src = rdhPhotoIsValid(url) ? url : "https://www.gravatar.com/avatar/?d=mp&s=100";
+        img.alt = "Foto " + (name || "pendengar");
+        img.className = "w-9 h-9 rounded-full object-cover border border-[#D4AF37]/40 bg-[#052917] shrink-0";
+        img.onerror = () => { img.src = "https://www.gravatar.com/avatar/?d=mp&s=100"; };
+        return img;
+      }
+      function rdhDate(value) {
+        if (!value) return "";
+        return new Date(value).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      }
+      function rdhButton(text, cls, handler) {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = text;
+        b.className = cls;
+        b.addEventListener("click", handler);
+        return b;
+      }
+      function rdhShowRegister(show) {
+        rdhRegisterMode = show;
+        rdhEl("rdh-auth-title").textContent = show ? "Daftar Akun Pendengar" : "Masuk Pendengar";
+        rdhEl("rdh-register-name-wrap").classList.toggle("hidden", !show);
+        rdhEl("rdh-login-actions").classList.toggle("hidden", show);
+        rdhEl("rdh-register-actions").classList.toggle("hidden", !show);
+        rdhEl("rdh-register-actions").classList.toggle("flex", show);
+        rdhStatus("rdh-auth-status", "");
+      }
+      rdhEl("rdh-show-register").addEventListener("click", () => rdhShowRegister(true));
+      rdhEl("rdh-show-login").addEventListener("click", () => rdhShowRegister(false));
+
+      rdhEl("rdh-register-btn").addEventListener("click", async () => {
+        const name = rdhEl("rdh-register-name").value.trim();
+        const email = rdhEl("rdh-email").value.trim();
+        const password = rdhEl("rdh-password").value;
+        if (name.length < 2) return rdhStatus("rdh-auth-status", "Nama minimal 2 karakter.", true);
+        if (!email || password.length < 6) return rdhStatus("rdh-auth-status", "Masukkan email dan password minimal 6 karakter.", true);
+        const btn = rdhEl("rdh-register-btn"); btn.disabled = true;
+        try {
+          const cred = await createUserWithEmailAndPassword(rdhAuth, email, password);
+          await updateProfile(cred.user, { displayName: name });
+          await set(ref(rdhDb, "profiles/" + cred.user.uid), { name, photo: "", updatedAt: Date.now() });
+          rdhStatus("rdh-auth-status", "Akun berhasil dibuat. Anda sudah masuk.");
+        } catch (e) { rdhStatus("rdh-auth-status", rdhFriendlyError(e), true); }
+        finally { btn.disabled = false; }
+      });
+
+      rdhEl("rdh-login-btn").addEventListener("click", async () => {
+        const email = rdhEl("rdh-email").value.trim();
+        const password = rdhEl("rdh-password").value;
+        if (!email || !password) return rdhStatus("rdh-auth-status", "Isi email dan password.", true);
+        const btn = rdhEl("rdh-login-btn"); btn.disabled = true;
+        try { await signInWithEmailAndPassword(rdhAuth, email, password); }
+        catch (e) { rdhStatus("rdh-auth-status", rdhFriendlyError(e), true); }
+        finally { btn.disabled = false; }
+      });
+      function rdhFriendlyError(e) {
+        const map = {
+          "auth/email-already-in-use": "Email sudah terdaftar. Silakan masuk.",
+          "auth/invalid-email": "Format email tidak benar.",
+          "auth/weak-password": "Password terlalu lemah; gunakan minimal 6 karakter.",
+          "auth/invalid-credential": "Email atau password salah.",
+          "auth/network-request-failed": "Koneksi internet bermasalah. Coba lagi.",
+          "auth/too-many-requests": "Terlalu banyak percobaan. Coba beberapa saat lagi."
+        };
+        return map[e.code] || e.message || "Terjadi kesalahan. Coba lagi.";
+      }
+
+      rdhEl("rdh-logout-btn").addEventListener("click", () => signOut(rdhAuth));
+      rdhEl("rdh-save-profile").addEventListener("click", async () => {
+        if (!rdhCurrentUser) return;
+        const name = rdhEl("rdh-profile-edit-name").value.trim();
+        const photo = rdhEl("rdh-profile-edit-photo").value.trim();
+        if (name.length < 2) return alert("Nama minimal 2 karakter.");
+        if (photo && !rdhPhotoIsValid(photo)) return alert("URL foto harus diawali https://");
+        try {
+          await update(ref(rdhDb, "profiles/" + rdhCurrentUser.uid), { name, photo, updatedAt: Date.now() });
+          await updateProfile(rdhCurrentUser, { displayName: name });
+          rdhProfile = { name, photo };
+          rdhRenderProfile();
+          rdhStatus("rdh-post-status", "Profil berhasil diperbarui.");
+        } catch (e) { alert(rdhFriendlyError(e)); }
+      });
+      function rdhRenderProfile() {
+        rdhEl("rdh-profile-name").textContent = rdhProfile.name;
+        rdhEl("rdh-profile-email").textContent = rdhCurrentUser?.email || "";
+        rdhEl("rdh-profile-avatar").src = rdhPhotoIsValid(rdhProfile.photo) ? rdhProfile.photo : "https://www.gravatar.com/avatar/?d=mp&s=100";
+        rdhEl("rdh-profile-edit-name").value = rdhProfile.name;
+        rdhEl("rdh-profile-edit-photo").value = rdhProfile.photo || "";
+      }
+
+      document.querySelectorAll("#view-comments .rdh-emoji-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const field = rdhEl("rdh-comment-input");
+          field.value += btn.dataset.emoji || ""; field.focus();
+        });
+      });
+      rdhEl("rdh-send-comment").addEventListener("click", async () => {
+        if (!rdhCurrentUser) return;
+        const message = rdhEl("rdh-comment-input").value.trim();
+        if (!message) return rdhStatus("rdh-post-status", "Komentar masih kosong.", true);
+        if (message.length > 1000) return rdhStatus("rdh-post-status", "Komentar maksimal 1.000 karakter.", true);
+        const btn = rdhEl("rdh-send-comment"); btn.disabled = true;
+        try {
+          const item = push(ref(rdhDb, "comments"));
+          await set(item, { uid: rdhCurrentUser.uid, name: rdhProfile.name, photo: rdhProfile.photo || "", message, createdAt: Date.now() });
+          rdhEl("rdh-comment-input").value = "";
+          rdhStatus("rdh-post-status", "Komentar berhasil dikirim.");
+        } catch (e) { rdhStatus("rdh-post-status", rdhFriendlyError(e), true); }
+        finally { btn.disabled = false; }
+      });
+
+      async function rdhReply(commentId) {
+        const message = prompt("Tulis balasan (maksimal 500 karakter):");
+        if (!message || !message.trim()) return;
+        const clean = message.trim().slice(0, 500);
+        try {
+          const replyRef = push(ref(rdhDb, "comments/" + commentId + "/replies"));
+          await set(replyRef, { uid: rdhCurrentUser.uid, name: rdhProfile.name, photo: rdhProfile.photo || "", message: clean, createdAt: Date.now() });
+        } catch (e) { alert(rdhFriendlyError(e)); }
+      }
+      async function rdhLike(commentId) {
+        const likeRef = ref(rdhDb, "comments/" + commentId + "/likes/" + rdhCurrentUser.uid);
+        try { await runTransaction(likeRef, value => value === true ? null : true); }
+        catch (e) { alert(rdhFriendlyError(e)); }
+      }
+      async function rdhDeleteComment(commentId) {
+        if (rdhCurrentUser.uid !== RDH_ADMIN_UID) return;
+        if (!confirm("Hapus komentar ini beserta balasannya?")) return;
+        try { await remove(ref(rdhDb, "comments/" + commentId)); }
+        catch (e) { alert(rdhFriendlyError(e)); }
+      }
+      async function rdhDeleteReply(commentId, replyId) {
+        if (rdhCurrentUser.uid !== RDH_ADMIN_UID) return;
+        if (!confirm("Hapus balasan ini?")) return;
+        try { await remove(ref(rdhDb, "comments/" + commentId + "/replies/" + replyId)); }
+        catch (e) { alert(rdhFriendlyError(e)); }
+      }
+      function rdhRenderReply(replyId, reply, commentId) {
+        const box = document.createElement("div");
+        box.className = "ml-5 mt-2 rounded-xl bg-black/20 border-l-2 border-[#D4AF37]/50 p-3";
+        const head = document.createElement("div"); head.className = "flex items-center gap-2 mb-2";
+        head.appendChild(rdhAvatar(reply.photo, reply.name));
+        const meta = document.createElement("div"); meta.className = "min-w-0";
+        const name = document.createElement("p"); name.className = "text-xs font-bold text-[#F7E29C]"; name.textContent = reply.name || "Pendengar";
+        const time = document.createElement("p"); time.className = "text-[10px] text-white/45"; time.textContent = rdhDate(reply.createdAt);
+        meta.append(name, time); head.appendChild(meta); box.appendChild(head);
+        const msg = document.createElement("p"); msg.className = "text-xs leading-relaxed text-white/90 whitespace-pre-wrap break-words"; msg.textContent = reply.message || ""; box.appendChild(msg);
+        if (rdhCurrentUser.uid === RDH_ADMIN_UID) box.appendChild(rdhButton("Hapus balasan", "mt-2 text-[10px] rounded-lg px-2 py-1 bg-red-900/80 text-white", () => rdhDeleteReply(commentId, replyId)));
+        return box;
+      }
+      function rdhRenderComment(commentId, item) {
+        const card = document.createElement("article");
+        card.className = "rounded-xl border border-[#D4AF37]/25 bg-black/20 p-3";
+        const head = document.createElement("div"); head.className = "flex items-center gap-2 mb-2";
+        head.appendChild(rdhAvatar(item.photo, item.name));
+        const meta = document.createElement("div"); meta.className = "min-w-0 flex-1";
+        const name = document.createElement("p"); name.className = "text-xs font-bold text-[#F7E29C] truncate"; name.textContent = item.name || "Pendengar";
+        const time = document.createElement("p"); time.className = "text-[10px] text-white/45"; time.textContent = rdhDate(item.createdAt);
+        meta.append(name, time); head.appendChild(meta); card.appendChild(head);
+        const msg = document.createElement("p"); msg.className = "text-sm leading-relaxed text-white/90 whitespace-pre-wrap break-words"; msg.textContent = item.message || ""; card.appendChild(msg);
+        const actions = document.createElement("div"); actions.className = "flex flex-wrap items-center gap-2 mt-3";
+        const likes = item.likes || {};
+        const likeCount = Object.values(likes).filter(v => v === true).length;
+        const liked = likes[rdhCurrentUser.uid] === true;
+        actions.appendChild(rdhButton((liked ? "♥" : "♡") + " Suka " + likeCount, "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#D4AF37]/15 text-[#F7E29C]", () => rdhLike(commentId)));
+        actions.appendChild(rdhButton("↩ Balas", "text-[11px] rounded-lg px-2.5 py-1.5 bg-white/10 text-white", () => rdhReply(commentId)));
+        if (rdhCurrentUser.uid === RDH_ADMIN_UID) actions.appendChild(rdhButton("Hapus", "text-[11px] rounded-lg px-2.5 py-1.5 bg-red-900/80 text-white", () => rdhDeleteComment(commentId)));
+        card.appendChild(actions);
+        if (item.replies) {
+          Object.entries(item.replies).sort((a,b) => (a[1].createdAt || 0) - (b[1].createdAt || 0)).forEach(([rid, reply]) => card.appendChild(rdhRenderReply(rid, reply, commentId)));
+        }
+        return card;
+      }
+      function rdhListenComments() {
+        if (rdhStopComments) rdhStopComments();
+        rdhStopComments = onValue(ref(rdhDb, "comments"), snapshot => {
+          const list = rdhEl("rdh-comments-list"); list.replaceChildren();
+          if (!snapshot.exists()) {
+            const empty = document.createElement("p"); empty.className = "text-center text-xs text-white/55 py-5"; empty.textContent = "Belum ada komentar. Jadilah pendengar pertama!"; list.appendChild(empty); return;
+          }
+          Object.entries(snapshot.val()).sort((a,b) => (b[1].createdAt || 0) - (a[1].createdAt || 0)).forEach(([id, item]) => list.appendChild(rdhRenderComment(id, item)));
+        }, error => {
+          const list = rdhEl("rdh-comments-list"); list.textContent = "Komentar belum dapat dimuat: " + error.message;
+        });
+      }
+
+      onAuthStateChanged(rdhAuth, async user => {
+        rdhCurrentUser = user;
+        if (rdhStopComments) { rdhStopComments(); rdhStopComments = null; }
+        rdhEl("rdh-auth-panel").classList.toggle("hidden", !!user);
+        rdhEl("rdh-member-panel").classList.toggle("hidden", !user);
+        if (!user) {
+          rdhEl("rdh-comments-list").textContent = "Masuk menggunakan email untuk melihat komentar pendengar.";
+          return;
+        }
+        try {
+          const snap = await get(ref(rdhDb, "profiles/" + user.uid));
+          const data = snap.val() || {};
+          rdhProfile = { name: data.name || user.displayName || "Pendengar", photo: data.photo || "" };
+          rdhRenderProfile();
+          rdhListenComments();
+        } catch (e) {
+          rdhEl("rdh-comments-list").textContent = "Profil belum dapat dimuat: " + e.message;
+        }
+      });
+    </script>
+
+  
+ <!-- FLOATING AUDIO BAR RADIO DARUL HIKAM -->
+<div id="floatingAudioBar" class="fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#042414]/95 border border-[#D4AF37]/60 shadow-[0_10px_30px_rgba(0,0,0,0.8)] backdrop-blur-md transition-all duration-300">
+    <!-- Logo Mini -->
+    <div class="w-10 h-10 rounded-full p-[1.5px] bg-gradient-to-r from-[#D4AF37] to-[#F7E29C] shrink-0">
+        <img src="https://images.zeno.fm/EyaB_rJIj9lZoxhmeaS328Aplox840WkUbQsk9LnKK4/rs:fill:304:304/q:75/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvMjY2ZGYxNTItOWZjNC00YmNjLWEyMzItMjJiZjg5ZTFjZGZkL2ltYWdlLz91PTE3MTg0NjM3ODQwMDA" alt="Logo Radio" class="w-full h-full rounded-full object-cover">
+    </div>
+    
+    <!-- Teks Info -->
+    <div class="hidden sm:block min-w-0 mr-2">
+        <p class="text-xs font-bold text-[#F7E29C] truncate">Radio Darul Hikam FM</p>
+        <p class="text-[10px] text-white/75 truncate">Suara Kebaikan &amp; Dakwah</p>
+    </div>
+
+    <!-- Tombol Play / Pause -->
+    <button id="floatPlayBtn" aria-label="Putar atau Jeda Radio" class="w-10 h-10 rounded-full bg-gradient-to-r from-[#F7E29C] to-[#D4AF37] text-[#02120a] flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition">
+        <svg id="floatPlayIcon" class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+        <svg id="floatPauseIcon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+</div>
+
+<!-- Elemen Audio Utama -->
+<audio id="globalRadioAudio" src="https://stream.zeno.fm/aqthwogyblxvv" preload="none" crossorigin="anonymous"></audio>
+
+<script>
+    const floatAudio = document.getElementById("globalRadioAudio");
+    const floatBtn = document.getElementById("floatPlayBtn");
+    const floatPlayIcon = document.getElementById("floatPlayIcon");
+    const floatPauseIcon = document.getElementById("floatPauseIcon");
+    let isFloatPlaying = false;
+
+    floatBtn.addEventListener("click", () => {
+        if (isFloatPlaying) {
+            floatAudio.pause();
+            isFloatPlaying = false;
+            floatPlayIcon.classList.remove("hidden");
+            floatPauseIcon.classList.add("hidden");
+        } else {
+            floatAudio.play().then(() => {
+                isFloatPlaying = true;
+                floatPlayIcon.classList.add("hidden");
+                floatPauseIcon.classList.remove("hidden");
+            }).catch(err => console.log("Pemutaran dicegah browser:", err));
+        }
+    });
+
+    floatAudio.addEventListener("error", () => {
+        isFloatPlaying = false;
+        floatPlayIcon.classList.remove("hidden");
+        floatPauseIcon.classList.add("hidden");
+    });
+</script> 
+  
+  
+  
 </body>
 </html>
