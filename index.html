@@ -1,272 +1,1489 @@
-<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html b:version='2' class='v2' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<html lang="id">
 <head>
-  <meta charset='UTF-8'/>
-  <meta content='width=device-width, initial-scale=1.0' name='viewport'/>
-  <meta content='IE=edge' http-equiv='X-UA-Compatible'/>
-
-  <title><data:blog.pageTitle/></title>
-
-  <b:if cond='data:blog.metaDescription != &quot;&quot;'>
-    <meta expr:content='data:blog.metaDescription' name='description'/>
-  </b:if>
-  <meta expr:content='data:blog.canonicalUrl' name='canonical'/>
-
-  <b:include data='blog' name='all-head-content'/>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>المعهد الاسلامي السلفى دارالحكم — Santri Darul Hikam AI</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Aref Ruqaa -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Fira+Code:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
   <style>
-    /* ============================================================
-       RESET DASAR
-       ============================================================ */
-    *, *::before, *::after {
+    :root {
+      --primary: #075c3e;
+      --primary-hover: #054730;
+      --primary-soft: #eaf5f0;
+      --primary-border: #cce7db;
+      --accent: #d4af37;
+      --bg-sidebar: #f6f9f7;
+      --bg-main: #ffffff;
+      --bg-input: #f3f6f4;
+      --text-main: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-light: #e2e8f0;
+      --shadow-input: 0 4px 20px rgba(7, 92, 62, 0.08), 0 0 1px 1px rgba(7, 92, 62, 0.08);
+    }
+
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      font-size: 16px;
-      line-height: 1.6;
-      color: #222;
-      background: #ffffff;
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
     }
 
-    a {
-      color: #1a73e8;
-      text-decoration: none;
-      transition: color .2s;
-    }
-    a:hover { color: #0d47a1; }
-
-    img {
-      max-width: 100%;
-      height: auto;
-      display: block;
+    /* =========================================
+       STRUKTUR UTAMA ALA DEEPSEEK (SIDEBAR + MAIN)
+    ========================================= */
+    .ds-layout {
+      display: flex;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
     }
 
-    /* ============================================================
-       LAYOUT
-       ============================================================ */
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 16px;
+    /* SIDEBAR KIRI */
+    .ds-sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s ease;
+      flex-shrink: 0;
+      z-index: 100;
     }
 
-    /* ============================================================
-       HEADER
-       ============================================================ */
-    header {
-      border-bottom: 1px solid #eee;
-      padding: 20px 0;
-      margin-bottom: 40px;
+    .ds-sidebar.collapsed {
+      width: 0;
+      border-right: none;
+      overflow: hidden;
     }
-    header .container {
+
+    .sidebar-header {
+      padding: 16px 16px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
     }
-    .blog-title {
-      font-size: 22px;
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary);
       font-weight: 700;
+      font-size: 15px;
     }
-    .blog-title a {
-      color: #222;
+
+    .brand-logo img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--primary-border);
     }
-    .blog-description {
+
+    .icon-toggle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .icon-toggle-btn:hover {
+      background: #e2ebe6;
+      color: var(--primary);
+    }
+
+    .new-chat-wrap {
+      padding: 4px 14px 14px;
+    }
+
+    .ds-new-chat-btn {
+      width: 100%;
+      padding: 10px 14px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ds-new-chat-btn:hover {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .sidebar-section-label {
+      padding: 8px 18px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .sidebar-history {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px;
+    }
+
+    .history-item {
+      padding: 9px 12px;
+      border-radius: 8px;
       font-size: 13px;
-      color: #888;
-      margin-top: 4px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+      transition: background 0.15s;
     }
 
-    /* ============================================================
-       MAIN
-       ============================================================ */
-    main {
-      min-height: 60vh;
+    .history-item:hover, .history-item.active {
+      background-color: #e6efe9;
+      color: var(--primary);
+      font-weight: 500;
     }
 
-    /* ============================================================
-       POST LIST
-       ============================================================ */
-    .post-list {
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-light);
       display: flex;
       flex-direction: column;
-      gap: 40px;
+      gap: 6px;
     }
-    .post-item {
-      padding-bottom: 30px;
-      border-bottom: 1px solid #eee;
+
+    .arab-badge {
+      font-family: 'Aref Ruqaa', serif;
+      font-size: 15px;
+      color: var(--primary);
+      text-align: center;
+      padding: 4px;
+      direction: rtl;
     }
-    .post-item:last-child {
-      border-bottom: none;
+
+    .nav-mini-links {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      font-size: 11.5px;
     }
-    .post-item h2 {
-      font-size: 22px;
-      margin-bottom: 10px;
-      line-height: 1.35;
+
+    .nav-mini-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
     }
-    .post-item h2 a {
-      color: #222;
+
+    .nav-mini-links a:hover {
+      color: var(--primary);
+      text-decoration: underline;
     }
-    .post-item h2 a:hover {
-      color: #1a73e8;
+
+    /* AREA KONTEN UTAMA KANAN */
+    .ds-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      background-color: var(--bg-main);
+      position: relative;
     }
-    .post-meta {
-      font-size: 13px;
-      color: #888;
-      margin-bottom: 14px;
+
+    /* TOP BAR MINIMALIS */
+    .ds-topbar {
+      height: 54px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
     }
-    .post-meta span + span::before {
-      content: " · ";
-      margin: 0 4px;
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .post-snippet {
-      color: #555;
-      margin-bottom: 10px;
-    }
-    .read-more {
+
+    .model-selector {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
       font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .model-selector:hover {
+      background: var(--bg-sidebar);
+      border-color: var(--border-light);
+    }
+
+    .model-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
       font-weight: 600;
     }
 
-    /* ============================================================
-       POST SINGLE
-       ============================================================ */
-    .post-single h1 {
-      font-size: 28px;
-      line-height: 1.3;
-      margin-bottom: 14px;
-    }
-    .post-single .post-meta {
-      margin-bottom: 30px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid #eee;
-    }
-    .post-body {
-      font-size: 16px;
-      line-height: 1.8;
-    }
-    .post-body h2, .post-body h3, .post-body h4 {
-      margin: 28px 0 12px;
-      line-height: 1.35;
-    }
-    .post-body h2 { font-size: 22px; }
-    .post-body h3 { font-size: 19px; }
-    .post-body h4 { font-size: 17px; }
-    .post-body p { margin-bottom: 16px; }
-    .post-body ul, .post-body ol {
-      margin: 0 0 16px 24px;
-    }
-    .post-body li { margin-bottom: 6px; }
-    .post-body blockquote {
-      border-left: 3px solid #1a73e8;
-      padding: 8px 16px;
-      margin: 20px 0;
-      color: #555;
-      background: #f8f9fa;
-    }
-    .post-body code {
-      background: #f1f3f5;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 14px;
-    }
-    .post-body pre {
-      background: #f1f3f5;
-      padding: 16px;
-      border-radius: 6px;
-      overflow-x: auto;
-      margin: 16px 0;
-    }
-    .post-body img {
-      border-radius: 6px;
-      margin: 16px 0;
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-sidebar);
+      padding: 5px 11px;
+      border-radius: 99px;
+      border: 1px solid var(--border-light);
     }
 
-    /* ============================================================
-       PAGINATION
-       ============================================================ */
-    .pagination {
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    /* AREA CHAT & WELCOME SCREEN */
+    .ds-chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 24px;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      scroll-behavior: smooth;
+    }
+
+    /* Layar Awal di Tengah Persis DeepSeek */
+    .ds-welcome-screen {
+      margin: auto;
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .ds-welcome-header {
+      display: flex;
       align-items: center;
-      margin: 40px 0;
-      gap: 12px;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .ds-welcome-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(7, 92, 62, 0.15);
+    }
+
+    .ds-welcome-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .ds-welcome-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 26px;
+    }
+
+    .ds-prompts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      text-align: left;
+      margin-top: 22px;
+    }
+
+    .ds-prompt-card {
+      background: var(--bg-main);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .ds-prompt-card:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      transform: translateY(-1px);
+    }
+
+    .ds-prompt-card strong {
+      display: block;
+      font-size: 13px;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .ds-prompt-card span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* PESAN PERCAKAPAN */
+    .ds-message-row {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .ds-message-row.user {
+      justify-content: flex-end;
+    }
+
+    .ds-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+    }
+
+    .ds-avatar.bot {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+    }
+
+    .ds-avatar.bot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ds-content-col {
+      max-width: 88%;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ds-message-row.user .ds-content-col {
+      flex: 0 1 auto;
+    }
+
+    .ds-message-row.user .ds-bubble {
+      background-color: var(--primary-soft);
+      color: var(--text-main);
+      border: 1px solid var(--primary-border);
+      padding: 11px 16px;
+      border-radius: 18px;
+      border-bottom-right-radius: 4px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* =========================================
+       TEXT BOX JAWABAN AI + MENU COPY & DOWNLOAD
+    ========================================= */
+    .ai-textbox-wrapper {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .ai-textbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .ai-textbox-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-textbox-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex-wrap: wrap;
     }
-    .pagination a {
-      padding: 10px 18px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      font-size: 14px;
-      color: #222;
-    }
-    .pagination a:hover {
-      background: #f8f9fa;
-      border-color: #1a73e8;
+
+    .box-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      transition: all 0.18s ease;
     }
 
-    /* ============================================================
-       FOOTER
-       ============================================================ */
-    footer {
-      border-top: 1px solid #eee;
-      margin-top: 60px;
-      padding: 30px 0;
-      text-align: center;
+    .box-menu-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .box-menu-btn.highlight-html {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .box-menu-btn.highlight-html:hover {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .box-menu-btn.copied {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .ds-message-row.bot .ds-bubble {
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 15px 18px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .ds-message-row.bot .ds-bubble.is-code-box {
+      font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 13px;
-      color: #888;
-    }
-    footer a {
-      color: #888;
-    }
-    footer a:hover {
-      color: #1a73e8;
+      line-height: 1.6;
+      background: #0f172a;
+      color: #e2e8f0;
+      white-space: pre;
+      overflow-x: auto;
     }
 
-    /* ============================================================
-       RESPONSIVE
-       ============================================================ */
-    @media (max-width: 600px) {
-      .post-single h1 { font-size: 24px; }
-      .post-item h2 { font-size: 20px; }
-      header { padding: 16px 0; margin-bottom: 30px; }
+    .msg-attachment {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    /* TOOLBAR AKSI TAMBAHAN DI BAWAH TEXT BOX */
+    .ai-actions-menu {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ai-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ai-action-btn:hover {
+      background: var(--bg-sidebar);
+      color: var(--primary);
+    }
+
+    /* ANIMASI MENGETIK */
+    .typing-wrap {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 0;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: dsPulse 1.3s infinite ease-in-out;
+    }
+    .dot:nth-child(2) { animation-delay: 0.15s; }
+    .dot:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes dsPulse {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .ds-error {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 16px;
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    /* =========================================
+       KOTAK INPUT MENGAMBANG ALA DEEPSEEK
+    ========================================= */
+    .ds-input-container {
+      width: 100%;
+      padding: 0 20px 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #ffffff 25%);
+      flex-shrink: 0;
+    }
+
+    .ds-input-box {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--bg-input);
+      border: 1.5px solid #dce5e0;
+      border-radius: 22px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-input);
+      transition: all 0.2s ease;
+    }
+
+    .ds-input-box:focus-within {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .file-preview-bar {
+      display: none;
+      margin-bottom: 8px;
+    }
+
+    .file-preview-bar.active {
+      display: flex;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .file-chip-remove {
+      background: none;
+      border: none;
+      color: #b91c1c;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .ds-textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      resize: none;
+      min-height: 26px;
+      max-height: 150px;
+      outline: none;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .ds-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* BARIS TOMBOL BAWAH DI DALAM KOTAK INPUT */
+    .ds-input-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ds-mode-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .mode-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mode-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .ds-action-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ds-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .ds-icon-btn:hover {
+      background: #e2ebe6;
+      color: var(--primary);
+    }
+
+    .ds-icon-btn.recording {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .ds-icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ds-send-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .ds-send-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: scale(1.05);
+    }
+
+    .ds-send-btn:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .ds-footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* OVERLAY MOBILE UNTUK SIDEBAR */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 90;
+    }
+
+    @media (max-width: 768px) {
+      .ds-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(0);
+      }
+      .ds-sidebar.collapsed {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      .sidebar-overlay.active {
+        display: block;
+      }
+      .ds-prompts-grid {
+        grid-template-columns: 1fr;
+      }
+      .ds-welcome-header h1 {
+        font-size: 20px;
+      }
+      .ds-content-col {
+        max-width: 92%;
+      }
+      .ai-textbox-header {
+        padding: 8px 10px;
+      }
+      .ds-message-row.bot .ds-bubble {
+        padding: 12px 14px;
+      }
     }
   </style>
 </head>
-
 <body>
 
-<!-- ============================================================
-     HEADER
-     ============================================================ -->
+  <div class="ds-layout" id="santri-dh-ai">
+    <!-- Overlay Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
+    <!-- SIDEBAR KIRI ALA DEEPSEEK -->
+    <aside class="ds-sidebar" id="dsSidebar">
+      <div class="sidebar-header">
+        <a href="#" class="brand-logo">
+          <img src="https://i.imgur.com/GFYoWa2.png" alt="Logo Darul Hikam">
+          <span>Darul Hikam AI</span>
+        </a>
+        <button type="button" class="icon-toggle-btn" id="closeSidebarBtn" title="Tutup Sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+      </div>
 
-<!-- ============================================================
-     KONTEN UTAMA
-     ============================================================ -->
-<main>
-<div >
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbw0SZKmQYN2IL_YwAg_QCxnJWAKqIzbwL0PmwbphC_S3v8uuTbAUUO9A_EaqaXAUBbX/exec?app=1" style="width:100%;height:727px;border:0;border-radius:12px;"
-    loading="lazy"
-    allow="clipboard-write" >
-  </iframe>
-</div>
+      <div class="new-chat-wrap">
+        <button type="button" class="ds-new-chat-btn" id="dhNew">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Percakapan Baru
+        </button>
+      </div>
 
-</main>
+      <div class="sidebar-section-label">Topik Kajian Cepat</div>
+      <div class="sidebar-history" id="sidebarTopics">
+        <div class="history-item" data-prompt="Jelaskan rukun wudhu dan hal-hal yang membatalkannya secara ringkas.">📖 Fiqih Thaharah & Wudhu</div>
+        <div class="history-item" data-prompt="Berikan tips efektif menghafal Al-Qur'an dan menjaga murojaah bagi santri.">🕌 Metode Tahfidz Al-Qur'an</div>
+        <div class="history-item" data-prompt="Buatkan contoh muhadatsah (percakapan bahasa Arab) sehari-hari di pesantren beserta artinya.">🗣️ Muhadatsah Bahasa Arab</div>
+        <div class="history-item" data-prompt="Jelaskan adab menuntut ilmu menurut kitab Ta'limul Muta'allim.">✨ Adab Ta'limul Muta'allim</div>
+      </div>
 
+      <div class="sidebar-footer">
+        <div class="arab-badge">المعهد الاسلامي السلفى دارالحكم</div>
+        <div class="nav-mini-links">
+          <a href="#">Beranda</a> •
+          <a href="#">Kitab</a> •
+          <a href="#">Profil Ma'had</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- AREA UTAMA KANAN -->
+    <main class="ds-main">
+      <!-- TOP BAR -->
+      <header class="ds-topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-toggle-btn" id="openSidebarBtn" title="Buka Sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+          <div class="model-selector">
+            <span>Santri Darul Hikam</span>
+            <span class="model-badge">AI v2</span>
+          </div>
+        </div>
+        <div class="status-pill">
+          <span class="status-dot"></span> Online
+        </div>
+      </header>
+
+      <!-- AREA PESAN / WELCOME -->
+      <div class="ds-chat-scroll" id="dhMessages">
+        <div class="ds-welcome-screen" id="welcomeScreen">
+          <div class="ds-welcome-header">
+            <img src="https://i.imgur.com/GFYoWa2.png" alt="Logo" class="ds-welcome-logo">
+            <h1>Assalamu'alaikum, ada yang bisa dibantu?</h1>
+          </div>
+          <p class="ds-welcome-sub">
+            Selamat datang di <strong>Santri Darul Hikam AI</strong> — Sahabat belajar ilmu syar'i, bahasa Arab, dan wawasan pesantren.
+          </p>
+
+          <div class="ds-prompts-grid">
+            <button type="button" class="ds-prompt-card quick-btn" data-prompt="Jelaskan rukun wudhu dan hal-hal yang membatalkannya secara ringkas.">
+              <strong>Fiqih Ibadah</strong>
+              <span>Rukun wudhu &amp; hal yang membatalkannya</span>
+            </button>
+            <button type="button" class="ds-prompt-card quick-btn" data-prompt="Berikan tips efektif menghafal Al-Qur'an dan menjaga murojaah bagi santri.">
+              <strong>Tips Tahfidz</strong>
+              <span>Metode menghafal &amp; murojaah Al-Qur'an</span>
+            </button>
+            <button type="button" class="ds-prompt-card quick-btn" data-prompt="Buatkan contoh muhadatsah (percakapan bahasa Arab) sehari-hari di pesantren beserta artinya.">
+              <strong>Bahasa Arab</strong>
+              <span>Contoh percakapan sehari-hari di pesantren</span>
+            </button>
+            <button type="button" class="ds-prompt-card quick-btn" data-prompt="Jelaskan adab menuntut ilmu menurut kitab Ta'limul Muta'allim.">
+              <strong>Adab &amp; Akhlak</strong>
+              <span>Intisari adab santri dalam menuntut ilmu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOTAK INPUT MENGAMBANG ALA DEEPSEEK -->
+      <div class="ds-input-container">
+        <div class="ds-input-box">
+          <div class="file-preview-bar" id="dhFilePreview"></div>
+          <textarea class="ds-textarea" id="dhQuestion" placeholder="Kirim pesan ke Santri Darul Hikam AI..." rows="1"></textarea>
+          
+          <div class="ds-input-toolbar">
+            <!-- Tombol Pil Mode Ala DeepSeek -->
+            <div class="ds-mode-pills">
+              <button type="button" class="mode-pill" id="pillDeepThink" title="Sertakan penjelasan rinci & dalil">
+                🧠 Kajian Mendalam
+              </button>
+              <button type="button" class="mode-pill" id="pillDalil" title="Fokus pada referensi kitab & dalil">
+                📚 Referensi Kitab
+              </button>
+            </div>
+
+            <!-- Tombol Upload, Mic, dan Kirim -->
+            <div class="ds-action-icons">
+              <input type="file" id="dhFileInput" accept=".txt,.csv,.json,.md,.pdf,.doc,.docx,image/*" hidden />
+              <button class="ds-icon-btn" id="dhUploadBtn" type="button" title="Lampirkan File">
+                <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+              </button>
+              <button class="ds-icon-btn" id="dhMicBtn" type="button" title="Input Suara">
+                <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+              </button>
+              <button class="ds-send-btn" id="dhSend" type="button" title="Kirim Pesan">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="ds-footer-note">
+          Santri Darul Hikam AI dapat membuat kekeliruan. Harap verifikasi kembali hukum syar'i kepada Asatidz.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  (function() {
+    "use strict";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwZ0UUbOuMTpSG23rwrcOYm4PTHo7D8JOi23Uid6KL9gwOhaoL1FW9KsuBrXuKnGGy_bA/exec";
+    const root = document.getElementById("santri-dh-ai");
+    const messages = root.querySelector("#dhMessages");
+    const question = root.querySelector("#dhQuestion");
+    const sendButton = root.querySelector("#dhSend");
+    const newButton = root.querySelector("#dhNew");
+    const fileInput = root.querySelector("#dhFileInput");
+    const uploadBtn = root.querySelector("#dhUploadBtn");
+    const filePreview = root.querySelector("#dhFilePreview");
+    const micBtn = root.querySelector("#dhMicBtn");
+
+    // Elemen Sidebar & Mode Pills
+    const sidebar = root.querySelector("#dsSidebar");
+    const openSidebarBtn = root.querySelector("#openSidebarBtn");
+    const closeSidebarBtn = root.querySelector("#closeSidebarBtn");
+    const sidebarOverlay = root.querySelector("#sidebarOverlay");
+    const pillDeepThink = root.querySelector("#pillDeepThink");
+    const pillDalil = root.querySelector("#pillDalil");
+
+    let busy = false;
+    let selectedFile = null;
+    let selectedFileText = "";
+    let deepThinkMode = false;
+    let dalilMode = false;
+    let session = sessionStorage.getItem("dh_ai_session");
+
+    if (!session) {
+      session = "dh_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      sessionStorage.setItem("dh_ai_session", session);
+    }
+
+    if (window.innerWidth <= 768) {
+      sidebar.classList.add("collapsed");
+    }
+
+    function toggleSidebar(forceClose) {
+      if (forceClose === true) {
+        sidebar.classList.add("collapsed");
+        sidebarOverlay.classList.remove("active");
+        return;
+      }
+      const isCollapsed = sidebar.classList.toggle("collapsed");
+      if (window.innerWidth <= 768) {
+        sidebarOverlay.classList.toggle("active", !isCollapsed);
+      }
+    }
+
+    openSidebarBtn.addEventListener("click", () => toggleSidebar());
+    closeSidebarBtn.addEventListener("click", () => toggleSidebar(true));
+    sidebarOverlay.addEventListener("click", () => toggleSidebar(true));
+
+    pillDeepThink.addEventListener("click", function() {
+      deepThinkMode = !deepThinkMode;
+      pillDeepThink.classList.toggle("active", deepThinkMode);
+    });
+
+    pillDalil.addEventListener("click", function() {
+      dalilMode = !dalilMode;
+      pillDalil.classList.toggle("active", dalilMode);
+    });
+
+    const initialWelcomeHTML = messages.innerHTML;
+
+    function autoResize() {
+      question.style.height = "auto";
+      question.style.height = Math.min(question.scrollHeight, 150) + "px";
+    }
+    question.addEventListener("input", autoResize);
+
+    uploadBtn.addEventListener("click", function() {
+      if (!busy) fileInput.click();
+    });
+
+    function clearSelectedFile() {
+      selectedFile = null;
+      selectedFileText = "";
+      fileInput.value = "";
+      filePreview.innerHTML = "";
+      filePreview.classList.remove("active");
+    }
+
+    fileInput.addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Ukuran file maksimal 5 MB.");
+        clearSelectedFile();
+        return;
+      }
+      selectedFile = file;
+      selectedFileText = "";
+      const isTextFile = /\.(txt|csv|json|md|html|xml|log)$/i.test(file.name) || file.type.startsWith("text/");
+      if (isTextFile) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          selectedFileText = String(evt.target.result || "").slice(0, 2000);
+        };
+        reader.readAsText(file);
+      }
+      filePreview.innerHTML = "";
+      const chip = document.createElement("div");
+      chip.className = "file-chip";
+      const label = document.createElement("span");
+      label.textContent = "📎 " + file.name;
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "file-chip-remove";
+      removeBtn.textContent = "×";
+      removeBtn.addEventListener("click", clearSelectedFile);
+      chip.appendChild(label);
+      chip.appendChild(removeBtn);
+      filePreview.appendChild(chip);
+      filePreview.classList.add("active");
+      question.focus();
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "id-ID";
+      recognition.onstart = function() {
+        isRecording = true;
+        micBtn.classList.add("recording");
+      };
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        if (transcript) {
+          const current = question.value.trim();
+          question.value = current ? current + " " + transcript : transcript;
+          autoResize();
+        }
+      };
+      recognition.onend = function() {
+        isRecording = false;
+        micBtn.classList.remove("recording");
+        question.focus();
+      };
+      micBtn.addEventListener("click", function() {
+        if (busy) return;
+        if (isRecording) recognition.stop();
+        else {
+          try { recognition.start(); } catch (err) { recognition.stop(); }
+        }
+      });
+    } else {
+      micBtn.addEventListener("click", function() {
+        alert("Fitur suara tidak didukung browser ini.");
+      });
+    }
+
+    function bindQuickPrompts() {
+      root.querySelectorAll(".quick-btn, .history-item").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          const promptText = btn.getAttribute("data-prompt");
+          if (promptText && !busy) {
+            if (window.innerWidth <= 768) toggleSidebar(true);
+            question.value = promptText;
+            askAI();
+          }
+        });
+      });
+    }
+    bindQuickPrompts();
+
+    // Deteksi apakah teks jawaban berisi kode HTML
+    function isHtmlContent(text) {
+      return /<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>]|<div[\s>]|<style[\s>]|<script[\s>]|```html/i.test(text);
+    }
+
+    // Bersihkan pembungkus markdown ```html ... ``` jika ada, agar file .html bersih saat didownload/dicopy
+    function extractCleanCodeOrText(rawText) {
+      const codeBlockMatch = rawText.match(/```(?:html|xml)?\s*([\s\S]*?)```/i);
+      if (codeBlockMatch && codeBlockMatch[1]) {
+        return codeBlockMatch[1].trim();
+      }
+      return rawText.trim();
+    }
+
+    // Salin teks ke clipboard
+    function copyTextSafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function(resolve, reject) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          resolve();
+        } catch (e) {
+          reject(e);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      });
+    }
+
+    // Download file (.html / .txt / .doc)
+    function downloadBoxContent(rawText, format) {
+      const now = new Date();
+      const stamp = now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0") + "_" +
+        String(now.getHours()).padStart(2, "0") +
+        String(now.getMinutes()).padStart(2, "0");
+
+      let blob, filename;
+
+      if (format === "html") {
+        let htmlOutput = extractCleanCodeOrText(rawText);
+        // Jika hanya potongan tag HTML tanpa kerangka <html>, bungkus otomatis agar valid
+        if (!/<html[\s>]/i.test(htmlOutput)) {
+          htmlOutput = "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Hasil Santri Darul Hikam AI</title>\n</head>\n<body>\n" + htmlOutput + "\n</body>\n</html>";
+        }
+        blob = new Blob([htmlOutput], { type: "text/html;charset=utf-8" });
+        filename = "Santri-Darul-Hikam-AI_" + stamp + ".html";
+      } else if (format === "doc") {
+        const escaped = rawText
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\n/g, "<br>");
+        const docHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="[http://www.w3.org/TR/REC-html40](http://www.w3.org/TR/REC-html40)"><head><meta charset="utf-8"></head><body style="font-family: Calibri, sans-serif; line-height: 1.6;">' + escaped + '</body></html>';
+        blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
+        filename = "Santri-Darul-Hikam-AI_" + stamp + ".doc";
+      } else {
+        blob = new Blob([rawText], { type: "text/plain;charset=utf-8" });
+        filename = "Santri-Darul-Hikam-AI_" + stamp + ".txt";
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    window.handleAiAction = function(actionType, buttonEl) {
+      const contentCol = buttonEl.closest(".ds-content-col");
+      const bubble = contentCol ? contentCol.querySelector(".ds-bubble") : null;
+      const rawText = bubble ? bubble.textContent : "";
+
+      if (actionType === "copy") {
+        const textToCopy = isHtmlContent(rawText) ? extractCleanCodeOrText(rawText) : rawText;
+        copyTextSafe(textToCopy).then(function() {
+          const old = buttonEl.innerHTML;
+          buttonEl.textContent = "✓ Tersalin";
+          buttonEl.classList.add("copied");
+          setTimeout(() => {
+            buttonEl.innerHTML = old;
+            buttonEl.classList.remove("copied");
+          }, 1600);
+        });
+      } else if (actionType === "download-html") {
+        downloadBoxContent(rawText, "html");
+        const old = buttonEl.innerHTML;
+        buttonEl.textContent = "✓ Terunduh";
+        setTimeout(() => buttonEl.innerHTML = old, 1600);
+      } else if (actionType === "download-txt") {
+        downloadBoxContent(rawText, "txt");
+        const old = buttonEl.innerHTML;
+        buttonEl.textContent = "✓ Terunduh";
+        setTimeout(() => buttonEl.innerHTML = old, 1600);
+      } else if (actionType === "download-doc") {
+        downloadBoxContent(rawText, "doc");
+        const old = buttonEl.innerHTML;
+        buttonEl.textContent = "✓ Terunduh";
+        setTimeout(() => buttonEl.innerHTML = old, 1600);
+      } else if (actionType === "like") {
+        buttonEl.textContent = "👍 Disukai";
+      } else if (actionType === "dislike") {
+        buttonEl.textContent = "👎 Dicatat";
+      } else if (actionType === "share") {
+        if (navigator.share) {
+          navigator.share({ title: "Santri Darul Hikam AI", text: rawText }).catch(function() {});
+        } else {
+          copyTextSafe(rawText);
+          alert("Teks jawaban disalin untuk dibagikan!");
+        }
+      } else if (actionType === "speaker") {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(rawText);
+          utterance.lang = "id-ID";
+          window.speechSynthesis.speak(utterance);
+        } else {
+          alert("Fitur suara tidak didukung browser ini.");
+        }
+      }
+    };
+
+    function addMessage(text, role, attachmentName) {
+      const welcome = messages.querySelector(".ds-welcome-screen");
+      if (welcome) welcome.remove();
+
+      const row = document.createElement("div");
+      row.className = "ds-message-row " + role;
+
+      if (role === "bot") {
+        const avatar = document.createElement("div");
+        avatar.className = "ds-avatar bot";
+        avatar.innerHTML = '<img src="[https://i.imgur.com/GFYoWa2.png](https://i.imgur.com/GFYoWa2.png)" alt="AI">';
+        row.appendChild(avatar);
+      }
+
+      const contentCol = document.createElement("div");
+      contentCol.className = "ds-content-col";
+
+      if (role === "user") {
+        const bubble = document.createElement("div");
+        bubble.className = "ds-bubble";
+
+        if (attachmentName) {
+          const badge = document.createElement("div");
+          badge.className = "msg-attachment";
+          badge.textContent = "📎 " + attachmentName;
+          bubble.appendChild(badge);
+          if (text) bubble.appendChild(document.createElement("br"));
+        }
+        if (text) bubble.appendChild(document.createTextNode(text));
+        contentCol.appendChild(bubble);
+      } else {
+        // TEXT BOX KHUSUS JAWABAN AI DENGAN MENU COPY & DOWNLOAD (.HTML / .TXT / .DOC)
+        const hasHtml = isHtmlContent(text || "");
+
+        const boxWrapper = document.createElement("div");
+        boxWrapper.className = "ai-textbox-wrapper";
+
+        const boxHeader = document.createElement("div");
+        boxHeader.className = "ai-textbox-header";
+        boxHeader.innerHTML = `
+          <span class="ai-textbox-title">${hasHtml ? "&lt;/&gt; Kode HTML" : "📄 Jawaban AI"}</span>
+          <div class="ai-textbox-tools">
+            <button type="button" onclick="handleAiAction('copy', this)" class="box-menu-btn" title="Salin isi teks box">📋 Copy</button>
+            <button type="button" onclick="handleAiAction('download-html', this)" class="box-menu-btn ${hasHtml ? "highlight-html" : ""}" title="Download sebagai file .HTML">⬇️ .HTML</button>
+            <button type="button" onclick="handleAiAction('download-txt', this)" class="box-menu-btn" title="Download sebagai file .TXT">⬇️ .TXT</button>
+            <button type="button" onclick="handleAiAction('download-doc', this)" class="box-menu-btn" title="Download sebagai file Word .DOC">⬇️ .DOC</button>
+          </div>
+        `;
+
+        const bubble = document.createElement("div");
+        bubble.className = "ds-bubble" + (hasHtml ? " is-code-box" : "");
+        if (text) bubble.appendChild(document.createTextNode(text));
+
+        boxWrapper.appendChild(boxHeader);
+        boxWrapper.appendChild(bubble);
+        contentCol.appendChild(boxWrapper);
+
+        // Menu tambahan di bawah text box
+        const actionsHtml = document.createElement("div");
+        actionsHtml.className = "ai-actions-menu";
+        actionsHtml.innerHTML = `
+          <button type="button" onclick="handleAiAction('speaker', this)" class="ai-action-btn" title="Dengarkan">🔊 Suara</button>
+          <button type="button" onclick="handleAiAction('like', this)" class="ai-action-btn" title="Suka">👍</button>
+          <button type="button" onclick="handleAiAction('dislike', this)" class="ai-action-btn" title="Kurang Tepat">👎</button>
+          <button type="button" onclick="handleAiAction('share', this)" class="ai-action-btn" title="Bagikan">🔗 Bagikan</button>
+        `;
+        contentCol.appendChild(actionsHtml);
+      }
+
+      row.appendChild(contentCol);
+      messages.appendChild(row);
+      messages.scrollTop = messages.scrollHeight;
+      return row;
+    }
+
+    function showTyping() {
+      const wrap = document.createElement("div");
+      wrap.className = "typing-wrap";
+      wrap.innerHTML = '<div class="ds-avatar bot"><img src="[https://i.imgur.com/GFYoWa2.png](https://i.imgur.com/GFYoWa2.png)" alt="AI"></div><div class="typing-dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+      messages.appendChild(wrap);
+      messages.scrollTop = messages.scrollHeight;
+      return wrap;
+    }
+
+    function callAPI(params) {
+      return new Promise(function(resolve, reject) {
+        const callback = "groqCb_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        const script = document.createElement("script");
+        let finished = false;
+
+        function done(error, result) {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          delete window[callback];
+          if (error) reject(error);
+          else resolve(result);
+        }
+
+        window[callback] = function(result) { done(null, result); };
+        params.callback = callback;
+        params.session = session;
+
+        const query = Object.keys(params).map(function(key) {
+          return encodeURIComponent(key) + "=" + encodeURIComponent(params[key]);
+        }).join("&");
+
+        script.src = API_URL + "?" + query;
+        script.async = true;
+        script.onerror = function() { done(new Error("Gagal menghubungi server.")); };
+        const timer = setTimeout(function() { done(new Error("Waktu habis.")); }, 60000);
+        document.head.appendChild(script);
+      });
+    }
+
+    async function askAI() {
+      if (busy) return;
+      const text = question.value.trim();
+      const hasFile = !!selectedFile;
+      if (!text && !hasFile) { question.focus(); return; }
+
+      if (isRecording && recognition) recognition.stop();
+
+      const attachedName = hasFile ? selectedFile.name : "";
+      let payloadQuery = text;
+
+      let modePrefix = [];
+      if (deepThinkMode) modePrefix.push("Jelaskan secara mendalam dan sistematis.");
+      if (dalilMode) modePrefix.push("Sertakan dalil Al-Qur'an, Hadits, atau referensi kitab kuning yang relevan.");
+      if (modePrefix.length > 0 && payloadQuery) {
+        payloadQuery = "[" + modePrefix.join(" ") + "]\n" + payloadQuery;
+      }
+
+      if (hasFile) {
+        const fileHeader = "[Lampiran File: " + attachedName + "]";
+        payloadQuery = fileHeader + (selectedFileText ? "\nIsi File:\n" + selectedFileText + (payloadQuery ? "\n\nPertanyaan: " + payloadQuery : "") : (payloadQuery ? "\n" + payloadQuery : ""));
+      }
+
+      busy = true;
+      sendButton.disabled = true;
+      uploadBtn.disabled = true;
+      micBtn.disabled = true;
+      question.value = "";
+      autoResize();
+      clearSelectedFile();
+
+      addMessage(text, "user", attachedName);
+      const typingEl = showTyping();
+
+      try {
+        const result = await callAPI({ q: payloadQuery, action: "chat" });
+        typingEl.remove();
+        if (!result.ok) throw new Error(result.error || "Kesalahan.");
+        addMessage(result.text, "bot");
+      } catch (error) {
+        typingEl.remove();
+        const errorBox = document.createElement("div");
+        errorBox.className = "ds-error";
+        errorBox.textContent = "Maaf: " + error.message;
+        messages.appendChild(errorBox);
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      busy = false;
+      sendButton.disabled = false;
+      uploadBtn.disabled = false;
+      micBtn.disabled = false;
+      question.focus();
+    }
+
+    sendButton.addEventListener("click", askAI);
+    question.addEventListener("keydown", function(event) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        askAI();
+      }
+    });
+
+    newButton.addEventListener("click", async function() {
+      if (busy) return;
+      if (!confirm("Mulai percakapan baru?")) return;
+      busy = true;
+      newButton.disabled = true;
+      try {
+        await callAPI({ action: "reset" });
+        clearSelectedFile();
+        messages.innerHTML = initialWelcomeHTML;
+        bindQuickPrompts();
+        if (window.innerWidth <= 768) toggleSidebar(true);
+      } catch (error) {
+        alert("Gagal: " + error.message);
+      }
+      busy = false;
+      newButton.disabled = false;
+    });
+  })();
+  </script>
  <!-- === FLOATING RADIO PLAYER DARUL HIKAM === -->
 <style type='text/css'>
   #dh-radio-bar {
@@ -385,21 +1602,5 @@
 //]]>
 </script>
 <!-- === END FLOATING RADIO PLAYER === --> 
-
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
