@@ -73,7 +73,7 @@
         .typing-dot:nth-child(1) { animation-delay: -0.32s; }
         .typing-dot:nth-child(2) { animation-delay: -0.16s; }
         @keyframes typing {
-            0%, 80%, SD–PT { transform: scale(0); }
+            0%, 80%, 100% { transform: scale(0); }
             40% { transform: scale(1); }
         }
     </style>
@@ -534,7 +534,7 @@
                     <span class="text-xs font-bold uppercase tracking-widest text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">Informasi Pendaftaran</span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-950">Pendaftaran Santri Baru</h2>
                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                        Informasi pendaftaran santri dan ketentuan pendidikan dapat diperoleh langsung melalui pengurus Pondok Pesantren Darul Hikam.
+                        Silakan isi formulir pra-pendaftaran di samping. Data Anda akan tercatat oleh panitia penerimaan santri baru Pondok Pesantren Darul Hikam untuk tindak lanjut informasi.
                     </p>
 
                     <!-- Alur 4 Langkah -->
@@ -566,7 +566,7 @@
                 <div class="lg:col-span-6">
                     <div class="bg-cream-50 border border-cream-200 rounded-3xl p-6 sm:p-8 shadow-md">
                         <h3 class="text-lg font-bold text-emerald-950 mb-1">Formulir Pra-Pendaftaran Santri</h3>
-                        <p class="text-xs text-slate-500 mb-6">Formulir ini belum aktif. Silakan konfirmasi informasi pendaftaran kepada pengurus pesantren.</p>
+                        <p class="text-xs text-slate-500 mb-6">Lengkapi data di bawah ini dengan benar untuk pendataan calon santri baru PP Darul Hikam.</p>
 
                         <form id="psb-form" class="space-y-4">
                             <div>
@@ -576,10 +576,12 @@
                             <div class="grid sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Jenjang Pendidikan</label>
-                                    <select id="psb-jenjang" class="w-full bg-white border border-cream-200 focus:border-emerald-700 rounded-xl px-4 py-2.5 text-sm outline-none">
-                                        <option value="Perlu konfirmasi">Silakan konfirmasi jenjang ke pengurus</option>
-                                        
-                                        
+                                    <select id="psb-jenjang" required class="w-full bg-white border border-cream-200 focus:border-emerald-700 rounded-xl px-4 py-2.5 text-sm outline-none">
+                                        <option value="">-- Pilih Jenjang Pendidikan --</option>
+                                        <option value="SD">SD</option>
+                                        <option value="SMP / MTs">SMP / MTs</option>
+                                        <option value="SMA / MA / SMK">SMA / MA / SMK</option>
+                                        <option value="Perguruan Tinggi / Kuliah">Perguruan Tinggi / Kuliah</option>
                                     </select>
                                 </div>
                                 <div>
@@ -607,14 +609,14 @@
 
                             <button type="submit" class="w-full bg-emerald-850 hover:bg-emerald-900 text-white font-bold py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
                                 <i data-lucide="check-circle" class="w-5 h-5 text-amber-400"></i>
-                                <span>Periksa Informasi Pendaftaran</span>
+                                <span>Kirim Pra-Pendaftaran</span>
                             </button>
                         </form>
 
-                        <!-- Notifikasi Sukses PSB (Pengganti alert) -->
+                        <!-- Notifikasi PSB -->
                         <div id="psb-feedback" class="hidden mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-sm space-y-1">
-                            <div class="font-bold flex items-center gap-2 text-emerald-800">
-                                <i data-lucide="badge-check" class="w-5 h-5"></i> Pendaftaran Berhasil Dicatat!
+                            <div id="psb-feedback-title" class="font-bold flex items-center gap-2 text-emerald-800">
+                                <i data-lucide="badge-check" class="w-5 h-5"></i> Status Pendaftaran
                             </div>
                             <p id="psb-feedback-text" class="text-xs text-slate-700 leading-relaxed"></p>
                         </div>
@@ -695,8 +697,7 @@
         </div>
     </footer>
 
-
-    <!-- PANEL ADMIN FIREBASE: hanya admin terautentikasi yang dapat mengelola berita -->
+    <!-- PANEL ADMIN FIREBASE: mengelola berita & data pendaftar PSB -->
     <div id="admin-panel" class="hidden fixed inset-0 z-[80] bg-slate-950/70 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
       <div class="max-w-4xl mx-auto my-4 bg-white rounded-3xl shadow-2xl overflow-hidden">
         <div class="bg-emerald-950 text-white px-5 py-4 flex items-center justify-between">
@@ -738,6 +739,26 @@
             </div>
             <p id="admin-post-count" class="text-xs text-slate-500 mb-3"></p>
             <div id="admin-post-list" class="space-y-3"><p class="text-sm text-slate-500">Memuat data...</p></div>
+
+            <!-- BAGIAN KELOLA PENDAFTAR PSB -->
+            <hr class="my-8 border-cream-200">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div>
+                  <h4 class="font-bold text-emerald-950 text-lg">Daftar Pra-Pendaftaran Santri (PSB)</h4>
+                  <p id="admin-psb-count" class="text-xs text-slate-500"></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                  <input id="admin-psb-search" type="search" placeholder="Cari nama santri, wali, jenjang..." class="flex-1 sm:w-64 border border-slate-200 rounded-xl px-3 py-2.5 text-sm" aria-label="Cari pendaftar PSB">
+                  <button type="button" id="admin-psb-export" class="text-xs font-bold bg-emerald-900 hover:bg-emerald-800 text-white rounded-xl px-3.5 py-2.5 shrink-0">
+                    Ekspor CSV
+                  </button>
+                </div>
+              </div>
+              <div id="admin-psb-list" class="space-y-3">
+                <p class="text-sm text-slate-500">Memuat data pendaftar...</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -850,33 +871,19 @@
             }
         }
 
-        // Penanganan Formulir PSB
-        const psbForm = document.getElementById('psb-form');
-        const psbFeedback = document.getElementById('psb-feedback');
-        const psbFeedbackText = document.getElementById('psb-feedback-text');
-
-        psbForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            psbFeedbackText.textContent = 'Formulir pendaftaran online ini belum diaktifkan dan belum menyimpan data. Mohon konfirmasi pendaftaran langsung kepada pengurus PP Darul Hikam melalui website resmi.';
-            psbFeedback.classList.remove('hidden');
-        });
-
         // ==========================================
         // INTEGRASI GOOGLE APPS SCRIPT PROXY GEMINI
         // ==========================================
-        
-      
-      const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynFgieQPkOtjUTgbvHydrqve9PgAT_RzIgtcHdU4qRwryxRbLB8BQXnZqfO91hmzeJfw/exec";
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynFgieQPkOtjUTgbvHydrqve9PgAT_RzIgtcHdU4qRwryxRbLB8BQXnZqfO91hmzeJfw/exec";
 
-async function kirim(message, history) {
-  const res = await fetch(APPS_SCRIPT_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ message: message, history: history })
-  });
-  return await res.json();
-}
-      
+        async function kirim(message, history) {
+            const res = await fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ message: message, history: history })
+            });
+            return await res.json();
+        }
 
         const systemInstruction = `Anda adalah Asisten AI resmi PP DARUL HIKAM (المعهد الاسلامي السلفى دارالحكم). Gunakan bahasa Indonesia yang santun, ramah, dan mudah dipahami.
 
@@ -889,7 +896,7 @@ Informasi yang telah terverifikasi:
 - Keunggulan: ngaji kitab salaf dan kuliah.
 - KH Muhtar Ghufron adalah putra KH Ghufron Al Khasan, pendiri Pesantren Raudlatul Tolabah, dan alumni Pesantren Al Anwar Sarang, Rembang, di bawah asuhan KH Maimun Zubair.
 
-Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khusus, persyaratan pendaftaran, atau informasi kegiatan. Jika ditanya hal yang belum tercantum, jelaskan bahwa informasi tersebut perlu dikonfirmasi kepada pengurus PP Darul Hikam. Untuk pertanyaan agama, jawab dengan santun dan hati-hati.`
+Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khusus, persyaratan pendaftaran, atau informasi kegiatan. Jika ditanya hal yang belum tercantum, jelaskan bahwa informasi tersebut perlu dikonfirmasi kepada pengurus PP Darul Hikam. Untuk pertanyaan agama, jawab dengan santun dan hati-hati.`;
 
         let conversationHistory = [];
 
@@ -923,19 +930,14 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
             return div.innerHTML;
         }
 
-        // Format markdown sederhana (bold & list) ke HTML aman
         function formatAiResponse(text) {
             let safe = escapeHtml(text);
-            // Bold **text**
             safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="text-emerald-950 font-semibold">$1</strong>');
-            // Bullet points
             safe = safe.replace(/^\s*[\-\*]\s+(.*)$/gm, '<li class="ml-4 list-disc">$1</li>');
-            // Line breaks
             safe = safe.replace(/\n/g, '<br>');
             return safe;
         }
 
-        // Ekstrak teks balasan dari berbagai struktur JSON atau plain text Apps Script
         function extractReplyFromAppsScript(rawText) {
             try {
                 const data = JSON.parse(rawText);
@@ -959,12 +961,10 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
                     return extracted;
                 }
             } catch (e) {
-                // Jika error berasal dari properti data.error, lempar ulang agar tertangkap blok catch utama
                 if (e.message && !e.message.includes('JSON')) {
                     throw e;
                 }
             }
-            // Jika respons bukan JSON melainkan plain text langsung dari ContentService
             if (rawText && !rawText.trim().startsWith('<!DOCTYPE html') && !rawText.trim().startsWith('<html')) {
                 return rawText.trim();
             }
@@ -979,7 +979,6 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
                 parts: [{ text: userMessage }]
             });
 
-            // Gabungkan ringkasan konteks percakapan agar Apps Script yang hanya membaca `prompt` tetap memahami konteks
             const recentHistoryText = conversationHistory
                 .slice(-6)
                 .map(item => `${item.role === 'user' ? 'Penanya' : 'Asisten Santri AI'}: ${item.parts[0].text}`)
@@ -1000,7 +999,6 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
                 try {
                     const response = await fetch(APPS_SCRIPT_URL, {
                         method: 'POST',
-                        // Menggunakan text/plain agar Google Apps Script doPost(e) tidak terblokir CORS preflight OPTIONS
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify(payload)
                     });
@@ -1079,7 +1077,6 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
             container.scrollTop = container.scrollHeight;
         }
 
-        // Handler Chat Utama
         const mainChatForm = document.getElementById('main-chat-form');
         const mainChatInput = document.getElementById('main-chat-input');
         const mainChatMessages = document.getElementById('main-chat-messages');
@@ -1130,7 +1127,6 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
             lucide.createIcons();
         }
 
-        // Handler Floating Chat
         const floatingChatForm = document.getElementById('floating-chat-form');
         const floatingChatInput = document.getElementById('floating-chat-input');
         const floatingChatMessages = document.getElementById('floating-chat-messages');
@@ -1166,105 +1162,459 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
         }
     </script>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    <!-- FIREBASE MODULE: BERITA, PSB & PANEL ADMIN -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyAEeGdlLEEbu-PVr9HaXLbNZHRJeOJmExg",
-    authDomain: "darul-hikam-website.firebaseapp.com",
-    projectId: "darul-hikam-website",
-    storageBucket: "darul-hikam-website.firebasestorage.app",
-    messagingSenderId: "658003464339",
-    appId: "1:658003464339:web:3f31fbe028ff559ef8fd66",
-    measurementId: "G-JNNQSRPRPD"
-  };
-  const ADMIN_EMAIL = "abishaqdaf@gmail.com";
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const postsRef = collection(db, "darul_hikam_posts");
-  let signedAdmin = false;
-  let editingPostId = null;
-  let postsCache = [];
-  let postSearchTerm = "";
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEeGdlLEEbu-PVr9HaXLbNZHRJeOJmExg",
+            authDomain: "darul-hikam-website.firebaseapp.com",
+            projectId: "darul-hikam-website",
+            storageBucket: "darul-hikam-website.firebasestorage.app",
+            messagingSenderId: "658003464339",
+            appId: "1:658003464339:web:3f31fbe028ff559ef8fd66",
+            measurementId: "G-JNNQSRPRPD"
+        };
 
-  const $ = (id) => document.getElementById(id);
-  const esc = (value="") => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  window.openAdminPanel = () => { $("admin-panel").classList.remove("hidden"); document.body.classList.add("overflow-hidden"); };
-  window.closeAdminPanel = () => { $("admin-panel").classList.add("hidden"); document.body.classList.remove("overflow-hidden"); };
-  window.resetAdminPostForm = () => { editingPostId=null; $("admin-post-form").reset(); $("admin-post-status").value="published"; $("admin-post-save").textContent="Terbitkan Informasi"; $("admin-post-cancel").classList.add("hidden"); $("admin-post-message").textContent=""; };
+        const ADMIN_EMAIL = "abishaqdaf@gmail.com";
+        // Opsional: isi nomor WA pengurus dengan format 628xxxxxxxxxx jika ingin memunculkan tautan WA otomatis setelah submit PSB
+        const PENGURUS_WA = "";
 
-  function renderPublicPosts(posts) {
-    const grid=$("darul-hikam-news-grid"); if(!grid) return;
-    // Dokumen lama tanpa field status tetap dianggap sudah terbit.
-    const publishedPosts=posts.filter(p=>p.status!=="draft" && p.published!==false);
-    if(!publishedPosts.length){ grid.innerHTML='<div class="md:col-span-3 text-center py-10 px-5 rounded-3xl border border-cream-200 bg-white text-slate-500">Belum ada informasi yang dipublikasikan.</div>'; return; }
-    grid.innerHTML=publishedPosts.slice(0,9).map(p=>{
-      const title=esc(p.title||"Informasi PP Darul Hikam"), summary=esc(p.summary||p.content||""), category=esc(p.category||"Informasi"), date=esc(p.date||"");
-      const image=p.image ? `<img src="${esc(p.image)}" alt="${title}" loading="lazy" class="w-full h-44 object-cover">` : `<div class="h-44 bg-gradient-to-tr from-emerald-950 to-emerald-700 p-6 flex items-end text-white"><span class="text-xs font-bold uppercase tracking-wider">${category}</span></div>`;
-      return `<article class="bg-white rounded-3xl overflow-hidden border border-cream-200 shadow-sm hover:shadow-md transition flex flex-col">${image}<div class="p-6 flex-1 space-y-3"><div class="text-xs text-slate-500">${date}</div><h3 class="font-bold text-lg text-emerald-950 leading-snug">${title}</h3><p class="text-sm text-slate-600 whitespace-pre-line">${summary}</p><span class="text-xs font-semibold text-emerald-700">${category}</span></div></article>`;
-    }).join("");
-  }
-  onSnapshot(query(postsRef, orderBy("date","desc")), snap=>{
-    const posts=snap.docs.map(d=>({id:d.id,...d.data()})); postsCache=posts; renderPublicPosts(posts);
-    if(signedAdmin) renderAdminPosts();
-  }, err=>{ console.error("Firestore public read:",err); const grid=$("darul-hikam-news-grid"); if(grid) grid.innerHTML='<div class="md:col-span-3 text-center py-8 text-slate-500">Informasi belum dapat dimuat. Silakan coba beberapa saat lagi.</div>'; });
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const postsRef = collection(db, "darul_hikam_posts");
+        const psbRef = collection(db, "darul_hikam_psb");
 
-  onAuthStateChanged(auth, user=>{
-    signedAdmin=!!user && user.email===ADMIN_EMAIL;
-    $("admin-login-view").classList.toggle("hidden",signedAdmin);
-    $("admin-dashboard-view").classList.toggle("hidden",!signedAdmin);
-    if(user && !signedAdmin) { signOut(auth); $("admin-login-message").textContent="Akun ini tidak memiliki hak administrator."; }
-    if(signedAdmin){ $("admin-account-label").textContent="Login sebagai "+user.email; renderAdminPosts(); }
-  });
+        let signedAdmin = false;
+        let editingPostId = null;
+        let postsCache = [];
+        let postSearchTerm = "";
+        let psbCache = [];
+        let psbSearchTerm = "";
 
-  $("admin-google-login").addEventListener("click",async()=>{
-    const msg=$("admin-login-message"); const btn=$("admin-google-login");
-    msg.className="text-sm mt-3 text-slate-600"; msg.textContent="Membuka login Google..."; btn.disabled=true;
-    try {
-      const provider=new GoogleAuthProvider();
-      provider.setCustomParameters({prompt:"select_account"});
-      const credential=await signInWithPopup(auth,provider);
-      if((credential.user.email||"").toLowerCase()!==ADMIN_EMAIL){
-        await signOut(auth);
-        throw new Error("Akun Google yang dipilih bukan admin. Pilih "+ADMIN_EMAIL+".");
-      }
-      msg.textContent="Login Google berhasil.";
-    } catch(err) {
-      console.error("Google admin login:",err);
-      let message=err.message||"Login Google gagal.";
-      if(err.code==="auth/unauthorized-domain") message="Domain blog belum diizinkan. Tambahkan pp-darul-hikam.blogspot.com di Firebase Authentication → Settings → Authorized domains.";
-      else if(err.code==="auth/popup-blocked") message="Popup diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.";
-      else if(err.code==="auth/popup-closed-by-user") message="Jendela login ditutup sebelum selesai. Silakan coba lagi.";
-      msg.className="text-sm mt-3 text-rose-600"; msg.textContent=message;
-    } finally { btn.disabled=false; }
-  });
-  window.adminLogout=async()=>{await signOut(auth); window.closeAdminPanel();};
+        const $ = (id) => document.getElementById(id);
+        const esc = (value = "") => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  function renderAdminPosts(){
-    const list=$("admin-post-list"); if(!signedAdmin||!list)return;
-    if(!postsCache.length){list.innerHTML='<p class="text-sm text-slate-500">Belum ada postingan.</p>';return;}
-    const term=postSearchTerm.trim().toLowerCase();
-    const filtered=postsCache.filter(p=>!term || [p.title,p.category,p.summary,p.content,p.status].some(v=>String(v||"").toLowerCase().includes(term)));
-    const count=$("admin-post-count"); if(count) count.textContent=`Menampilkan ${filtered.length} dari ${postsCache.length} artikel.`;
-    if(!filtered.length){list.innerHTML='<p class="text-sm text-slate-500">Tidak ada artikel yang cocok dengan pencarian.</p>';return;}
-    list.innerHTML=filtered.map(p=>{const isDraft=p.status==="draft" || p.published===false; const statusLabel=isDraft?"DRAF":"DITERBITKAN"; const statusClass=isDraft?"bg-amber-100 text-amber-800":"bg-emerald-100 text-emerald-800"; return `<div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-start justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><div class="font-bold text-emerald-950">${esc(p.title)}</div><span class="text-[10px] font-extrabold rounded-full px-2 py-1 ${statusClass}">${statusLabel}</span></div><div class="text-xs text-slate-500 mt-1">${esc(p.category)} · ${esc(p.date||"")}</div><p class="text-sm text-slate-600 mt-1">${esc(p.summary||p.content||"").slice(0,180)}</p></div><div class="flex gap-2"><button data-edit="${esc(p.id)}" class="text-xs font-bold text-emerald-800 border border-emerald-200 rounded-lg px-3 py-2">Edit</button><button data-delete="${esc(p.id)}" class="text-xs font-bold text-rose-700 border border-rose-200 rounded-lg px-3 py-2">Hapus</button></div></div>`;}).join("");
-    list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{const p=postsCache.find(x=>x.id===b.dataset.edit);if(!p)return;editingPostId=p.id;$("admin-post-title").value=p.title||"";$("admin-post-category").value=p.category||"berita";$("admin-post-status").value=(p.status==="draft"||p.published===false)?"draft":"published";$("admin-post-image").value=p.image||"";$("admin-post-summary").value=p.summary||"";$("admin-post-content").value=p.content||"";$("admin-post-save").textContent="Simpan Perubahan";$("admin-post-cancel").classList.remove("hidden");$("admin-post-form").scrollIntoView({behavior:"smooth"});}));
-    list.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Hapus informasi ini?"))return;try{await deleteDoc(doc(db,"darul_hikam_posts",b.dataset.delete));}catch(e){alert("Gagal menghapus: "+e.message);}}));
-  }
-  $("admin-post-search").addEventListener("input",e=>{postSearchTerm=e.target.value||"";renderAdminPosts();});
-  $("admin-post-status").addEventListener("change",e=>{$("admin-post-save").textContent=e.target.value==="draft"?"Simpan Draf":"Terbitkan Informasi";});
-  $("admin-post-form").addEventListener("submit",async e=>{
-    e.preventDefault(); if(!signedAdmin){$("admin-post-message").textContent="Silakan login sebagai admin.";return;}
-    const btn=$("admin-post-save"), msg=$("admin-post-message"); btn.disabled=true; msg.textContent="Menyimpan...";
-    const now=new Date(); const date=now.toISOString().slice(0,10);
-    const data={title:$("admin-post-title").value.trim(),category:$("admin-post-category").value,status:$("admin-post-status").value,published:$("admin-post-status").value==="published",image:$("admin-post-image").value.trim(),summary:$("admin-post-summary").value.trim(),content:$("admin-post-content").value.trim(),author:"Admin Ma'had",date,updatedAt:serverTimestamp()};
-    try { if(editingPostId){await updateDoc(doc(db,"darul_hikam_posts",editingPostId),data);msg.textContent="Perubahan berhasil disimpan.";} else {const ref=await addDoc(postsRef,{...data,createdAt:serverTimestamp()}); await updateDoc(ref,{id:ref.id});msg.textContent="Informasi berhasil diterbitkan.";} window.resetAdminPostForm(); msg.textContent="Berhasil disimpan."; }
-    catch(err){msg.textContent="Gagal menyimpan: "+err.message;} finally{btn.disabled=false;}
-  });
-</script>
+        window.openAdminPanel = () => { $("admin-panel").classList.remove("hidden"); document.body.classList.add("overflow-hidden"); };
+        window.closeAdminPanel = () => { $("admin-panel").classList.add("hidden"); document.body.classList.remove("overflow-hidden"); };
+        window.resetAdminPostForm = () => {
+            editingPostId = null;
+            $("admin-post-form").reset();
+            $("admin-post-status").value = "published";
+            $("admin-post-save").textContent = "Terbitkan Informasi";
+            $("admin-post-cancel").classList.add("hidden");
+            $("admin-post-message").textContent = "";
+        };
+
+        // ==========================================
+        // FORMULIR PRA-PENDAFTARAN SANTRI (PSB)
+        // ==========================================
+        const psbForm = $("psb-form");
+        const psbFeedback = $("psb-feedback");
+        const psbFeedbackTitle = $("psb-feedback-title");
+        const psbFeedbackText = $("psb-feedback-text");
+
+        psbForm?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const submitBtn = psbForm.querySelector('button[type="submit"]');
+            const nama = $("psb-nama").value.trim();
+            const jenjang = $("psb-jenjang").value;
+            const asrama = $("psb-asrama").value;
+            const wali = $("psb-wali").value.trim();
+            const wa = $("psb-wa").value.trim();
+            const sekolah = $("psb-sekolah").value.trim();
+
+            if (!nama || !jenjang || !wali || !wa || !sekolah) {
+                psbFeedback.className = "mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-sm space-y-1";
+                psbFeedbackTitle.innerHTML = '<i data-lucide="alert-circle" class="w-5 h-5 text-amber-700"></i> Data Belum Lengkap';
+                psbFeedbackText.textContent = "Mohon lengkapi seluruh kolom formulir terlebih dahulu.";
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+            psbFeedback.className = "mt-4 p-4 rounded-2xl bg-cream-100 border border-cream-200 text-slate-800 text-sm space-y-1";
+            psbFeedbackTitle.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin text-emerald-800"></i> Mengirim Data...';
+            psbFeedbackText.textContent = "Mohon tunggu sebentar, data pra-pendaftaran sedang disimpan...";
+            if (window.lucide) lucide.createIcons();
+
+            try {
+                await addDoc(psbRef, {
+                    namaSantri: nama,
+                    jenjang,
+                    asrama,
+                    namaWali: wali,
+                    noWa: wa,
+                    asalSekolah: sekolah,
+                    status: "baru",
+                    createdAt: serverTimestamp()
+                });
+
+                psbFeedback.className = "mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-sm space-y-1";
+                psbFeedbackTitle.innerHTML = '<i data-lucide="badge-check" class="w-5 h-5 text-emerald-800"></i> Pendaftaran Berhasil Dicatat!';
+
+                if (PENGURUS_WA) {
+                    const teksWa = encodeURIComponent(
+                        `Assalamu'alaikum, saya ingin konfirmasi pra-pendaftaran santri:\n` +
+                        `Nama: ${nama}\nJenjang: ${jenjang}\nAsrama: ${asrama}\nWali: ${wali}\nNo. WA: ${wa}\nAsal Sekolah: ${sekolah}`
+                    );
+                    const waUrl = `https://wa.me/${PENGURUS_WA}?text=${teksWa}`;
+                    psbFeedbackText.innerHTML =
+                        `Data pra-pendaftaran atas nama <strong>${esc(nama)}</strong> (${esc(jenjang)}, ${esc(asrama)}) telah tercatat. ` +
+                        `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-emerald-800">Klik di sini untuk konfirmasi ke WhatsApp Pengurus</a>.`;
+                } else {
+                    psbFeedbackText.innerHTML =
+                        `Data pra-pendaftaran atas nama <strong>${esc(nama)}</strong> (${esc(jenjang)}, ${esc(asrama)}) telah tercatat. ` +
+                        `Pengurus PP Darul Hikam akan segera menghubungi nomor WhatsApp <strong>${esc(wa)}</strong> untuk informasi lebih lanjut.`;
+                }
+
+                psbForm.reset();
+            } catch (err) {
+                console.error("Gagal menyimpan PSB:", err);
+                psbFeedback.className = "mt-4 p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-950 text-sm space-y-1";
+                psbFeedbackTitle.innerHTML = '<i data-lucide="alert-triangle" class="w-5 h-5 text-rose-700"></i> Gagal Menyimpan Data';
+                psbFeedbackText.textContent = "Terjadi kendala saat mengirim formulir (" + (err.message || "Cek aturan Firestore") + "). Silakan coba lagi atau hubungi pengurus PP Darul Hikam.";
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+                if (window.lucide) lucide.createIcons();
+            }
+        });
+
+        // ==========================================
+        // BERITA & PENGUMUMAN PUBLIK
+        // ==========================================
+        function renderPublicPosts(posts) {
+            const grid = $("darul-hikam-news-grid");
+            if (!grid) return;
+            const publishedPosts = posts.filter(p => p.status !== "draft" && p.published !== false);
+            if (!publishedPosts.length) {
+                grid.innerHTML = '<div class="md:col-span-3 text-center py-10 px-5 rounded-3xl border border-cream-200 bg-white text-slate-500">Belum ada informasi yang dipublikasikan.</div>';
+                return;
+            }
+            grid.innerHTML = publishedPosts.slice(0, 9).map(p => {
+                const title = esc(p.title || "Informasi PP Darul Hikam"), summary = esc(p.summary || p.content || ""), category = esc(p.category || "Informasi"), date = esc(p.date || "");
+                const image = p.image ? `<img src="${esc(p.image)}" alt="${title}" loading="lazy" class="w-full h-44 object-cover">` : `<div class="h-44 bg-gradient-to-tr from-emerald-950 to-emerald-700 p-6 flex items-end text-white"><span class="text-xs font-bold uppercase tracking-wider">${category}</span></div>`;
+                return `<article class="bg-white rounded-3xl overflow-hidden border border-cream-200 shadow-sm hover:shadow-md transition flex flex-col">${image}<div class="p-6 flex-1 space-y-3"><div class="text-xs text-slate-500">${date}</div><h3 class="font-bold text-lg text-emerald-950 leading-snug">${title}</h3><p class="text-sm text-slate-600 whitespace-pre-line">${summary}</p><span class="text-xs font-semibold text-emerald-700">${category}</span></div></article>`;
+            }).join("");
+        }
+
+        onSnapshot(query(postsRef, orderBy("date", "desc")), snap => {
+            const posts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            postsCache = posts;
+            renderPublicPosts(posts);
+            if (signedAdmin) renderAdminPosts();
+        }, err => {
+            console.error("Firestore public read:", err);
+            const grid = $("darul-hikam-news-grid");
+            if (grid) grid.innerHTML = '<div class="md:col-span-3 text-center py-8 text-slate-500">Informasi belum dapat dimuat. Silakan coba beberapa saat lagi.</div>';
+        });
+
+        // ==========================================
+        // AUTENTIKASI & PANEL ADMIN
+        // ==========================================
+        onAuthStateChanged(auth, user => {
+            signedAdmin = !!user && user.email === ADMIN_EMAIL;
+            $("admin-login-view").classList.toggle("hidden", signedAdmin);
+            $("admin-dashboard-view").classList.toggle("hidden", !signedAdmin);
+            if (user && !signedAdmin) {
+                signOut(auth);
+                $("admin-login-message").textContent = "Akun ini tidak memiliki hak administrator.";
+            }
+            if (signedAdmin) {
+                $("admin-account-label").textContent = "Login sebagai " + user.email;
+                renderAdminPosts();
+                renderAdminPsb();
+            }
+        });
+
+        $("admin-google-login").addEventListener("click", async () => {
+            const msg = $("admin-login-message");
+            const btn = $("admin-google-login");
+            msg.className = "text-sm mt-3 text-slate-600";
+            msg.textContent = "Membuka login Google...";
+            btn.disabled = true;
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: "select_account" });
+                const credential = await signInWithPopup(auth, provider);
+                if ((credential.user.email || "").toLowerCase() !== ADMIN_EMAIL) {
+                    await signOut(auth);
+                    throw new Error("Akun Google yang dipilih bukan admin. Pilih " + ADMIN_EMAIL + ".");
+                }
+                msg.textContent = "Login Google berhasil.";
+            } catch (err) {
+                console.error("Google admin login:", err);
+                let message = err.message || "Login Google gagal.";
+                if (err.code === "auth/unauthorized-domain") message = "Domain blog belum diizinkan. Tambahkan domain di Firebase Authentication → Settings → Authorized domains.";
+                else if (err.code === "auth/popup-blocked") message = "Popup diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.";
+                else if (err.code === "auth/popup-closed-by-user") message = "Jendela login ditutup sebelum selesai. Silakan coba lagi.";
+                msg.className = "text-sm mt-3 text-rose-600";
+                msg.textContent = message;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        window.adminLogout = async () => {
+            await signOut(auth);
+            window.closeAdminPanel();
+        };
+
+        // Kelola Artikel Admin
+        function renderAdminPosts() {
+            const list = $("admin-post-list");
+            if (!signedAdmin || !list) return;
+            if (!postsCache.length) {
+                list.innerHTML = '<p class="text-sm text-slate-500">Belum ada postingan.</p>';
+                return;
+            }
+            const term = postSearchTerm.trim().toLowerCase();
+            const filtered = postsCache.filter(p => !term || [p.title, p.category, p.summary, p.content, p.status].some(v => String(v || "").toLowerCase().includes(term)));
+            const count = $("admin-post-count");
+            if (count) count.textContent = `Menampilkan ${filtered.length} dari ${postsCache.length} artikel.`;
+            if (!filtered.length) {
+                list.innerHTML = '<p class="text-sm text-slate-500">Tidak ada artikel yang cocok dengan pencarian.</p>';
+                return;
+            }
+            list.innerHTML = filtered.map(p => {
+                const isDraft = p.status === "draft" || p.published === false;
+                const statusLabel = isDraft ? "DRAF" : "DITERBITKAN";
+                const statusClass = isDraft ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
+                return `<div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-start justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><div class="font-bold text-emerald-950">${esc(p.title)}</div><span class="text-[10px] font-extrabold rounded-full px-2 py-1 ${statusClass}">${statusLabel}</span></div><div class="text-xs text-slate-500 mt-1">${esc(p.category)} · ${esc(p.date || "")}</div><p class="text-sm text-slate-600 mt-1">${esc(p.summary || p.content || "").slice(0, 180)}</p></div><div class="flex gap-2"><button data-edit="${esc(p.id)}" class="text-xs font-bold text-emerald-800 border border-emerald-200 rounded-lg px-3 py-2">Edit</button><button data-delete="${esc(p.id)}" class="text-xs font-bold text-rose-700 border border-rose-200 rounded-lg px-3 py-2">Hapus</button></div></div>`;
+            }).join("");
+
+            list.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => {
+                const p = postsCache.find(x => x.id === b.dataset.edit);
+                if (!p) return;
+                editingPostId = p.id;
+                $("admin-post-title").value = p.title || "";
+                $("admin-post-category").value = p.category || "berita";
+                $("admin-post-status").value = (p.status === "draft" || p.published === false) ? "draft" : "published";
+                $("admin-post-image").value = p.image || "";
+                $("admin-post-summary").value = p.summary || "";
+                $("admin-post-content").value = p.content || "";
+                $("admin-post-save").textContent = "Simpan Perubahan";
+                $("admin-post-cancel").classList.remove("hidden");
+                $("admin-post-form").scrollIntoView({ behavior: "smooth" });
+            }));
+
+            list.querySelectorAll("[data-delete]").forEach(b => b.addEventListener("click", async () => {
+                if (!confirm("Hapus informasi ini?")) return;
+                try {
+                    await deleteDoc(doc(db, "darul_hikam_posts", b.dataset.delete));
+                } catch (e) {
+                    alert("Gagal menghapus: " + e.message);
+                }
+            }));
+        }
+
+        $("admin-post-search").addEventListener("input", e => { postSearchTerm = e.target.value || ""; renderAdminPosts(); });
+        $("admin-post-status").addEventListener("change", e => { $("admin-post-save").textContent = e.target.value === "draft" ? "Simpan Draf" : "Terbitkan Informasi"; });
+        $("admin-post-form").addEventListener("submit", async e => {
+            e.preventDefault();
+            if (!signedAdmin) { $("admin-post-message").textContent = "Silakan login sebagai admin."; return; }
+            const btn = $("admin-post-save"), msg = $("admin-post-message");
+            btn.disabled = true;
+            msg.textContent = "Menyimpan...";
+            const now = new Date();
+            const date = now.toISOString().slice(0, 10);
+            const data = {
+                title: $("admin-post-title").value.trim(),
+                category: $("admin-post-category").value,
+                status: $("admin-post-status").value,
+                published: $("admin-post-status").value === "published",
+                image: $("admin-post-image").value.trim(),
+                summary: $("admin-post-summary").value.trim(),
+                content: $("admin-post-content").value.trim(),
+                author: "Admin Ma'had",
+                date,
+                updatedAt: serverTimestamp()
+            };
+            try {
+                if (editingPostId) {
+                    await updateDoc(doc(db, "darul_hikam_posts", editingPostId), data);
+                    msg.textContent = "Perubahan berhasil disimpan.";
+                } else {
+                    const ref = await addDoc(postsRef, { ...data, createdAt: serverTimestamp() });
+                    await updateDoc(ref, { id: ref.id });
+                    msg.textContent = "Informasi berhasil diterbitkan.";
+                }
+                window.resetAdminPostForm();
+                msg.textContent = "Berhasil disimpan.";
+            } catch (err) {
+                msg.textContent = "Gagal menyimpan: " + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // ==========================================
+        // KELOLA PENDAFTAR PSB DI PANEL ADMIN & EKSPOR CSV
+        // ==========================================
+        function renderAdminPsb() {
+            const list = $("admin-psb-list");
+            if (!signedAdmin || !list) return;
+
+            const term = psbSearchTerm.trim().toLowerCase();
+            const filtered = psbCache.filter((item) =>
+                !term ||
+                [item.namaSantri, item.namaWali, item.jenjang, item.asrama, item.noWa, item.asalSekolah, item.status]
+                    .some((v) => String(v || "").toLowerCase().includes(term))
+            );
+
+            const count = $("admin-psb-count");
+            if (count) count.textContent = `Menampilkan ${filtered.length} dari ${psbCache.length} pendaftar.`;
+
+            if (!filtered.length) {
+                list.innerHTML = '<p class="text-sm text-slate-500">Belum ada data pendaftar PSB yang sesuai.</p>';
+                return;
+            }
+
+            list.innerHTML = filtered.map((p) => {
+                const status = p.status || "baru";
+                const badgeClass =
+                    status === "dikonfirmasi"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : status === "selesai"
+                        ? "bg-sky-100 text-sky-800"
+                        : "bg-amber-100 text-amber-800";
+
+                const cleanWa = String(p.noWa || "").replace(/\D/g, "");
+                const waHref = cleanWa
+                    ? `https://wa.me/${cleanWa.startsWith("0") ? "62" + cleanWa.slice(1) : cleanWa}`
+                    : "";
+
+                return `
+                    <div class="border border-slate-200 rounded-xl p-4 flex flex-wrap items-start justify-between gap-3 bg-white">
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="font-bold text-emerald-950">${esc(p.namaSantri || "-")}</div>
+                                <span class="text-[10px] font-extrabold uppercase rounded-full px-2.5 py-0.5 ${badgeClass}">${esc(status)}</span>
+                            </div>
+                            <div class="text-xs text-slate-600">
+                                <strong>Jenjang:</strong> ${esc(p.jenjang || "-")} · <strong>Asrama:</strong> ${esc(p.asrama || "-")}
+                            </div>
+                            <div class="text-xs text-slate-600">
+                                <strong>Wali:</strong> ${esc(p.namaWali || "-")} · <strong>WA:</strong> ${esc(p.noWa || "-")}
+                            </div>
+                            <div class="text-xs text-slate-500">
+                                <strong>Asal Sekolah:</strong> ${esc(p.asalSekolah || "-")}
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-800 border border-emerald-200 rounded-lg px-3 py-2">Chat WA</a>` : ""}
+                            <select data-psb-status="${esc(p.id)}" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-cream-50">
+                                <option value="baru" ${status === "baru" ? "selected" : ""}>Baru</option>
+                                <option value="dikonfirmasi" ${status === "dikonfirmasi" ? "selected" : ""}>Dikonfirmasi</option>
+                                <option value="selesai" ${status === "selesai" ? "selected" : ""}>Selesai</option>
+                            </select>
+                            <button data-psb-delete="${esc(p.id)}" class="text-xs font-bold text-rose-700 border border-rose-200 rounded-lg px-3 py-2">Hapus</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            list.querySelectorAll("[data-psb-status]").forEach((sel) => {
+                sel.addEventListener("change", async () => {
+                    try {
+                        await updateDoc(doc(db, "darul_hikam_psb", sel.dataset.psbStatus), {
+                            status: sel.value,
+                            updatedAt: serverTimestamp()
+                        });
+                    } catch (err) {
+                        alert("Gagal mengubah status: " + err.message);
+                    }
+                });
+            });
+
+            list.querySelectorAll("[data-psb-delete]").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    if (!confirm("Hapus data pendaftar ini?")) return;
+                    try {
+                        await deleteDoc(doc(db, "darul_hikam_psb", btn.dataset.psbDelete));
+                    } catch (err) {
+                        alert("Gagal menghapus data: " + err.message);
+                    }
+                });
+            });
+        }
+
+        onSnapshot(
+            query(psbRef, orderBy("createdAt", "desc")),
+            (snap) => {
+                psbCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (signedAdmin) renderAdminPsb();
+            },
+            (err) => {
+                console.error("Firestore PSB read:", err);
+            }
+        );
+
+        $("admin-psb-search")?.addEventListener("input", (e) => {
+            psbSearchTerm = e.target.value || "";
+            renderAdminPsb();
+        });
+
+        function escapeCsvCell(value) {
+            const str = String(value ?? "").replace(/\r?\n|\r/g, " ");
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+
+        $("admin-psb-export")?.addEventListener("click", () => {
+            if (!signedAdmin) return;
+            if (!psbCache.length) {
+                alert("Belum ada data pendaftar PSB untuk diekspor.");
+                return;
+            }
+
+            const headers = [
+                "No",
+                "Nama Santri",
+                "Jenjang",
+                "Asrama",
+                "Nama Wali",
+                "Nomor WA",
+                "Asal Sekolah",
+                "Status",
+                "Waktu Daftar"
+            ];
+
+            const rows = psbCache.map((p, index) => {
+                const tanggal = p.createdAt?.toDate
+                    ? p.createdAt.toDate().toISOString().slice(0, 19).replace("T", " ")
+                    : "";
+
+                return [
+                    index + 1,
+                    p.namaSantri || "",
+                    p.jenjang || "",
+                    p.asrama || "",
+                    p.namaWali || "",
+                    p.noWa || "",
+                    p.asalSekolah || "",
+                    p.status || "baru",
+                    tanggal
+                ].map(escapeCsvCell).join(",");
+            });
+
+            const csvContent = "\uFEFF" + [headers.map(escapeCsvCell).join(","), ...rows].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            const today = new Date().toISOString().slice(0, 10);
+            link.href = url;
+            link.download = `data-psb-darul-hikam-${today}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        });
+    </script>
 
 </body>
 </html>
