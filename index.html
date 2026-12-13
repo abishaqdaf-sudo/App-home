@@ -68,11 +68,13 @@
             opacity: 0;
             transform: translateY(14px) scale(0.97);
             pointer-events: none;
+            visibility: hidden;
         }
         #ai-chat-panel.ai-chat-open {
             opacity: 1;
             transform: translateY(0) scale(1);
             pointer-events: auto;
+            visibility: visible;
         }
 
         /* Custom Scrollbar */
@@ -95,7 +97,7 @@
 <body class="bg-ivoryBg text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-goldAccent selection:text-white">
 
     <!-- ==================== OVERLAY & SIDEBAR DRAWER (MENU SAMPING KELUAR-MASUK) ==================== -->
-    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden transition-opacity duration-300 opacity-0"></div>
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden pointer-events-none transition-opacity duration-300 opacity-0"></div>
 
     <aside id="left-sidebar" class="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-emeraldDark text-ivoryBg z-50 shadow-2xl drawer-transition -translate-x-full flex flex-col border-r border-goldAccent/30">
         <!-- Header Sidebar -->
@@ -109,7 +111,7 @@
                     <p class="text-xs text-emerald-200 tracking-wider uppercase">Menu Navigasi & Info</p>
                 </div>
             </div>
-            <button onclick="toggleSidebar(false)" aria-label="Tutup Menu Samping" class="p-2 rounded-lg text-emerald-200 hover:text-white hover:bg-emeraldLight/50 transition">
+            <button type="button" onclick="toggleSidebar(false)" aria-label="Tutup Menu Samping" class="p-2 rounded-lg text-emerald-200 hover:text-white hover:bg-emeraldLight/50 transition">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
         </div>
@@ -164,7 +166,7 @@
 
         <!-- Footer Sidebar (Tombol Akses Admin) -->
         <div class="p-4 border-t border-goldAccent/30 bg-emeraldDeep">
-            <button onclick="navigateTo('admin'); toggleSidebar(false);" class="w-full py-2.5 px-4 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-sm transition flex items-center justify-center gap-2 shadow-md">
+            <button type="button" onclick="navigateTo('admin'); toggleSidebar(false);" class="w-full py-2.5 px-4 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-sm transition flex items-center justify-center gap-2 shadow-md cursor-pointer">
                 <i class="fa-solid fa-user-shield"></i>
                 <span id="sidebar-admin-btn-text">Lembar Administrator</span>
             </button>
@@ -172,7 +174,7 @@
     </aside>
 
     <!-- Tombol Mengambang (Floating Tab) di Sisi Kiri untuk Membuka Menu Samping -->
-    <button onclick="toggleSidebar(true)" title="Buka Menu Samping" class="fixed left-0 top-1/2 -translate-y-1/2 z-30 bg-emeraldDeep hover:bg-goldAccent text-goldLight hover:text-emeraldDark border-y border-r border-goldAccent py-3.5 px-2.5 rounded-r-2xl shadow-xl transition-all duration-300 flex flex-col items-center gap-1.5 group">
+    <button type="button" onclick="toggleSidebar(true)" title="Buka Menu Samping" class="fixed left-0 top-1/2 -translate-y-1/2 z-30 bg-emeraldDeep hover:bg-goldAccent text-goldLight hover:text-emeraldDark border-y border-r border-goldAccent py-3.5 px-2.5 rounded-r-2xl shadow-xl transition-all duration-300 flex flex-col items-center gap-1.5 group cursor-pointer">
         <i class="fa-solid fa-angles-right text-sm group-hover:translate-x-0.5 transition-transform"></i>
         <span class="text-[10px] font-bold uppercase tracking-widest [writing-mode:vertical-rl] rotate-180">Menu</span>
     </button>
@@ -180,16 +182,16 @@
     <!-- ==================== HEADER UTAMA (KALIGRAFI DIWANI JALI) ==================== -->
     <header class="relative islamic-pattern text-white border-b-4 border-goldAccent overflow-hidden">
         <!-- Lapisan Gradien Gelap agar Kaligrafi Sangat Kontras & Elegan -->
-        <div class="absolute inset-0 bg-gradient-to-b from-emeraldDark/90 via-emeraldDeep/85 to-emeraldDark/95"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-emeraldDark/90 via-emeraldDeep/85 to-emeraldDark/95 pointer-events-none"></div>
 
         <!-- Ornamen Sudut Islami Dekoratif -->
-        <div class="hidden md:block absolute top-3 left-4 text-goldAccent/30 text-4xl select-none">۞</div>
-        <div class="hidden md:block absolute top-3 right-4 text-goldAccent/30 text-4xl select-none">۞</div>
+        <div class="hidden md:block absolute top-3 left-4 text-goldAccent/30 text-4xl select-none pointer-events-none">۞</div>
+        <div class="hidden md:block absolute top-3 right-4 text-goldAccent/30 text-4xl select-none pointer-events-none">۞</div>
 
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 text-center">
             <!-- Baris Atas: Tombol Sidebar & Tanggal Hijriah/Masehi -->
             <div class="flex items-center justify-between text-xs sm:text-sm text-emerald-100 mb-4 border-b border-goldAccent/20 pb-3">
-                <button onclick="toggleSidebar(true)" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emeraldLight/60 hover:bg-goldAccent hover:text-emeraldDark text-goldLight border border-goldAccent/40 transition font-medium">
+                <button type="button" onclick="toggleSidebar(true)" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emeraldLight/60 hover:bg-goldAccent hover:text-emeraldDark text-goldLight border border-goldAccent/40 transition font-medium cursor-pointer">
                     <i class="fa-solid fa-bars-staggered"></i>
                     <span>Menu Samping</span>
                 </button>
@@ -227,19 +229,19 @@
     </header>
 
     <!-- ==================== MENU HORIZONTAL DI BAWAH HEADER ==================== -->
-    <nav class="sticky top-0 z-30 bg-emeraldDark/95 backdrop-blur-md border-b border-goldAccent/40 shadow-lg">
+    <nav class="sticky top-0 z-40 bg-emeraldDark/95 backdrop-blur-md border-b border-goldAccent/40 shadow-lg">
         <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-14">
+            <div class="flex items-center justify-between h-14 gap-2">
                 <!-- Daftar Menu Horizontal (Scrollable di layar kecil agar tidak terpotong) -->
-                <div id="horizontal-nav-list" class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar py-1 w-full">
+                <div id="horizontal-nav-list" class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar py-1 flex-1 min-w-0">
                     <!-- Diisi secara dinamis via JavaScript -->
                 </div>
 
                 <!-- Tombol Login / Panel Admin di Kanan Menu Horizontal -->
-                <div class="pl-2 shrink-0">
-                    <button onclick="navigateTo('admin')" id="top-admin-btn" class="px-3.5 py-2 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm">
+                <div class="pl-2 shrink-0 relative z-10">
+                    <button type="button" onclick="navigateTo('admin')" id="top-admin-btn" class="px-3.5 py-2 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                         <i class="fa-solid fa-lock"></i>
-                        <span>Admin</span>
+                        <span>Login Admin</span>
                     </button>
                 </div>
             </div>
@@ -250,16 +252,16 @@
     <div id="toast-container" class="fixed bottom-24 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- ==================== KONTEN UTAMA DINAMIS ==================== -->
-    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         <!-- Konten akan dirender secara dinamis sesuai menu yang aktif -->
     </main>
 
     <!-- ==================== MODAL DETAIL ARTIKEL / POSTINGAN ==================== -->
-    <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+    <div id="article-modal" class="fixed inset-0 z-50 hidden pointer-events-none items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
         <div class="bg-ivoryCard rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl border border-goldAccent/40 flex flex-col">
             <div class="p-5 bg-emeraldDeep text-white flex items-center justify-between border-b border-goldAccent/30">
                 <span id="modal-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-goldAccent text-emeraldDark uppercase tracking-wider">Kategori</span>
-                <button onclick="closeArticleModal()" class="p-2 rounded-xl hover:bg-emeraldLight text-emerald-100 hover:text-white transition">
+                <button type="button" onclick="closeArticleModal()" class="p-2 rounded-xl hover:bg-emeraldLight text-emerald-100 hover:text-white transition">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -267,7 +269,7 @@
                 <!-- Isi detail artikel -->
             </div>
             <div class="p-4 bg-ivoryBg border-t border-slate-200 flex justify-end">
-                <button onclick="closeArticleModal()" class="px-5 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm transition">
+                <button type="button" onclick="closeArticleModal()" class="px-5 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm transition">
                     Tutup Bacaan
                 </button>
             </div>
@@ -289,11 +291,11 @@
                     <div class="flex flex-wrap justify-center gap-3">
                         <a href="https://darul-hikam.pages.dev" class="hover:text-goldLight transition">Home</a>
                         <span>•</span>
-                        <button onclick="navigateTo('profil')" class="hover:text-goldLight transition">Profil</button>
+                        <button type="button" onclick="navigateTo('profil')" class="hover:text-goldLight transition">Profil</button>
                         <span>•</span>
-                        <button onclick="navigateTo('sistem-pendidikan')" class="hover:text-goldLight transition">Sistem Pendidikan</button>
+                        <button type="button" onclick="navigateTo('sistem-pendidikan')" class="hover:text-goldLight transition">Sistem Pendidikan</button>
                         <span>•</span>
-                        <button onclick="navigateTo('pendaftaran')" class="hover:text-goldLight transition">Pendaftaran</button>
+                        <button type="button" onclick="navigateTo('pendaftaran')" class="hover:text-goldLight transition">Pendaftaran</button>
                     </div>
                 </div>
 
@@ -336,7 +338,7 @@
             { id: 'berita', label: 'Berita & Pengumuman' }
         ];
 
-        // Firebase khusus Website Darul Hikam (terpisah dari proyek DeHaTube).
+        // Firebase khusus Website Darul Hikam
         const firebaseConfig = {
             apiKey: "AIzaSyAEeGdlLEEbu-PVr9HaXLbNZHRJeOJmExg",
             authDomain: "darul-hikam-website.firebaseapp.com",
@@ -353,7 +355,6 @@
         const POSTS_COLLECTION = 'darul_hikam_posts';
 
         const STORAGE_KEY_POSTS = 'darul_hikam_posts_v1';
-        const STORAGE_KEY_AUTH = 'darul_hikam_admin_session_v1';
 
         // 2. DATA AWAL (SEED DATA) BERKUALITAS UNTUK SETIAP MENU
         const DEFAULT_POSTS = [
@@ -414,6 +415,7 @@
             currentTab: 'beranda',
             posts: [],
             isAdminLoggedIn: false,
+            adminEmail: '',
             editingPostId: null,
             searchQuery: ''
         };
@@ -515,14 +517,14 @@
             const backdrop = document.getElementById('sidebar-backdrop');
 
             if (open) {
-                backdrop.classList.remove('hidden');
+                backdrop.classList.remove('hidden', 'pointer-events-none');
                 requestAnimationFrame(() => {
                     backdrop.classList.remove('opacity-0');
                     sidebar.classList.remove('-translate-x-full');
                 });
             } else {
                 sidebar.classList.add('-translate-x-full');
-                backdrop.classList.add('opacity-0');
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
                 setTimeout(() => {
                     backdrop.classList.add('hidden');
                 }, 300);
@@ -539,8 +541,8 @@
             horizontalNav.innerHTML = MENU_ITEMS.map(item => {
                 const isActive = state.currentTab === item.id;
                 return `
-                    <button onclick="navigateTo('${item.id}')"
-                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 ${
+                    <button type="button" onclick="navigateTo('${item.id}')"
+                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
                             isActive 
                             ? 'bg-emeraldLight text-goldLight border border-goldAccent/50 shadow-inner font-semibold' 
                             : 'text-emerald-100 hover:bg-emeraldDeep hover:text-goldLight'
@@ -554,8 +556,8 @@
             sidebarNav.innerHTML = MENU_ITEMS.map(item => {
                 const isActive = state.currentTab === item.id;
                 return `
-                    <button onclick="navigateTo('${item.id}'); toggleSidebar(false);"
-                        class="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-3 ${
+                    <button type="button" onclick="navigateTo('${item.id}'); toggleSidebar(false);"
+                        class="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-3 cursor-pointer ${
                             isActive
                             ? 'bg-goldAccent text-emeraldDark font-bold shadow-md'
                             : 'text-emerald-100 hover:bg-emeraldDeep hover:text-goldLight'
@@ -620,11 +622,11 @@
                                 Selamat datang di portal resmi <strong class="text-emeraldDeep">المعهد الاسلامي السلفى دارالحكم (Al-Ma'had Al-Islami As-Salafi Darul Hikam)</strong>. Kami berkomitmen menjaga tradisi pengkajian kitab-kitab kuning (turats) klasik dengan metode sorogan dan bandongan serta pembinaan karakter santri yang beradab.
                             </p>
                             <div class="pt-2 flex flex-wrap gap-3">
-                                <button onclick="navigateTo('pendaftaran')" class="px-6 py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm shadow-md transition flex items-center gap-2">
+                                <button type="button" onclick="navigateTo('pendaftaran')" class="px-6 py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm shadow-md transition flex items-center gap-2 cursor-pointer">
                                     <i class="fa-solid fa-file-signature text-goldLight"></i>
                                     <span>Info Pendaftaran Santri</span>
                                 </button>
-                                <button onclick="navigateTo('sistem-pendidikan')" class="px-6 py-3 rounded-xl bg-ivoryBg hover:bg-goldAccent/20 text-emeraldDeep border border-emeraldDeep/30 font-semibold text-sm transition flex items-center gap-2">
+                                <button type="button" onclick="navigateTo('sistem-pendidikan')" class="px-6 py-3 rounded-xl bg-ivoryBg hover:bg-goldAccent/20 text-emeraldDeep border border-emeraldDeep/30 font-semibold text-sm transition flex items-center gap-2 cursor-pointer">
                                     <i class="fa-solid fa-book-open"></i>
                                     <span>Sistem Pendidikan</span>
                                 </button>
@@ -711,7 +713,7 @@
                                 Pendaftaran dapat dilakukan secara langsung di Kantor Sekretariat المعهد الاسلامي السلفى دارالحكم setiap hari Sabtu – Kamis pukul 08.00 – 15.00 WIB (Hari Jum'at Libur).
                             </p>
                         </div>
-                        <button onclick="navigateTo('kontak')" class="shrink-0 px-5 py-3 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-sm transition shadow-md">
+                        <button type="button" onclick="navigateTo('kontak')" class="shrink-0 px-5 py-3 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-sm transition shadow-md cursor-pointer">
                             <i class="fa-brands fa-whatsapp mr-1.5"></i> Hubungi Panitia PSB
                         </button>
                     </div>
@@ -777,7 +779,7 @@
                         <p class="text-sm text-slate-600 line-clamp-3 mb-4 flex-1">
                             ${escapeHtml(post.summary)}
                         </p>
-                        <button onclick="openArticleModal('${post.id}')" class="w-full py-2.5 px-4 rounded-xl bg-ivoryBg hover:bg-emeraldDeep text-emeraldDeep hover:text-white border border-emeraldDeep/20 font-semibold text-xs transition flex items-center justify-center gap-2">
+                        <button type="button" onclick="openArticleModal('${post.id}')" class="w-full py-2.5 px-4 rounded-xl bg-ivoryBg hover:bg-emeraldDeep text-emeraldDeep hover:text-white border border-emeraldDeep/20 font-semibold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
                             <span>Baca Selengkapnya</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </button>
@@ -813,13 +815,13 @@
             `;
 
             const modal = document.getElementById('article-modal');
-            modal.classList.remove('hidden');
+            modal.classList.remove('hidden', 'pointer-events-none');
             modal.classList.add('flex');
         }
 
         function closeArticleModal() {
             const modal = document.getElementById('article-modal');
-            modal.classList.add('hidden');
+            modal.classList.add('hidden', 'pointer-events-none');
             modal.classList.remove('flex');
         }
 
@@ -885,7 +887,7 @@
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Pesan atau Pertanyaan</label>
                                     <textarea rows="3" required placeholder="Tuliskan pertanyaan seputar pendaftaran atau pendidikan..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm"></textarea>
                                 </div>
-                                <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md">
+                                <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md cursor-pointer">
                                     <i class="fa-solid fa-paper-plane mr-1.5 text-goldLight"></i> Kirim Pesan ke Sekretariat
                                 </button>
                             </form>
@@ -935,7 +937,7 @@
                                     </div>
                                 </div>
 
-                                <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
+                                <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
                                     <i class="fa-solid fa-right-to-bracket text-goldLight"></i>
                                     <span>Masuk ke Lembar Admin</span>
                                 </button>
@@ -943,7 +945,7 @@
                                     <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
                                     <div class="relative flex justify-center"><span class="px-3 bg-white text-xs text-slate-400">atau</span></div>
                                 </div>
-                                <button type="button" onclick="handleGoogleLogin()" class="w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-3">
+                                <button type="button" onclick="handleGoogleLogin()" class="w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-3 cursor-pointer">
                                     <i class="fa-brands fa-google text-lg"></i><span>Masuk dengan Google</span>
                                 </button>
                                 <p class="text-[11px] leading-relaxed text-slate-400 text-center">Akun email dan kata sandi harus sudah terdaftar di Firebase Authentication.</p>
@@ -969,10 +971,10 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="resetDefaultPosts()" title="Kembalikan data contoh bawaan" class="px-3.5 py-2 rounded-xl bg-emeraldLight hover:bg-emerald-700 text-xs font-semibold text-emerald-100 transition">
-                                <i class="fa-solid fa-rotate-left mr-1"></i> 
+                            <button type="button" onclick="resetDefaultPosts()" title="Kembalikan data contoh bawaan" class="px-3.5 py-2 rounded-xl bg-emeraldLight hover:bg-emerald-700 text-xs font-semibold text-emerald-100 transition cursor-pointer">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Contoh
                             </button>
-                            <button onclick="handleAdminLogout()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm">
+                            <button type="button" onclick="handleAdminLogout()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                                 <i class="fa-solid fa-right-from-bracket"></i>
                                 <span>Keluar (Logout)</span>
                             </button>
@@ -986,7 +988,7 @@
                                     <h3 class="font-bold text-lg text-emeraldDeep">
                                         ${editingPost ? '<i class="fa-solid fa-pen-to-square text-goldAccent mr-1.5"></i> Edit Postingan' : '<i class="fa-solid fa-plus-circle text-goldAccent mr-1.5"></i> Buat Postingan Baru'}
                                     </h3>
-                                    ${editingPost ? `<button onclick="cancelEditPost()" class="text-xs text-red-600 hover:underline font-semibold">Batal Edit</button>` : ''}
+                                    ${editingPost ? `<button type="button" onclick="cancelEditPost()" class="text-xs text-red-600 hover:underline font-semibold">Batal Edit</button>` : ''}
                                 </div>
 
                                 <form onsubmit="handleSavePost(event)" class="space-y-4">
@@ -1035,10 +1037,10 @@
                                     <div>
                                         <label class="block text-xs font-bold text-slate-700 mb-1">Isi Lengkap Artikel / Pengumuman *</label>
                                         <textarea id="post-content" rows="5" required placeholder="Tuliskan detail lengkap pengumuman, kurikulum, atau kajian di sini..."
-                                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">${editingPost ? escapeHtml(editingPost.content) : ''}</textarea>
+                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">${editingPost ? escapeHtml(editingPost.content) : ''}</textarea>
                                     </div>
 
-                                    <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
+                                    <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
                                         <i class="fa-solid fa-floppy-disk text-goldLight"></i>
                                         <span>${editingPost ? 'Simpan Perubahan' : 'Terbitkan ke Website'}</span>
                                     </button>
@@ -1092,13 +1094,13 @@
                             <p class="text-xs text-slate-500 line-clamp-1">${escapeHtml(post.summary)}</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <button onclick="navigateTo('${post.category}')" title="Lihat di Menu Publik" class="p-2 rounded-xl bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-white border border-slate-200 text-xs transition">
+                            <button type="button" onclick="navigateTo('${post.category}')" title="Lihat di Menu Publik" class="p-2 rounded-xl bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-white border border-slate-200 text-xs transition cursor-pointer">
                                 <i class="fa-solid fa-eye"></i>
                             </button>
-                            <button onclick="startEditPost('${post.id}')" title="Edit Postingan" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-xs transition flex items-center gap-1">
+                            <button type="button" onclick="startEditPost('${post.id}')" title="Edit Postingan" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-xs transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-pen"></i> Edit
                             </button>
-                            <button onclick="deletePost('${post.id}')" title="Hapus Postingan" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-600 text-red-700 hover:text-white font-semibold text-xs transition flex items-center gap-1">
+                            <button type="button" onclick="deletePost('${post.id}')" title="Hapus Postingan" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-600 text-red-700 hover:text-white font-semibold text-xs transition flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-trash"></i> Hapus
                             </button>
                         </div>
@@ -1304,7 +1306,7 @@
     </script>
 
     <!-- === FLOATING AI ASSISTANT CHAT DARUL HIKAM === -->
-    <div id="dh-ai-widget" class="fixed bottom-20 right-4 sm:right-6 z-40 flex flex-col items-end">
+    <div id="dh-ai-widget" class="fixed bottom-20 right-4 sm:right-6 z-40 flex flex-col items-end pointer-events-none">
         <!-- Panel Jendela Chat -->
         <div id="ai-chat-panel" class="ai-chat-closed mb-3 w-[92vw] max-w-[380px] bg-ivoryCard rounded-3xl shadow-2xl border-2 border-goldAccent/60 overflow-hidden flex flex-col" style="height: 490px; max-height: calc(100vh - 150px);">
             <!-- Header Chat -->
@@ -1322,10 +1324,10 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="clearAiChat()" title="Bersihkan Obrolan" class="p-2 rounded-xl text-emerald-200 hover:text-goldLight hover:bg-emeraldDark/50 transition text-xs">
+                    <button type="button" onclick="clearAiChat()" title="Bersihkan Obrolan" class="p-2 rounded-xl text-emerald-200 hover:text-goldLight hover:bg-emeraldDark/50 transition text-xs cursor-pointer">
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
-                    <button type="button" onclick="toggleAiChat(false)" aria-label="Tutup Asisten AI" class="p-2 rounded-xl text-emerald-200 hover:text-white hover:bg-emeraldDark/50 transition text-sm">
+                    <button type="button" onclick="toggleAiChat(false)" aria-label="Tutup Asisten AI" class="p-2 rounded-xl text-emerald-200 hover:text-white hover:bg-emeraldDark/50 transition text-sm cursor-pointer">
                         <i class="fa-solid fa-chevron-down"></i>
                     </button>
                 </div>
@@ -1333,13 +1335,13 @@
 
             <!-- Saran Pertanyaan Cepat -->
             <div class="px-3 py-2 bg-ivoryBg border-b border-slate-200/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-                <button type="button" onclick="sendQuickAiPrompt('Bagaimana syarat dan alur pendaftaran santri baru di Darul Hikam?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-goldLight border border-emeraldDeep/20 text-[11px] font-medium whitespace-nowrap transition">
+                <button type="button" onclick="sendQuickAiPrompt('Bagaimana syarat dan alur pendaftaran santri baru di Darul Hikam?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-goldLight border border-emeraldDeep/20 text-[11px] font-medium whitespace-nowrap transition cursor-pointer">
                     Syarat PSB
                 </button>
-                <button type="button" onclick="sendQuickAiPrompt('Apa saja jadwal harian santri dan pengajian kitab rutin?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-goldLight border border-emeraldDeep/20 text-[11px] font-medium whitespace-nowrap transition">
+                <button type="button" onclick="sendQuickAiPrompt('Apa saja jadwal harian santri dan pengajian kitab rutin?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-goldLight border border-emeraldDeep/20 text-[11px] font-medium whitespace-nowrap transition cursor-pointer">
                     Jadwal Santri
                 </button>
-                <button type="button" onclick="sendQuickAiPrompt('Jelaskan sistem pendidikan dan jenjang di Darul Hikam.')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-goldLight border border-emeraldDeep/20 text-[11px] font-medium whitespace-nowrap transition">
+                <button type="button" onclick="sendQuickAiPrompt('Jelaskan sistem pendidikan dan jenjang di Darul Hikam.')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-goldLight border border-emeraldDeep/20 text-[11px] font-medium whitespace-nowrap transition cursor-pointer">
                     Sistem Pendidikan
                 </button>
             </div>
@@ -1362,7 +1364,7 @@
                     type="submit"
                     id="ai-chat-send-btn"
                     aria-label="Kirim Pesan AI"
-                    class="w-10 h-10 rounded-2xl bg-emeraldDeep hover:bg-goldAccent text-goldLight hover:text-emeraldDark flex items-center justify-center transition shadow-sm shrink-0 disabled:opacity-50"
+                    class="w-10 h-10 rounded-2xl bg-emeraldDeep hover:bg-goldAccent text-goldLight hover:text-emeraldDark flex items-center justify-center transition shadow-sm shrink-0 disabled:opacity-50 cursor-pointer"
                 >
                     <i class="fa-solid fa-paper-plane text-sm"></i>
                 </button>
@@ -1375,7 +1377,7 @@
             id="ai-chat-toggle-btn"
             onclick="toggleAiChat()"
             aria-label="Buka Asisten AI"
-            class="group flex items-center gap-2.5 bg-emeraldDeep hover:bg-emeraldLight text-white pl-3.5 pr-4 py-3 rounded-full border-2 border-goldAccent shadow-2xl transition-all duration-300 hover:scale-105"
+            class="pointer-events-auto group flex items-center gap-2.5 bg-emeraldDeep hover:bg-emeraldLight text-white pl-3.5 pr-4 py-3 rounded-full border-2 border-goldAccent shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer"
         >
             <span class="w-8 h-8 rounded-full bg-goldAccent text-emeraldDark flex items-center justify-center font-bold shadow-xs">
                 <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
@@ -1597,13 +1599,13 @@
     background: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
     border-top: 2px solid #d4af37;
     color: #fffdf5;
-    z-index: 9999;
+    z-index: 45;
     padding: 8px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.35);
-    font-family: &#39;Roboto&#39;, sans-serif;
+    font-family: 'Roboto', sans-serif;
   }
   .dh-radio-info {
     display: flex;
@@ -1661,7 +1663,7 @@
 
 <div id='dh-radio-bar'>
   <div class='dh-radio-info'>
-    <button class='dh-radio-btn' id='dh-play-btn' onclick='toggleDhRadio()' title='Putar / Jeda Radio'>&#9654;</button>
+    <button type='button' class='dh-radio-btn' id='dh-play-btn' onclick='toggleDhRadio()' title='Putar / Jeda Radio'>&#9654;</button>
     <div class='dh-radio-text'>
       <h4>Radio Streaming Darul Hikam</h4>
       <p id='dh-radio-status'>Siaran Kajian &amp; Murottal Al-Qur&#39;an (Klik Play)</p>
