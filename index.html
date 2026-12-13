@@ -1587,92 +1587,146 @@
             renderAiWelcomeMessage();
         });
     </script>
-    <!-- === END FLOATING AI ASSISTANT CHAT === -->
-  
-   <!-- === FLOATING RADIO PLAYER DARUL HIKAM === -->
+<!-- === FLOATING PILL RADIO PLAYER DARUL HIKAM === -->
 <style type='text/css'>
-  #dh-radio-bar {
+  #dh-pill-wrapper {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
-    border-top: 2px solid #d4af37;
-    color: #fffdf5;
-    z-index: 45;
-    padding: 8px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.35);
+    bottom: 20px;
+    left: 20px;
+    z-index: 9999;
     font-family: 'Roboto', sans-serif;
   }
-  .dh-radio-info {
-    display: flex;
+
+  /* Bentuk Lonjong (Pill) di Pojok Kiri Bawah */
+  .dh-pill-player {
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    padding: 7px 14px 7px 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
+    border: 2px solid #d4af37;
+    color: #fffdf5;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
   }
-  .dh-radio-btn {
+  .dh-pill-player:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
+  }
+
+  /* Tombol Logo Play/Pause Bulat di Kiri Lonjong */
+  .dh-pill-btn {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
     background: #d4af37;
     color: #022c22;
     border: none;
-    border-radius: 50%;
-    width: 38px;
-    height: 38px;
-    font-size: 16px;
+    font-size: 15px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: bold;
-    transition: transform 0.2s, background 0.2s;
+    position: relative;
+    transition: transform 0.2s ease, background 0.2s ease;
   }
-  .dh-radio-btn:hover {
+  .dh-pill-btn:hover {
     background: #f3d266;
     transform: scale(1.05);
   }
-  .dh-radio-text h4 {
-    margin: 0;
-    font-size: 13.5px;
-    color: #f3d266;
+
+  /* Efek denyut saat siaran aktif */
+  .dh-pill-btn.is-playing::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid #f3d266;
+    animation: dhPillPulse 1.6s infinite;
+    pointer-events: none;
+  }
+  @keyframes dhPillPulse {
+    0% { transform: scale(0.95); opacity: 0.85; }
+    100% { transform: scale(1.25); opacity: 0; }
+  }
+
+  /* Teks Sebelah Logo Player */
+  .dh-pill-label {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    padding-right: 4px;
+  }
+  .dh-pill-title {
+    font-size: 13px;
     font-weight: 700;
+    color: #f3d266;
+    line-height: 1.15;
+    white-space: nowrap;
   }
-  .dh-radio-text p {
-    margin: 2px 0 0;
-    font-size: 11.5px;
+  #dh-radio-status {
+    font-size: 10.5px;
     color: #d1fae5;
+    line-height: 1.25;
+    margin-top: 2px;
+    white-space: nowrap;
   }
-  .dh-radio-controls {
+
+  /* Pengatur Volume Ringkas */
+  .dh-pill-vol {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 5px;
+    padding-left: 8px;
+    border-left: 1px solid rgba(212, 175, 55, 0.35);
+    font-size: 11px;
+    color: #e6d293;
   }
   #dh-radio-vol {
-    width: 80px;
+    width: 64px;
     accent-color: #d4af37;
     cursor: pointer;
   }
-  body {
-    padding-bottom: 58px !important; /* Agar footer tidak tertutup player */
-  }
+
   @media (max-width: 480px) {
-    #dh-radio-vol { display: none; }
-    .dh-radio-text h4 { font-size: 12.5px; }
+    #dh-pill-wrapper {
+      bottom: 14px;
+      left: 14px;
+    }
+    .dh-pill-vol {
+      display: none;
+    }
+    .dh-pill-player {
+      padding: 6px 12px 6px 7px;
+      gap: 8px;
+    }
+    .dh-pill-btn {
+      width: 36px;
+      height: 36px;
+      font-size: 14px;
+    }
+    .dh-pill-title {
+      font-size: 12px;
+    }
   }
 </style>
 
-<div id='dh-radio-bar'>
-  <div class='dh-radio-info'>
-    <button type='button' class='dh-radio-btn' id='dh-play-btn' onclick='toggleDhRadio()' title='Putar / Jeda Radio'>&#9654;</button>
-    <div class='dh-radio-text'>
-      <h4>Radio Streaming Darul Hikam</h4>
-      <p id='dh-radio-status'>Siaran Kajian &amp; Murottal Al-Qur&#39;an (Klik Play)</p>
+<div id='dh-pill-wrapper'>
+  <div class='dh-pill-player'>
+    <button class='dh-pill-btn' id='dh-play-btn' onclick='toggleDhRadio()' title='Putar / Jeda Radio'>&#9654;</button>
+    <div class='dh-pill-label' onclick='toggleDhRadio()' title='Klik untuk memutar atau menjeda'>
+      <span class='dh-pill-title'>Radio Darul Hikam</span>
+      <span id='dh-radio-status'>Siaran Kajian &amp; Murottal</span>
+    </div>
+    <div class='dh-pill-vol'>
+      <span>Vol</span>
+      <input id='dh-radio-vol' max='1' min='0' onchange='setDhVolume(this.value)' step='0.1' type='range' value='0.8'/>
     </div>
   </div>
-  <div class='dh-radio-controls'>
-    <span style='font-size:12px;color:#e6d293;'>Vol</span>
-    <input id='dh-radio-vol' max='1' min='0' onchange='setDhVolume(this.value)' step='0.1' type='range' value='0.8'/>
-  </div>
+
   <!-- GANTI URL STREAMING DI BAWAH INI DENGAN LINK STREAMING RADIO ANDA -->
   <audio id='dh-audio-stream' preload='none'>
     <source src='https://stream.zeno.fm/aqthwogyblxvv' type='audio/mpeg'/>
@@ -1687,16 +1741,20 @@
 
   function toggleDhRadio() {
     if (dhAudio.paused) {
-      dhStatus.innerText = "Menghubungkan siaran...";
+      dhStatus.innerText = "Menghubungkan...";
       dhAudio.play().then(function() {
         dhBtn.innerHTML = "&#10074;&#10074;";
+        dhBtn.classList.add("is-playing");
         dhStatus.innerText = "Sedang Mengudara (LIVE)";
       }).catch(function(err) {
-        dhStatus.innerText = "Gagal memuat siaran. Coba lagi.";
+        dhBtn.innerHTML = "&#9654;";
+        dhBtn.classList.remove("is-playing");
+        dhStatus.innerText = "Gagal memuat siaran";
       });
     } else {
       dhAudio.pause();
       dhBtn.innerHTML = "&#9654;";
+      dhBtn.classList.remove("is-playing");
       dhStatus.innerText = "Siaran Dijeda";
     }
   }
@@ -1706,7 +1764,6 @@
   }
 //]]>
 </script>
-<!-- === END FLOATING RADIO PLAYER === --> 
-  
+<!-- === END FLOATING PILL RADIO PLAYER === -->
 </body>
 </html>
