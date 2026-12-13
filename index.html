@@ -955,7 +955,10 @@
         <svg viewBox="0 0 24 24"><path d="M10.533 1.279c-5.18 0-9.407 4.14-9.407 9.279s4.226 9.279 9.407 9.279c2.234 0 4.29-.77 5.907-2.058l4.353 4.353a1 1 0 1 0 1.414-1.414l-4.344-4.344a9.157 9.157 0 0 0 2.077-5.816c0-5.14-4.226-9.28-9.407-9.28z"/></svg>
         <input type="search" id="sp-search" placeholder="Apa yang ingin kamu dengarkan?">
       </div>
-      <button class="sp-autoplay-chip active" id="btnAutoplay">⟳ Autoplay: ON</button>
+      <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+        <button class="sp-autoplay-chip" id="btnAdminOpen">⚙ Admin</button>
+        <button class="sp-autoplay-chip active" id="btnAutoplay">⟳ Autoplay: ON</button>
+      </div>
     </div>
 
     <!-- Hero Banner Playlist -->
@@ -1048,924 +1051,202 @@
   </footer>
 </div>
 
+
+<!-- PANEL ADMIN -->
+<div id="dhAdminOverlay" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);padding:18px;overflow:auto;">
+  <section style="max-width:760px;margin:4vh auto;background:#151515;border:1px solid rgba(30,215,96,.25);border-radius:16px;padding:22px;color:#fff;box-shadow:0 20px 70px #000;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+      <div><div style="font-size:11px;letter-spacing:2px;color:#1ed760;font-weight:800;">DARUL HIKAM MUSIC</div><h2 style="font-size:22px;margin-top:4px;">Panel Admin</h2></div>
+      <button id="btnAdminClose" type="button" style="background:#282828;color:white;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;">✕ Tutup</button>
+    </div>
+    <div id="dhAdminLoggedOut" style="max-width:420px;margin:auto;padding:18px 8px;">
+      <p style="color:#bbb;text-align:center;margin-bottom:16px;line-height:1.6;">Pilih metode masuk. Hanya akun admin yang terdaftar yang dapat mengelola lagu.</p>
+      <div style="display:grid;gap:10px;">
+        <button id="btnGoogleLogin" type="button" style="background:#fff;color:#222;border:0;border-radius:24px;padding:12px 18px;font-weight:800;cursor:pointer;">🌐 Masuk dengan Google / Gmail</button>
+        <button id="btnGithubLogin" type="button" style="background:#24292f;color:#fff;border:1px solid #555;border-radius:24px;padding:12px 18px;font-weight:800;cursor:pointer;">🐙 Masuk dengan GitHub</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin:18px 0;color:#777;font-size:11px;"><span style="height:1px;background:#444;flex:1;"></span>ATAU EMAIL<span style="height:1px;background:#444;flex:1;"></span></div>
+      <form id="dhEmailLoginForm" style="display:grid;gap:10px;">
+        <label style="font-size:12px;color:#bbb;">Email<input id="dhLoginEmail" type="email" autocomplete="username" required placeholder="email admin" style="display:block;width:100%;margin-top:6px;padding:12px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
+        <label style="font-size:12px;color:#bbb;">Kata sandi<input id="dhLoginPassword" type="password" autocomplete="current-password" required placeholder="Kata sandi" style="display:block;width:100%;margin-top:6px;padding:12px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
+        <button id="btnEmailLogin" type="submit" style="background:#1ed760;color:#000;border:0;border-radius:24px;padding:12px 18px;font-weight:800;cursor:pointer;">Masuk dengan Email</button>
+      </form>
+      <p id="dhLoginStatus" role="status" style="color:#bbb;font-size:12px;text-align:center;margin-top:12px;"></p>
+      <p style="font-size:10px;color:#777;text-align:center;line-height:1.5;margin-top:10px;">Akun harus menggunakan email admin yang diizinkan. Pendaftaran akun baru tidak tersedia dari halaman ini.</p>
+    </div>
+    <div id="dhAdminLoggedIn" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#202020;border-radius:10px;padding:12px;margin-bottom:18px;">
+        <span id="dhAdminEmail" style="font-size:13px;color:#1ed760;"></span>
+        <button id="btnAdminLogout" type="button" style="background:#333;color:#fff;border:0;border-radius:18px;padding:8px 13px;cursor:pointer;">Keluar</button>
+      </div>
+      <h3 style="font-size:16px;margin-bottom:12px;">Upload Lagu Baru</h3>
+      <form id="dhUploadForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <label style="font-size:12px;color:#bbb;">Judul lagu *<input id="dhTitle" required maxlength="150" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
+        <label style="font-size:12px;color:#bbb;">Penyanyi *<input id="dhArtist" required maxlength="120" value="Darul Hikam" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
+        <label style="font-size:12px;color:#bbb;">Album<input id="dhAlbum" maxlength="120" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
+        <label style="font-size:12px;color:#bbb;">Genre<input id="dhGenre" maxlength="80" value="Religi" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
+        <label style="font-size:12px;color:#bbb;grid-column:1/-1;">File MP3 / audio *<input id="dhAudioFile" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,.mp3,.m4a,.aac,.ogg,.wav" required style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:8px;background:#090909;color:white;border:1px solid #444;"></label>
+        <label style="font-size:12px;color:#bbb;grid-column:1/-1;">Cover lagu (JPG / PNG / WEBP)<input id="dhCoverFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:8px;background:#090909;color:white;border:1px solid #444;"></label>
+        <button id="dhUploadSubmit" type="submit" style="grid-column:1/-1;background:#1ed760;color:#000;border:0;border-radius:22px;padding:12px;font-weight:800;cursor:pointer;">Upload dan Terbitkan Lagu</button>
+      </form>
+      <p id="dhAdminStatus" role="status" style="font-size:12px;color:#bbb;margin:12px 0 18px;"></p>
+      <hr style="border:0;border-top:1px solid #333;margin:18px 0;">
+      <h3 style="font-size:16px;margin-bottom:10px;">Kelola Lagu</h3>
+      <div id="dhManageList" style="display:grid;gap:8px;"></div>
+    </div>
+  </section>
+</div>
+
 <div class="sp-toast" id="spToast">Notifikasi</div>
 <audio id="spAudio" preload="metadata"></audio>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   // =========================================================================
-  // DAFTAR LAGU
+  // DAFTAR LAGU (DIKOSONGKAN)
   // =========================================================================
-  const playlist = [
-    {
-      id: "track-1",
-      title: "اتكئي عليَّ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "02:15",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_200d1f1262.mp3?filename=abishaqdaf--645899.mp3",
-      cover: ""
-    },
-    {
-      id: "track-2",
-      title: "ابتسمي يا حبيبتي",
-      artist: "Darul Hikam Studio",
-      album: "Pixabay Audio",
-      duration: "02:48",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_200d1f1262.mp3?filename=abishaqdaf--645898.mp3",
-      cover: ""
-    },
-    {
-      id: "track-3",
-      title: "ابقى إنت",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_660ec1a2b5.mp3?filename=abishaqdaf--645897.mp3",
-      cover: ""
-    },
-    {
-      id: "track-4",
-      title: "أتذكرك دائماً",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_068123dec5.mp3?filename=abishaqdaf--645896.mp3",
-      cover: ""
-    },
-    {
-      id: "track-5",
-      title: "ابتسامتك تُسكرني",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_0be840e31f.mp3?filename=abishaqdaf--645895.mp3",
-      cover: ""
-    },
-    {
-      id: "track-6",
-      title: "اللقاء",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/03/audio_bdffe495fc.mp3?filename=abishaqdaf--645894.mp3",
-      cover: ""
-    },
-    {
-      id: "track-7",
-      title: "أرجو",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_b1a3ab0bea.mp3?filename=abishaqdaf--646319.mp3",
-      cover: ""
-    },
-    {
-      id: "track-8",
-      title: "اجلس بجانبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_e91065fbd1.mp3?filename=abishaqdaf--646320.mp3",
-      cover: ""
-    },
-    {
-      id: "track-9",
-      title: "أحلى الأوقات",
-      artist: "Abi Shaqdaf",
-      album: "Abi Shaqdaf",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_038d54d771.mp3?filename=abishaqdaf--646321.mp3",
-      cover: ""
-    },
-    {
-      id: "track-10",
-      title: "أحبّك رغمَ المسافات",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_211b4e0a88.mp3?filename=abishaqdaf--646322.mp3",
-      cover: ""
-    },
-    {
-      id: "track-11",
-      title: "أحلى حاجة في الدنيا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_e34a7fc52a.mp3?filename=abishaqdaf--646323.mp3",
-      cover: ""
-    },
-    {
-      id: "track-12",
-      title: "اِقْتَرِبْ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_68ad4b7c26.mp3?filename=abishaqdaf--646383.mp3",
-      cover: ""
-    },
-    {
-      id: "track-13",
-      title: "أخبارك إيه؟",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_72bacff170.mp3?filename=abishaqdaf--646345.mp3",
-      cover: ""
-    },
-    {
-      id: "track-14",
-      title: "إلى هذا الحد",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_ae005b63ff.mp3?filename=abishaqdaf--646346.mp3",
-      cover: ""
-    },
-    {
-      id: "track-15",
-      title: "إحنا الاتنين",
-      artist: "Abi Shaqdf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_9a83150bb1.mp3?filename=abishaqdaf--646347.mp3",
-      cover: ""
-    },
-    {
-      id: "track-16",
-      title: "إاسمك مرسوم في قلبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_016f66b753.mp3?filename=abishaqdaf--646348.mp3",
-      cover: ""
-    },
-    {
-      id: "track-17",
-      title: "إحنا سوا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_a986354d2c.mp3?filename=abishaqdaf--646349.mp3",
-      cover: ""
-    },
-    {
-      id: "track-18",
-      title: "اسأل عليّ الليل",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_eb9bfa8c8e.mp3?filename=abishaqdaf--646350.mp3",
-      cover: ""
-    },
-    {
-      id: "track-19",
-      title: "اشتقتلك-كتير",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_602b56ad5e.mp3?filename=abishaqdaf-usesunocom-1-646370.mp3",
-      cover: ""
-    },
-    {
-      id: "track-20",
-      title: "أقوى من الأمسِ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_eaca125462.mp3?filename=abishaqdaf--646384.mp3",
-      cover: ""
-    },
-    {
-      id: "track-21",
-      title: "الحب اللي كان زمان",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_b2596a21fd.mp3?filename=abishaqdaf--646386.mp3",
-      cover: ""
-    },
-    {
-      id: "track-22",
-      title: "الحب مش دايمًا يكفي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_23dcc1728a.mp3?filename=abishaqdaf--646387.mp3",
-      cover: ""
-    },
-    {
-      id: "track-23",
-      title: "إِلَى أَيْنَ أَهْرُبُ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_8adc45f5d9.mp3?filename=abishaqdaf--646391.mp3",
-      cover: ""
-    },
-    {
-      id: "track-24",
-      title: "أغنيتي إليك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_38026d3e61.mp3?filename=abishaqdaf-1-646418.mp3",
-      cover: ""
-    },
-    {
-      id: "track-25",
-      title: "الحنينُ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_919bbb528a.mp3?filename=abishaqdaf--646419.mp3",
-      cover: ""
-    },
-    {
-      id: "track-26",
-      title: "السِّرّ في قلوبنا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_1c716a0ec9.mp3?filename=abishaqdaf--646420.mp3",
-      cover: ""
-    },
-    {
-      id: "track-27",
-      title: "أمانة الشوق",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_617e4372da.mp3?filename=abishaqdaf--646421.mp3",
-      cover: ""
-    },
-    {
-      id: "track-28",
-      title: "أمل جديد",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_a3c1463b6b.mp3?filename=abishaqdaf--646422.mp3",
-      cover: ""
-    },
-    {
-      id: "track-29",
-      title: "أَنَا جِيتْ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_c0e25b0cea.mp3?filename=abishaqdaf--646423.mp3",
-      cover: ""
-    },
-     {
-      id: "track-30",
-      title: "أناشيد الحب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_7b76e47a94.mp3?filename=abishaqdaf--646464.mp3",
-      cover: ""
-    },
-    {
-      id: "track-31",
-      title: "أنتَ أجملُ ما لديّ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_a7f98203e5.mp3?filename=abishaqdaf--646484.mp3",
-      cover: ""
-    },
-    {
-      id: "track-32",
-      title: "إنت الحياة",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_8a804d288a.mp3?filename=abishaqdaf--646485.mp3",
-      cover: ""
-    },
-    {
-      id: "track-33",
-      title: "إنتَ اللي في بالي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_feb65ead6d.mp3?filename=abishaqdaf--646486.mp3",
-      cover: ""
-    },
-    {
-      id: "track-34",
-      title: "أنتَ أملي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_6462687b4f.mp3?filename=abishaqdaf--646487.mp3",
-      cover: ""
-    }, 
-    {
-      id: "track-35",
-      title: "إنت حبيبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_17faa7918a.mp3?filename=abishaqdaf--646488.mp3",
-      cover: ""
-    }, 
-    {
-      id: "track-35",
-      title: "إنت حبيبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_17faa7918a.mp3?filename=abishaqdaf--646488.mp3",
-      cover: ""
-    },
-    {
-      id: "track-36",
-      title: "إنتَ دنيتي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_9d04939006.mp3?filename=abishaqdaf--646489.mp3",
-      cover: ""
-    },
-    {
-      id: "track-37",
-      title: "إنتَ طريق وأنا طريق",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_6c222d0c52.mp3?filename=abishaqdaf--646491.mp3",
-      cover: ""
-    },
-    {
-      id: "track-38",
-      title: "إنتَ-السبب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_4d58ed14ee.mp3?filename=abishaqdaf--646492.mp3",
-      cover: ""
-    },
-    {
-      id: "track-39",
-      title: "إنتَ-اللي-ناقصني",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_babc312fc0.mp3?filename=abishaqdaf--646505.mp3",
-      cover: ""
-    },
-    {
-      id: "track-40",
-      title: "إنتَ-سِرّ-فرحتي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_5347fdbded.mp3?filename=abishaqdaf--646516.mp3",
-      cover: ""
-    },
-    {
-      id: "track-41",
-      title: "آهمفيش-بعدك-حب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_5347fdbded.mp3?filename=abishaqdaf--646516.mp3",
-      cover: ""
-    },
-    {
-      id: "track-42",
-      title: "أين توجد السلام",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_51453db70b.mp3?filename=abishaqdaf--646524.mp3",
-      cover: ""
-    },
-    {
-      id: "track-43",
-      title: "أينك حين أشتاق",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_baba3bb2ef.mp3?filename=abishaqdaf--646525.mp3",
-      cover: ""
-    },
-    {
-      id: "track-44",
-      title: "إيه-اللي-بينا؟",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_b0470b242c.mp3?filename=abishaqdaf--646527.mp3",
-      cover: ""
-    },
-    {
-      id: "track-45",
-      title: "باقي جنبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_b7c75e2994.mp3?filename=abishaqdaf--646528.mp3",
-      cover: ""
-    },
-    {
-      id: "track-46",
-      title: "بحبك أكتر",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_38fcb9dd07.mp3?filename=abishaqdaf--646594.mp3",
-      cover: ""
-    },
-    {
-      id: "track-47",
-      title: "بطل الدنيا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_75abf3ccfb.mp3?filename=abishaqdaf--646597.mp3",
-      cover: ""
-    },
-    {
-      id: "track-48",
-      title: "بعدك-بقلبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_5f5c0c9209.mp3?filename=abishaqdaf--646599.mp3",
-      cover: ""
-    },
-    {
-      id: "track-49",
-      title: "بقولك-إيه؟",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_2c50100a8e.mp3?filename=abishaqdaf--646601.mp3",
-      cover: ""
-    },
-    {
-      id: "track-49",
-      title: "بقيت-إنتَ-كل-حاجة",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_5f5c0c9209.mp3?filename=abishaqdaf--646599.mp3",
-      cover: ""
-    },
-     {
-      id: "track-50",
-      title: "بلّغي شوقي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_2ec3827170.mp3?filename=abishaqdaf--646602.mp3",
-      cover: ""
-    },
-    {
-      id: "track-51",
-      title: "بنحب بس بنختلف",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_556792ccc7.mp3?filename=abishaqdaf--646605.mp3",
-      cover: ""
-    },
-    {
-      id: "track-52",
-      title: "بين بلدين",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_5e78c037a0.mp3?filename=abishaqdaf--646606.mp3",
-      cover: ""
-    },
-    {
-      id: "track-53",
-      title: "تحت ضوء القمر",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_42f4414d01.mp3?filename=abishaqdaf--646607.mp3",
-      cover: ""
-    },
-    {
-      id: "track-54",
-      title: "تخلَّ عن حزنك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_04268ce608.mp3?filename=abishaqdaf--646610.mp3",
-      cover: ""
-    },
-    {
-      id: "track-55",
-      title: "تعالى نعيش",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_1698340b8e.mp3?filename=abishaqdaf--646875.mp3",
-      cover: ""
-    },
-    {
-      id: "track-56",
-      title: "تعالى-لعندي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_115859ea7a.mp3?filename=abishaqdaf--646876.mp3",
-      cover: ""
-    },
-    {
-      id: "track-57",
-      title: "تعالى-نبدأ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_8e468a40c3.mp3?filename=abishaqdaf--646877.mp3",
-      cover: ""
-    },
-    {
-      id: "track-58",
-      title: "ثبات الحب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_c5e6242ea1.mp3?filename=abishaqdaf--646878.mp3",
-      cover: ""
-    },
-    {
-      id: "track-59",
-      title: "جمالَ-لُقْيانا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_45d9cfb940.mp3?filename=abishaqdaf2--646881.mp3",
-      cover: ""
-    },    
-    {
-      id: "track-60",
-      title: "حُبّ وراه حيطان",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_371a985fb6.mp3?filename=abishaqdaf2--646882.mp3",
-      cover: ""
-    },
-    {
-      id: "track-61",
-      title: "حبك يدفئني",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_3ba4119a0a.mp3?filename=abishaqdaf2--646884.mp3",
-      cover: ""
-    },
-    {
-      id: "track-62",
-      title: "حبك-بقلبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_187d11c57e.mp3?filename=abishaqdaf2--646885.mp3",
-      cover: ""
-    },
-    {
-      id: "track-63",
-      title: "حب من طرف واحد",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_e9799f15d4.mp3?filename=abishaqdaf2--646886.mp3",
-      cover: ""
-    },
-    {
-      id: "track-64",
-      title: "حبّنا مش كفاية",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_f8f2143339.mp3?filename=abishaqdaf2--646887.mp3",
-      cover: ""
-    },
-    {
-      id: "track-65",
-      title: "حبيبي-تعالى",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_4f962df5fa.mp3?filename=abishaqdaf2--646888.mp3",
-      cover: ""
-    },
-    {
-      id: "track-66",
-      title: "حبيبي وبس",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_7c2e5bfda4.mp3?filename=abishaqdaf2--646889.mp3",
-      cover: ""
-    },
-    {
-      id: "track-67",
-      title: "حبيبي يا ضوء القمر",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_a1a7a7d755.mp3?filename=abishaqdaf2--646890.mp3",
-      cover: ""
-    },
-    {
-      id: "track-68",
-      title: "حبيبي يا نور عيني",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_aca181cd5e.mp3?filename=abishaqdaf2--646891.mp3",
-      cover: ""
-    },
-    {
-      id: "track-69",
-      title: "حبيبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_e55244f9ee.mp3?filename=abishaqdaf2--646892.mp3",
-      cover: ""
-    },
-    {
-      id: "track-70",
-      title: "حبيبي-تعالى",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_9bd12aa8d4.mp3?filename=abishaqdaf2--646907.mp3",
-      cover: ""
-    },
-    {
-      id: "track-71",
-      title: "حُبّي-ليكي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_6969f27ce8.mp3?filename=abishaqdaf2--646929.mp3",
-      cover: ""
-    },
-    {
-      id: "track-72",
-      title: "حتى نعيش الهوى",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_f86ab1badd.mp3?filename=abishaqdaf2--646933.mp3",
-      cover: ""
-    },
-    {
-      id: "track-73",
-      title: "حلاوة حياتي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_e604f88dee.mp3?filename=abishaqdaf2--646938.mp3",
-      cover: ""
-    },
-    {
-      id: "track-74",
-      title: "حنيني يزداد",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_6165afeee1.mp3?filename=abishaqdaf2--646944.mp3",
-      cover: ""
-    },
-    {
-      id: "track-75",
-      title: "حياتي كلها",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_b1b5e98c7a.mp3?filename=abishaqdaf2--646947.mp3",
-      cover: ""
-    },
-    {
-      id: "track-76",
-      title: "حينَ تبتسم",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_8714aec491.mp3?filename=abishaqdaf2--646948.mp3",
-      cover: ""
-    },
-    {
-      id: "track-77",
-      title: "خَجَلُ الحُبّ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_95676d51b3.mp3?filename=abishaqdaf2--646949.mp3",
-      cover: ""
-    },
-    {
-      id: "track-78",
-      title: "خُذْ بِيَدِي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_ffd16e069f.mp3?filename=abishaqdaf2--646950.mp3",
-      cover: ""
-    },
-    {
-      id: "track-79",
-      title: "خُذني إلى قلبك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_94f603e92d.mp3?filename=abishaqdaf2-1-646951.mp3",
-      cover: ""
-    },
-    {
-      id: "track-80",
-      title: "خلاص-كفاية",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_78a7d7c233.mp3?filename=abishaqdaf2--646952.mp3",
-      cover: ""
-    },
-    {
-      id: "track-81",
-      title: "خليك هنا وقبّلني",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/05/audio_6d9333d7b3.mp3?filename=abishaqdaf2--646959.mp3",
-      cover: ""
-    },
-    {
-      id: "track-82",
-      title: "دموعٌ على خدّكِ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_d009562231.mp3?filename=abishaqdaf2--647741.mp3",
-      cover: ""
-    },
-    {
-      id: "track-83",
-      title: "ذكرياتٌ",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_8ca518e8e9.mp3?filename=abishaqdaf2--647747.mp3",
-      cover: ""
-    },
-    {
-      id: "track-84",
-      title: "ذكرياتك لا تغيب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_a58d8aa1f3.mp3?filename=abishaqdaf2--647758.mp3",
-      cover: ""
-    },
-    {
-      id: "track-85",
-      title: "رجّعلي-قلبي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_55e318871f.mp3?filename=abishaqdaf2--647761.mp3",
-      cover: ""
-    },
-    {
-      id: "track-86",
-      title: "رحلة الحب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_074f6b6e96.mp3?filename=abishaqdaf2--647762.mp3",
-      cover: ""
-    },
-    {
-      id: "track-87",
-      title: "رومانسية الحب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_5a8043823c.mp3?filename=abishaqdaf2--647768.mp3",
-      cover: ""
-    },
-    {
-      id: "track-88",
-      title: "سأنتظرك هنا",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_f1c65fc0ac.mp3?filename=abishaqdaf2--647769.mp3",
-      cover: ""
-    },
-    {
-      id: "track-89",
-      title: "سراب الحب",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_4edb777e61.mp3?filename=abishaqdaf2--647770.mp3",
-      cover: ""
-    },
-    {
-      id: "track-90",
-      title: "سكتي ليه",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_9cb555b74e.mp3?filename=abishaqdaf2--647771.mp3",
-      cover: ""
-    },
-    {
-      id: "track-91",
-      title: "سلامك-سكر",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_d20acf7f3c.mp3?filename=abishaqdaf2--647772.mp3",
-      cover: ""
-    },
-    {
-      id: "track-92",
-      title: "سنين مش هنسهالك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_8f6e63b237.mp3?filename=abishaqdaf2--647773.mp3",
-      cover: ""
-    },
-    {
-      id: "track-93",
-      title: "شُفت خِلّي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_f2f14d9e5d.mp3?filename=abishaqdaf2--647775.mp3",
-      cover: ""
-    },
-    {
-      id: "track-94",
-      title: "شو-بحبك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_737816fdd6.mp3?filename=abishaqdaf2--647776.mp3",
-      cover: ""
-    },
-    {
-      id: "track-95",
-      title: "شو-بدي-فيك؟",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_35abd87635.mp3?filename=abishaqdaf2--647778.mp3",
-      cover: ""
-    },
-    {
-      id: "track-96",
-      title: "شوقي إليك",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_0a288a5315.mp3?filename=abishaqdaf2--647781.mp3",
-      cover: ""
-    },
-    {
-      id: "track-97",
-      title: "صمود الأبطال",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_c3e923cea3.mp3?filename=abishaqdaf2--647782.mp3",
-      cover: ""
-    },
-    {
-      id: "track-98",
-      title: "صوتك-معي",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/07/audio_3c42b71252.mp3?filename=abishaqdaf2--647784.mp3",
-      cover: ""
-    },
-    {
-      id: "track-30",
-      title: "Damai Jiwa & Alam",
-      artist: "Abi Shaqdaf",
-      album: "Pixabay Audio",
-      duration: "03:04",
-      url: "https://cdn.pixabay.com/download/audio/2026/12/04/audio_feac2b29e4.mp3?filename=abishaqdaf--646523.mp3",
-      cover: ""
+  let playlist = [];
+
+  // KONFIGURASI SUPABASE (kunci publishable aman untuk frontend)
+  const SUPABASE_URL = "https://ydicoxfwetsnevpltnsr.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_v6f7NNbEgidotAxaoTKlZA_A62-_jtQ";
+  const ADMIN_EMAIL = "abishaqdaf@gmail.com";
+  const MUSIC_BUCKET = "music-files";
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let currentAdmin = null;
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>\"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;", "'":"&#39;"}[ch]));
+  }
+
+  function publicFileUrl(path) {
+    return supabaseClient.storage.from(MUSIC_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
+  function mapSong(row) {
+    return { id: row.id, title: row.title, artist: row.artist || "Darul Hikam", album: row.album || "Darul Hikam", genre: row.genre || "Umum", url: row.audio_url, cover: row.cover_url || "", duration: row.duration_seconds ? formatTime(row.duration_seconds) : "--:--", storagePath: row.storage_path, coverPath: row.cover_path || "" };
+  }
+
+  async function loadPlaylistFromSupabase() {
+    const { data, error } = await supabaseClient.from("songs").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+    if (error) { console.error(error); showToast("Gagal memuat playlist: " + error.message); return; }
+    playlist = (data || []).map(mapSong);
+    if (currentIdx >= playlist.length) currentIdx = 0;
+    renderTracks();
+    if (playlist.length && !audio.src) loadTrack(0);
+    document.getElementById("heroSongCount").textContent = `${playlist.length} lagu`;
+  }
+
+  function setAdminView(user) {
+    const isAdmin = !!user && (user.email || "").toLowerCase() === ADMIN_EMAIL;
+    currentAdmin = isAdmin ? user : null;
+    document.getElementById("dhAdminLoggedOut").style.display = isAdmin ? "none" : "block";
+    document.getElementById("dhAdminLoggedIn").style.display = isAdmin ? "block" : "none";
+    document.getElementById("dhAdminEmail").textContent = isAdmin ? user.email : "";
+    if (user && !isAdmin) {
+      supabaseClient.auth.signOut();
+      document.getElementById("dhAdminLoggedOut").querySelector("p").textContent = "Akun ini tidak memiliki izin admin.";
     }
-  ];
+    if (isAdmin) renderAdminSongs();
+  }
+
+  async function refreshAdminSession() {
+    const { data } = await supabaseClient.auth.getSession();
+    setAdminView(data.session?.user || null);
+  }
+
+  async function renderAdminSongs() {
+    if (!currentAdmin) return;
+    const box = document.getElementById("dhManageList");
+    const { data, error } = await supabaseClient.from("songs").select("id,title,artist,storage_path,cover_path").order("created_at", {ascending:false});
+    if (error) { box.textContent = "Gagal memuat daftar lagu: " + error.message; return; }
+    box.innerHTML = "";
+    if (!data?.length) { box.textContent = "Belum ada lagu."; return; }
+    data.forEach(song => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;background:#202020;border-radius:9px;padding:10px;";
+      const name = document.createElement("div"); name.style.cssText = "min-width:0;font-size:13px;";
+      const strong = document.createElement("strong"); strong.textContent = song.title;
+      const small = document.createElement("div"); small.style.cssText = "color:#aaa;font-size:11px;margin-top:3px;"; small.textContent = song.artist;
+      name.append(strong, small);
+      const del = document.createElement("button"); del.textContent = "Hapus"; del.style.cssText = "background:#552626;color:#fff;border:0;border-radius:16px;padding:7px 12px;cursor:pointer;flex-shrink:0;";
+      del.addEventListener("click", () => deleteSong(song));
+      row.append(name, del); box.appendChild(row);
+    });
+  }
+
+  async function deleteSong(song) {
+    if (!currentAdmin || !confirm(`Hapus lagu “${song.title}”?`)) return;
+    const paths = [song.storage_path, song.cover_path].filter(Boolean);
+    if (paths.length) { const { error: storageError } = await supabaseClient.storage.from(MUSIC_BUCKET).remove(paths); if (storageError) { showToast("Gagal menghapus file: " + storageError.message); return; } }
+    const { error } = await supabaseClient.from("songs").delete().eq("id", song.id);
+    if (error) { showToast("Gagal menghapus lagu: " + error.message); return; }
+    showToast("Lagu berhasil dihapus."); await loadPlaylistFromSupabase(); await renderAdminSongs();
+  }
+
+  async function uploadMusic(event) {
+    event.preventDefault();
+    if (!currentAdmin) return showToast("Silakan login sebagai admin.");
+    const audioFile = document.getElementById("dhAudioFile").files[0];
+    const coverFile = document.getElementById("dhCoverFile").files[0];
+    const title = document.getElementById("dhTitle").value.trim();
+    const artist = document.getElementById("dhArtist").value.trim();
+    if (!audioFile || !title || !artist) return;
+    if (audioFile.size > 50 * 1024 * 1024) return showToast("Ukuran audio maksimal 50 MB.");
+    if (coverFile && coverFile.size > 8 * 1024 * 1024) return showToast("Ukuran cover maksimal 8 MB.");
+    const status = document.getElementById("dhAdminStatus");
+    const submit = document.getElementById("dhUploadSubmit");
+    submit.disabled = true; submit.textContent = "Mengunggah..."; status.textContent = "Mengunggah file audio...";
+    const safeBase = `${Date.now()}-${audioFile.name}`.replace(/[^a-zA-Z0-9._-]/g,"_");
+    let audioPath = `audio/${safeBase}`; let coverPath = null;
+    try {
+      const { error: audioError } = await supabaseClient.storage.from(MUSIC_BUCKET).upload(audioPath, audioFile, { contentType: audioFile.type || "audio/mpeg", upsert: false });
+      if (audioError) throw audioError;
+      let coverUrl = "";
+      if (coverFile) { status.textContent = "Mengunggah cover..."; coverPath = `covers/${Date.now()}-${coverFile.name}`.replace(/[^a-zA-Z0-9._-]/g,"_"); const { error: coverError } = await supabaseClient.storage.from(MUSIC_BUCKET).upload(coverPath, coverFile, { contentType: coverFile.type, upsert:false }); if (coverError) throw coverError; coverUrl = publicFileUrl(coverPath); }
+      let duration = 0;
+      try { duration = await new Promise(resolve => { const a = document.createElement("audio"); a.preload="metadata"; a.onloadedmetadata=()=>resolve(Math.round(a.duration)||0); a.onerror=()=>resolve(0); a.src=URL.createObjectURL(audioFile); }); } catch (_) {}
+      status.textContent = "Menyimpan data lagu...";
+      const { error: dbError } = await supabaseClient.from("songs").insert({ title, artist, album: document.getElementById("dhAlbum").value.trim(), genre: document.getElementById("dhGenre").value.trim(), audio_url: publicFileUrl(audioPath), storage_path: audioPath, cover_url: coverUrl, cover_path: coverPath, duration_seconds: duration });
+      if (dbError) throw dbError;
+      document.getElementById("dhUploadForm").reset(); document.getElementById("dhArtist").value="Darul Hikam"; document.getElementById("dhGenre").value="Religi";
+      status.textContent = "Lagu berhasil diterbitkan."; showToast("Upload lagu berhasil!"); await loadPlaylistFromSupabase(); await renderAdminSongs();
+    } catch (err) {
+      console.error(err);
+      const cleanup = [audioPath, coverPath].filter(Boolean); if (cleanup.length) await supabaseClient.storage.from(MUSIC_BUCKET).remove(cleanup);
+      status.textContent = "Gagal: " + (err.message || "Kesalahan tidak diketahui");
+    } finally { submit.disabled = false; submit.textContent = "Upload dan Terbitkan Lagu"; }
+  }
+
+  document.getElementById("btnAdminOpen").addEventListener("click", () => { document.getElementById("dhAdminOverlay").style.display="block"; refreshAdminSession(); });
+  document.getElementById("btnAdminClose").addEventListener("click", () => document.getElementById("dhAdminOverlay").style.display="none");
+  document.getElementById("dhAdminOverlay").addEventListener("click", e => { if (e.target.id === "dhAdminOverlay") e.currentTarget.style.display="none"; });
+  async function loginWithProvider(provider) {
+    const status = document.getElementById("dhLoginStatus");
+    status.textContent = "Mengalihkan ke " + (provider === "google" ? "Google" : "GitHub") + "...";
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: window.location.href.split("#")[0] }
+    });
+    if (error) { status.textContent = "Login gagal: " + error.message; showToast("Login gagal: " + error.message); }
+  }
+  document.getElementById("btnGoogleLogin").addEventListener("click", () => loginWithProvider("google"));
+  document.getElementById("btnGithubLogin").addEventListener("click", () => loginWithProvider("github"));
+  document.getElementById("dhEmailLoginForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = document.getElementById("dhLoginStatus");
+    const button = document.getElementById("btnEmailLogin");
+    const email = document.getElementById("dhLoginEmail").value.trim();
+    const password = document.getElementById("dhLoginPassword").value;
+    button.disabled = true; button.textContent = "Memeriksa akun..."; status.textContent = "Sedang masuk...";
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) { status.textContent = "Login gagal: " + error.message; showToast("Login gagal: " + error.message); }
+    else { status.textContent = "Login berhasil. Memuat panel admin..."; }
+    button.disabled = false; button.textContent = "Masuk dengan Email";
+  });
+  document.getElementById("btnAdminLogout").addEventListener("click", async () => { await supabaseClient.auth.signOut(); setAdminView(null); showToast("Anda telah keluar."); });
+  document.getElementById("dhUploadForm").addEventListener("submit", uploadMusic);
+  supabaseClient.auth.onAuthStateChange((_event, session) => setAdminView(session?.user || null));
 
 
   const audio = document.getElementById("spAudio");
@@ -2063,7 +1344,7 @@
     trackListEl.innerHTML = "";
 
     if (!filtered.length) {
-      trackListEl.innerHTML = `<div style="padding:32px;text-align:center;color:var(--sp-subtext);">Tidak ada lagu yang cocok.</div>`;
+      trackListEl.innerHTML = `<div style="padding:32px;text-align:center;color:var(--sp-subtext);">Belum ada lagu / postingan.</div>`;
       return;
     }
 
@@ -2084,13 +1365,13 @@
             ${song.cover ? "" : "♫"}
           </div>
           <div class="sp-row-info">
-            <div class="sp-row-title">${song.title}</div>
-            <div class="sp-row-artist">${song.artist}</div>
+            <div class="sp-row-title">${escapeHtml(song.title)}</div>
+            <div class="sp-row-artist">${escapeHtml(song.artist)}</div>
           </div>
         </div>
-        <div class="sp-row-album">${song.album || "Darul Hikam"}</div>
+        <div class="sp-row-album">${escapeHtml(song.album || "Darul Hikam")}</div>
         <button class="sp-like-btn ${isLiked ? "liked" : ""}" title="Sukai lagu">${isLiked ? "♥" : "♡"}</button>
-        <button class="sp-dl-btn" title="Download MP3: ${song.title}">${DOWNLOAD_ICON}</button>
+        <button class="sp-dl-btn" title="Download MP3: ${escapeHtml(song.title)}">${DOWNLOAD_ICON}</button>
         <div class="sp-row-dur">${song.duration || "--:--"}</div>
       `;
 
@@ -2182,11 +1463,13 @@
 
   // Kontrol Tombol Pemutar
   document.getElementById("btnPlayPause").addEventListener("click", () => {
+    if (!playlist.length) return;
     if (!audio.src) playTrack(0);
     else audio.paused ? audio.play() : audio.pause();
   });
 
   document.getElementById("btnHeroPlay").addEventListener("click", () => {
+    if (!playlist.length) return;
     if (!audio.src) playTrack(0);
     else audio.paused ? audio.play() : audio.pause();
   });
@@ -2209,7 +1492,6 @@
   document.getElementById("btnRepeat").addEventListener("click", () => {
     repeatMode = (repeatMode + 1) % 3;
     const btn = document.getElementById("btnRepeat");
-    const badge = document.getElementById("repeatBadge");
 
     btn.classList.toggle("active", repeatMode !== 0);
     btn.classList.toggle("repeat-one", repeatMode === 2);
@@ -2316,8 +1598,11 @@
 
   // Inisialisasi Awal
   saveLikes();
-  if (playlist.length > 0) loadTrack(0);
+  renderTracks();
+  refreshAdminSession();
+  loadPlaylistFromSupabase();
 </script>
 
 </body>
 </html>
+```[cite: 1]
