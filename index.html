@@ -906,6 +906,23 @@
         bottom: 135px;
       }
     }
+
+    /* Top 10 lagu terpopuler */
+    .dh-top10{margin:24px 0 28px;padding:20px;background:linear-gradient(135deg,rgba(30,215,96,.10),rgba(230,196,119,.06));border:1px solid rgba(255,255,255,.08);border-radius:16px}
+    .dh-top10-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .dh-top10-head h2{font-size:20px;margin:0;color:var(--sp-text)}
+    .dh-top10-head p{font-size:12px;color:var(--sp-subtext);margin:4px 0 0}
+    .dh-top10-refresh{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--sp-text);padding:8px 12px;border-radius:20px;cursor:pointer}\n    .dh-top10-refresh:disabled{opacity:.6;cursor:wait}
+    .dh-top10-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .dh-top10-item{display:flex;align-items:center;gap:11px;min-width:0;padding:9px;border-radius:10px;background:rgba(0,0,0,.16);border:0;color:var(--sp-text);text-align:left;cursor:pointer}
+    .dh-top10-item:hover{background:rgba(255,255,255,.09)}
+    .dh-top10-rank{width:22px;flex:0 0 22px;text-align:center;color:#e6c477;font-weight:700}
+    .dh-top10-cover{width:42px;height:42px;flex:0 0 42px;border-radius:6px;object-fit:cover;background:#25352d}
+    .dh-top10-info{min-width:0;flex:1}
+    .dh-top10-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:650}
+    .dh-top10-artist{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sp-subtext);font-size:11px;margin-top:3px}
+    .dh-top10-count{font-size:11px;color:#1ed760;white-space:nowrap}
+    @media(max-width:650px){.dh-top10-list{grid-template-columns:1fr}.dh-top10{padding:15px;margin:18px 0 22px}.dh-top10-head h2{font-size:18px}}
   </style>
 </head>
 <body>
@@ -986,6 +1003,15 @@
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
       </button>
     </div>
+
+    <!-- Top 10 Lagu Terpopuler -->
+    <section class="dh-top10" aria-label="Top 10 Lagu Terpopuler">
+      <div class="dh-top10-head">
+        <div><h2>🔥 Top 10 Lagu Terpopuler</h2><p>Paling sering diputar di Darul Hikam Music</p></div>
+        <button class="dh-top10-refresh" id="dhTop10Refresh" type="button">↻ Perbarui</button>
+      </div>
+      <div class="dh-top10-list" id="dhTop10List"><div style="color:var(--sp-subtext);font-size:13px">Memuat lagu terpopuler...</div></div>
+    </section>
 
     <!-- Tabel Daftar Lagu -->
     <div class="sp-table-wrap">
@@ -1079,6 +1105,50 @@
         <span id="dhAdminEmail" style="font-size:13px;color:#1ed760;"></span>
         <button id="btnAdminLogout" type="button" style="background:#333;color:#fff;border:0;border-radius:18px;padding:8px 13px;cursor:pointer;">Keluar</button>
       </div>
+
+      <section id="dhAdminDashboard" style="margin:0 0 22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <h3 style="font-size:16px;margin:0;">Dashboard Statistik</h3>
+          <button type="button" id="dhRefreshStats" style="background:#303030;color:#fff;border:1px solid #444;border-radius:18px;padding:7px 12px;cursor:pointer;">↻ Perbarui</button>
+        </div>
+        <div id="dhStatsCards" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;">
+          <div style="background:#202020;border-radius:10px;padding:14px;"><div style="font-size:11px;color:#aaa;">Total Lagu</div><strong id="dhStatSongs" style="display:block;font-size:25px;color:#1ed760;margin-top:5px;">—</strong></div>
+          <div style="background:#202020;border-radius:10px;padding:14px;"><div style="font-size:11px;color:#aaa;">Total Album</div><strong id="dhStatAlbums" style="display:block;font-size:25px;color:#e6c477;margin-top:5px;">—</strong></div>
+          <div style="background:#202020;border-radius:10px;padding:14px;"><div style="font-size:11px;color:#aaa;">Genre</div><strong id="dhStatGenres" style="display:block;font-size:25px;color:#8ec5ff;margin-top:5px;">—</strong></div>
+          <div style="background:#202020;border-radius:10px;padding:14px;"><div style="font-size:11px;color:#aaa;">Total Pemutaran</div><strong id="dhStatPlays" style="display:block;font-size:25px;color:#1ed760;margin-top:5px;">—</strong></div>
+          <div style="background:#202020;border-radius:10px;padding:14px;"><div style="font-size:11px;color:#aaa;">Upload Terbaru</div><strong id="dhStatLatest" style="display:block;font-size:13px;color:#fff;margin-top:8px;line-height:1.4;">—</strong></div>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="font-size:13px;font-weight:800;margin:0 0 8px;">Statistik Periode Pemutaran</div>
+          <div id="dhPeriodStats" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+            <div style="background:#202020;border:1px solid #303030;border-radius:10px;padding:12px;"><div style="font-size:10px;color:#aaa;">Hari Ini</div><strong id="dhPlaysToday" style="display:block;font-size:23px;color:#1ed760;margin-top:5px;">—</strong></div>
+            <div style="background:#202020;border:1px solid #303030;border-radius:10px;padding:12px;"><div style="font-size:10px;color:#aaa;">7 Hari</div><strong id="dhPlaysWeek" style="display:block;font-size:23px;color:#e6c477;margin-top:5px;">—</strong></div>
+            <div style="background:#202020;border:1px solid #303030;border-radius:10px;padding:12px;"><div style="font-size:10px;color:#aaa;">Bulan Ini</div><strong id="dhPlaysMonth" style="display:block;font-size:23px;color:#8ec5ff;margin-top:5px;">—</strong></div>
+          </div>
+          <p id="dhPeriodStatsNote" style="font-size:10px;line-height:1.5;color:#888;margin:7px 2px 0;">Menghitung pemutaran berdasarkan waktu pencatatan.</p>
+        </div>
+        <div style="margin-top:12px;background:#202020;border:1px solid #303030;border-radius:12px;padding:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:800;">Grafik Pemutaran Lagu</div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="dhChart7" style="border:1px solid #1ed760;background:#1ed760;color:#07130c;border-radius:20px;padding:6px 11px;font-size:11px;font-weight:700;cursor:pointer;">7 Hari</button>
+              <button type="button" id="dhChart30" style="border:1px solid #555;background:transparent;color:#ddd;border-radius:20px;padding:6px 11px;font-size:11px;font-weight:700;cursor:pointer;">30 Hari</button>
+            </div>
+          </div>
+          <div id="dhPlayChart" style="min-height:190px;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px;">Memuat grafik...</div>
+          <div id="dhPlayChartSummary" style="font-size:10px;color:#888;margin-top:7px;">Jumlah pemutaran per hari.</div>
+        </div>
+        <div style="margin-top:12px;background:#202020;border-radius:10px;padding:12px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Lagu Terbaru</div>
+          <div id="dhLatestSongs" style="display:grid;gap:8px;font-size:12px;color:#ccc;">Memuat data...</div>
+        </div>
+        <div style="margin-top:12px;background:#202020;border-radius:10px;padding:12px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Paling Sering Diputar</div>
+          <div id="dhTopPlayed" style="display:grid;gap:8px;font-size:12px;color:#ccc;">Memuat data...</div>
+        </div>
+        <p style="font-size:10px;line-height:1.5;color:#888;margin:8px 2px 0;">Pemutaran dihitung saat lagu mulai dimainkan. Melanjutkan lagu setelah pause tidak menambah hitungan baru.</p>
+      </section>
+
       <h3 style="font-size:16px;margin-bottom:12px;">Upload Lagu Baru</h3>
       <form id="dhUploadForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
         <label style="font-size:12px;color:#bbb;">Judul lagu *<input id="dhTitle" required maxlength="150" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
@@ -1093,6 +1163,18 @@
       <hr style="border:0;border-top:1px solid #333;margin:18px 0;">
       <h3 style="font-size:16px;margin-bottom:10px;">Kelola Lagu</h3>
       <div id="dhManageList" style="display:grid;gap:8px;"></div>
+      <p style="font-size:11px;color:#888;margin-top:10px;">Gunakan tombol Edit untuk mengubah judul, penyanyi, album, atau genre lagu.</p>
+      <div id="dhEditModal" style="display:none;position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.82);padding:18px;overflow:auto;align-items:center;justify-content:center;">
+        <form id="dhEditForm" style="width:100%;max-width:460px;margin:auto;background:#202020;border:1px solid #444;border-radius:14px;padding:20px;display:grid;gap:12px;">
+          <h3 style="font-size:17px;">Edit Informasi Lagu</h3><input id="dhEditId" type="hidden">
+          <label style="font-size:12px;color:#bbb;">Judul lagu<input id="dhEditTitle" required maxlength="150" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
+          <label style="font-size:12px;color:#bbb;">Penyanyi<input id="dhEditArtist" required maxlength="120" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
+          <label style="font-size:12px;color:#bbb;">Album<input id="dhEditAlbum" maxlength="120" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
+          <label style="font-size:12px;color:#bbb;">Genre<input id="dhEditGenre" maxlength="80" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid #444;background:#090909;color:white;"></label>
+          <p id="dhEditStatus" role="status" style="font-size:12px;color:#bbb;"></p>
+          <div style="display:flex;gap:9px;"><button type="submit" id="dhEditSave" style="flex:1;background:#1ed760;color:#000;border:0;border-radius:22px;padding:11px;font-weight:800;cursor:pointer;">Simpan Perubahan</button><button type="button" id="dhEditCancel" style="background:#383838;color:#fff;border:0;border-radius:22px;padding:11px 16px;cursor:pointer;">Batal</button></div>
+        </form>
+      </div>
     </div>
   </section>
 </div>
@@ -1114,6 +1196,7 @@
   const MUSIC_BUCKET = "music-files";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   let currentAdmin = null;
+  let countedCurrentTrackPlay = false;
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>\"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;", "'":"&#39;"}[ch]));
@@ -1133,8 +1216,86 @@
     playlist = (data || []).map(mapSong);
     if (currentIdx >= playlist.length) currentIdx = 0;
     renderTracks();
+    await renderTop10Songs();
     if (playlist.length && !audio.src) loadTrack(0);
     document.getElementById("heroSongCount").textContent = `${playlist.length} lagu`;
+  }
+
+  async function renderTop10Songs() {
+    const host = document.getElementById("dhTop10List");
+    const refresh = document.getElementById("dhTop10Refresh");
+    if (!host) return;
+
+    if (refresh) {
+      refresh.disabled = true;
+      refresh.textContent = "Memuat...";
+    }
+    host.innerHTML = '<div style="color:var(--sp-subtext);font-size:13px">Memuat lagu terpopuler...</div>';
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("songs")
+        .select("id,title,artist,cover_url,play_count,created_at")
+        .gt("play_count", 0)
+        .order("play_count", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(10);
+
+      if (error) throw error;
+
+      if (!data || !data.length) {
+        host.innerHTML = '<div style="color:var(--sp-subtext);font-size:13px">Belum ada lagu yang diputar. Putar lagu untuk mulai membuat peringkat.</div>';
+        return;
+      }
+
+      host.innerHTML = "";
+      data.forEach((song, index) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "dh-top10-item";
+        item.setAttribute("aria-label", `Putar ${song.title || "lagu"}; ${Number(song.play_count || 0)} kali diputar`);
+
+        const cover = document.createElement("img");
+        cover.className = "dh-top10-cover";
+        cover.alt = "";
+        cover.loading = "lazy";
+        cover.src = song.cover_url || "https://i.imgur.com/o7fU4to.png";
+
+        const info = document.createElement("span");
+        info.className = "dh-top10-info";
+        const title = document.createElement("span");
+        title.className = "dh-top10-title";
+        title.textContent = song.title || "Tanpa judul";
+        const artist = document.createElement("span");
+        artist.className = "dh-top10-artist";
+        artist.textContent = song.artist || "Darul Hikam";
+        info.append(title, artist);
+
+        const rank = document.createElement("span");
+        rank.className = "dh-top10-rank";
+        rank.textContent = String(index + 1).padStart(2, "0");
+
+        const count = document.createElement("span");
+        count.className = "dh-top10-count";
+        count.textContent = `${Number(song.play_count || 0).toLocaleString("id-ID")}x`;
+
+        item.append(rank, cover, info, count);
+        item.addEventListener("click", () => {
+          const idx = playlist.findIndex(track => String(track.id) === String(song.id));
+          if (idx >= 0) playTrack(idx);
+          else showToast("Lagu belum tersedia di playlist.");
+        });
+        host.appendChild(item);
+      });
+    } catch (error) {
+      console.error("Gagal memuat Top 10:", error);
+      host.innerHTML = '<div style="color:var(--sp-subtext);font-size:13px">Top 10 belum dapat dimuat. Periksa koneksi Supabase dan akses baca tabel songs.</div>';
+    } finally {
+      if (refresh) {
+        refresh.disabled = false;
+        refresh.textContent = "↻ Perbarui";
+      }
+    }
   }
 
   function setAdminView(user) {
@@ -1147,7 +1308,7 @@
       supabaseClient.auth.signOut();
       document.getElementById("dhAdminLoggedOut").querySelector("p").textContent = "Akun ini tidak memiliki izin admin.";
     }
-    if (isAdmin) renderAdminSongs();
+    if (isAdmin) { renderAdminDashboard(); renderAdminSongs(); }
   }
 
   async function refreshAdminSession() {
@@ -1155,10 +1316,214 @@
     setAdminView(data.session?.user || null);
   }
 
+
+  async function renderPeriodPlayStats() {
+    const todayBox = document.getElementById("dhPlaysToday");
+    const weekBox = document.getElementById("dhPlaysWeek");
+    const monthBox = document.getElementById("dhPlaysMonth");
+    const note = document.getElementById("dhPeriodStatsNote");
+    if (!todayBox || !weekBox || !monthBox) return;
+
+    todayBox.textContent = weekBox.textContent = monthBox.textContent = "…";
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const weekStart = new Date(todayStart);
+    weekStart.setDate(weekStart.getDate() - 6);
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("song_plays")
+        .select("created_at")
+        .gte("created_at", monthStart.toISOString())
+        .lte("created_at", now.toISOString());
+
+      if (error) throw error;
+
+      const plays = data || [];
+      const countFrom = (start) => plays.filter(row => {
+        const stamp = row.created_at ? new Date(row.created_at) : null;
+        return stamp && !Number.isNaN(stamp.getTime()) && stamp >= start && stamp <= now;
+      }).length;
+
+      todayBox.textContent = countFrom(todayStart).toLocaleString("id-ID");
+      weekBox.textContent = countFrom(weekStart).toLocaleString("id-ID");
+      monthBox.textContent = plays.length.toLocaleString("id-ID");
+      if (note) note.textContent = "Hari ini, 7 hari terakhir, dan bulan kalender ini. Zona waktu mengikuti perangkat admin.";
+    } catch (error) {
+      console.error("Gagal memuat statistik periode:", error);
+      todayBox.textContent = weekBox.textContent = monthBox.textContent = "—";
+      if (note) note.textContent = "Statistik periode belum dapat dimuat. Pastikan tabel song_plays memiliki kolom created_at dan kebijakan baca admin aktif.";
+    }
+  }
+
+  let dhPlayChartDays = 7;
+  let dhPlayChartCache = null;
+
+  function drawPlayChart(days, rows) {
+    const host = document.getElementById("dhPlayChart");
+    const summary = document.getElementById("dhPlayChartSummary");
+    if (!host) return;
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const start = new Date(today);
+    start.setDate(start.getDate() - (days - 1));
+    const buckets = Array.from({length: days}, (_, i) => {
+      const date = new Date(start);
+      date.setDate(start.getDate() + i);
+      return { date, count: 0 };
+    });
+
+    (rows || []).forEach(row => {
+      const stamp = new Date(row.created_at);
+      if (Number.isNaN(stamp.getTime())) return;
+      const day = new Date(stamp.getFullYear(), stamp.getMonth(), stamp.getDate());
+      const index = Math.round((day - start) / 86400000);
+      if (index >= 0 && index < buckets.length) buckets[index].count++;
+    });
+
+    const max = Math.max(1, ...buckets.map(x => x.count));
+    const total = buckets.reduce((sum, x) => sum + x.count, 0);
+    const width = 640, height = 190, left = 28, right = 12, top = 12, bottom = 32;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const step = plotW / days;
+    const barW = Math.max(3, Math.min(22, step * 0.58));
+    const grid = [0, .5, 1].map(frac => {
+      const y = top + plotH * (1 - frac);
+      const val = Math.round(max * frac);
+      return `<line x1="${left}" y1="${y}" x2="${width-right}" y2="${y}" stroke="#383838" stroke-width="1"/><text x="${left-7}" y="${y+3}" text-anchor="end" fill="#888" font-size="9">${val}</text>`;
+    }).join("");
+    const bars = buckets.map((item, i) => {
+      const h = item.count ? Math.max(2, item.count / max * plotH) : 0;
+      const x = left + i * step + (step - barW) / 2;
+      const y = top + plotH - h;
+      const labelEvery = days === 7 ? 1 : (i % 5 === 0 || i === days - 1 ? 1 : 0);
+      const label = labelEvery ? `${item.date.getDate()}/${item.date.getMonth()+1}` : "";
+      return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="3" fill="#1ed760"><title>${label || item.date.toLocaleDateString("id-ID")}: ${item.count} pemutaran</title></rect>${label ? `<text x="${x+barW/2}" y="${height-9}" text-anchor="middle" fill="#999" font-size="9">${label}</text>` : ""}`;
+    }).join("");
+    host.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik pemutaran lagu ${days} hari terakhir" style="width:100%;height:auto;display:block">${grid}${bars}</svg>`;
+    if (summary) summary.textContent = `Total ${total.toLocaleString("id-ID")} pemutaran selama ${days} hari terakhir.`;
+    const b7 = document.getElementById("dhChart7");
+    const b30 = document.getElementById("dhChart30");
+    [b7,b30].forEach(b => { if (b) { b.style.background = "transparent"; b.style.color = "#ddd"; b.style.borderColor = "#555"; } });
+    const active = days === 7 ? b7 : b30;
+    if (active) { active.style.background = "#1ed760"; active.style.color = "#07130c"; active.style.borderColor = "#1ed760"; }
+  }
+
+  async function renderPlayChart() {
+    const host = document.getElementById("dhPlayChart");
+    if (!host) return;
+    host.textContent = "Memuat grafik...";
+    const start = new Date();
+    start.setHours(0,0,0,0);
+    start.setDate(start.getDate() - 29);
+    try {
+      const { data, error } = await supabaseClient
+        .from("song_plays")
+        .select("created_at")
+        .gte("created_at", start.toISOString())
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      dhPlayChartCache = data || [];
+      drawPlayChart(dhPlayChartDays, dhPlayChartCache);
+    } catch (error) {
+      console.error("Gagal memuat grafik pemutaran:", error);
+      host.textContent = "Grafik belum dapat dimuat. Periksa akses baca tabel song_plays.";
+    }
+  }
+
+  function setupPlayChartControls() {
+    const b7 = document.getElementById("dhChart7");
+    const b30 = document.getElementById("dhChart30");
+    if (b7 && !b7.dataset.bound) {
+      b7.dataset.bound = "1";
+      b7.addEventListener("click", () => {
+        dhPlayChartDays = 7;
+        if (dhPlayChartCache) drawPlayChart(7, dhPlayChartCache);
+        else renderPlayChart();
+      });
+    }
+    if (b30 && !b30.dataset.bound) {
+      b30.dataset.bound = "1";
+      b30.addEventListener("click", () => {
+        dhPlayChartDays = 30;
+        if (dhPlayChartCache) drawPlayChart(30, dhPlayChartCache);
+        else renderPlayChart();
+      });
+    }
+  }
+
+  async function renderAdminDashboard() {
+    if (!currentAdmin) return;
+    renderPeriodPlayStats();
+    setupPlayChartControls();
+    renderPlayChart();
+    const latestBox = document.getElementById("dhLatestSongs");
+    if (latestBox) latestBox.textContent = "Memuat data...";
+    const { data, error } = await supabaseClient
+      .from("songs")
+      .select("id,title,artist,album,genre,created_at,play_count")
+      .order("created_at", { ascending: false });
+    if (error) {
+      if (latestBox) latestBox.textContent = "Gagal memuat statistik: " + error.message;
+      return;
+    }
+    const songs = data || [];
+    const totalPlays = songs.reduce((sum, song) => sum + Number(song.play_count || 0), 0);
+    const playStat = document.getElementById("dhStatPlays");
+    if (playStat) playStat.textContent = totalPlays.toLocaleString("id-ID");
+    const topBox = document.getElementById("dhTopPlayed");
+    if (topBox) {
+      topBox.innerHTML = "";
+      const topSongs = songs.map(song => ({ ...song, plays: Number(song.play_count || 0) }))
+        .sort((a, b) => b.plays - a.plays).filter(song => song.plays > 0).slice(0, 5);
+      if (!topSongs.length) topBox.textContent = "Belum ada pemutaran tercatat.";
+      else topSongs.forEach((song, index) => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #333;padding:5px 0;";
+        const name = document.createElement("span");
+        name.style.cssText = "min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+        name.textContent = (index + 1) + ". " + (song.title || "Tanpa judul");
+        const count = document.createElement("strong");
+        count.style.cssText = "color:#1ed760;white-space:nowrap;";
+        count.textContent = song.plays.toLocaleString("id-ID") + " kali";
+        row.append(name, count); topBox.appendChild(row);
+      });
+    }
+    const albums = new Set(songs.map(s => (s.album || "").trim()).filter(Boolean));
+    const genres = new Set(songs.map(s => (s.genre || "").trim()).filter(Boolean));
+    document.getElementById("dhStatSongs").textContent = songs.length.toLocaleString("id-ID");
+    document.getElementById("dhStatAlbums").textContent = albums.size.toLocaleString("id-ID");
+    document.getElementById("dhStatGenres").textContent = genres.size.toLocaleString("id-ID");
+    const latest = songs[0];
+    document.getElementById("dhStatLatest").textContent = latest
+      ? (latest.title || "Tanpa judul") + (latest.created_at ? " · " + new Date(latest.created_at).toLocaleDateString("id-ID") : "")
+      : "Belum ada upload";
+    if (!latestBox) return;
+    latestBox.innerHTML = "";
+    if (!songs.length) {
+      latestBox.textContent = "Belum ada lagu yang diunggah.";
+      return;
+    }
+    songs.slice(0, 5).forEach((song, index) => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #333;padding:5px 0;";
+      const title = document.createElement("span");
+      title.style.cssText = "min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+      title.textContent = (index + 1) + ". " + (song.title || "Tanpa judul") + " — " + (song.artist || "Darul Hikam");
+      const date = document.createElement("small");
+      date.style.cssText = "color:#888;white-space:nowrap;";
+      date.textContent = song.created_at ? new Date(song.created_at).toLocaleDateString("id-ID") : "";
+      row.append(title, date);
+      latestBox.appendChild(row);
+    });
+  }
+
   async function renderAdminSongs() {
     if (!currentAdmin) return;
     const box = document.getElementById("dhManageList");
-    const { data, error } = await supabaseClient.from("songs").select("id,title,artist,storage_path,cover_path").order("created_at", {ascending:false});
+    const { data, error } = await supabaseClient.from("songs").select("id,title,artist,album,genre,storage_path,cover_path").order("created_at", {ascending:false});
     if (error) { box.textContent = "Gagal memuat daftar lagu: " + error.message; return; }
     box.innerHTML = "";
     if (!data?.length) { box.textContent = "Belum ada lagu."; return; }
@@ -1169,10 +1534,41 @@
       const strong = document.createElement("strong"); strong.textContent = song.title;
       const small = document.createElement("div"); small.style.cssText = "color:#aaa;font-size:11px;margin-top:3px;"; small.textContent = song.artist;
       name.append(strong, small);
-      const del = document.createElement("button"); del.textContent = "Hapus"; del.style.cssText = "background:#552626;color:#fff;border:0;border-radius:16px;padding:7px 12px;cursor:pointer;flex-shrink:0;";
+      const actions = document.createElement("div"); actions.style.cssText = "display:flex;gap:6px;flex-shrink:0;";
+      const edit = document.createElement("button"); edit.textContent = "Edit"; edit.style.cssText = "background:#285b3a;color:#fff;border:0;border-radius:16px;padding:7px 12px;cursor:pointer;";
+      edit.addEventListener("click", () => openEditSong(song));
+      const del = document.createElement("button"); del.textContent = "Hapus"; del.style.cssText = "background:#552626;color:#fff;border:0;border-radius:16px;padding:7px 12px;cursor:pointer;";
       del.addEventListener("click", () => deleteSong(song));
-      row.append(name, del); box.appendChild(row);
+      actions.append(edit, del); row.append(name, actions); box.appendChild(row);
     });
+  }
+
+  function openEditSong(song) {
+    if (!currentAdmin) return;
+    document.getElementById("dhEditId").value = song.id;
+    document.getElementById("dhEditTitle").value = song.title || "";
+    document.getElementById("dhEditArtist").value = song.artist || "";
+    document.getElementById("dhEditAlbum").value = song.album || "";
+    document.getElementById("dhEditGenre").value = song.genre || "";
+    document.getElementById("dhEditStatus").textContent = "";
+    document.getElementById("dhEditModal").style.display = "flex";
+  }
+
+  async function saveEditedSong(event) {
+    event.preventDefault();
+    if (!currentAdmin) return showToast("Silakan login sebagai admin.");
+    const save = document.getElementById("dhEditSave"), status = document.getElementById("dhEditStatus");
+    save.disabled = true; save.textContent = "Menyimpan...";
+    const id = document.getElementById("dhEditId").value;
+    const updates = { title: document.getElementById("dhEditTitle").value.trim(), artist: document.getElementById("dhEditArtist").value.trim(), album: document.getElementById("dhEditAlbum").value.trim(), genre: document.getElementById("dhEditGenre").value.trim(), updated_at: new Date().toISOString() };
+    try {
+      const { error } = await supabaseClient.from("songs").update(updates).eq("id", id);
+      if (error) throw error;
+      document.getElementById("dhEditModal").style.display = "none";
+      showToast("Informasi lagu berhasil diperbarui.");
+      await loadPlaylistFromSupabase(); await renderAdminDashboard(); await renderAdminSongs();
+    } catch (err) { status.textContent = "Gagal menyimpan: " + (err.message || "Kesalahan tidak diketahui"); }
+    finally { save.disabled = false; save.textContent = "Simpan Perubahan"; }
   }
 
   async function deleteSong(song) {
@@ -1181,7 +1577,7 @@
     if (paths.length) { const { error: storageError } = await supabaseClient.storage.from(MUSIC_BUCKET).remove(paths); if (storageError) { showToast("Gagal menghapus file: " + storageError.message); return; } }
     const { error } = await supabaseClient.from("songs").delete().eq("id", song.id);
     if (error) { showToast("Gagal menghapus lagu: " + error.message); return; }
-    showToast("Lagu berhasil dihapus."); await loadPlaylistFromSupabase(); await renderAdminSongs();
+    showToast("Lagu berhasil dihapus."); await loadPlaylistFromSupabase(); await renderAdminDashboard(); await renderAdminSongs();
   }
 
   async function uploadMusic(event) {
@@ -1210,7 +1606,7 @@
       const { error: dbError } = await supabaseClient.from("songs").insert({ title, artist, album: document.getElementById("dhAlbum").value.trim(), genre: document.getElementById("dhGenre").value.trim(), audio_url: publicFileUrl(audioPath), storage_path: audioPath, cover_url: coverUrl, cover_path: coverPath, duration_seconds: duration });
       if (dbError) throw dbError;
       document.getElementById("dhUploadForm").reset(); document.getElementById("dhArtist").value="Darul Hikam"; document.getElementById("dhGenre").value="Religi";
-      status.textContent = "Lagu berhasil diterbitkan."; showToast("Upload lagu berhasil!"); await loadPlaylistFromSupabase(); await renderAdminSongs();
+      status.textContent = "Lagu berhasil diterbitkan."; showToast("Upload lagu berhasil!"); await loadPlaylistFromSupabase(); await renderAdminDashboard(); await renderAdminSongs();
     } catch (err) {
       console.error(err);
       const cleanup = [audioPath, coverPath].filter(Boolean); if (cleanup.length) await supabaseClient.storage.from(MUSIC_BUCKET).remove(cleanup);
@@ -1246,6 +1642,11 @@
   });
   document.getElementById("btnAdminLogout").addEventListener("click", async () => { await supabaseClient.auth.signOut(); setAdminView(null); showToast("Anda telah keluar."); });
   document.getElementById("dhUploadForm").addEventListener("submit", uploadMusic);
+  document.getElementById("dhRefreshStats").addEventListener("click", renderAdminDashboard);
+  document.getElementById("dhTop10Refresh").addEventListener("click", renderTop10Songs);
+  document.getElementById("dhEditForm").addEventListener("submit", saveEditedSong);
+  document.getElementById("dhEditCancel").addEventListener("click", () => { document.getElementById("dhEditModal").style.display = "none"; });
+  document.getElementById("dhEditModal").addEventListener("click", e => { if (e.target.id === "dhEditModal") e.currentTarget.style.display = "none"; });
   supabaseClient.auth.onAuthStateChange((_event, session) => setAdminView(session?.user || null));
 
 
@@ -1414,6 +1815,7 @@
   function loadTrack(idx) {
     if (!playlist[idx]) return;
     currentIdx = idx;
+    countedCurrentTrackPlay = false;
     const song = playlist[idx];
     audio.src = song.url;
 
@@ -1547,8 +1949,22 @@
   document.getElementById("navSearchFocus").addEventListener("click", () => searchInput.focus());
   searchInput.addEventListener("input", renderTracks);
 
+  // Catat satu pemutaran ketika lagu mulai dimainkan; resume setelah pause tidak dihitung ulang.
+  async function recordSongPlay() {
+    const song = playlist[currentIdx];
+    if (!song || !song.id || countedCurrentTrackPlay) return;
+    countedCurrentTrackPlay = true;
+    const { error } = await supabaseClient.from("song_plays").insert({ song_id: song.id });
+    if (error) {
+      console.warn("Statistik pemutaran belum tercatat. Pastikan tabel song_plays dan kebijakan RLS sudah dibuat.", error);
+    } else {
+      await renderTop10Songs();
+    }
+  }
+
   // Audio Events
   audio.addEventListener("play", () => {
+    recordSongPlay();
     updatePlayIcons(true);
     renderTracks();
   });
@@ -1572,6 +1988,7 @@
   audio.addEventListener("ended", () => {
     if (repeatMode === 2) {
       audio.currentTime = 0;
+      countedCurrentTrackPlay = false;
       audio.play();
     } else if (isAutoplay || repeatMode === 1) {
       nextTrack();
