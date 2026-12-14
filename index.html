@@ -1,405 +1,1182 @@
-<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html b:version='2' class='v2' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<html lang="id">
 <head>
-  <meta charset='UTF-8'/>
-  <meta content='width=device-width, initial-scale=1.0' name='viewport'/>
-  <meta content='IE=edge' http-equiv='X-UA-Compatible'/>
-
-  <title><data:blog.pageTitle/></title>
-
-  <b:if cond='data:blog.metaDescription != &quot;&quot;'>
-    <meta expr:content='data:blog.metaDescription' name='description'/>
-  </b:if>
-  <meta expr:content='data:blog.canonicalUrl' name='canonical'/>
-
-  <b:include data='blog' name='all-head-content'/>
-
-  <style>
-    /* ============================================================
-       RESET DASAR
-       ============================================================ */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      font-size: 16px;
-      line-height: 1.6;
-      color: #222;
-      background: #ffffff;
-      -webkit-font-smoothing: antialiased;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    a {
-      color: #1a73e8;
-      text-decoration: none;
-      transition: color .2s;
-    }
-    a:hover { color: #0d47a1; }
-
-    img {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    /* ============================================================
-       LAYOUT
-       ============================================================ */
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
-
-    /* ============================================================
-       HEADER
-       ============================================================ */
-    header {
-      border-bottom: 1px solid #eee;
-      padding: 20px 0;
-      margin-bottom: 40px;
-    }
-    header .container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .blog-title {
-      font-size: 22px;
-      font-weight: 700;
-    }
-    .blog-title a {
-      color: #222;
-    }
-    .blog-description {
-      font-size: 13px;
-      color: #888;
-      margin-top: 4px;
-    }
-
-    /* ============================================================
-       MAIN
-       ============================================================ */
-    main {
-      min-height: 60vh;
-    }
-
-    /* ============================================================
-       POST LIST
-       ============================================================ */
-    .post-list {
-      display: flex;
-      flex-direction: column;
-      gap: 40px;
-    }
-    .post-item {
-      padding-bottom: 30px;
-      border-bottom: 1px solid #eee;
-    }
-    .post-item:last-child {
-      border-bottom: none;
-    }
-    .post-item h2 {
-      font-size: 22px;
-      margin-bottom: 10px;
-      line-height: 1.35;
-    }
-    .post-item h2 a {
-      color: #222;
-    }
-    .post-item h2 a:hover {
-      color: #1a73e8;
-    }
-    .post-meta {
-      font-size: 13px;
-      color: #888;
-      margin-bottom: 14px;
-    }
-    .post-meta span + span::before {
-      content: " · ";
-      margin: 0 4px;
-    }
-    .post-snippet {
-      color: #555;
-      margin-bottom: 10px;
-    }
-    .read-more {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    /* ============================================================
-       POST SINGLE
-       ============================================================ */
-    .post-single h1 {
-      font-size: 28px;
-      line-height: 1.3;
-      margin-bottom: 14px;
-    }
-    .post-single .post-meta {
-      margin-bottom: 30px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid #eee;
-    }
-    .post-body {
-      font-size: 16px;
-      line-height: 1.8;
-    }
-    .post-body h2, .post-body h3, .post-body h4 {
-      margin: 28px 0 12px;
-      line-height: 1.35;
-    }
-    .post-body h2 { font-size: 22px; }
-    .post-body h3 { font-size: 19px; }
-    .post-body h4 { font-size: 17px; }
-    .post-body p { margin-bottom: 16px; }
-    .post-body ul, .post-body ol {
-      margin: 0 0 16px 24px;
-    }
-    .post-body li { margin-bottom: 6px; }
-    .post-body blockquote {
-      border-left: 3px solid #1a73e8;
-      padding: 8px 16px;
-      margin: 20px 0;
-      color: #555;
-      background: #f8f9fa;
-    }
-    .post-body code {
-      background: #f1f3f5;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 14px;
-    }
-    .post-body pre {
-      background: #f1f3f5;
-      padding: 16px;
-      border-radius: 6px;
-      overflow-x: auto;
-      margin: 16px 0;
-    }
-    .post-body img {
-      border-radius: 6px;
-      margin: 16px 0;
-    }
-
-    /* ============================================================
-       PAGINATION
-       ============================================================ */
-    .pagination {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 40px 0;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .pagination a {
-      padding: 10px 18px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      font-size: 14px;
-      color: #222;
-    }
-    .pagination a:hover {
-      background: #f8f9fa;
-      border-color: #1a73e8;
-    }
-
-    /* ============================================================
-       FOOTER
-       ============================================================ */
-    footer {
-      border-top: 1px solid #eee;
-      margin-top: 60px;
-      padding: 30px 0;
-      text-align: center;
-      font-size: 13px;
-      color: #888;
-    }
-    footer a {
-      color: #888;
-    }
-    footer a:hover {
-      color: #1a73e8;
-    }
-
-    /* ============================================================
-       RESPONSIVE
-       ============================================================ */
-    @media (max-width: 600px) {
-      .post-single h1 { font-size: 24px; }
-      .post-item h2 { font-size: 20px; }
-      header { padding: 16px 0; margin-bottom: 30px; }
-    }
-  </style>
-</head>
-
-<body>
-
-<!-- ============================================================
-     HEADER
-     ============================================================ -->
-
-
-<!-- ============================================================
-     KONTEN UTAMA
-     ============================================================ -->
-<main>
-<div >
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbw0SZKmQYN2IL_YwAg_QCxnJWAKqIzbwL0PmwbphC_S3v8uuTbAUUO9A_EaqaXAUBbX/exec?app=1" style="width:100%;height:727px;border:0;border-radius:12px;"
-    loading="lazy"
-    allow="clipboard-write" >
-  </iframe>
-</div>
-
-</main>
-
- <!-- === FLOATING RADIO PLAYER DARUL HIKAM === -->
-<style type='text/css'>
-  #dh-radio-bar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
-    border-top: 2px solid #d4af37;
-    color: #fffdf5;
-    z-index: 9999;
-    padding: 8px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.35);
-    font-family: &#39;Roboto&#39;, sans-serif;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Darul Hikam AI — Direktori Asisten</title>
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('dh-theme');
+      if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch (error) {}
+  })();
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --paper: #f6f1e8;
+    --ink: #17211b;
+    --muted: #6c756c;
+    --line: #d9d1c3;
+    --card: #fffdf8;
+    --green: #1f5c43;
+    --lime: #d8ee8a;
+    --clay: #c96f4a;
+    --nav-bg: rgba(255, 253, 248, .98);
   }
-  .dh-radio-info {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+
+  html[data-theme="dark"] {
+    --paper: #0c1511;
+    --ink: #edf3eb;
+    --muted: #9bae9e;
+    --line: #2a3d32;
+    --card: #132219;
+    --green: #173d2e;
+    --clay: #e0916b;
+    --nav-bg: rgba(19, 34, 25, .98);
   }
-  .dh-radio-btn {
-    background: #d4af37;
-    color: #022c22;
-    border: none;
-    border-radius: 50%;
-    width: 38px;
-    height: 38px;
-    font-size: 16px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    transition: transform 0.2s, background 0.2s;
+
+  html[data-theme="dark"] body {
+    background:
+      radial-gradient(700px 400px at 92% -5%, rgba(66, 232, 180, .10), transparent 60%),
+      var(--paper);
   }
-  .dh-radio-btn:hover {
-    background: #f3d266;
-    transform: scale(1.05);
+
+  html[data-theme="dark"] aside {
+    background:
+      radial-gradient(480px 380px at 108% -8%, rgba(216,238,138,.12), transparent 62%),
+      radial-gradient(380px 330px at -18% 112%, rgba(66,232,180,.07), transparent 70%),
+      linear-gradient(158deg, #1d543d 0%, #173d2e 52%, #102f23 100%);
   }
-  .dh-radio-text h4 {
-    margin: 0;
-    font-size: 13.5px;
-    color: #f3d266;
-    font-weight: 700;
+  html[data-theme="dark"] .panel-toggle { color: var(--lime); }
+  html[data-theme="dark"] .reload-btn { color: #efb08b; }
+  html[data-theme="dark"] .reload-btn:hover {
+    background: rgba(224, 145, 107, .15);
+    border-color: rgba(224, 145, 107, .32);
   }
-  .dh-radio-text p {
-    margin: 2px 0 0;
-    font-size: 11.5px;
-    color: #d1fae5;
+  html[data-theme="dark"] .card:hover { box-shadow: 0 14px 30px rgba(0, 0, 0, .32); }
+  html[data-theme="dark"] .back-to-top { box-shadow: 0 10px 24px rgba(0, 0, 0, .38); }
+  html[data-theme="dark"] .mobile-nav { box-shadow: 0 -10px 28px rgba(0, 0, 0, .28); }
+
+  html.theme-animating body,
+  html.theme-animating aside,
+  html.theme-animating .card,
+  html.theme-animating .topbar,
+  html.theme-animating .count,
+  html.theme-animating .panel-toggle,
+  html.theme-animating .mobile-nav,
+  html.theme-animating .back-to-top,
+  html.theme-animating footer,
+  html.theme-animating .cta,
+  html.theme-animating .go {
+    transition:
+      background-color .4s ease,
+      color .4s ease,
+      border-color .4s ease,
+      box-shadow .4s ease !important;
   }
-  .dh-radio-controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: .4s;
+    animation-timing-function: ease;
   }
-  #dh-radio-vol {
-    width: 80px;
-    accent-color: #d4af37;
-    cursor: pointer;
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) { animation-duration: 1ms; }
   }
   body {
-    padding-bottom: 58px !important; /* Agar footer tidak tertutup player */
+    min-height: 100vh;
+    background:
+      radial-gradient(700px 400px at 92% -5%, rgba(216,238,138,.34), transparent 60%),
+      var(--paper);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
   }
-  @media (max-width: 480px) {
-    #dh-radio-vol { display: none; }
-    .dh-radio-text h4 { font-size: 12.5px; }
+  .shell {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    transition: grid-template-columns .42s cubic-bezier(.4, 0, .2, 1);
   }
-</style>
-
-<div id='dh-radio-bar'>
-  <div class='dh-radio-info'>
-    <button class='dh-radio-btn' id='dh-play-btn' onclick='toggleDhRadio()' title='Putar / Jeda Radio'>&#9654;</button>
-    <div class='dh-radio-text'>
-      <h4>Radio Streaming Darul Hikam</h4>
-      <p id='dh-radio-status'>Siaran Kajian &amp; Murottal Al-Qur&#39;an (Klik Play)</p>
-    </div>
-  </div>
-  <div class='dh-radio-controls'>
-    <span style='font-size:12px;color:#e6d293;'>Vol</span>
-    <input id='dh-radio-vol' max='1' min='0' onchange='setDhVolume(this.value)' step='0.1' type='range' value='0.8'/>
-  </div>
-  <!-- GANTI URL STREAMING DI BAWAH INI DENGAN LINK STREAMING RADIO ANDA -->
-  <audio id='dh-audio-stream' preload='none'>
-    <source src='https://stream.zeno.fm/aqthwogyblxvv' type='audio/mpeg'/>
-  </audio>
-</div>
-
-<script type='text/javascript'>
-//<![CDATA[
-  var dhAudio = document.getElementById("dh-audio-stream");
-  var dhBtn = document.getElementById("dh-play-btn");
-  var dhStatus = document.getElementById("dh-radio-status");
-
-  function toggleDhRadio() {
-    if (dhAudio.paused) {
-      dhStatus.innerText = "Menghubungkan siaran...";
-      dhAudio.play().then(function() {
-        dhBtn.innerHTML = "&#10074;&#10074;";
-        dhStatus.innerText = "Sedang Mengudara (LIVE)";
-      }).catch(function(err) {
-        dhStatus.innerText = "Gagal memuat siaran. Coba lagi.";
-      });
-    } else {
-      dhAudio.pause();
-      dhBtn.innerHTML = "&#9654;";
-      dhStatus.innerText = "Siaran Dijeda";
+  aside {
+    padding: 42px 32px 36px 34px;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    isolation: isolate;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(216,238,138,.38) transparent;
+    background:
+      radial-gradient(480px 380px at 108% -8%, rgba(216,238,138,.18), transparent 62%),
+      radial-gradient(380px 330px at -18% 112%, rgba(216,238,138,.11), transparent 70%),
+      linear-gradient(158deg, #27694c 0%, #1f5c43 48%, #16442f 100%);
+    color: var(--paper);
+    border-right: 0;
+    box-shadow: inset -1px 0 rgba(255,255,255,.06);
+    transition:
+      transform .42s cubic-bezier(.4, 0, .2, 1),
+      opacity .3s ease,
+      visibility .42s ease;
+  }
+  aside::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    width: 290px;
+    height: 290px;
+    right: -126px;
+    bottom: -108px;
+    border: 1px solid rgba(216,238,138,.16);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 46px rgba(216,238,138,.04),
+      0 0 0 92px rgba(216,238,138,.025);
+    pointer-events: none;
+  }
+  aside::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 47px, rgba(255,255,255,.018) 47px 48px);
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 76%);
+    mask-image: linear-gradient(to bottom, #000, transparent 76%);
+    pointer-events: none;
+  }
+  .logo, .intro, .aside-foot { position: relative; z-index: 1; }
+  aside::-webkit-scrollbar { width: 7px; }
+  aside::-webkit-scrollbar-track { background: transparent; }
+  aside::-webkit-scrollbar-thumb {
+    background: rgba(216,238,138,.38);
+    border-radius: 99px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  aside::-webkit-scrollbar-thumb:hover { background: var(--lime); background-clip: padding-box; }
+  .logo {
+    display: flex; align-items: center; gap: 11px;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+  }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+    border: 1px solid rgba(216,238,138,.52);
+    color: var(--lime);
+    display: grid; place-items: center;
+    font-family: Georgia, serif; font-size: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .panel-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    padding: 42px 34px;
+    background: var(--green);
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity .4s cubic-bezier(.4, 0, .2, 1),
+      visibility .4s ease;
+  }
+  .panel-loading.is-hidden { opacity: 0; visibility: hidden; }
+  .panel-loading.is-hidden .skeleton-block { animation-play-state: paused; }
+  .skeleton-loader {
+    position: relative;
+    height: 100%;
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity .35s ease,
+      transform .45s cubic-bezier(.4, 0, .2, 1);
+  }
+  .panel-loading.is-hidden .skeleton-loader {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  .skeleton-block {
+    position: absolute;
+    top: var(--sk-top, 0);
+    left: var(--sk-left, 0);
+    width: var(--sk-width, 100%);
+    height: var(--sk-height, 12px);
+    background: linear-gradient(90deg, rgba(255,255,255,.09) 25%, rgba(255,255,255,.17) 50%, rgba(255,255,255,.09) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  .skeleton-block[data-skel="logo"] { width: 34px; height: 34px; border-radius: 50%; }
+  .skeleton-block[data-skel="kicker"] { width: 96px; height: 10px; }
+  .skeleton-block[data-skel="title"] { width: 280px; height: 76px; }
+  .skeleton-block[data-skel="lead"] { width: 260px; height: 70px; }
+  .skeleton-block[data-skel="foot"] { width: 260px; height: 58px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-block { animation: none; background: rgba(255,255,255,.13); }
+  }
+  .panel-close {
+    position: absolute;
+    z-index: 3;
+    top: 42px;
+    right: 24px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(246, 241, 232, .24);
+    border-radius: 50%;
+    background: rgba(255,255,255,.055);
+    color: rgba(246, 241, 232, .75);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .panel-close:hover {
+    background: var(--lime);
+    border-color: var(--lime);
+    color: var(--green);
+  }
+  .panel-close svg {
+    width: 15px; height: 15px;
+    transition: transform .35s ease;
+  }
+  .panel-close:hover svg { transform: rotate(90deg); }
+  .intro { margin-top: 58px; }
+  .kicker {
+    display: flex; align-items: center; gap: 10px;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    color: var(--lime); font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .16em; margin-bottom: 16px;
+  }
+  .kicker::before {
+    content: ""; width: 24px; height: 1px;
+    background: var(--lime); opacity: .75;
+  }
+  h1 {
+    font-size: clamp(40px, 4.2vw, 58px); font-weight: 400;
+    line-height: .98; letter-spacing: -.05em; margin-bottom: 22px;
+  }
+  h1 em { color: var(--lime); font-style: italic; }
+  .lead {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    color: rgba(246, 241, 232, .78); font-size: 14px; line-height: 1.7; max-width: 260px;
+    padding-left: 13px;
+    border-left: 1px solid rgba(216,238,138,.32);
+  }
+  .aside-foot {
+    margin-top: auto; padding: 17px 18px 16px;
+    border: 1px solid rgba(246, 241, 232, .17);
+    border-radius: 5px;
+    background: rgba(9, 30, 22, .16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    color: rgba(246, 241, 232, .66); font-size: 11px; line-height: 1.6;
+  }
+  .aside-foot strong {
+    display: flex; align-items: center; gap: 7px;
+    color: var(--paper); margin-bottom: 4px;
+  }
+  .aside-foot strong::before {
+    content: ""; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--lime); box-shadow: 0 0 0 3px rgba(216,238,138,.12);
+  }
+  main {
+    padding: 42px 40px 44px 44px;
+    transition: padding .42s cubic-bezier(.4, 0, .2, 1);
+  }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 20px; border-bottom: 2px solid var(--ink); margin-bottom: 22px;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+  .topbar span { font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+  .count {
+    background: var(--ink); color: var(--paper);
+    padding: 6px 11px; border-radius: 99px; font-size: 10px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .card {
+    display: flex; flex-direction: column; min-height: 185px;
+    text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--line); border-radius: 4px;
+    padding: 20px 20px 18px;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--green);
+    box-shadow: 0 14px 30px rgba(23,33,27,.09);
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+  .num {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 11px; font-weight: 800; color: var(--clay); letter-spacing: .07em;
+  }
+  .go {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line);
+    display: grid; place-items: center; font-family: ui-sans-serif, system-ui, sans-serif;
+    color: var(--muted); font-size: 15px; transition: all .2s ease;
+  }
+  .card:hover .go { background: var(--lime); border-color: var(--lime); color: var(--green); transform: rotate(45deg); }
+  .card h2 { font-size: 23px; font-weight: 400; letter-spacing: -.025em; margin-bottom: 2px; }
+  .cta {
+    margin-top: auto; padding-top: 24px;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 11px; font-weight: 700; color: var(--green);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .cta::before { content: ""; width: 16px; height: 1px; background: var(--green); }
+  footer {
+    margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    color: var(--muted); font-size: 10px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .shell.panel-hidden { grid-template-columns: 0 1fr; }
+  .shell.panel-hidden aside {
+    transform: translateX(-100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .topbar-left { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+  .panel-toggle {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: .03em;
+    color: var(--green); background: transparent;
+    border: 1px solid var(--line); border-radius: 99px;
+    padding: 7px 11px; cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+  }
+  .panel-toggle:hover { background: var(--lime); border-color: var(--lime); }
+  .panel-toggle svg {
+    width: 14px; height: 14px;
+    transition: transform .42s cubic-bezier(.4, 0, .2, 1);
+  }
+  .panel-toggle[aria-expanded="false"] svg { transform: rotate(180deg); }
+  .theme-icon {
+    width: 15px;
+    height: 15px;
+    transition: transform .45s cubic-bezier(.4, 0, .2, 1);
+  }
+  .theme-btn:hover .theme-icon { transform: rotate(180deg); }
+  html[data-theme="dark"] .theme-icon { transform: rotate(180deg); }
+  html[data-theme="dark"] .theme-btn:hover .theme-icon { transform: rotate(360deg); }
+  .reload-btn { color: var(--clay); }
+  .reload-btn:hover { background: #f3ded2; border-color: #e3bfa9; }
+  .reload-btn:disabled { opacity: .65; cursor: wait; }
+  .reload-btn svg { transition: transform .25s ease; }
+  .reload-btn.is-loading svg { animation: reload-spin .8s linear infinite; }
+  .reload-btn.is-rotating svg {
+    animation: click-rotate .6s cubic-bezier(.4, 0, .2, 1);
+  }
+  @keyframes reload-spin { to { transform: rotate(360deg); } }
+  @keyframes click-rotate {
+    0% { transform: rotate(0deg) scale(1); }
+    55% { transform: rotate(200deg) scale(1.12); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reload-btn.is-loading svg { animation-duration: 1.8s; }
+  }
+  .back-to-top {
+    position: fixed;
+    right: 26px;
+    bottom: 26px;
+    z-index: 35;
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--green);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(23, 33, 27, .13);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition:
+      opacity .25s ease,
+      visibility .25s ease,
+      transform .3s cubic-bezier(.4, 0, .2, 1),
+      background .2s ease,
+      color .2s ease;
+  }
+  .back-to-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .back-to-top:hover {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--paper);
+  }
+  .back-to-top:active { transform: scale(.94); }
+  .back-to-top svg { width: 19px; height: 19px; }
+  .mobile-nav { display: none; }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 300px 1fr; }
+    aside { padding: 32px 24px; }
+    main { padding: 32px 24px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    body { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+    .shell { display: block; }
+    aside {
+      position: relative;
+      height: auto;
+      max-height: 700px;
+      overflow-y: visible;
+      overflow-x: hidden;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 24px 18px 22px;
+      transition:
+        max-height .42s cubic-bezier(.4, 0, .2, 1),
+        padding .42s ease,
+        opacity .3s ease,
+        border-color .3s ease;
+    }
+    .shell.panel-hidden aside {
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-bottom-color: transparent;
+      transform: none;
+      visibility: hidden;
+    }
+    .panel-close { top: 24px; right: 18px; width: 31px; height: 31px; }
+    .panel-loading { padding: 24px 18px; }
+    .logo { font-size: 11px; letter-spacing: .04em; }
+    .kicker { display: none; }
+    h1 { font-size: 34px; line-height: 1.02; letter-spacing: -.04em; margin-bottom: 12px; }
+    h1 br { display: none; }
+    .lead { font-size: 12.5px; line-height: 1.55; max-width: 100%; padding-left: 11px; }
+    .aside-foot { display: none; }
+    main { padding: 20px 14px 32px; }
+    .topbar { padding-bottom: 12px; margin-bottom: 14px; gap: 10px; }
+    .topbar-left { gap: 9px; }
+    .topbar-left > span:last-child { display: none; }
+    .topbar span { font-size: 10px; }
+    .panel-toggle { font-size: 10px; padding: 6px 9px; }
+    .theme-btn > span { display: none; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .card { min-height: 145px; padding: 15px 14px 14px; }
+    .card-head { margin-bottom: 18px; }
+    .card h2 { font-size: 18px; line-height: 1.15; }
+    .num { font-size: 10.5px; }
+    .cta { font-size: 9px; padding-top: 16px; }
+    .cta::before { width: 12px; }
+    footer { font-size: 9.5px; }
+    .mobile-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+      background: var(--nav-bg);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -10px 28px rgba(23, 33, 27, .09);
+      transition:
+        transform .32s cubic-bezier(.4, 0, .2, 1),
+        opacity .24s ease;
+    }
+    .mobile-nav.is-hidden {
+      transform: translateY(110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .mobile-nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 2px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      cursor: pointer;
+      transition: color .2s ease, transform .15s ease;
+    }
+    .mobile-nav button:active { transform: scale(.94); color: var(--green); }
+    .mobile-nav svg { width: 20px; height: 20px; }
+    .back-to-top {
+      right: 14px;
+      bottom: calc(92px + env(safe-area-inset-bottom));
+      width: 42px;
+      height: 42px;
     }
   }
 
-  function setDhVolume(val) {
-    dhAudio.volume = val;
+  @media (max-width: 380px) {
+    h1 { font-size: 30px; }
+    .grid { grid-template-columns: 1fr; }
+    .card { min-height: 120px; }
+    .panel-toggle span { font-size: 9.5px; }
   }
-//]]>
-</script>
-<!-- === END FLOATING RADIO PLAYER === --> 
 
+  .viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--paper);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition:
+      opacity .28s ease,
+      transform .35s cubic-bezier(.4, 0, .2, 1),
+      visibility .35s ease;
+  }
+  .viewer.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+  }
+  .viewer iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--card);
+  }
+  .viewer-back {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 12px;
+    border: 1px solid rgba(255,255,255,.42);
+    border-radius: 999px;
+    background: rgba(12, 21, 17, .34);
+    color: #fff;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .2);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+    transition: box-shadow .2s ease, transform .15s ease, background .2s ease;
+  }
+  .viewer-back:hover { background: rgba(12, 21, 17, .48); }
+  .viewer-back.is-dragging {
+    cursor: grabbing;
+    transform: scale(1.04);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .32);
+  }
+  .viewer-back svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .viewer-back::after {
+    content: "";
+    width: 10px;
+    height: 14px;
+    margin-left: 2px;
+    opacity: .62;
+    background-image: radial-gradient(circle, currentColor 1px, transparent 1.4px);
+    background-size: 4px 4px;
+  }
+  .viewer-title {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    z-index: 3;
+    transform: translateX(-50%);
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(12, 21, 17, .26);
+    color: #fff;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    pointer-events: none;
+  }
+  .viewer-fallback {
+    position: absolute;
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    z-index: 4;
+    padding: 7px 10px;
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 999px;
+    background: rgba(12, 21, 17, .3);
+    color: #fff;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-decoration: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  @media (max-width: 680px) {
+    .viewer-back { top: 10px; left: 10px; font-size: 10px; padding: 8px 10px; }
+    .viewer-title { display: none; }
+    .viewer-fallback { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); }
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <aside id="sidebar">
+      <button class="panel-close" id="panelClose" type="button" aria-label="Tutup panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+      <div class="logo"><span class="logo-mark">DH</span> Darul Hikam AI</div>
+      <div class="intro">
+        
+       <center>   <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/files/1797162035202-2fa4bd4c-f38d-4b63-ba9b-13c05eb1bf7c.png' style='max-width: 70%; height: auto;'/> </center>
+        
+        
+        
+        <div class="kicker">Direktori Asisten</div>
+        <h1>Sepuluh asisten.<br><em>Satu pintu.</em></h1>
+        <p class="lead">Pilih asisten AI yang ingin Anda gunakan. Setiap kartu membuka asisten di tab baru.</p>
+      </div>
+      <div class="aside-foot">
+        <strong>Darul Hikam AI</strong>
+        Akses cepat ke seluruh asisten dalam satu halaman.
+      </div>
+      <div class="panel-loading" id="panelLoading" role="status" aria-live="polite">
+        <span class="sr-only">Memulihkan posisi…</span>
+        <div class="skeleton-loader" id="skeletonLoader" aria-hidden="true">
+          <div class="skeleton-block" data-skel="logo"></div>
+          <div class="skeleton-block" data-skel="kicker"></div>
+          <div class="skeleton-block" data-skel="title"></div>
+          <div class="skeleton-block" data-skel="lead"></div>
+          <div class="skeleton-block" data-skel="foot"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="panel-toggle" id="panelToggle" type="button" aria-expanded="true" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M15 6l-6 6 6 6"/>
+            </svg>
+            <span>Sembunyikan panel</span>
+          </button>
+          <button class="panel-toggle reload-btn" id="reloadButton" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5"/>
+              <path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/>
+            </svg>
+            <span>Muat ulang</span>
+          </button>
+          <button class="panel-toggle theme-btn" id="themeToggle" type="button" aria-label="Aktifkan mode gelap" aria-pressed="false">
+            <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M12 4.8a7.2 7.2 0 0 1 0 14.4Z" fill="currentColor"/>
+              <path d="M19.4 3.6l.55 1.35 1.35.55-1.35.55-.55 1.35-.55-1.35-1.35-.55 1.35-.55Z" fill="currentColor"/>
+              <circle cx="18.6" cy="18.1" r="1.15" fill="currentColor"/>
+            </svg>
+            <span>Mode gelap</span>
+          </button>
+          <span>Daftar Asisten</span>
+        </div>
+        <span class="count">10 tersedia</span>
+      </div>
+
+      <div class="grid">
+        <a class="card" href="https://asisten1.ai-darulhikam.pages.dev/">
+          <div class="card-head">
+            <span class="num">01</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </div>
+          <h2>Asisten AI 1</h2>
+          <span class="cta">Buka asisten</span>
+        </a>
+        <a class="card" href="https://asisten2.ai-darulhikam.pages.dev/">
+          <div class="card-head">
+            <span class="num">02</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </div>
+          <h2>Asisten AI 2</h2>
+          <span class="cta">Buka asisten</span>
+        </a>
+        <a class="card" href="https://asisten3.ai-darulhikam.pages.dev/">
+          <div class="card-head">
+            <span class="num">03</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </div>
+          <h2>Asisten AI 3</h2>
+          <span class="cta">Buka asisten</span>
+        </a>
+        <a class="card" href="https://asisten4.ai-darulhikam.pages.dev/">
+          <div class="card-head">
+            <span class="num">04</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </div>
+          <h2>Asisten AI 4</h2>
+          <span class="cta">Buka asisten</span>
+        </a>
+        <a class="card" href="https://asisten5.ai-darulhikam.pages.dev/">
+          <div class="card-head">
+            <span class="num">05</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </div>
+          <h2>Asisten AI 5</h2>
+          <span class="cta">Buka asisten</span>
+        </a>
+        <a class="card" href="https://asisten6.ai-darulhikam.pages.dev/">
+          <div class="card-head">
+            <span class="num">06</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </div>
+          <h2>Asisten AI 6</h2>
+          <span class="cta">Buka asisten</span>
+        </a>
+        <a class="card" href="https://asisten7.ai-darulhikam.pages.dev/">
+          <div class="card-head">
+            <span class="num">07</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </div>
+          <h2>Asisten AI 7</h2>
+          <span class="cta">Buka asisten</span>
+        </a>
+        <a class="card" href="https://asisten8.ai-darulhikam.pages.dev/">
+          <div class="card-head">
+            <span class="num">08</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </div>
+          <h2>Asisten AI 8</h2>
+          <span class="cta">Buka asisten</span>
+        </a>
+        <a class="card" href="https://asisten9.ai-darulhikam.pages.dev/">
+          <div class="card-head">
+            <span class="num">09</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </div>
+          <h2>Asisten AI 9</h2>
+          <span class="cta">Buka asisten</span>
+        </a>
+        <a class="card" href="https://asisten10.ai-darulhikam.pages.dev/">
+          <div class="card-head">
+            <span class="num">10</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </div>
+          <h2>Asisten AI 10</h2>
+          <span class="cta">Buka asisten</span>
+        </a>
+      </div>
+
+      <footer>
+        <span>Darul Hikam AI Assistant Hub</span>
+        <span>Diperbarui 2026</span>
+      </footer>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Navigasi bawah">
+    <button type="button" id="navPanel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <path d="M9 3v18"/>
+      </svg>
+      <span id="navPanelLabel">Panel</span>
+    </button>
+    <button type="button" id="navAssist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span>Asisten</span>
+    </button>
+    <button type="button" id="navReload">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5"/>
+        <path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/>
+      </svg>
+      <span>Muat ulang</span>
+    </button>
+    <button type="button" id="navTop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5M5 12l7-7 7 7"/>
+      </svg>
+      <span>Ke atas</span>
+    </button>
+  </nav>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Kembali ke atas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5M5 12l7-7 7 7"/>
+    </svg>
+  </button>
+
+
+  <section class="viewer" id="viewer" aria-hidden="true" aria-label="Penampil asisten">
+    <button class="viewer-back" id="viewerBack" type="button" title="Klik untuk kembali, geser untuk memindahkan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+      <span>Kembali ke Panel</span>
+    </button>
+    <div class="viewer-title" id="viewerTitle"></div>
+    <a class="viewer-fallback" id="viewerFallback" href="#" title="Buka halaman langsung di tab ini">Buka langsung</a>
+    <iframe id="viewerFrame" title="Halaman asisten AI" src="about:blank" referrerpolicy="no-referrer"></iframe>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const shell = document.querySelector('.shell');
+    const sidebar = $('sidebar');
+    const toggle = $('panelToggle');
+    const toggleLabel = toggle.querySelector('span');
+    const mobileNav = document.querySelector('.mobile-nav');
+    const navPanelLabel = $('navPanelLabel');
+    const loader = $('panelLoading');
+    const backToTop = $('backToTop');
+    const reloadButton = $('reloadButton');
+    const STORAGE_KEY = 'dh-panel-visible';
+    const SCROLL_KEY = 'dh-panel-scroll';
+    const themeToggle = $('themeToggle');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scrollMode = reduceMotion ? 'auto' : 'smooth';
+
+    function applyTheme(theme, persist = true) {
+      const isDark = theme === 'dark';
+      document.documentElement.dataset.theme = isDark ? 'dark' : '';
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      themeToggle.setAttribute('aria-label', isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap');
+      themeToggle.querySelector('span').textContent = isDark ? 'Mode terang' : 'Mode gelap';
+      if (persist) localStorage.setItem('dh-theme', theme);
+    }
+
+    let themeTimer;
+    themeToggle.addEventListener('click', () => {
+      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      const changeTheme = () => applyTheme(nextTheme);
+
+      if (document.startViewTransition && !reduceMotion) {
+        document.startViewTransition(changeTheme);
+      } else {
+        document.documentElement.classList.add('theme-animating');
+        changeTheme();
+        clearTimeout(themeTimer);
+        themeTimer = setTimeout(() => {
+          document.documentElement.classList.remove('theme-animating');
+        }, 420);
+      }
+    });
+
+    applyTheme(
+      localStorage.getItem('dh-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+      false
+    );
+
+    function setPanel(visible, persist = true) {
+      shell.classList.toggle('panel-hidden', !visible);
+      toggle.setAttribute('aria-expanded', String(visible));
+      toggleLabel.textContent = visible ? 'Sembunyikan panel' : 'Tampilkan panel';
+      navPanelLabel.textContent = visible ? 'Tutup' : 'Panel';
+      if (persist) localStorage.setItem(STORAGE_KEY, String(visible));
+    }
+
+    function syncSkeletonToContent() {
+      const loaderBox = $('skeletonLoader');
+      if (!loaderBox) return;
+      const base = loaderBox.getBoundingClientRect();
+      const targets = {
+        logo: '.logo',
+        kicker: '.kicker',
+        title: 'h1',
+        lead: '.lead',
+        foot: '.aside-foot'
+      };
+      for (const [key, selector] of Object.entries(targets)) {
+        const element = sidebar.querySelector(selector);
+        const block = loaderBox.querySelector(`[data-skel="${key}"]`);
+        if (!element || !block) continue;
+        const rect = element.getBoundingClientRect();
+        block.style.setProperty('--sk-top', `${rect.top - base.top}px`);
+        block.style.setProperty('--sk-left', `${rect.left - base.left}px`);
+        block.style.setProperty('--sk-width', `${rect.width}px`);
+        block.style.setProperty('--sk-height', `${rect.height}px`);
+      }
+    }
+
+    function restoreState() {
+      const savedState = localStorage.getItem(STORAGE_KEY);
+      const savedScroll = Number(localStorage.getItem(SCROLL_KEY) || 0);
+      setPanel(savedState !== 'false', false);
+      if (!savedScroll) {
+        loader.classList.add('is-hidden');
+        return;
+      }
+      requestAnimationFrame(() => {
+        sidebar.scrollTop = savedScroll;
+        requestAnimationFrame(() => loader.classList.add('is-hidden'));
+      });
+    }
+
+    toggle.addEventListener('click', () => {
+      setPanel(shell.classList.contains('panel-hidden'));
+    });
+
+    $('panelClose').addEventListener('click', () => setPanel(false));
+
+    let scrollSaveTimer;
+    sidebar.addEventListener('scroll', () => {
+      clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = setTimeout(() => {
+        localStorage.setItem(SCROLL_KEY, String(sidebar.scrollTop));
+      }, 120);
+    }, { passive: true });
+
+    reloadButton.addEventListener('click', () => {
+      reloadButton.disabled = true;
+      reloadButton.classList.add('is-loading', 'is-rotating');
+      loader.classList.remove('is-hidden');
+      syncSkeletonToContent();
+      setTimeout(() => reloadButton.classList.remove('is-rotating'), 600);
+      setTimeout(() => location.reload(), 800);
+    });
+
+    $('navPanel').addEventListener('click', () => {
+      setPanel(shell.classList.contains('panel-hidden'));
+    });
+
+    $('navAssist').addEventListener('click', () => {
+      document.querySelector('main').scrollIntoView({ behavior: scrollMode, block: 'start' });
+    });
+
+    $('navReload').addEventListener('click', () => reloadButton.click());
+
+    $('navTop').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: scrollMode });
+    });
+
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: scrollMode });
+    });
+
+    let lastScrollY = window.scrollY;
+    let ticking = false;
+
+    function updateScrollUI() {
+      const currentY = window.scrollY;
+      backToTop.classList.toggle('is-visible', currentY > 120);
+      const delta = currentY - lastScrollY;
+
+      if (Math.abs(delta) >= 8) {
+        if (window.innerWidth <= 680) {
+          mobileNav.classList.toggle('is-hidden', delta > 0 && currentY > 70);
+        } else {
+          mobileNav.classList.remove('is-hidden');
+        }
+        lastScrollY = currentY;
+      }
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateScrollUI);
+      }
+    }, { passive: true });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 680) mobileNav.classList.remove('is-hidden');
+      if (viewer.classList.contains('is-open')) clampBackButton();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!loader.classList.contains('is-hidden')) syncSkeletonToContent();
+      }, 150);
+    }, { passive: true });
+
+    const viewer = $('viewer');
+    const viewerFrame = $('viewerFrame');
+    const viewerTitle = $('viewerTitle');
+    const viewerFallback = $('viewerFallback');
+    const viewerBack = $('viewerBack');
+    const BACK_POS_KEY = 'dh-back-position';
+    let backDrag = null;
+    let backMoved = false;
+    let ignoreBackClick = false;
+
+    function clampBackButton() {
+      const margin = 10;
+      const width = viewerBack.offsetWidth;
+      const height = viewerBack.offsetHeight;
+      const left = Math.min(
+        Math.max(parseFloat(viewerBack.style.left) || 14, margin),
+        Math.max(margin, window.innerWidth - width - margin)
+      );
+      const top = Math.min(
+        Math.max(parseFloat(viewerBack.style.top) || 14, margin),
+        Math.max(margin, window.innerHeight - height - margin)
+      );
+      viewerBack.style.left = `${left}px`;
+      viewerBack.style.top = `${top}px`;
+      return { left, top };
+    }
+
+    function restoreBackPosition() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BACK_POS_KEY) || 'null');
+        if (saved) {
+          viewerBack.style.left = `${saved.left}px`;
+          viewerBack.style.top = `${saved.top}px`;
+        }
+      } catch (error) {}
+      clampBackButton();
+    }
+
+    viewerBack.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      const rect = viewerBack.getBoundingClientRect();
+      backDrag = {
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top,
+        startX: event.clientX,
+        startY: event.clientY
+      };
+      backMoved = false;
+      viewerBack.classList.add('is-dragging');
+      viewerBack.setPointerCapture(event.pointerId);
+    });
+
+    viewerBack.addEventListener('pointermove', (event) => {
+      if (!backDrag) return;
+      if (Math.hypot(event.clientX - backDrag.startX, event.clientY - backDrag.startY) > 4) {
+        backMoved = true;
+      }
+      const margin = 10;
+      const left = Math.min(
+        Math.max(event.clientX - backDrag.offsetX, margin),
+        window.innerWidth - viewerBack.offsetWidth - margin
+      );
+      const top = Math.min(
+        Math.max(event.clientY - backDrag.offsetY, margin),
+        window.innerHeight - viewerBack.offsetHeight - margin
+      );
+      viewerBack.style.left = `${left}px`;
+      viewerBack.style.top = `${top}px`;
+    });
+
+    function finishBackDrag(event) {
+      if (!backDrag) return;
+      backDrag = null;
+      viewerBack.classList.remove('is-dragging');
+      if (viewerBack.hasPointerCapture(event.pointerId)) {
+        viewerBack.releasePointerCapture(event.pointerId);
+      }
+      if (backMoved) {
+        ignoreBackClick = true;
+        const position = clampBackButton();
+        localStorage.setItem(BACK_POS_KEY, JSON.stringify(position));
+        setTimeout(() => { ignoreBackClick = false; }, 80);
+      }
+    }
+
+    viewerBack.addEventListener('pointerup', finishBackDrag);
+    viewerBack.addEventListener('pointercancel', finishBackDrag);
+
+    viewerBack.addEventListener('click', (event) => {
+      if (ignoreBackClick) {
+        event.preventDefault();
+        return;
+      }
+      closeViewer();
+    });
+
+    function openViewer(href, title) {
+      viewerTitle.textContent = title;
+      viewerFallback.href = href;
+      viewer.classList.add('is-open');
+      viewer.setAttribute('aria-hidden', 'false');
+      viewerFrame.src = href;
+      document.body.style.overflow = 'hidden';
+      restoreBackPosition();
+      history.pushState({ viewer: true }, '', '#asisten');
+      viewerBack.focus({ preventScroll: true });
+    }
+
+    function closeViewer(fromHistory = false) {
+      viewer.classList.remove('is-open');
+      viewer.setAttribute('aria-hidden', 'true');
+      viewerFrame.src = 'about:blank';
+      document.body.style.overflow = '';
+
+      if (!fromHistory && history.state && history.state.viewer) {
+        history.back();
+      }
+    }
+
+    document.querySelectorAll('a.card').forEach((card) => {
+      card.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openViewer(card.href, card.querySelector('h2').textContent);
+      });
+    });
+
+    window.addEventListener('popstate', () => {
+      if (viewer.classList.contains('is-open')) closeViewer(true);
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && viewer.classList.contains('is-open')) closeViewer();
+    });
+
+    syncSkeletonToContent();
+    restoreState();
+    restoreBackPosition();
+  </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
