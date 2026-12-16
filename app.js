@@ -23,22 +23,41 @@ async function refresh(){
   await Promise.all([loadFeed(),loadSuggestions()]);
 }
 async function loadFeed(){
-  const {data:posts,error}=await supabase.from("posts").select("id,user_id,media_url,media_type,caption,created_at,profiles(display_name,avatar_url)").eq("visibility","public").order("created_at",{ascending:false}).limit(40);
-  if(error){$("#feed").innerHTML=`<div class="empty-state">Belum dapat memuat feed. Pastikan SQL Supabase sudah dijalankan.</div>`;return}
-  if(!posts?.length){$("#feed").innerHTML='<div class="empty-state">Belum ada postingan. Jadilah yang pertama berbagi momen di Dehagram!</div>';return}
-  const ids=posts.map(p=>p.id);
-  const [{data:likes},{data:mine},{data:comments}] = await Promise.all([
-    supabase.from("likes").select("post_id").in("post_id",ids),
-    supabase.from("likes").select("post_id").eq("user_id",currentUser.id).in("post_id",ids),
-    supabase.from("comments").select("post_id").in("post_id",ids)
-  ]);
-  const liked=new Set((mine||[]).map(x=>x.post_id));
-  $("#feed").innerHTML=posts.map(p=>{
-    const name=p.profiles?.display_name||"Anggota Dehagram";
-    const media=p.media_type==="video"?`<video class="post-video" src="${safeText(p.media_url)}" controls playsinline></video>`:`<img class="post-media" src="${safeText(p.media_url)}" alt="Postingan">`;
-    const count=(likes||[]).filter(x=>x.post_id===p.id).length, commentCount=(comments||[]).filter(x=>x.post_id===p.id).length;
-    return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(p.profiles)}<div><strong>${safeText(name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")}</div></div></div>${media}<div class="post-actions"><button class="action-btn ${liked.has(p.id)?"liked":""}" data-like="${p.id}" aria-label="Suka">${liked.has(p.id)?"♥":"♡"}</button><button class="action-btn" data-comment="${p.id}" aria-label="Komentar">♧</button></div><div class="post-caption"><strong>${safeText(name)}</strong>${safeText(p.caption||"")}</div><div class="post-meta">${count} suka · ${commentCount} komentar</div></article>`;
-  }).join("");
+  const feed=$("#feed");
+  feed.innerHTML='<div class="empty-state">Memuat postingan...</div>';
+  try {
+    // Ambil posts secara terpisah agar tidak bergantung pada relasi JOIN PostgREST.
+    const {data:posts,error}=await supabase.from("posts")
+      .select("id,user_id,media_url,media_type,caption,created_at,visibility")
+      .eq("visibility","public").order("created_at",{ascending:false}).limit(40);
+    if(error) throw error;
+    if(!posts?.length){feed.innerHTML='<div class="empty-state">Belum ada postingan publik. Posting yang berhasil diterbitkan akan tampil di sini.</div>';return;}
+
+    const userIds=[...new Set(posts.map(p=>p.user_id).filter(Boolean))];
+    const [{data:profiles,error:profileError},{data:likes,error:likesError},{data:mine,error:mineError},{data:comments,error:commentsError}]=await Promise.all([
+      supabase.from("profiles").select("id,display_name,avatar_url").in("id",userIds),
+      supabase.from("likes").select("post_id").in("post_id",posts.map(p=>p.id)),
+      supabase.from("likes").select("post_id").eq("user_id",currentUser.id).in("post_id",posts.map(p=>p.id)),
+      supabase.from("comments").select("post_id").in("post_id",posts.map(p=>p.id))
+    ]);
+    if(profileError) throw new Error("Gagal membaca profil penulis: "+profileError.message);
+    if(likesError) console.warn("Feed: likes tidak dapat dimuat",likesError.message);
+    if(mineError) console.warn("Feed: status suka tidak dapat dimuat",mineError.message);
+    if(commentsError) console.warn("Feed: komentar tidak dapat dihitung",commentsError.message);
+    const profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
+    const liked=new Set((mine||[]).map(x=>x.post_id));
+    feed.innerHTML=posts.map(p=>{
+      const profile=profileMap.get(p.user_id)||null;
+      const name=profile?.display_name||"Anggota Dehagram";
+      const media=p.media_type==="video"?`<video class="post-video" src="${safeText(p.media_url)}" controls playsinline></video>`:`<img class="post-media" src="${safeText(p.media_url)}" alt="Postingan">`;
+      const count=(likes||[]).filter(x=>x.post_id===p.id).length;
+      const commentCount=(comments||[]).filter(x=>x.post_id===p.id).length;
+      return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(profile)}<div><strong>${safeText(name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")}</div></div></div>${media}<div class="post-actions"><button class="action-btn ${liked.has(p.id)?"liked":""}" data-like="${p.id}" aria-label="Suka">${liked.has(p.id)?"♥":"♡"}</button><button class="action-btn" data-comment="${p.id}" aria-label="Komentar">♧</button></div><div class="post-caption"><strong>${safeText(name)}</strong>${safeText(p.caption||"")}</div><div class="post-meta">${count} suka · ${commentCount} komentar</div></article>`;
+    }).join("");
+  } catch(error) {
+    console.error("Dehagram loadFeed error:",error);
+    feed.innerHTML=`<div class="empty-state"><strong>Feed gagal dimuat.</strong><br>${safeText(error.message||String(error))}<br><small>Periksa izin SELECT/RLS pada tabel posts dan profiles di Supabase.</small></div>`;
+  }
 }
 async function loadSuggestions(){
   const {data,error}=await supabase.from("profiles").select("id,display_name,avatar_url").neq("id",currentUser.id).limit(5);
