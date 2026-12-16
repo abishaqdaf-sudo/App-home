@@ -4,6 +4,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 const $ = (s) => document.querySelector(s);
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null, currentProfile = null, signUpMode = false, activeCommentPost = null;
+let notificationChannel = null;
 
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function safeText(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -75,13 +76,67 @@ async function loadSuggestions(){
   const set=new Set((following||[]).map(x=>x.following_id));
   $("#suggestions").innerHTML=data.map(p=>`<div class="suggestion"><div class="suggestion-user">${avatarHTML(p)}<strong>${safeText(p.display_name||"Anggota")}</strong></div><button class="follow-btn" data-follow="${p.id}">${set.has(p.id)?"Mengikuti":"Ikuti"}</button></div>`).join("");
 }
+async function updateNotificationBadge(){
+  if(!currentUser)return;
+  const {count,error}=await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("recipient_id",currentUser.id).eq("is_read",false);
+  if(error){console.warn("Badge notifikasi:",error.message);return;}
+  document.querySelectorAll("[data-notification-badge]").forEach(el=>{
+    el.textContent=count>99?"99+":String(count||"");
+    el.classList.toggle("hidden",!count);
+  });
+}
+async function loadNotifications(){
+  const feed=$("#feed");
+  feed.innerHTML='<div class="empty-state">Memuat notifikasi...</div>';
+  const {data:items,error}=await supabase.from("notifications")
+    .select("id,recipient_id,actor_id,kind,post_id,is_read,created_at")
+    .eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(60);
+  if(error){
+    feed.innerHTML=`<div class="empty-state">Notifikasi gagal dimuat.<br>${safeText(error.message)}<br><small>Pastikan migrasi notifikasi sudah dijalankan di Supabase.</small></div>`;
+    return;
+  }
+  if(!items?.length){feed.innerHTML='<div class="empty-state">Belum ada notifikasi. Aktivitas suka, komentar, dan pengikut baru akan muncul di sini.</div>';await updateNotificationBadge();return;}
+  const actorIds=[...new Set(items.map(n=>n.actor_id).filter(Boolean))];
+  let profiles=[];
+  if(actorIds.length){const r=await supabase.from("profiles").select("id,display_name,avatar_url").in("id",actorIds);if(!r.error)profiles=r.data||[];}
+  const names=new Map(profiles.map(p=>[p.id,p.display_name||"Anggota Dehagram"]));
+  const icons={like:"♥",comment:"💬",follow:"＋",message:"✉"};
+  const verbs={like:"menyukai postingan Anda",comment:"mengomentari postingan Anda",follow:"mulai mengikuti Anda",message:"mengirim pesan kepada Anda"};
+  feed.innerHTML=`<div class="notification-toolbar"><strong>Aktivitas terbaru</strong><button class="text-btn" id="mark-all-read">Tandai semua dibaca</button></div>`+items.map(n=>{
+    const actor=safeText(names.get(n.actor_id)||"Anggota Dehagram");
+    const unread=!n.is_read;
+    return `<button class="notification-item ${unread?"unread":""}" data-notification="${n.id}" data-post-target="${n.post_id||""}"><span class="notification-icon kind-${n.kind}">${icons[n.kind]||"•"}</span><span class="notification-copy"><span><strong>${actor}</strong> ${verbs[n.kind]||"melakukan aktivitas"}</span><small>${new Date(n.created_at).toLocaleString("id-ID")}</small></span>${unread?'<i class="unread-dot"></i>':''}</button>`;
+  }).join("");
+  const markBtn=$("#mark-all-read");
+  if(markBtn)markBtn.onclick=async()=>{
+    const {error:updateError}=await supabase.from("notifications").update({is_read:true}).eq("recipient_id",currentUser.id).eq("is_read",false);
+    if(updateError){toast(updateError.message);return;} await loadNotifications();await updateNotificationBadge();
+  };
+  feed.querySelectorAll("[data-notification]").forEach(btn=>btn.addEventListener("click",async()=>{
+    const {error:updateError}=await supabase.from("notifications").update({is_read:true}).eq("id",btn.dataset.notification).eq("recipient_id",currentUser.id);
+    if(updateError){toast(updateError.message);return;}
+    await updateNotificationBadge();
+    if(btn.dataset.postTarget){await setView("home");}
+    else {btn.classList.remove("unread");btn.querySelector(".unread-dot")?.remove();}
+  }));
+  await updateNotificationBadge();
+}
+function subscribeNotifications(){
+  if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}
+  notificationChannel=supabase.channel("dehagram-notifications-"+currentUser.id)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},()=>{
+      updateNotificationBadge();
+      if($("#page-title")?.textContent==="Notifikasi")loadNotifications();
+    }).subscribe();
+  updateNotificationBadge();
+}
 async function setView(view){
   const titles={home:"Beranda",explore:"Jelajahi",messages:"Pesan",notifications:"Notifikasi",profile:"Profil"};
   $("#page-title").textContent=titles[view]||"Beranda";
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
   if(view==="home"||view==="explore") await loadFeed();
   if(view==="messages") $("#feed").innerHTML='<div class="empty-state">Pesan pribadi real-time disiapkan untuk tahap berikutnya.</div>';
-  if(view==="notifications") $("#feed").innerHTML='<div class="empty-state">Notifikasi akan tampil di sini pada tahap berikutnya.</div>';
+  if(view==="notifications") await loadNotifications();
   if(view==="profile"){const {data}=await supabase.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});$("#feed").innerHTML=`<div class="panel"><h2>${safeText(currentProfile.display_name)}</h2><p>${safeText(currentProfile.bio||"Belum ada bio.")}</p><button class="primary-btn" id="edit-profile">Edit profil</button><p class="muted tiny">${data?.length||0} postingan</p></div>`;$("#edit-profile").onclick=openProfile}
 }
 function openCreate(){if(!currentUser)return toast("Silakan masuk terlebih dahulu.");$("#post-message").textContent="";$("#create-dialog").showModal()}
@@ -89,7 +144,7 @@ function openProfile(){$("#profile-name").value=currentProfile.display_name||"";
 async function toggleLike(postId,button){
   const {data}=await supabase.from("likes").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
   const result=data?await supabase.from("likes").delete().eq("post_id",postId).eq("user_id",currentUser.id):await supabase.from("likes").insert({post_id:postId,user_id:currentUser.id});
-  if(result.error){toast(result.error.message);return} await loadFeed();
+  if(result.error){toast(result.error.message);return} await loadFeed();await updateNotificationBadge();
 }
 async function openComments(postId){
   activeCommentPost=postId;
@@ -135,10 +190,10 @@ $("#auth-form").onsubmit=async e=>{
 };
 async function startApp(){
   if(!currentUser)return showAuth();
-  try{await loadProfile();showApp();await refresh()}catch(e){toast(e.message);showAuth()}
+  try{await loadProfile();showApp();subscribeNotifications();await refresh()}catch(e){toast(e.message);showAuth()}
 }
-$("#logout-btn").onclick=async()=>{await supabase.auth.signOut();currentUser=null;showAuth()};
-$("#open-create").onclick=openCreate;$("#mobile-create").onclick=openCreate;$("#mobile-create-bottom").onclick=openCreate;
+$("#logout-btn").onclick=async()=>{if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}await supabase.auth.signOut();currentUser=null;showAuth()};
+$("#open-create").onclick=openCreate;$("#mobile-create").onclick=openCreate;$("#mobile-create-bottom").onclick=openCreate;$("#mobile-notifications").onclick=()=>setView("notifications");
 $("#refresh-feed").onclick=refresh;$("#find-people").onclick=()=>setView("explore");
 $("#admin-link").onclick=()=>toast("Panel admin akan diaktifkan setelah role administrator dikonfigurasi.");
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
@@ -148,7 +203,7 @@ document.body.addEventListener("click",async e=>{
   const follow=e.target.closest("[data-follow]");if(follow){
     const id=follow.dataset.follow;const {data}=await supabase.from("follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",id).maybeSingle();
     const res=data?await supabase.from("follows").delete().eq("follower_id",currentUser.id).eq("following_id",id):await supabase.from("follows").insert({follower_id:currentUser.id,following_id:id});
-    if(res.error)toast(res.error.message);else loadSuggestions();
+    if(res.error)toast(res.error.message);else {loadSuggestions();updateNotificationBadge();}
   }
 });
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).close());
@@ -167,7 +222,7 @@ $("#post-form").onsubmit=async e=>{
 $("#comment-form").onsubmit=async e=>{
   e.preventDefault();const body=$("#comment-input").value.trim();if(!body)return;
   const {error}=await supabase.from("comments").insert({post_id:activeCommentPost,user_id:currentUser.id,body});
-  if(error){toast(error.message);return}$("#comment-input").value="";await openComments(activeCommentPost);await loadFeed();
+  if(error){toast(error.message);return}$("#comment-input").value="";await openComments(activeCommentPost);await loadFeed();await updateNotificationBadge();
 };
 $("#profile-form").onsubmit=async e=>{
   e.preventDefault();const {data,error}=await supabase.from("profiles").update({display_name:$("#profile-name").value.trim(),bio:$("#profile-bio").value.trim(),updated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();

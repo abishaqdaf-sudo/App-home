@@ -36,3 +36,12 @@ Jika pengaturan email confirmation aktif, pengguna perlu membuka email verifikas
 
 ## Catatan
 Ini adalah MVP awal, belum setara dengan skala dan keamanan operasional Instagram. Tabel stories, messages, dan notifications tersedia, tetapi antarmuka/otomasi fitur tersebut belum selesai.
+
+
+## Mengaktifkan Notifikasi
+1. Buka Supabase Dashboard > SQL Editor.
+2. Buka file `supabase/notifications_migration.sql`, salin seluruh isinya, lalu jalankan satu kali.
+3. Unggah isi folder proyek ini ke branch GitHub `dehagram` dan tunggu Cloudflare Pages selesai deploy.
+4. Uji dengan dua akun: akun kedua menyukai atau mengomentari postingan akun pertama, atau mengikuti akun pertama. Notifikasi tidak dibuat untuk aktivitas pada postingan sendiri.
+
+Migrasi ini menambahkan trigger database untuk suka, komentar, dan mengikuti. Tidak menghapus postingan, komentar, akun, atau data lama.

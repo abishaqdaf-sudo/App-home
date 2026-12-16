@@ -16,7 +16,7 @@
         <button class="nav-item active" data-view="home"><span>⌂</span> Beranda</button>
         <button class="nav-item" data-view="explore"><span>⌕</span> Jelajahi</button>
         <button class="nav-item" data-view="messages"><span>✉</span> Pesan</button>
-        <button class="nav-item" data-view="notifications"><span>♡</span> Notifikasi</button>
+        <button class="nav-item notification-nav" data-view="notifications"><span>♡</span> Notifikasi <b class="notification-badge hidden" data-notification-badge></b></button>
         <button class="nav-item" data-view="profile"><span>◉</span> Profil</button>
       </nav>
       <button class="nav-item create-btn" id="open-create"><span>＋</span> Buat postingan</button>
@@ -29,7 +29,7 @@
     <main class="main-content">
       <header class="mobile-header">
         <a class="brand" href="#"><span class="brand-mark">D</span><span>dehagram</span></a>
-        <button class="icon-btn" id="mobile-create" aria-label="Buat postingan">＋</button>
+        <div class="mobile-header-actions"><button class="icon-btn mobile-bell" id="mobile-notifications" aria-label="Notifikasi">♧<b class="notification-badge hidden" data-notification-badge></b></button><button class="icon-btn" id="mobile-create" aria-label="Buat postingan">＋</button></div>
       </header>
       <section id="auth-view" class="auth-wrap">
         <div class="auth-card">
