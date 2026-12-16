@@ -393,7 +393,41 @@ async function searchExplore(query="",type="all"){
     if(postHTML)html+=`<section class="explore-section"><h3>Postingan</h3><div class="explore-grid">${postHTML}</div></section>`;
     if(reelHTML)html+=`<section class="explore-section"><h3>Reels</h3><div class="explore-grid explore-reels-grid">${reelHTML}</div></section>`;
     host.innerHTML=html||`<div class="empty-state">${term?'Belum ada hasil untuk pencarian tersebut.':'Belum ada konten untuk dijelajahi.'}</div>`;
-  }catch(error){host.innerHTML=`<div class="empty-state">Pencarian gagal: ${safeText(error.message||String(error))}</div>`;}
+    await loadTrending(host);
+  }catch(error){host.innerHTML=`<div class="empty-state">Pencarian gagal: ${safeText(error.message||String(error))}</div>`;await loadTrending(host);}
+}
+
+async function loadTrending(host){
+  if(!host||!currentUser)return;
+  const since=new Date(Date.now()-7*24*60*60*1000).toISOString();
+  try{
+    const [postResult,reelResult]=await Promise.all([
+      supabase.from('posts').select('id,caption,created_at').eq('visibility','public').gte('created_at',since).order('created_at',{ascending:false}).limit(150),
+      supabase.from('reels').select('id,caption,created_at').gte('created_at',since).order('created_at',{ascending:false}).limit(150)
+    ]);
+    if(postResult.error)throw postResult.error;
+    if(reelResult.error)throw reelResult.error;
+    const all=[...(postResult.data||[]),...(reelResult.data||[])];
+    const counts=new Map();
+    for(const item of all){
+      const tags=String(item.caption||'').match(/#[\p{L}\p{N}_]{2,}/gu)||[];
+      for(const raw of tags){const tag=raw.toLowerCase();counts.set(tag,(counts.get(tag)||0)+1);}
+    }
+    const trending=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,10);
+    const section=document.createElement('section');section.className='trending-panel panel';
+    section.innerHTML=`<div class="trending-heading"><div><h3>Sedang ramai</h3><p class="muted tiny">Hashtag dari postingan dan Reels 7 hari terakhir</p></div><span class="trending-period">7 hari</span></div>${trending.length?`<div class="trending-tags">${trending.map(([tag,count],i)=>`<button type="button" class="trending-tag" data-trending-tag="${safeText(tag.slice(1))}"><b>${i+1}</b><span>${safeText(tag)}</span><small>${count} konten</small></button>`).join('')}</div>`:'<p class="muted tiny">Belum ada hashtag yang ramai. Tambahkan hashtag pada caption postingan atau Reels.</p>'}`;
+    const recentPosts=(postResult.data||[]).filter(x=>x.id);
+    if(recentPosts.length){
+      const ids=recentPosts.map(x=>x.id);
+      const likeResult=await supabase.from('likes').select('post_id').in('post_id',ids);
+      if(!likeResult.error){
+        const likeCounts=new Map();for(const like of (likeResult.data||[]))likeCounts.set(like.post_id,(likeCounts.get(like.post_id)||0)+1);
+        const popular=[...recentPosts].sort((a,b)=>(likeCounts.get(b.id)||0)-(likeCounts.get(a.id)||0)).slice(0,4);
+        if(popular.length){const popularSection=document.createElement('section');popularSection.className='trending-popular';popularSection.innerHTML=`<h3>Postingan populer</h3><div class="trending-popular-list">${popular.map(post=>`<button type="button" class="trending-popular-item" data-explore-open-post="${safeText(post.id)}"><span>${safeText((post.caption||'Postingan tanpa keterangan').slice(0,90))}</span><small>♥ ${likeCounts.get(post.id)||0} suka</small></button>`).join('')}</div>`;section.appendChild(popularSection);}
+      }
+    }
+    host.prepend(section);
+  }catch(error){console.warn('Trending belum dapat dimuat:',error.message||error);}
 }
 
 async function updateNotificationBadge(){
@@ -796,6 +830,7 @@ document.body.addEventListener("click",async e=>{
   const like=e.target.closest("[data-like]");if(like)await toggleLike(like.dataset.like,like);
   const comment=e.target.closest("[data-comment]");if(comment)await openComments(comment.dataset.comment);
   const friendAction=e.target.closest("[data-friend-action]");if(friendAction){await handleFriendAction(friendAction);return;}
+  const trendingTag=e.target.closest("[data-trending-tag]");if(trendingTag){const tag=trendingTag.dataset.trendingTag;await loadExplore("#"+tag,"all");return;}
   const exploreType=e.target.closest("[data-explore-type]");if(exploreType){await loadExplore($("#explore-search")?.value||"",exploreType.dataset.exploreType);return;}
   const explorePost=e.target.closest("[data-explore-open-post]");if(explorePost){const id=explorePost.dataset.exploreOpenPost;await setView("home");document.querySelector(`[data-post="${id}"]`)?.scrollIntoView({behavior:"smooth",block:"center"});return;}
   const exploreReel=e.target.closest("[data-explore-open-reel]");if(exploreReel){const id=exploreReel.dataset.exploreOpenReel;await setView("reels");document.querySelector(`[data-reel-card="${id}"]`)?.scrollIntoView({behavior:"smooth",block:"center"});return;}
