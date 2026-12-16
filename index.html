@@ -58,8 +58,8 @@
         <div class="content-grid">
           <div class="feed-column">
             <div class="stories-panel panel">
-              <div class="section-heading"><h2>Stories</h2><span class="muted tiny">Momen singkat</span></div>
-              <div id="stories-list" class="stories-list"><span class="muted tiny">Stories akan tampil di sini.</span></div>
+              <div class="section-heading"><h2>Stories</h2><span class="muted tiny">Hilang setelah 24 jam</span></div>
+              <div id="stories-list" class="stories-list"><span class="muted tiny">Memuat Stories...</span></div>
             </div>
             <div class="feed-heading"><h1 id="page-title">Beranda</h1><button class="text-btn" id="refresh-feed">Muat ulang</button></div>
             <div id="feed" class="feed-list"><div class="empty-state">Memuat postingan...</div></div>
@@ -88,6 +88,29 @@
       <button class="primary-btn full" type="submit">Bagikan</button>
       <p id="post-message" class="notice"></p>
     </form>
+  </dialog>
+
+
+  <dialog id="story-create-dialog" class="modal story-create-modal">
+    <form id="story-form" method="dialog">
+      <div class="modal-head"><h2>Buat Story</h2><button type="button" class="icon-btn" data-close="story-create-dialog" aria-label="Tutup">×</button></div>
+      <label>Foto atau video<input id="story-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" required></label>
+      <label>Keterangan (opsional)<textarea id="story-caption" maxlength="180" rows="3" placeholder="Tambahkan cerita..."></textarea></label>
+      <p class="tiny muted">Foto maksimal 10 MB · Video maksimal 30 MB · Tayang selama 24 jam.</p>
+      <button class="primary-btn full" type="submit">Bagikan Story</button>
+      <p id="story-message" class="notice" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="story-view-dialog" class="modal story-view-modal">
+    <div class="story-view-shell">
+      <div class="story-view-top"><div id="story-view-progress" class="story-progress"></div><div class="story-view-head"><div id="story-view-owner" class="story-view-owner"></div><button type="button" class="icon-btn" id="story-view-close" aria-label="Tutup Story">×</button></div></div>
+      <div id="story-view-media" class="story-view-media"></div>
+      <button type="button" class="story-nav story-prev" id="story-view-prev" aria-label="Story sebelumnya">‹</button>
+      <button type="button" class="story-nav story-next" id="story-view-next" aria-label="Story berikutnya">›</button>
+      <div class="story-view-caption" id="story-view-caption"></div>
+      <div class="story-view-footer"><div id="story-view-count" class="story-view-count"></div><div id="story-viewers" class="story-viewers"></div><div class="story-view-owner-actions"><button type="button" class="text-btn hidden" id="story-delete">Hapus Story</button></div></div>
+    </div>
   </dialog>
 
   <dialog id="profile-dialog" class="modal">

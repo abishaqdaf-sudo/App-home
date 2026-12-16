@@ -89,3 +89,13 @@ Badge Pesan menunjukkan jumlah pesan yang belum dibaca. Badge Notifikasi juga me
 4. Uji dengan dua akun yang sudah berteman. Login keduanya di browser/perangkat berbeda. Buka menu Pesan: titik hijau menandakan teman online. Buka percakapan, lalu mulai mengetik dari akun satunya: indikator “Sedang mengetik…” akan muncul.
 
 Status online memakai Supabase Realtime Presence. Indikator mengetik memakai Realtime Broadcast sementara, bukan disimpan sebagai pesan di database. Status offline dapat membutuhkan beberapa detik untuk diperbarui setelah browser/perangkat terputus.
+
+
+## Stories Dehagram (foto/video 24 jam)
+1. Buka Supabase Dashboard → SQL Editor. Jalankan seluruh isi `supabase/stories_migration.sql` satu kali.
+2. Pastikan hasil SQL berhasil. Migrasi menambahkan kolom jenis media/keterangan, tabel daftar penonton, dan bucket Storage `story-media`; tidak menghapus Story atau postingan lama.
+3. Deploy seluruh isi folder `App-home-dehagram` ke root branch GitHub `dehagram` (jangan ke `main`) dan tunggu Cloudflare Pages selesai.
+4. Masuk ke Dehagram. Pada panel Stories tekan **Tambah Story**, pilih foto atau video, lalu bagikan.
+5. Akun teman dapat menekan lingkaran Story untuk melihatnya. Story otomatis tidak ditampilkan lagi setelah 24 jam. Pemilik Story dapat melihat nama penonton dan menghapus Story sendiri.
+
+Batas unggahan: foto maksimal 10 MB; video MP4/WEBM maksimal 30 MB. Bucket Story terpisah dari bucket media postingan.
