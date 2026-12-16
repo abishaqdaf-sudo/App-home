@@ -43,3 +43,32 @@
 .chat-person-copy small{font-size:11px;color:var(--muted)}
 .chat-typing-indicator{padding:0 8px 8px;font-size:12px;color:var(--green2);font-style:italic;min-height:20px}
 .chat-typing-indicator[hidden]{display:none}
+
+
+/* Penyempurnaan navigasi HP: menu samping geser dengan tombol buka/tutup */
+body:not(.is-authenticated) .sidebar{display:none}
+.sidebar-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sidebar-top .brand{min-width:0}
+.sidebar-close,.mobile-menu-toggle{display:none}
+.sidebar-backdrop{display:none}
+@media(max-width:720px){
+  .mobile-header{display:flex;gap:10px;padding:10px 13px;min-height:58px}
+  .mobile-menu-toggle{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;font-size:21px}
+  .mobile-header .brand{flex:1;min-width:0;font-size:21px;letter-spacing:-.8px}
+  .mobile-header-actions{flex:none;gap:5px}
+  .sidebar{display:flex!important;position:fixed;inset:0 auto 0 0;width:min(82vw,310px);max-width:310px;height:100dvh;padding:22px 17px calc(22px + env(safe-area-inset-bottom));transform:translateX(-105%);transition:transform .24s ease;z-index:31;overflow-y:auto;box-shadow:12px 0 35px #10251f24}
+  body:not(.is-authenticated) .sidebar{display:none!important}
+  body.menu-open .sidebar{transform:translateX(0)}
+  .sidebar-top{margin-bottom:26px}
+  .sidebar-top .brand{margin:0;font-size:23px}
+  .sidebar-close{display:inline-grid;place-items:center;flex:none}
+  .sidebar nav{gap:7px}
+  .sidebar .nav-item{min-height:47px;padding:12px 13px}
+  .sidebar .create-btn{margin-top:17px}
+  .sidebar-bottom{margin-top:auto;padding-top:18px;border-top:1px solid var(--line)}
+  .sidebar-backdrop{display:block;position:fixed;inset:0;background:#10251f70;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease;z-index:30}
+  body.menu-open .sidebar-backdrop{opacity:1;visibility:visible}
+  body.menu-open{overflow:hidden}
+  .mobile-nav{z-index:20;padding-bottom:env(safe-area-inset-bottom);height:calc(62px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.sidebar-backdrop{transition:none}}

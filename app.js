@@ -12,8 +12,10 @@ function toast(message){const el=$("#toast");el.textContent=message;el.classList
 function safeText(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function initials(name="D"){return name.trim().slice(0,1).toUpperCase()||"D"}
 function avatarHTML(profile){return profile?.avatar_url?`<div class="avatar"><img src="${safeText(profile.avatar_url)}" alt=""></div>`:`<div class="avatar">${safeText(initials(profile?.display_name))}</div>`}
-function showAuth(){ $("#auth-view").classList.remove("hidden");$("#app-view").classList.add("hidden");document.querySelector(".sidebar").style.display="none"}
-function showApp(){ $("#auth-view").classList.add("hidden");$("#app-view").classList.remove("hidden");document.querySelector(".sidebar").style.display="flex"}
+function closeMobileMenu(){document.body.classList.remove("menu-open");$("#mobile-menu-toggle")?.setAttribute("aria-expanded","false")}
+function openMobileMenu(){if(!currentUser)return;document.body.classList.add("menu-open");$("#mobile-menu-toggle")?.setAttribute("aria-expanded","true")}
+function showAuth(){closeMobileMenu();document.body.classList.remove("is-authenticated");$("#auth-view").classList.remove("hidden");$("#app-view").classList.add("hidden")}
+function showApp(){document.body.classList.add("is-authenticated");$("#auth-view").classList.add("hidden");$("#app-view").classList.remove("hidden")}
 async function loadProfile(){
   const {data,error}=await supabase.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
   if(error) throw error;
@@ -394,6 +396,7 @@ async function setView(view){
   const titles={home:"Beranda",explore:"Jelajahi anggota",friends:"Teman",messages:"Pesan",notifications:"Notifikasi",profile:"Profil"};
   $("#page-title").textContent=titles[view]||"Beranda";
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+  closeMobileMenu();
   if(view==="home") await loadFeed();
   if(view==="explore"||view==="friends") await loadFriendsView();
   if(view==="messages") await loadChatHome();
@@ -466,8 +469,11 @@ async function startApp(){
   if(!currentUser)return showAuth();
   try{await loadProfile();showApp();subscribeNotifications();subscribePresence();await refresh()}catch(e){toast(e.message);showAuth()}
 }
-$("#logout-btn").onclick=async()=>{if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){supabase.removeChannel(presenceChannel);presenceChannel=null;}closeTypingChannel();onlineUserIds=new Set();await supabase.auth.signOut();currentUser=null;showAuth()};
+$("#logout-btn").onclick=async()=>{closeMobileMenu();if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){supabase.removeChannel(presenceChannel);presenceChannel=null;}closeTypingChannel();onlineUserIds=new Set();await supabase.auth.signOut();currentUser=null;showAuth()};
 $("#open-create").onclick=openCreate;$("#mobile-create").onclick=openCreate;$("#mobile-create-bottom").onclick=openCreate;$("#mobile-notifications").onclick=()=>setView("notifications");
+$("#mobile-menu-toggle").onclick=()=>document.body.classList.contains("menu-open")?closeMobileMenu():openMobileMenu();
+$("#sidebar-close").onclick=closeMobileMenu;$("#sidebar-backdrop").onclick=closeMobileMenu;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 $("#refresh-feed").onclick=refresh;$("#find-people").onclick=()=>setView("explore");
 $("#admin-link").onclick=()=>toast("Panel admin akan diaktifkan setelah role administrator dikonfigurasi.");
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
