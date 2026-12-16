@@ -80,3 +80,12 @@ Status:
 - Dibaca: penerima membuka percakapan dan pesan ditandai telah dibaca.
 
 Badge Pesan menunjukkan jumlah pesan yang belum dibaca. Badge Notifikasi juga menerima pemberitahuan pesan baru.
+
+
+## Status Online/Offline dan Sedang Mengetik
+1. Di Supabase Dashboard → SQL Editor, jalankan file `supabase/presence_typing_migration.sql` satu kali. Migrasi ini mengatur akses Realtime untuk status online dan indikator mengetik antar teman yang sudah diterima.
+2. Pastikan status SQL berhasil tanpa error. Tidak ada tabel baru yang dibuat dan pesan lama tidak diubah.
+3. Deploy seluruh isi folder proyek ini ke branch GitHub `dehagram` (jangan ke `main`) dan tunggu Cloudflare Pages selesai.
+4. Uji dengan dua akun yang sudah berteman. Login keduanya di browser/perangkat berbeda. Buka menu Pesan: titik hijau menandakan teman online. Buka percakapan, lalu mulai mengetik dari akun satunya: indikator “Sedang mengetik…” akan muncul.
+
+Status online memakai Supabase Realtime Presence. Indikator mengetik memakai Realtime Broadcast sementara, bukan disimpan sebagai pesan di database. Status offline dapat membutuhkan beberapa detik untuk diperbarui setelah browser/perangkat terputus.

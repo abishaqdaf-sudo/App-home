@@ -5,6 +5,8 @@ const $ = (s) => document.querySelector(s);
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null, currentProfile = null, signUpMode = false, activeCommentPost = null;
 let notificationChannel = null, messageChannel = null, activeChatUser = null;
+let presenceChannel = null, typingChannel = null, typingStopTimer = null, remoteTypingTimer = null;
+let onlineUserIds = new Set(), typingSubscribed = false, typingSignalActive = false;
 
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function safeText(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -247,6 +249,63 @@ function subscribeNotifications(){
     }).subscribe();
   updateNotificationBadge();
 }
+function updateOnlineIndicators(){
+  document.querySelectorAll('[data-online-user]').forEach(el=>{
+    el.classList.toggle('is-online',onlineUserIds.has(el.dataset.onlineUser));
+    el.setAttribute('aria-label',onlineUserIds.has(el.dataset.onlineUser)?'Online':'Offline');
+  });
+  const status=$('#chat-presence-status');
+  if(status&&activeChatUser)status.textContent=onlineUserIds.has(activeChatUser)?'Online':'Offline';
+}
+function subscribePresence(){
+  if(presenceChannel){supabase.removeChannel(presenceChannel);presenceChannel=null;}
+  if(!currentUser)return;
+  onlineUserIds=new Set();
+  presenceChannel=supabase.channel('dehagram-presence',{config:{private:true,presence:{key:currentUser.id}}})
+    .on('presence',{event:'sync'},()=>{
+      const state=presenceChannel?.presenceState?.()||{};
+      onlineUserIds=new Set(Object.keys(state));
+      updateOnlineIndicators();
+    })
+    .subscribe(async status=>{
+      if(status==='SUBSCRIBED'){
+        const result=await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()});
+        if(result!=='ok')console.warn('Presence Dehagram:',result);
+      }
+    });
+}
+function closeTypingChannel(){
+  if(typingStopTimer)clearTimeout(typingStopTimer);
+  if(remoteTypingTimer)clearTimeout(remoteTypingTimer);
+  typingStopTimer=null;remoteTypingTimer=null;typingSignalActive=false;typingSubscribed=false;
+  if(typingChannel){supabase.removeChannel(typingChannel);typingChannel=null;}
+}
+function showRemoteTyping(isTyping){
+  const indicator=$('#chat-typing-indicator');
+  if(!indicator)return;
+  indicator.hidden=!isTyping;
+  if(remoteTypingTimer)clearTimeout(remoteTypingTimer);
+  if(isTyping)remoteTypingTimer=setTimeout(()=>{if(indicator)indicator.hidden=true;},2200);
+}
+function subscribeTyping(otherId){
+  closeTypingChannel();
+  if(!currentUser||!otherId)return;
+  const pair=[currentUser.id,otherId].sort();
+  const topic=`dehagram-typing:${pair[0]}:${pair[1]}`;
+  typingChannel=supabase.channel(topic,{config:{private:true}})
+    .on('broadcast',{event:'typing'},({payload})=>{
+      if(payload?.user_id===otherId)showRemoteTyping(Boolean(payload.is_typing));
+    })
+    .subscribe(status=>{typingSubscribed=status==='SUBSCRIBED';});
+}
+async function sendTypingSignal(isTyping){
+  if(!typingChannel||!typingSubscribed||!currentUser)return;
+  if(!isTyping&&!typingSignalActive)return;
+  typingSignalActive=isTyping;
+  const result=await typingChannel.send({type:'broadcast',event:'typing',payload:{user_id:currentUser.id,is_typing:isTyping}});
+  if(result!=='ok')console.warn('Sinyal mengetik:',result);
+}
+
 async function loadChatHome(){
   const feed=$("#feed");
   feed.innerHTML='<div class="empty-state">Memuat daftar percakapan...</div>';
@@ -267,7 +326,7 @@ async function loadChatHome(){
   (messages||[]).forEach(m=>{const other=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;if(!latest.has(other))latest.set(other,m);});
   const byId=new Map((profiles||[]).map(x=>[x.id,x]));
   const ordered=ids.sort((a,b)=>(new Date(latest.get(b)?.created_at||0))-(new Date(latest.get(a)?.created_at||0)));
-  feed.innerHTML=`<section class="panel chat-home"><div class="section-heading"><h2>Pesan pribadi</h2><span class="muted tiny">Khusus teman</span></div><div class="chat-contact-list">${ordered.map(id=>{const person=byId.get(id)||{display_name:'Anggota'};const m=latest.get(id);return `<button class="chat-contact" data-open-chat="${id}">${avatarHTML(person)}<span class="chat-contact-copy"><strong>${safeText(person.display_name||'Anggota Dehagram')}</strong><small>${m?(m.sender_id===currentUser.id?'Anda: ':'')+safeText(m.body.slice(0,65)): 'Mulai percakapan'}</small></span><span class="chat-contact-time">${m?new Date(m.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short'}):''}${unreadBySender.get(id)?`<b class="chat-unread-badge">${unreadBySender.get(id)>99?'99+':unreadBySender.get(id)}</b>`:''}</span></button>`;}).join('')}</div></section>`;
+  feed.innerHTML=`<section class="panel chat-home"><div class="section-heading"><h2>Pesan pribadi</h2><span class="muted tiny">Khusus teman</span></div><div class="chat-contact-list">${ordered.map(id=>{const person=byId.get(id)||{display_name:'Anggota'};const m=latest.get(id);return `<button class="chat-contact" data-open-chat="${id}"><span class="chat-avatar-wrap">${avatarHTML(person)}<i class="chat-online-dot ${onlineUserIds.has(id)?'is-online':''}" data-online-user="${id}"></i></span><span class="chat-contact-copy"><strong>${safeText(person.display_name||'Anggota Dehagram')}</strong><small>${m?(m.sender_id===currentUser.id?'Anda: ':'')+safeText(m.body.slice(0,65)): 'Mulai percakapan'}</small></span><span class="chat-contact-time">${m?new Date(m.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short'}):''}${unreadBySender.get(id)?`<b class="chat-unread-badge">${unreadBySender.get(id)>99?'99+':unreadBySender.get(id)}</b>`:''}</span></button>`;}).join('')}</div></section>`;
   feed.querySelectorAll('[data-open-chat]').forEach(b=>b.onclick=()=>openChat(b.dataset.openChat));
   subscribeMessages();
 }
@@ -276,15 +335,24 @@ async function openChat(otherId){
   const feed=$("#feed");
   const {data:person,error:personError}=await supabase.from("profiles").select("id,display_name,avatar_url").eq("id",otherId).single();
   if(personError){toast(personError.message);return;}
-  feed.innerHTML=`<section class="panel chat-panel"><div class="chat-topbar"><button class="text-btn" id="chat-back">← Pesan</button><div class="chat-person">${avatarHTML(person)}<strong>${safeText(person.display_name||'Anggota Dehagram')}</strong></div></div><div id="chat-message-list" class="chat-message-list"><p class="muted tiny">Memuat pesan...</p></div><form id="chat-send-form" class="chat-send-form"><input id="chat-message-input" maxlength="5000" autocomplete="off" placeholder="Tulis pesan..." required><button class="primary-btn" type="submit">Kirim</button></form><p class="tiny muted chat-safety-note">Jangan bagikan kata sandi, alamat rumah, atau informasi pribadi.</p></section>`;
-  $("#chat-back").onclick=()=>{activeChatUser=null;loadChatHome();};
+  feed.innerHTML=`<section class="panel chat-panel"><div class="chat-topbar"><button class="text-btn" id="chat-back">← Pesan</button><div class="chat-avatar-wrap">${avatarHTML(person)}<i class="chat-online-dot ${onlineUserIds.has(otherId)?'is-online':''}" data-online-user="${otherId}"></i></div><div class="chat-person-copy"><strong>${safeText(person.display_name||'Anggota Dehagram')}</strong><small id="chat-presence-status">${onlineUserIds.has(otherId)?'Online':'Offline'}</small></div></div><div id="chat-message-list" class="chat-message-list"><p class="muted tiny">Memuat pesan...</p></div><div id="chat-typing-indicator" class="chat-typing-indicator" hidden>Sedang mengetik…</div><form id="chat-send-form" class="chat-send-form"><input id="chat-message-input" maxlength="5000" autocomplete="off" placeholder="Tulis pesan..." required><button class="primary-btn" type="submit">Kirim</button></form><p class="tiny muted chat-safety-note">Jangan bagikan kata sandi, alamat rumah, atau informasi pribadi.</p></section>`;
+  $("#chat-back").onclick=()=>{activeChatUser=null;closeTypingChannel();loadChatHome();};
+  subscribeTyping(otherId);
+  const messageInput=$("#chat-message-input");
+  messageInput.addEventListener('input',()=>{
+    const hasText=Boolean(messageInput.value.trim());
+    if(typingStopTimer)clearTimeout(typingStopTimer);
+    if(hasText)sendTypingSignal(true);else sendTypingSignal(false);
+    if(hasText)typingStopTimer=setTimeout(()=>sendTypingSignal(false),1600);
+  });
   await loadChatMessages(otherId);
-  $("#chat-send-form").onsubmit=async e=>{e.preventDefault();const input=$("#chat-message-input"),body=input.value.trim();if(!body)return;const send=$("#chat-send-form button");send.disabled=true;const {error}=await supabase.from("messages").insert({sender_id:currentUser.id,recipient_id:otherId,body});send.disabled=false;if(error){toast(error.message);return;}input.value="";await loadChatMessages(otherId);};
+  $("#chat-send-form").onsubmit=async e=>{e.preventDefault();const input=$("#chat-message-input"),body=input.value.trim();if(!body)return;if(typingStopTimer)clearTimeout(typingStopTimer);await sendTypingSignal(false);const send=$("#chat-send-form button");send.disabled=true;const {error}=await supabase.from("messages").insert({sender_id:currentUser.id,recipient_id:otherId,body});send.disabled=false;if(error){toast(error.message);return;}input.value="";await loadChatMessages(otherId);};
+  updateOnlineIndicators();
   subscribeMessages();
 }
 async function loadChatMessages(otherId){
   const list=$("#chat-message-list");if(!list)return;
-  const {data,error}=await supabase.from("messages").select("id,sender_id,recipient_id,body,created_at,read_at").or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${currentUser.id})`).order("created_at",{ascending:true}).limit(300);
+  const {data,error}=await supabase.from("messages").select("id,sender_id,recipient_id,body,created_at,read_at,delivered_at").or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${currentUser.id})`).order("created_at",{ascending:true}).limit(300);
   if(error){list.innerHTML=`<p class="muted">Gagal memuat pesan: ${safeText(error.message)}</p>`;return;}
   list.innerHTML=(data||[]).map(m=>{
     const status=m.read_at?"Dibaca":m.delivered_at?"Diterima":"Terkirim";
@@ -322,6 +390,7 @@ function subscribeMessages(){
 }
 
 async function setView(view){
+  if(view!=="messages"&&activeChatUser){activeChatUser=null;closeTypingChannel();}
   const titles={home:"Beranda",explore:"Jelajahi anggota",friends:"Teman",messages:"Pesan",notifications:"Notifikasi",profile:"Profil"};
   $("#page-title").textContent=titles[view]||"Beranda";
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
@@ -395,9 +464,9 @@ $("#auth-form").onsubmit=async e=>{
 };
 async function startApp(){
   if(!currentUser)return showAuth();
-  try{await loadProfile();showApp();subscribeNotifications();await refresh()}catch(e){toast(e.message);showAuth()}
+  try{await loadProfile();showApp();subscribeNotifications();subscribePresence();await refresh()}catch(e){toast(e.message);showAuth()}
 }
-$("#logout-btn").onclick=async()=>{if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}await supabase.auth.signOut();currentUser=null;showAuth()};
+$("#logout-btn").onclick=async()=>{if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){supabase.removeChannel(presenceChannel);presenceChannel=null;}closeTypingChannel();onlineUserIds=new Set();await supabase.auth.signOut();currentUser=null;showAuth()};
 $("#open-create").onclick=openCreate;$("#mobile-create").onclick=openCreate;$("#mobile-create-bottom").onclick=openCreate;$("#mobile-notifications").onclick=()=>setView("notifications");
 $("#refresh-feed").onclick=refresh;$("#find-people").onclick=()=>setView("explore");
 $("#admin-link").onclick=()=>toast("Panel admin akan diaktifkan setelah role administrator dikonfigurasi.");
