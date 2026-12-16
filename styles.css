@@ -9,3 +9,18 @@
 .notification-nav{position:relative}.notification-badge{margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#d9435e;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}.notification-badge.hidden{display:none}.notification-toolbar{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 14px}.notification-item{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:9px;color:var(--ink)}.notification-item.unread{background:#f0f7f2;border-color:#d8e9dd}.notification-icon{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:#e8f2ec;color:var(--green);font-size:21px;font-weight:800}.notification-icon.kind-like{color:#d9435e;background:#fff0f2}.notification-copy{display:grid;gap:5px;min-width:0;font-size:13px;line-height:1.4}.notification-copy small{color:var(--muted);font-size:11px}.unread-dot{width:9px;height:9px;border-radius:50%;background:#2c8b5d;margin-left:auto;flex:none}
 
 .mobile-header-actions{display:flex;align-items:center;gap:8px}.mobile-bell{position:relative}.mobile-bell .notification-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;font-size:10px;padding:0 4px}
+
+
+/* Fitur pertemanan Dehagram */
+.friends-panel{margin:0 0 16px;padding:18px}
+.friends-panel h2{font-size:17px;margin:0 0 14px}
+.friends-panel input[type="search"]{width:100%;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line,#dce5df);border-radius:12px;background:var(--surface,#fff);color:inherit;font:inherit}
+.friend-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line,#e7ece8)}
+.friend-row:last-child{border-bottom:0}
+.friend-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.friend-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-action{white-space:nowrap}
+.member-profile{text-align:center;padding:24px;margin-bottom:16px}
+.member-profile .avatar{margin:0 auto 10px;width:64px;height:64px}
+@media(max-width:600px){.friend-row{gap:7px}.friend-row .primary-btn,.friend-row .follow-btn{padding:8px 10px;font-size:12px}}

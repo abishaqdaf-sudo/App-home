@@ -45,3 +45,14 @@ Ini adalah MVP awal, belum setara dengan skala dan keamanan operasional Instagra
 4. Uji dengan dua akun: akun kedua menyukai atau mengomentari postingan akun pertama, atau mengikuti akun pertama. Notifikasi tidak dibuat untuk aktivitas pada postingan sendiri.
 
 Migrasi ini menambahkan trigger database untuk suka, komentar, dan mengikuti. Tidak menghapus postingan, komentar, akun, atau data lama.
+
+
+## Fitur Pertemanan
+1. Jalankan `supabase/friends_migration.sql` satu kali di Supabase Dashboard → SQL Editor.
+2. Pastikan status eksekusi SQL berhasil.
+3. Unggah isi folder proyek ini ke root branch GitHub `dehagram` (jangan ke `main`) dan tunggu Cloudflare Pages selesai deploy.
+4. Masuk ke Dehagram, buka menu **Teman** atau **Jelajahi**, lalu cari nama anggota.
+5. Uji dengan dua akun: kirim permintaan dari akun pertama, lalu masuk ke akun kedua untuk menerima/menolak.
+6. Notifikasi permintaan dan penerimaan teman akan masuk ke notifikasi Dehagram.
+
+Catatan privasi: daftar permintaan dan teman hanya dapat dibaca oleh akun yang terlibat. Pencarian anggota hanya menampilkan nama dan bio profil yang memang tersedia bagi anggota yang sudah masuk.

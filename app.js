@@ -76,6 +76,109 @@ async function loadSuggestions(){
   const set=new Set((following||[]).map(x=>x.following_id));
   $("#suggestions").innerHTML=data.map(p=>`<div class="suggestion"><div class="suggestion-user">${avatarHTML(p)}<strong>${safeText(p.display_name||"Anggota")}</strong></div><button class="follow-btn" data-follow="${p.id}">${set.has(p.id)?"Mengikuti":"Ikuti"}</button></div>`).join("");
 }
+
+async function loadFriendsView(query=""){
+  const feed=$("#feed");
+  feed.innerHTML='<div class="empty-state">Memuat anggota dan pertemanan...</div>';
+  try{
+    const [{data:incoming,error:incomingError},{data:accepted,error:acceptedError}] = await Promise.all([
+      supabase.from("friend_requests").select("id,requester_id,recipient_id,created_at").eq("recipient_id",currentUser.id).eq("status","pending").order("created_at",{ascending:false}),
+      supabase.from("friend_requests").select("id,requester_id,recipient_id,created_at").eq("status","accepted").or(`requester_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`).order("created_at",{ascending:false})
+    ]);
+    if(incomingError) throw incomingError;
+    if(acceptedError) throw acceptedError;
+    const friendIds=[...new Set((accepted||[]).map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id))];
+    const pendingIds=[...new Set((incoming||[]).map(r=>r.requester_id))];
+    const ids=[...new Set([...friendIds,...pendingIds])];
+    let profiles=[];
+    if(ids.length){
+      const result=await supabase.from("profiles").select("id,display_name,bio,avatar_url").in("id",ids);
+      if(result.error) throw result.error;
+      profiles=result.data||[];
+    }
+    const profileMap=new Map(profiles.map(p=>[p.id,p]));
+    const incomingHTML=(incoming||[]).map(r=>{
+      const p=profileMap.get(r.requester_id)||{};
+      return `<div class="friend-row">${avatarHTML(p)}<div class="friend-info"><strong>${safeText(p.display_name||"Anggota Dehagram")}</strong><small class="muted">Meminta berteman</small></div><button class="primary-btn friend-action" data-friend-action="accept" data-request="${r.id}">Terima</button><button class="text-btn friend-action" data-friend-action="reject" data-request="${r.id}">Tolak</button></div>`;
+    }).join("");
+    const friendsHTML=(accepted||[]).map(r=>{
+      const id=r.requester_id===currentUser.id?r.recipient_id:r.requester_id;
+      const p=profileMap.get(id)||{};
+      return `<div class="friend-row">${avatarHTML(p)}<div class="friend-info"><strong>${safeText(p.display_name||"Anggota Dehagram")}</strong><small class="muted">Teman Dehagram</small></div><button class="text-btn" data-profile-member="${id}">Lihat profil</button></div>`;
+    }).join("");
+    feed.innerHTML=`
+      <section class="panel friends-panel">
+        <h2>Permintaan pertemanan</h2>
+        ${incomingHTML||'<p class="muted tiny">Belum ada permintaan pertemanan.</p>'}
+      </section>
+      <section class="panel friends-panel">
+        <h2>Teman saya (${friendIds.length})</h2>
+        ${friendsHTML||'<p class="muted tiny">Belum memiliki teman. Cari anggota untuk memulai.</p>'}
+      </section>
+      <section class="panel friends-panel">
+        <h2>Cari anggota</h2>
+        <input id="member-search" type="search" value="${safeText(query)}" placeholder="Cari nama anggota..." autocomplete="off">
+        <div id="member-results"><p class="muted tiny">Ketik nama untuk mencari anggota.</p></div>
+      </section>`;
+    if(query) await searchMembers(query);
+    $("#member-search").addEventListener("input",e=>searchMembers(e.target.value.trim()));
+  }catch(error){
+    feed.innerHTML=`<div class="empty-state">Fitur pertemanan belum siap.<br>${safeText(error.message||String(error))}<br><small>Jalankan SQL friends_migration.sql di Supabase terlebih dahulu.</small></div>`;
+  }
+}
+async function searchMembers(query){
+  const results=$("#member-results");
+  if(!results)return;
+  if(!query){results.innerHTML='<p class="muted tiny">Ketik nama untuk mencari anggota.</p>';return;}
+  results.innerHTML='<p class="muted tiny">Mencari...</p>';
+  const {data:members,error}=await supabase.from("profiles").select("id,display_name,bio,avatar_url").neq("id",currentUser.id).ilike("display_name",`%${query.replace(/[%_]/g,"\\$&")}%`).order("display_name").limit(20);
+  if(error){results.innerHTML=`<p class="muted tiny">${safeText(error.message)}</p>`;return;}
+  if(!members?.length){results.innerHTML='<p class="muted tiny">Anggota tidak ditemukan.</p>';return;}
+  const ids=members.map(m=>m.id);
+  const [{data:outgoing},{data:incoming},{data:accepted}] = await Promise.all([
+    supabase.from("friend_requests").select("id,recipient_id,status").eq("requester_id",currentUser.id).in("recipient_id",ids).in("status",["pending","accepted"]),
+    supabase.from("friend_requests").select("id,requester_id,status").eq("recipient_id",currentUser.id).in("requester_id",ids).in("status",["pending","accepted"]),
+    supabase.from("friend_requests").select("id,requester_id,recipient_id").eq("status","accepted").or(`requester_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
+  ]);
+  const outgoingMap=new Map((outgoing||[]).map(r=>[r.recipient_id,r.status]));
+  const incomingMap=new Map((incoming||[]).map(r=>[r.requester_id,r.status]));
+  const friendSet=new Set((accepted||[]).map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id));
+  results.innerHTML=members.map(p=>{
+    let action="";
+    if(friendSet.has(p.id)) action='<span class="muted tiny">Sudah berteman</span>';
+    else if(outgoingMap.get(p.id)==="pending") action='<span class="muted tiny">Permintaan terkirim</span>';
+    else if(incomingMap.get(p.id)==="pending") action='<span class="muted tiny">Menunggu keputusan Anda</span>';
+    else action=`<button class="follow-btn" data-friend-action="send" data-member="${p.id}">Tambah teman</button>`;
+    return `<div class="friend-row">${avatarHTML(p)}<div class="friend-info"><strong>${safeText(p.display_name||"Anggota")}</strong><small class="muted">${safeText((p.bio||"").slice(0,70))}</small></div>${action}</div>`;
+  }).join("");
+}
+async function handleFriendAction(button){
+  const action=button.dataset.friendAction;
+  button.disabled=true;
+  try{
+    if(action==="send"){
+      const target=button.dataset.member;
+      const {data:existing,error:checkError}=await supabase.from("friend_requests").select("id,status").or(`and(requester_id.eq.${currentUser.id},recipient_id.eq.${target}),and(requester_id.eq.${target},recipient_id.eq.${currentUser.id})`).in("status",["pending","accepted"]).limit(1);
+      if(checkError)throw checkError;
+      if(existing?.length){toast("Permintaan atau pertemanan sudah ada.");}
+      else{
+        const {error}=await supabase.from("friend_requests").insert({requester_id:currentUser.id,recipient_id:target,status:"pending"});
+        if(error)throw error;
+        toast("Permintaan pertemanan terkirim.");
+      }
+      await searchMembers($("#member-search")?.value.trim()||"");
+    }else{
+      const requestId=button.dataset.request;
+      const next=action==="accept"?"accepted":"rejected";
+      const {error}=await supabase.from("friend_requests").update({status:next,updated_at:new Date().toISOString()}).eq("id",requestId).eq("recipient_id",currentUser.id).eq("status","pending");
+      if(error)throw error;
+      toast(next==="accepted"?"Permintaan diterima.":"Permintaan ditolak.");
+      await loadFriendsView($("#member-search")?.value.trim()||"");
+      await updateNotificationBadge();
+    }
+  }catch(error){toast(error.message||"Aksi pertemanan gagal.");button.disabled=false;}
+}
+
 async function updateNotificationBadge(){
   if(!currentUser)return;
   const {count,error}=await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("recipient_id",currentUser.id).eq("is_read",false);
@@ -100,8 +203,8 @@ async function loadNotifications(){
   let profiles=[];
   if(actorIds.length){const r=await supabase.from("profiles").select("id,display_name,avatar_url").in("id",actorIds);if(!r.error)profiles=r.data||[];}
   const names=new Map(profiles.map(p=>[p.id,p.display_name||"Anggota Dehagram"]));
-  const icons={like:"♥",comment:"💬",follow:"＋",message:"✉"};
-  const verbs={like:"menyukai postingan Anda",comment:"mengomentari postingan Anda",follow:"mulai mengikuti Anda",message:"mengirim pesan kepada Anda"};
+  const icons={like:"♥",comment:"💬",follow:"＋",message:"✉",friend_request:"♧",friend_accepted:"✓"};
+  const verbs={like:"menyukai postingan Anda",comment:"mengomentari postingan Anda",follow:"mulai mengikuti Anda",message:"mengirim pesan kepada Anda",friend_request:"mengirim permintaan pertemanan",friend_accepted:"menerima permintaan pertemanan Anda"};
   feed.innerHTML=`<div class="notification-toolbar"><strong>Aktivitas terbaru</strong><button class="text-btn" id="mark-all-read">Tandai semua dibaca</button></div>`+items.map(n=>{
     const actor=safeText(names.get(n.actor_id)||"Anggota Dehagram");
     const unread=!n.is_read;
@@ -131,14 +234,28 @@ function subscribeNotifications(){
   updateNotificationBadge();
 }
 async function setView(view){
-  const titles={home:"Beranda",explore:"Jelajahi",messages:"Pesan",notifications:"Notifikasi",profile:"Profil"};
+  const titles={home:"Beranda",explore:"Jelajahi anggota",friends:"Teman",messages:"Pesan",notifications:"Notifikasi",profile:"Profil"};
   $("#page-title").textContent=titles[view]||"Beranda";
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
-  if(view==="home"||view==="explore") await loadFeed();
+  if(view==="home") await loadFeed();
+  if(view==="explore"||view==="friends") await loadFriendsView();
   if(view==="messages") $("#feed").innerHTML='<div class="empty-state">Pesan pribadi real-time disiapkan untuk tahap berikutnya.</div>';
   if(view==="notifications") await loadNotifications();
   if(view==="profile"){const {data}=await supabase.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});$("#feed").innerHTML=`<div class="panel"><h2>${safeText(currentProfile.display_name)}</h2><p>${safeText(currentProfile.bio||"Belum ada bio.")}</p><button class="primary-btn" id="edit-profile">Edit profil</button><p class="muted tiny">${data?.length||0} postingan</p></div>`;$("#edit-profile").onclick=openProfile}
 }
+
+async function showMemberProfile(memberId){
+  const [{data:profile,error},{data:posts}] = await Promise.all([
+    supabase.from("profiles").select("id,display_name,bio,avatar_url,created_at").eq("id",memberId).single(),
+    supabase.from("posts").select("id,caption,media_url,media_type,created_at").eq("user_id",memberId).eq("visibility","public").order("created_at",{ascending:false}).limit(12)
+  ]);
+  if(error){toast(error.message);return;}
+  const feed=$("#feed");
+  feed.innerHTML=`<section class="panel member-profile">${avatarHTML(profile)}<h2>${safeText(profile.display_name||"Anggota")}</h2><p>${safeText(profile.bio||"Belum ada bio.")}</p><button class="text-btn" id="back-friends">Kembali ke Teman</button></section>`+
+    ((posts||[]).map(p=>`<article class="post-card"><div class="post-caption">${safeText(p.caption||"")}</div>${p.media_type==="video"?`<video class="post-video" controls src="${safeText(p.media_url)}"></video>`:`<img class="post-media" src="${safeText(p.media_url)}" alt="Postingan anggota">`}</article>`).join("")||'<p class="muted tiny">Belum ada postingan publik.</p>');
+  $("#back-friends").onclick=()=>loadFriendsView();
+}
+
 function openCreate(){if(!currentUser)return toast("Silakan masuk terlebih dahulu.");$("#post-message").textContent="";$("#create-dialog").showModal()}
 function openProfile(){$("#profile-name").value=currentProfile.display_name||"";$("#profile-bio").value=currentProfile.bio||"";$("#profile-message").textContent="";$("#profile-dialog").showModal()}
 async function toggleLike(postId,button){
@@ -200,6 +317,8 @@ document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",(
 document.body.addEventListener("click",async e=>{
   const like=e.target.closest("[data-like]");if(like)await toggleLike(like.dataset.like,like);
   const comment=e.target.closest("[data-comment]");if(comment)await openComments(comment.dataset.comment);
+  const friendAction=e.target.closest("[data-friend-action]");if(friendAction){await handleFriendAction(friendAction);return;}
+  const memberProfile=e.target.closest("[data-profile-member]");if(memberProfile){await showMemberProfile(memberProfile.dataset.profileMember);return;}
   const follow=e.target.closest("[data-follow]");if(follow){
     const id=follow.dataset.follow;const {data}=await supabase.from("follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",id).maybeSingle();
     const res=data?await supabase.from("follows").delete().eq("follower_id",currentUser.id).eq("following_id",id):await supabase.from("follows").insert({follower_id:currentUser.id,following_id:id});
