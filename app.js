@@ -704,25 +704,25 @@ async function setView(view){
   if(view==="friends") await loadFriendsView();
   if(view==="messages") await loadChatHome();
   if(view==="notifications") await loadNotifications();
-  if(view==="profile"){const {data}=await supabase.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});$("#feed").innerHTML=`<div class="panel profile-main-card"><div class="profile-main-avatar">${avatarHTML(currentProfile)}</div><h2>${safeText(currentProfile.display_name)}</h2><p>${safeText(currentProfile.bio||"Belum ada bio.")}</p><button class="primary-btn" id="edit-profile">Edit profil</button><p class="muted tiny">${data?.length||0} postingan</p></div><div id="profile-reels-area" class="panel profile-reels-area"><div class="profile-reels-tabs"><button type="button" class="text-btn" id="profile-own-reels">Reels saya</button><button type="button" class="text-btn" id="profile-saved-reels">Reels tersimpan</button></div><div id="profile-reels-content"></div></div>`;$("#edit-profile").onclick=openProfile;const area=$("#profile-reels-content");await renderProfileReels(currentUser.id,area);$("#profile-saved-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area,{savedOnly:true});};$("#profile-own-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area);};}
+  if(view==="profile"){const {data}=await supabase.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});$("#feed").innerHTML=`<div class="panel profile-main-card"><div class="profile-cover-banner" style="${currentProfile.cover_url?`background-image:url(\'${safeText(currentProfile.cover_url)}\')`:""}"></div><div class="profile-main-avatar">${avatarHTML(currentProfile)}</div><h2>${safeText(currentProfile.display_name)}</h2><p>${safeText(currentProfile.bio||"Belum ada bio.")}</p><button class="primary-btn" id="edit-profile">Edit profil</button><p class="muted tiny">${data?.length||0} postingan</p></div><div id="profile-reels-area" class="panel profile-reels-area"><div class="profile-reels-tabs"><button type="button" class="text-btn" id="profile-own-reels">Reels saya</button><button type="button" class="text-btn" id="profile-saved-reels">Reels tersimpan</button></div><div id="profile-reels-content"></div></div>`;$("#edit-profile").onclick=openProfile;const area=$("#profile-reels-content");await renderProfileReels(currentUser.id,area);$("#profile-saved-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area,{savedOnly:true});};$("#profile-own-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area);};}
 }
 
 async function showMemberProfile(memberId){
   const [{data:profile,error},{data:posts},{data:memberReels}] = await Promise.all([
-    supabase.from("profiles").select("id,display_name,bio,avatar_url,created_at").eq("id",memberId).single(),
+    supabase.from("profiles").select("id,display_name,bio,avatar_url,cover_url,created_at").eq("id",memberId).single(),
     supabase.from("posts").select("id,caption,media_url,media_type,created_at").eq("user_id",memberId).eq("visibility","public").order("created_at",{ascending:false}).limit(12),
     supabase.from("reels").select("id,user_id,video_url,caption,created_at").eq("user_id",memberId).order("created_at",{ascending:false}).limit(20)
   ]);
   if(error){toast(error.message);return;}
   const feed=$("#feed");
-  feed.innerHTML=`<section class="panel member-profile">${avatarHTML(profile)}<h2>${safeText(profile.display_name||"Anggota")}</h2><p>${safeText(profile.bio||"Belum ada bio.")}</p><button class="text-btn" id="back-friends">Kembali ke Teman</button></section>`+
+  feed.innerHTML=`<section class="panel member-profile"><div class="profile-cover-banner member-cover" style="${profile.cover_url?`background-image:url(\'${safeText(profile.cover_url)}\')`:""}"></div>${avatarHTML(profile)}<h2>${safeText(profile.display_name||"Anggota")}</h2><p>${safeText(profile.bio||"Belum ada bio.")}</p><button class="text-btn" id="back-friends">Kembali ke Teman</button></section>`+
     ((posts||[]).map(p=>`<article class="post-card"><div class="post-caption">${safeText(p.caption||"")}</div>${p.media_type==="video"?`<video class="post-video" controls src="${safeText(p.media_url)}"></video>`:`<img class="post-media" src="${safeText(p.media_url)}" alt="Postingan anggota">`}</article>`).join("")||'<p class="muted tiny">Belum ada postingan publik.</p>');
   const reelSection=document.createElement("section");reelSection.className="member-reels-grid";reelSection.innerHTML='<h3>Reels anggota</h3>'+((memberReels||[]).map(r=>`<article class="profile-reel-item"><video controls playsinline preload="metadata" src="${safeText(r.video_url)}"></video><p>${safeText(r.caption||"")}</p></article>`).join("")||'<p class="muted tiny">Belum ada Reels publik.</p>');feed.appendChild(reelSection);
   $("#back-friends").onclick=()=>loadFriendsView();
 }
 
 function openCreate(){if(!currentUser)return toast("Silakan masuk terlebih dahulu.");$("#post-message").textContent="";$("#create-dialog").showModal()}
-function openProfile(){$("#profile-name").value=currentProfile.display_name||"";$("#profile-bio").value=currentProfile.bio||"";$("#profile-message").textContent="";$("#profile-photo-file").value="";$("#profile-photo-preview").innerHTML=currentProfile.avatar_url?`<img src="${safeText(currentProfile.avatar_url)}" alt="Pratinjau foto">`:safeText(initials(currentProfile.display_name));$("#profile-dialog").showModal()}
+function openProfile(){$("#profile-cover-file").value="";$("#profile-cover-preview").style.backgroundImage=currentProfile.cover_url?`url("${safeText(currentProfile.cover_url)}")`:"";$("#profile-name").value=currentProfile.display_name||"";$("#profile-bio").value=currentProfile.bio||"";$("#profile-message").textContent="";$("#profile-photo-file").value="";$("#profile-photo-preview").innerHTML=currentProfile.avatar_url?`<img src="${safeText(currentProfile.avatar_url)}" alt="Pratinjau foto">`:safeText(initials(currentProfile.display_name));$("#profile-dialog").showModal()}
 async function toggleLike(postId,button){
   const {data}=await supabase.from("likes").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
   const result=data?await supabase.from("likes").delete().eq("post_id",postId).eq("user_id",currentUser.id):await supabase.from("likes").insert({post_id:postId,user_id:currentUser.id});
@@ -886,18 +886,30 @@ $("#profile-photo-file").onchange=()=>{
   if(file.size>5*1024*1024){toast("Ukuran foto maksimal 5 MB.");$("#profile-photo-file").value="";return;}
   const reader=new FileReader();reader.onload=()=>{$("#profile-photo-preview").innerHTML=`<img src="${reader.result}" alt="Pratinjau foto">`;};reader.readAsDataURL(file);
 };
+$("#profile-cover-file").onchange=()=>{
+  const file=$("#profile-cover-file").files?.[0];if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){toast("Gunakan foto JPG, PNG, atau WEBP.");$("#profile-cover-file").value="";return;}
+  if(file.size>5*1024*1024){toast("Ukuran foto sampul maksimal 5 MB.");$("#profile-cover-file").value="";return;}
+  const reader=new FileReader();reader.onload=()=>{$("#profile-cover-preview").style.backgroundImage=`url("${reader.result}")`;};reader.readAsDataURL(file);
+};
 $("#profile-form").onsubmit=async e=>{
   e.preventDefault();const message=$("#profile-message");message.textContent="Menyimpan profil...";
-  let avatarUrl=currentProfile.avatar_url||null;const file=$("#profile-photo-file").files?.[0];let uploadedPath=null;
+  let avatarUrl=currentProfile.avatar_url||null,coverUrl=currentProfile.cover_url||null;const file=$("#profile-photo-file").files?.[0],coverFile=$("#profile-cover-file").files?.[0];let uploadedPath=null,coverPath=null;
   if(file){const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";uploadedPath=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
     const up=await supabase.storage.from("avatar-media").upload(uploadedPath,file,{upsert:false,contentType:file.type});
     if(up.error){message.textContent="Gagal upload foto: "+up.error.message;return;}
     avatarUrl=supabase.storage.from("avatar-media").getPublicUrl(uploadedPath).data.publicUrl;
   }
-  const {data,error}=await supabase.from("profiles").update({display_name:$("#profile-name").value.trim(),bio:$("#profile-bio").value.trim(),avatar_url:avatarUrl,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();
-  if(error){if(uploadedPath)await supabase.storage.from("avatar-media").remove([uploadedPath]);message.textContent=error.message;return;}
-  const oldUrl=currentProfile.avatar_url;currentProfile=data;$("#mini-name").textContent=data.display_name;$("#mini-avatar").innerHTML=data.avatar_url?`<img src="${safeText(data.avatar_url)}" alt="Foto profil">`:safeText(initials(data.display_name));$("#profile-dialog").close();toast("Profil dan foto berhasil diperbarui.");
+  if(coverFile){const ext=coverFile.type==="image/png"?"png":coverFile.type==="image/webp"?"webp":"jpg";coverPath=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+    const up=await supabase.storage.from("cover-media").upload(coverPath,coverFile,{upsert:false,contentType:coverFile.type});
+    if(up.error){if(uploadedPath)await supabase.storage.from("avatar-media").remove([uploadedPath]);message.textContent="Gagal upload foto sampul: "+up.error.message;return;}
+    coverUrl=supabase.storage.from("cover-media").getPublicUrl(coverPath).data.publicUrl;
+  }
+  const {data,error}=await supabase.from("profiles").update({cover_url:coverUrl,display_name:$("#profile-name").value.trim(),bio:$("#profile-bio").value.trim(),avatar_url:avatarUrl,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();
+  if(error){if(uploadedPath)await supabase.storage.from("avatar-media").remove([uploadedPath]);if(coverPath)await supabase.storage.from("cover-media").remove([coverPath]);message.textContent=error.message;return;}
+  const oldUrl=currentProfile.avatar_url,oldCoverUrl=currentProfile.cover_url;currentProfile=data;$("#mini-name").textContent=data.display_name;$("#mini-avatar").innerHTML=data.avatar_url?`<img src="${safeText(data.avatar_url)}" alt="Foto profil">`:safeText(initials(data.display_name));$("#profile-dialog").close();toast("Profil, foto profil, dan sampul berhasil diperbarui.");
   const active=document.querySelector('.nav-item.active')?.dataset.view;if(active==="profile")await setView("profile");
+  if(coverFile&&oldCoverUrl&&oldCoverUrl.includes("/cover-media/")){const oldPath=oldCoverUrl.split("/cover-media/").pop().split("?")[0];if(oldPath)await supabase.storage.from("cover-media").remove([decodeURIComponent(oldPath)]);}
   if(file&&oldUrl&&oldUrl.includes("/avatar-media/")){const oldPath=oldUrl.split("/avatar-media/").pop().split("?")[0];if(oldPath)await supabase.storage.from("avatar-media").remove([decodeURIComponent(oldPath)]);}
 };
 const {data:{session}}=await supabase.auth.getSession();currentUser=session?.user||null;await startApp();
