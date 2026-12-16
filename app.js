@@ -8,6 +8,7 @@ let notificationChannel = null, messageChannel = null, activeChatUser = null;
 let presenceChannel = null, typingChannel = null, typingStopTimer = null, remoteTypingTimer = null;
 let onlineUserIds = new Set(), typingSubscribed = false, typingSignalActive = false;
 let activeStoryItems = [], activeStoryIndex = 0, storyViewerTimer = null, activeHighlightMode = false;
+let liveLocalStream=null, liveChannel=null, liveStreamId=null, liveHost=false, livePeers=new Map(), liveViewerPc=null, liveCommentChannel=null, liveCommentStreamId=null, liveViewerId=null;
 
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function safeText(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -692,14 +693,95 @@ async function addReelView(id){
   await supabase.from("reel_views").upsert({reel_id:id,viewer_id:currentUser.id},{onConflict:"reel_id,viewer_id",ignoreDuplicates:true});
 }
 
+function closeLiveResources(){
+  if(liveChannel){supabase.removeChannel(liveChannel);liveChannel=null;}
+  if(liveCommentChannel){supabase.removeChannel(liveCommentChannel);liveCommentChannel=null;liveCommentStreamId=null;}
+  for(const pc of livePeers.values())pc.close();livePeers.clear();
+  if(liveViewerPc){liveViewerPc.close();liveViewerPc=null;}
+  if(liveLocalStream){liveLocalStream.getTracks().forEach(t=>t.stop());liveLocalStream=null;}
+  liveStreamId=null;liveHost=false;liveViewerId=null;
+}
+async function loadLiveView(){
+  closeLiveResources();const host=$('#feed');
+  host.innerHTML=`<section class="live-intro panel"><div><span class="live-kicker">DEHAGRAM LIVE</span><h2>Siaran langsung bersama teman</h2><p class="muted">Bagikan momen secara real-time dengan komunitas.</p></div><button class="primary-btn" id="start-live">🔴 Mulai Live</button></section><div class="live-list-heading"><h3>Sedang berlangsung</h3><button class="text-btn" id="refresh-live">Muat ulang</button></div><div id="live-list" class="live-list"><p class="muted tiny">Memuat siaran...</p></div>`;
+  $('#start-live').onclick=startLive;$('#refresh-live').onclick=loadLiveList;await loadLiveList();
+}
+async function loadLiveList(){
+  const box=$('#live-list');if(!box)return;box.innerHTML='<p class="muted tiny">Memuat siaran...</p>';
+  const {data,error}=await supabase.from('live_streams').select('id,host_id,title,started_at').eq('status','live').order('started_at',{ascending:false}).limit(30);
+  if(error){box.innerHTML=`<p class="muted">Live belum siap: ${safeText(error.message)}. Pastikan SQL live_streaming_migration.sql sudah dijalankan.</p>`;return;}
+  if(!data?.length){box.innerHTML='<div class="empty-state">Belum ada siaran langsung. Jadilah yang pertama memulai Live!</div>';return;}
+  const ids=[...new Set(data.map(x=>x.host_id))];const {data:profiles}=await supabase.from('profiles').select('id,display_name,avatar_url').in('id',ids);const map=new Map((profiles||[]).map(x=>[x.id,x]));
+  box.innerHTML=data.map(x=>{const p=map.get(x.host_id)||{};return `<article class="live-list-card"><div class="live-thumb">🔴<b>LIVE</b></div><div class="live-list-meta">${avatarHTML(p)}<div><strong>${safeText(x.title)}</strong><small>${safeText(p.display_name||'Anggota Dehagram')} · ${new Date(x.started_at).toLocaleString('id-ID')}</small></div></div><button class="primary-btn" data-join-live="${safeText(x.id)}" data-live-host="${safeText(x.host_id)}">Tonton Live</button></article>`}).join('');
+}
+async function startLive(){
+  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){toast('Browser ini belum mendukung kamera Live. Gunakan HTTPS dan browser terbaru.');return;}
+  const title=prompt('Judul siaran langsung:','Live bersama Dehagram');if(title===null)return;
+  try{liveLocalStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:true});}catch(e){toast('Izin kamera/mikrofon gagal: '+e.message);return;}
+  const {data,error}=await supabase.from('live_streams').insert({host_id:currentUser.id,title:title.trim().slice(0,100)||'Siaran langsung'}).select().single();
+  if(error){liveLocalStream.getTracks().forEach(t=>t.stop());liveLocalStream=null;toast('Gagal memulai Live: '+error.message);return;}
+  liveStreamId=data.id;liveHost=true;await showLiveRoom(data,true);
+}
+async function showLiveRoom(stream,isHost){
+  liveStreamId=stream.id;liveHost=isHost;
+  const host=$('#feed');host.innerHTML=`<section class="live-room panel"><div class="live-room-head"><div><span class="live-pill">● LIVE</span><strong>${safeText(stream.title)}</strong></div><button class="text-btn" id="leave-live">${isHost?'Akhiri siaran':'Keluar'}</button></div><div class="live-video-wrap"><video id="live-video" autoplay playsinline ${isHost?'muted':''}></video><span class="live-viewer-count" id="live-viewer-count">● Terhubung</span></div><div class="live-room-body"><div class="live-comments" id="live-comments"><p class="muted tiny">Selamat datang di Live.</p></div><form id="live-comment-form" class="live-comment-form"><input name="body" maxlength="500" placeholder="Tulis komentar..." required><button class="primary-btn">Kirim</button></form><p class="tiny muted live-limit-note">Live WebRTC beta: kualitas dan jumlah penonton bergantung pada jaringan. Rekomendasi maksimal 4 penonton per siaran.</p></div></section>`;
+  if(isHost){$('#live-video').srcObject=liveLocalStream;$('#live-video').muted=true;}else{$('#live-video').srcObject=null;}
+  $('#leave-live').onclick=()=>endLive(isHost);
+  const channel=supabase.channel('dehagram-live-'+stream.id,{config:{broadcast:{self:false}}});liveChannel=channel;
+  channel.on('broadcast',{event:'signal'},async({payload})=>{
+    if(payload.to!==currentUser.id)return;
+    if(isHost){await handleHostSignal(payload,channel);}else{await handleViewerSignal(payload,channel);}
+  }).subscribe(async status=>{if(status==='SUBSCRIBED'&&!isHost){await channel.send({type:'broadcast',event:'signal',payload:{kind:'join',from:currentUser.id,to:stream.host_id}});}});
+  if(!isHost)liveViewerId=stream.host_id;
+  await loadLiveComments(stream.id);
+  liveCommentChannel=supabase.channel('dehagram-live-comments-'+stream.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'live_comments',filter:'stream_id=eq.'+stream.id},async payload=>appendLiveComment(payload.new)).subscribe();
+  $('#live-comment-form').onsubmit=async e=>{e.preventDefault();const body=e.target.body.value.trim();if(!body)return;const {error}=await supabase.from('live_comments').insert({stream_id:stream.id,user_id:currentUser.id,body});if(error)toast(error.message);else e.target.reset();};
+}
+async function sendLiveSignal(channel,payload){try{await channel.send({type:'broadcast',event:'signal',payload});}catch(e){console.warn('Live signaling:',e);}}
+async function handleHostSignal(payload,channel){
+  if(payload.kind==='join'){
+    if(livePeers.size>=4){await sendLiveSignal(channel,{kind:'full',to:payload.from});return;}
+    const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});livePeers.set(payload.from,pc);
+    liveLocalStream.getTracks().forEach(track=>pc.addTrack(track,liveLocalStream));
+    pc.onicecandidate=e=>{if(e.candidate)sendLiveSignal(channel,{kind:'ice',to:payload.from,candidate:e.candidate});};
+    pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)){pc.close();livePeers.delete(payload.from);$('#live-viewer-count')?.replaceChildren(document.createTextNode('● '+livePeers.size+' penonton'));}};
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendLiveSignal(channel,{kind:'offer',to:payload.from,description:pc.localDescription});$('#live-viewer-count').textContent='● '+livePeers.size+' penonton';
+  }else{const pc=livePeers.get(payload.from);if(!pc)return;if(payload.kind==='answer')await pc.setRemoteDescription(payload.description);if(payload.kind==='ice'&&payload.candidate)try{await pc.addIceCandidate(payload.candidate)}catch(e){console.warn(e)}}
+}
+async function handleViewerSignal(payload,channel){
+  if(payload.kind==='full'){toast('Siaran sudah mencapai batas penonton beta.');await endLive(false);return;}
+  if(payload.kind==='offer'){
+    if(liveViewerPc)return;const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});liveViewerPc=pc;
+    pc.ontrack=e=>{const video=$('#live-video');if(video)video.srcObject=e.streams[0];};
+    pc.onicecandidate=e=>{if(e.candidate)sendLiveSignal(channel,{kind:'ice',to:liveViewerId,from:currentUser.id,candidate:e.candidate});};
+    await pc.setRemoteDescription(payload.description);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendLiveSignal(channel,{kind:'answer',to:liveViewerId,from:currentUser.id,description:pc.localDescription});
+  }else if(payload.kind==='ice'&&liveViewerPc&&payload.candidate){try{await liveViewerPc.addIceCandidate(payload.candidate)}catch(e){console.warn(e)}}
+}
+async function joinLive(id,hostId){
+  const {data:stream,error}=await supabase.from('live_streams').select('*').eq('id',id).eq('status','live').single();if(error){toast('Siaran sudah berakhir atau tidak tersedia.');await loadLiveList();return;}
+  if(hostId===currentUser.id){toast('Ini siaran Anda sendiri.');return;}await showLiveRoom(stream,false);
+}
+async function loadLiveComments(streamId){
+  const {data,error}=await supabase.from('live_comments').select('id,user_id,body,created_at').eq('stream_id',streamId).order('created_at',{ascending:true}).limit(80);if(error){toast('Komentar live: '+error.message);return;}
+  const ids=[...new Set((data||[]).map(x=>x.user_id))];let profiles=[];if(ids.length){const r=await supabase.from('profiles').select('id,display_name').in('id',ids);if(!r.error)profiles=r.data||[];}const names=new Map(profiles.map(x=>[x.id,x.display_name||'Anggota']));$('#live-comments').innerHTML=(data||[]).map(x=>`<p><strong>${safeText(names.get(x.user_id)||'Anggota')}</strong> ${safeText(x.body)}</p>`).join('')||'<p class="muted tiny">Belum ada komentar.</p>';
+}
+async function appendLiveComment(comment){const {data}=await supabase.from('profiles').select('display_name').eq('id',comment.user_id).maybeSingle();const box=$('#live-comments');if(!box)return;box.insertAdjacentHTML('beforeend',`<p><strong>${safeText(data?.display_name||'Anggota')}</strong> ${safeText(comment.body)}</p>`);box.scrollTop=box.scrollHeight;}
+async function endLive(isHost){
+  const id=liveStreamId;const wasHost=liveHost;closeLiveResources();
+  if(wasHost&&id){const {error}=await supabase.from('live_streams').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',id).eq('host_id',currentUser.id);if(error)toast('Siaran ditutup lokal, status server gagal diperbarui: '+error.message);else toast('Siaran langsung telah berakhir.');}
+  await loadLiveView();
+}
+
 async function setView(view){
+  if(view!=="live"&&(liveStreamId||liveLocalStream||liveViewerPc)){const id=liveStreamId,wasHost=liveHost;closeLiveResources();if(wasHost&&id)await supabase.from("live_streams").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",id).eq("host_id",currentUser.id);}
   if(view!=="messages"&&activeChatUser){activeChatUser=null;closeTypingChannel();}
-  const titles={home:"Beranda",explore:"Jelajahi anggota",reels:"Reels",friends:"Teman",messages:"Pesan",notifications:"Notifikasi",profile:"Profil"};
+  const titles={home:"Beranda",explore:"Jelajahi anggota",reels:"Reels",live:"Live Streaming",friends:"Teman",messages:"Pesan",notifications:"Notifikasi",profile:"Profil"};
   $("#page-title").textContent=titles[view]||"Beranda";
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
   closeMobileMenu();
   if(view==="home"){await Promise.all([loadFeed(),loadStories()]);}
   if(view==="reels") await loadReels();
+  if(view==="live") await loadLiveView();
   if(view==="explore") await loadExplore();
   if(view==="friends") await loadFriendsView();
   if(view==="messages") await loadChatHome();
@@ -774,7 +856,7 @@ async function startApp(){
   if(!currentUser)return showAuth();
   try{await loadProfile();showApp();subscribeNotifications();subscribePresence();await refresh()}catch(e){toast(e.message);showAuth()}
 }
-$("#logout-btn").onclick=async()=>{closeMobileMenu();if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){supabase.removeChannel(presenceChannel);presenceChannel=null;}closeTypingChannel();onlineUserIds=new Set();await supabase.auth.signOut();currentUser=null;showAuth()};
+$("#logout-btn").onclick=async()=>{closeLiveResources();closeMobileMenu();if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){supabase.removeChannel(presenceChannel);presenceChannel=null;}closeTypingChannel();onlineUserIds=new Set();await supabase.auth.signOut();currentUser=null;showAuth()};
 $("#story-form").onsubmit=async e=>{
   e.preventDefault();
   const file=$("#story-file").files[0];if(!file)return;
@@ -817,6 +899,7 @@ $("#refresh-feed").onclick=refresh;$("#find-people").onclick=()=>setView("explor
 $("#admin-link").onclick=()=>toast("Panel admin akan diaktifkan setelah role administrator dikonfigurasi.");
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 document.body.addEventListener("click",async e=>{
+  const joinLiveButton=e.target.closest("[data-join-live]");if(joinLiveButton){await joinLive(joinLiveButton.dataset.joinLive,joinLiveButton.dataset.liveHost);return;}
   const reelShare=e.target.closest("[data-reel-story]");if(reelShare){await shareReelToStory(reelShare.dataset.reelStory);return;}
   const reelSave=e.target.closest("[data-reel-save]");if(reelSave){await toggleSavedReel(reelSave.dataset.reelSave);return;}
   const reelProfile=e.target.closest("[data-reel-profile]");if(reelProfile){await showMemberProfile(reelProfile.dataset.reelProfile);return;}
