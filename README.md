@@ -135,3 +135,10 @@ Highlight menyimpan salinan URL media dan keterangan, sehingga tetap tersedia se
 4. Profil sendiri memiliki tab **Reels saya** dan **Reels tersimpan**. Profil anggota menampilkan Reels miliknya.
 
 Berbagi ke Story membuat Story video baru menggunakan URL video Reels dan masa tayang default 24 jam.
+
+
+## Pembaruan Jelajahi (Explore)
+
+Menu Jelajahi kini menyediakan pencarian anggota berdasarkan nama, pencarian postingan dan Reels berdasarkan caption/hashtag, serta tab Semua, Postingan, Reels, dan Anggota. Hasil postingan publik dan Reels ditampilkan dalam galeri responsif; memilih anggota membuka profilnya, sedangkan memilih konten mengarahkan ke konten terkait di Beranda atau Reels.
+
+Pembaruan Explore menggunakan tabel yang sudah ada (`profiles`, `posts`, dan `reels`), sehingga tidak memerlukan migrasi SQL tambahan. Pastikan migrasi fitur sebelumnya sudah diterapkan dan kebijakan RLS untuk konten publik tetap aktif.

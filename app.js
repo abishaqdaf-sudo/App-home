@@ -359,6 +359,43 @@ async function handleFriendAction(button){
   }catch(error){toast(error.message||"Aksi pertemanan gagal.");button.disabled=false;}
 }
 
+async function loadExplore(query="",type="all"){
+  const feed=$("#feed");
+  feed.innerHTML=`<section class="panel explore-panel">
+    <div class="explore-intro"><h2>Jelajahi Dehagram</h2><p class="muted tiny">Temukan anggota, postingan, dan Reels dari komunitas.</p></div>
+    <form id="explore-search-form" class="explore-search-form"><input id="explore-search" type="search" value="${safeText(query)}" placeholder="Cari anggota, postingan, atau #hashtag..." autocomplete="off"><button class="primary-btn" type="submit">Cari</button></form>
+    <div class="explore-tabs"><button type="button" class="${type==='all'?'active':''}" data-explore-type="all">Semua</button><button type="button" class="${type==='posts'?'active':''}" data-explore-type="posts">Postingan</button><button type="button" class="${type==='reels'?'active':''}" data-explore-type="reels">Reels</button><button type="button" class="${type==='people'?'active':''}" data-explore-type="people">Anggota</button></div>
+  </section><div id="explore-results" class="explore-results"><div class="empty-state">Memuat konten...</div></div>`;
+  await searchExplore(query,type);
+}
+async function searchExplore(query="",type="all"){
+  const host=$("#explore-results");if(!host)return;
+  host.innerHTML='<div class="empty-state">Sedang mencari...</div>';
+  const term=String(query||"").trim().replace(/^#/,'');
+  const pattern=`%${term.replace(/[%_]/g,'\\$&')}%`;
+  try{
+    const wantPosts=type==='all'||type==='posts';
+    const wantReels=type==='all'||type==='reels';
+    const wantPeople=type==='all'||type==='people';
+    const tasks=[];
+    if(wantPosts){let q=supabase.from('posts').select('id,user_id,media_url,media_type,caption,created_at').eq('visibility','public').order('created_at',{ascending:false}).limit(36);if(term)q=q.ilike('caption',pattern);tasks.push(q);}
+    if(wantReels){let q=supabase.from('reels').select('id,user_id,video_url,caption,created_at').order('created_at',{ascending:false}).limit(36);if(term)q=q.ilike('caption',pattern);tasks.push(q);}
+    if(wantPeople){let q=supabase.from('profiles').select('id,display_name,bio,avatar_url').neq('id',currentUser.id).order('display_name').limit(24);if(term)q=q.ilike('display_name',pattern);tasks.push(q);}
+    const results=await Promise.all(tasks);for(const r of results)if(r.error)throw r.error;
+    let index=0;const posts=wantPosts?(results[index++].data||[]):[];const reels=wantReels?(results[index++].data||[]):[];const people=wantPeople?(results[index++].data||[]):[];
+    const ids=[...new Set([...posts.map(x=>x.user_id),...reels.map(x=>x.user_id)].filter(Boolean))];
+    let profiles=[];if(ids.length){const r=await supabase.from('profiles').select('id,display_name,avatar_url').in('id',ids);if(!r.error)profiles=r.data||[];}
+    const pmap=new Map(profiles.map(x=>[x.id,x]));
+    const peopleHTML=people.map(p=>`<button type="button" class="explore-person" data-profile-member="${safeText(p.id)}">${avatarHTML(p)}<span><strong>${safeText(p.display_name||'Anggota')}</strong><small>${safeText((p.bio||'Anggota Dehagram').slice(0,65))}</small></span><b>Profil</b></button>`).join('');
+    const postHTML=posts.map(p=>`<button type="button" class="explore-media-card" data-explore-open-post="${safeText(p.id)}">${p.media_type==='video'?`<video src="${safeText(p.media_url)}" muted playsinline preload="metadata"></video><i>▶</i>`:`<img src="${safeText(p.media_url)}" alt="Postingan anggota" loading="lazy">`}<span>${safeText(p.caption||'')}</span><small>${safeText(pmap.get(p.user_id)?.display_name||'Anggota')}</small></button>`).join('');
+    const reelHTML=reels.map(r=>`<button type="button" class="explore-media-card" data-explore-open-reel="${safeText(r.id)}"><video src="${safeText(r.video_url)}" muted playsinline preload="metadata"></video><i>▶</i><span>${safeText(r.caption||'')}</span><small>${safeText(pmap.get(r.user_id)?.display_name||'Anggota')}</small></button>`).join('');
+    let html='';if(peopleHTML)html+=`<section class="explore-section"><h3>Anggota</h3><div class="explore-people-list">${peopleHTML}</div></section>`;
+    if(postHTML)html+=`<section class="explore-section"><h3>Postingan</h3><div class="explore-grid">${postHTML}</div></section>`;
+    if(reelHTML)html+=`<section class="explore-section"><h3>Reels</h3><div class="explore-grid explore-reels-grid">${reelHTML}</div></section>`;
+    host.innerHTML=html||`<div class="empty-state">${term?'Belum ada hasil untuk pencarian tersebut.':'Belum ada konten untuk dijelajahi.'}</div>`;
+  }catch(error){host.innerHTML=`<div class="empty-state">Pencarian gagal: ${safeText(error.message||String(error))}</div>`;}
+}
+
 async function updateNotificationBadge(){
   if(!currentUser)return;
   const [{count,error},{count:messageCount,error:messageError}]=await Promise.all([
@@ -629,7 +666,8 @@ async function setView(view){
   closeMobileMenu();
   if(view==="home"){await Promise.all([loadFeed(),loadStories()]);}
   if(view==="reels") await loadReels();
-  if(view==="explore"||view==="friends") await loadFriendsView();
+  if(view==="explore") await loadExplore();
+  if(view==="friends") await loadFriendsView();
   if(view==="messages") await loadChatHome();
   if(view==="notifications") await loadNotifications();
   if(view==="profile"){const {data}=await supabase.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});$("#feed").innerHTML=`<div class="panel"><h2>${safeText(currentProfile.display_name)}</h2><p>${safeText(currentProfile.bio||"Belum ada bio.")}</p><button class="primary-btn" id="edit-profile">Edit profil</button><p class="muted tiny">${data?.length||0} postingan</p></div><div id="profile-reels-area" class="panel profile-reels-area"><div class="profile-reels-tabs"><button type="button" class="text-btn" id="profile-own-reels">Reels saya</button><button type="button" class="text-btn" id="profile-saved-reels">Reels tersimpan</button></div><div id="profile-reels-content"></div></div>`;$("#edit-profile").onclick=openProfile;const area=$("#profile-reels-content");await renderProfileReels(currentUser.id,area);$("#profile-saved-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area,{savedOnly:true});};$("#profile-own-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area);};}
@@ -758,6 +796,9 @@ document.body.addEventListener("click",async e=>{
   const like=e.target.closest("[data-like]");if(like)await toggleLike(like.dataset.like,like);
   const comment=e.target.closest("[data-comment]");if(comment)await openComments(comment.dataset.comment);
   const friendAction=e.target.closest("[data-friend-action]");if(friendAction){await handleFriendAction(friendAction);return;}
+  const exploreType=e.target.closest("[data-explore-type]");if(exploreType){await loadExplore($("#explore-search")?.value||"",exploreType.dataset.exploreType);return;}
+  const explorePost=e.target.closest("[data-explore-open-post]");if(explorePost){const id=explorePost.dataset.exploreOpenPost;await setView("home");document.querySelector(`[data-post="${id}"]`)?.scrollIntoView({behavior:"smooth",block:"center"});return;}
+  const exploreReel=e.target.closest("[data-explore-open-reel]");if(exploreReel){const id=exploreReel.dataset.exploreOpenReel;await setView("reels");document.querySelector(`[data-reel-card="${id}"]`)?.scrollIntoView({behavior:"smooth",block:"center"});return;}
   const memberProfile=e.target.closest("[data-profile-member]");if(memberProfile){await showMemberProfile(memberProfile.dataset.profileMember);return;}
   const follow=e.target.closest("[data-follow]");if(follow){
     const id=follow.dataset.follow;const {data}=await supabase.from("follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",id).maybeSingle();
@@ -766,6 +807,7 @@ document.body.addEventListener("click",async e=>{
   }
 });
 document.addEventListener("submit",async e=>{
+  const exploreForm=e.target.closest("#explore-search-form");if(exploreForm){e.preventDefault();await searchExplore($("#explore-search")?.value||"","all");return;}
   const form=e.target.closest("[data-reel-comment-form]");if(!form)return;e.preventDefault();
   const body=form.elements.body.value.trim();if(!body)return;
   const {error}=await supabase.from("reel_comments").insert({reel_id:form.dataset.reelCommentForm,user_id:currentUser.id,body});
