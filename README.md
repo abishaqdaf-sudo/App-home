@@ -142,3 +142,12 @@ Berbagi ke Story membuat Story video baru menggunakan URL video Reels dan masa t
 Menu Jelajahi kini menyediakan pencarian anggota berdasarkan nama, pencarian postingan dan Reels berdasarkan caption/hashtag, serta tab Semua, Postingan, Reels, dan Anggota. Hasil postingan publik dan Reels ditampilkan dalam galeri responsif; memilih anggota membuka profilnya, sedangkan memilih konten mengarahkan ke konten terkait di Beranda atau Reels.
 
 Pembaruan Explore menggunakan tabel yang sudah ada (`profiles`, `posts`, dan `reels`), sehingga tidak memerlukan migrasi SQL tambahan. Pastikan migrasi fitur sebelumnya sudah diterapkan dan kebijakan RLS untuk konten publik tetap aktif.
+
+## Live Premium tahap 1: Reaksi dan Hadiah Virtual
+1. Buka Supabase Dashboard → SQL Editor.
+2. Jalankan `supabase/live_gifts_migration.sql` satu kali. Migrasi ini menambahkan tabel hadiah apresiasi virtual dan RLS.
+3. Upload seluruh isi ZIP terbaru ke root branch GitHub `dehagram` dan tunggu Cloudflare Pages selesai deploy.
+4. Uji menggunakan dua akun: akun pertama mulai Live, akun kedua masuk sebagai penonton.
+5. Coba tombol reaksi (❤️ 👏 😂 🔥 😍) dan hadiah (🌹 Mawar, ⭐ Bintang, 💚 Hati). Pastikan animasi reaksi muncul di layar kedua akun dan hadiah tampil di daftar apresiasi.
+
+Catatan: hadiah tahap ini hanya apresiasi virtual tanpa koin, uang, atau pembayaran. Reaksi disiarkan melalui Supabase Realtime Broadcast; hadiah disimpan pada tabel `live_gifts` dan disinkronkan melalui Postgres Changes. Batas Live WebRTC beta maksimal 4 penonton per host tetap berlaku.

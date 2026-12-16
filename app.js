@@ -724,18 +724,26 @@ async function startLive(){
 }
 async function showLiveRoom(stream,isHost){
   liveStreamId=stream.id;liveHost=isHost;
-  const host=$('#feed');host.innerHTML=`<section class="live-room panel"><div class="live-room-head"><div><span class="live-pill">● LIVE</span><strong>${safeText(stream.title)}</strong></div><button class="text-btn" id="leave-live">${isHost?'Akhiri siaran':'Keluar'}</button></div><div class="live-video-wrap"><video id="live-video" autoplay playsinline ${isHost?'muted':''}></video><span class="live-viewer-count" id="live-viewer-count">● Terhubung</span></div><div class="live-room-body"><div class="live-comments" id="live-comments"><p class="muted tiny">Selamat datang di Live.</p></div><form id="live-comment-form" class="live-comment-form"><input name="body" maxlength="500" placeholder="Tulis komentar..." required><button class="primary-btn">Kirim</button></form><p class="tiny muted live-limit-note">Live WebRTC beta: kualitas dan jumlah penonton bergantung pada jaringan. Rekomendasi maksimal 4 penonton per siaran.</p></div></section>`;
+  const host=$('#feed');host.innerHTML=`<section class="live-room panel"><div class="live-room-head"><div><span class="live-pill">● LIVE</span><strong>${safeText(stream.title)}</strong></div><button class="text-btn" id="leave-live">${isHost?'Akhiri siaran':'Keluar'}</button></div><div class="live-video-wrap"><video id="live-video" autoplay playsinline ${isHost?'muted':''}></video><span class="live-viewer-count" id="live-viewer-count">● Terhubung</span></div><div class="live-room-body"><div class="live-live-actions"><div class="live-reaction-actions" aria-label="Kirim reaksi">${["❤️","👏","😂","🔥","😍"].map(emoji=>`<button type="button" class="live-reaction-btn" data-live-reaction="${emoji}" aria-label="Kirim ${emoji}">${emoji}</button>`).join("")}</div><div class="live-gift-actions"><span>🎁 Kirim apresiasi:</span>${[["🌹","Mawar"],["⭐","Bintang"],["💚","Hati"]].map(([emoji,label])=>`<button type="button" class="live-gift-btn" data-live-gift="${emoji}" data-gift-label="${label}">${emoji} ${label}</button>`).join("")}</div></div><div id="live-gift-feed" class="live-gift-feed" aria-live="polite"></div><div class="live-comments" id="live-comments"><p class="muted tiny">Selamat datang di Live.</p></div><form id="live-comment-form" class="live-comment-form"><input name="body" maxlength="500" placeholder="Tulis komentar..." required><button class="primary-btn">Kirim</button></form><p class="tiny muted live-limit-note">Live WebRTC beta: kualitas dan jumlah penonton bergantung pada jaringan. Rekomendasi maksimal 4 penonton per siaran. Hadiah di sini adalah apresiasi virtual tanpa pembayaran.</p></div></section>`;
   if(isHost){$('#live-video').srcObject=liveLocalStream;$('#live-video').muted=true;}else{$('#live-video').srcObject=null;}
   $('#leave-live').onclick=()=>endLive(isHost);
   const channel=supabase.channel('dehagram-live-'+stream.id,{config:{broadcast:{self:false}}});liveChannel=channel;
   channel.on('broadcast',{event:'signal'},async({payload})=>{
     if(payload.to!==currentUser.id)return;
     if(isHost){await handleHostSignal(payload,channel);}else{await handleViewerSignal(payload,channel);}
+  }).on('broadcast',{event:'live-reaction'},({payload})=>{
+    if(payload?.emoji)showLiveReaction(payload.emoji,payload.name||"Anggota");
   }).subscribe(async status=>{if(status==='SUBSCRIBED'&&!isHost){await channel.send({type:'broadcast',event:'signal',payload:{kind:'join',from:currentUser.id,to:stream.host_id}});}});
   if(!isHost)liveViewerId=stream.host_id;
   await loadLiveComments(stream.id);
-  liveCommentChannel=supabase.channel('dehagram-live-comments-'+stream.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'live_comments',filter:'stream_id=eq.'+stream.id},async payload=>appendLiveComment(payload.new)).subscribe();
+  liveCommentChannel=supabase.channel('dehagram-live-comments-'+stream.id)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'live_comments',filter:'stream_id=eq.'+stream.id},async payload=>appendLiveComment(payload.new))
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'live_gifts',filter:'stream_id=eq.'+stream.id},async payload=>appendLiveGift(payload.new))
+    .subscribe();
+  await loadLiveGifts(stream.id);
   $('#live-comment-form').onsubmit=async e=>{e.preventDefault();const body=e.target.body.value.trim();if(!body)return;const {error}=await supabase.from('live_comments').insert({stream_id:stream.id,user_id:currentUser.id,body});if(error)toast(error.message);else e.target.reset();};
+  host.querySelectorAll('[data-live-reaction]').forEach(btn=>btn.onclick=async()=>{const emoji=btn.dataset.liveReaction;const name=currentProfile?.display_name||"Anggota";showLiveReaction(emoji,name);await channel.send({type:'broadcast',event:'live-reaction',payload:{emoji,name}});});
+  host.querySelectorAll('[data-live-gift]').forEach(btn=>btn.onclick=async()=>{const {error}=await supabase.from('live_gifts').insert({stream_id:stream.id,sender_id:currentUser.id,emoji:btn.dataset.liveGift,label:btn.dataset.giftLabel});if(error)toast('Hadiah belum dapat dikirim: '+error.message);});
 }
 async function sendLiveSignal(channel,payload){try{await channel.send({type:'broadcast',event:'signal',payload});}catch(e){console.warn('Live signaling:',e);}}
 async function handleHostSignal(payload,channel){
@@ -766,6 +774,25 @@ async function loadLiveComments(streamId){
   const ids=[...new Set((data||[]).map(x=>x.user_id))];let profiles=[];if(ids.length){const r=await supabase.from('profiles').select('id,display_name').in('id',ids);if(!r.error)profiles=r.data||[];}const names=new Map(profiles.map(x=>[x.id,x.display_name||'Anggota']));$('#live-comments').innerHTML=(data||[]).map(x=>`<p><strong>${safeText(names.get(x.user_id)||'Anggota')}</strong> ${safeText(x.body)}</p>`).join('')||'<p class="muted tiny">Belum ada komentar.</p>';
 }
 async function appendLiveComment(comment){const {data}=await supabase.from('profiles').select('display_name').eq('id',comment.user_id).maybeSingle();const box=$('#live-comments');if(!box)return;box.insertAdjacentHTML('beforeend',`<p><strong>${safeText(data?.display_name||'Anggota')}</strong> ${safeText(comment.body)}</p>`);box.scrollTop=box.scrollHeight;}
+async function loadLiveGifts(streamId){
+  const {data,error}=await supabase.from('live_gifts').select('id,sender_id,emoji,label,created_at').eq('stream_id',streamId).order('created_at',{ascending:true}).limit(40);
+  if(error){console.warn('Live gifts:',error.message);return;}
+  for(const gift of (data||[]))await appendLiveGift(gift,false);
+}
+async function appendLiveGift(gift,animate=true){
+  const box=$('#live-gift-feed');if(!box)return;
+  const {data}=await supabase.from('profiles').select('display_name').eq('id',gift.sender_id).maybeSingle();
+  const item=document.createElement('div');item.className='live-gift-item';
+  item.textContent=`${gift.emoji||'🎁'} ${data?.display_name||'Anggota'} mengirim ${gift.label||'apresiasi'}`;
+  box.appendChild(item);while(box.children.length>6)box.firstElementChild.remove();
+  if(animate){item.classList.add('is-new');showLiveReaction(gift.emoji||'🎁',data?.display_name||'Anggota');}
+}
+function showLiveReaction(emoji,name){
+  const wrap=$('.live-video-wrap');if(!wrap)return;
+  const el=document.createElement('span');el.className='live-floating-reaction';el.textContent=emoji;
+  el.setAttribute('aria-label',`Reaksi ${name}: ${emoji}`);wrap.appendChild(el);
+  window.setTimeout(()=>el.remove(),2200);
+}
 async function endLive(isHost){
   const id=liveStreamId;const wasHost=liveHost;closeLiveResources();
   if(wasHost&&id){const {error}=await supabase.from('live_streams').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',id).eq('host_id',currentUser.id);if(error)toast('Siaran ditutup lokal, status server gagal diperbarui: '+error.message);else toast('Siaran langsung telah berakhir.');}
