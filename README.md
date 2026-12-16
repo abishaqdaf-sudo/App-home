@@ -1,43 +1,38 @@
 # Dehagram — Social Media Web App
 
-Starter MVP Dehagram: web app dengan autentikasi Supabase, profil, feed, upload foto/video, like, komentar, dan follow dasar.
+Starter MVP Dehagram yang terhubung ke Supabase.
 
-## Stack
-- Frontend: HTML, CSS, JavaScript ES modules
-- Hosting: Netlify
-- Backend: Supabase Auth, PostgreSQL, Storage, Row Level Security
+## Isi fitur yang sudah tersedia
+- Daftar dan login dengan Supabase Auth
+- Profil anggota dasar
+- Feed postingan publik
+- Upload foto/video ke Supabase Storage
+- Like, komentar, dan follow dasar
 
-## 1. Siapkan Supabase
-1. Buat project baru di https://supabase.com/
-2. Buka SQL Editor, lalu jalankan seluruh `supabase/schema.sql`.
-3. Buka Project Settings → API, salin Project URL dan `anon` / publishable key.
-4. Buat file `config.js` dari `config.example.js`, lalu isi URL dan anon key.
-5. Authentication → URL Configuration: tambahkan URL situs Netlify ke Site URL dan Redirect URLs.
-6. Authentication → Providers: aktifkan Email. Untuk uji awal, Anda dapat mengatur verifikasi email sesuai kebijakan proyek.
+Stories, chat real-time, notifikasi otomatis, dan panel admin masih tahap pengembangan; tabel databasenya sudah disiapkan.
 
-## 2. Jalankan lokal
-Jangan membuka `index.html` langsung dengan `file://`. Jalankan server lokal, misalnya:
-```bash
-python -m http.server 8000
-```
-Lalu buka http://localhost:8000
+## Deploy ke Cloudflare Pages
+1. Ekstrak ZIP.
+2. Salin **isi folder `App-home-dehagram`** ke root branch GitHub `dehagram` (sejajar dengan `index.html`), atau atur Root directory Cloudflare Pages ke `App-home-dehagram`.
+3. Build command: kosongkan / None.
+4. Build output directory: `.` jika `index.html` ada di root yang dipilih.
+5. Commit dan push ke branch `dehagram`, bukan `main`.
 
-## 3. Deploy ke Netlify
-1. Pastikan `config.js` sudah dibuat dan berisi URL + anon key.
-2. Upload folder proyek ke Netlify atau hubungkan repository Git.
-3. Publish directory: `.` (sesuai `netlify.toml`).
-4. Setelah deploy, tambahkan domain Netlify ke Supabase Auth URL Configuration.
+## Supabase
+- Konfigurasi frontend tersedia di `config.js`.
+- SQL schema ada di `supabase/schema.sql` (sudah dijalankan pada proyek Supabase menurut konfirmasi pengguna).
+- Di Supabase → Authentication → URL Configuration, atur Site URL menjadi:
+  `https://dehagram.darul-hikam.pages.dev`
+- Tambahkan Redirect URL:
+  `https://dehagram.darul-hikam.pages.dev/**`
 
-## Keamanan penting
-- Hanya gunakan Supabase anon/publishable key di frontend.
-- Jangan pernah menaruh `service_role` key, password database, atau secret admin di file JavaScript publik.
-- RLS di `supabase/schema.sql` wajib aktif.
-- Terapkan moderasi, batas ukuran upload, kebijakan privasi, dan backup sebelum membuka layanan ke publik.
+Jika pengaturan email confirmation aktif, pengguna perlu membuka email verifikasi sebelum login.
 
-## Status fitur
-- Aktif pada starter: daftar/login, profil dasar, feed publik, upload foto/video, like, komentar, follow.
-- Kerangka database disiapkan: stories, messages, notifications.
-- Tahap berikutnya: stories UI + expiry, chat realtime + inbox, notifikasi otomatis, pencarian/pagination, panel admin berbasis role yang aman, pelaporan dan moderasi konten.
+## Keamanan
+- `config.js` memakai anon/public key yang memang boleh berada di frontend.
+- Jangan pernah memasukkan `service_role` key atau password database ke file frontend.
+- Row Level Security (RLS) harus tetap aktif.
+- Sebelum membuka aplikasi untuk publik, lakukan pengujian RLS, verifikasi email, moderasi, pelaporan konten, dan backup.
 
 ## Catatan
-Ini adalah starter MVP, belum setara dengan skala dan keamanan operasional Instagram. Uji RLS, email verification, storage, dan alur moderasi sebelum digunakan publik.
+Ini adalah MVP awal, belum setara dengan skala dan keamanan operasional Instagram. Tabel stories, messages, dan notifications tersedia, tetapi antarmuka/otomasi fitur tersebut belum selesai.
