@@ -4,7 +4,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 const $ = (s) => document.querySelector(s);
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null, currentProfile = null, signUpMode = false, activeCommentPost = null;
-let notificationChannel = null;
+let notificationChannel = null, messageChannel = null, activeChatUser = null;
 
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function safeText(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -233,13 +233,62 @@ function subscribeNotifications(){
     }).subscribe();
   updateNotificationBadge();
 }
+async function loadChatHome(){
+  const feed=$("#feed");
+  feed.innerHTML='<div class="empty-state">Memuat daftar percakapan...</div>';
+  const {data:relations,error}=await supabase.from("friend_requests").select("requester_id,recipient_id").eq("status","accepted").or(`requester_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`);
+  if(error){feed.innerHTML=`<div class="empty-state">Gagal memuat teman: ${safeText(error.message)}</div>`;return;}
+  const ids=[...new Set((relations||[]).map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id))];
+  if(!ids.length){feed.innerHTML='<div class="panel"><h2>Pesan pribadi</h2><p class="muted">Chat hanya tersedia dengan teman yang sudah saling menerima permintaan.</p><button class="primary-btn" id="chat-find-friends">Cari teman</button></div>';$("#chat-find-friends").onclick=()=>setView("friends");return;}
+  const [{data:profiles,error:profileError},{data:messages,error:messageError}]=await Promise.all([
+    supabase.from("profiles").select("id,display_name,avatar_url").in("id",ids),
+    supabase.from("messages").select("id,sender_id,recipient_id,body,created_at,read_at").or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`).order("created_at",{ascending:false}).limit(250)
+  ]);
+  if(profileError||messageError){feed.innerHTML=`<div class="empty-state">Gagal memuat percakapan: ${safeText((profileError||messageError).message)}</div>`;return;}
+  const latest=new Map();
+  (messages||[]).forEach(m=>{const other=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;if(!latest.has(other))latest.set(other,m);});
+  const byId=new Map((profiles||[]).map(x=>[x.id,x]));
+  const ordered=ids.sort((a,b)=>(new Date(latest.get(b)?.created_at||0))-(new Date(latest.get(a)?.created_at||0)));
+  feed.innerHTML=`<section class="panel chat-home"><div class="section-heading"><h2>Pesan pribadi</h2><span class="muted tiny">Khusus teman</span></div><div class="chat-contact-list">${ordered.map(id=>{const person=byId.get(id)||{display_name:'Anggota'};const m=latest.get(id);return `<button class="chat-contact" data-open-chat="${id}">${avatarHTML(person)}<span class="chat-contact-copy"><strong>${safeText(person.display_name||'Anggota Dehagram')}</strong><small>${m?(m.sender_id===currentUser.id?'Anda: ':'')+safeText(m.body.slice(0,65)): 'Mulai percakapan'}</small></span><span class="chat-contact-time">${m?new Date(m.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short'}):''}</span></button>`;}).join('')}</div></section>`;
+  feed.querySelectorAll('[data-open-chat]').forEach(b=>b.onclick=()=>openChat(b.dataset.openChat));
+  subscribeMessages();
+}
+async function openChat(otherId){
+  activeChatUser=otherId;
+  const feed=$("#feed");
+  const {data:person,error:personError}=await supabase.from("profiles").select("id,display_name,avatar_url").eq("id",otherId).single();
+  if(personError){toast(personError.message);return;}
+  feed.innerHTML=`<section class="panel chat-panel"><div class="chat-topbar"><button class="text-btn" id="chat-back">← Pesan</button><div class="chat-person">${avatarHTML(person)}<strong>${safeText(person.display_name||'Anggota Dehagram')}</strong></div></div><div id="chat-message-list" class="chat-message-list"><p class="muted tiny">Memuat pesan...</p></div><form id="chat-send-form" class="chat-send-form"><input id="chat-message-input" maxlength="5000" autocomplete="off" placeholder="Tulis pesan..." required><button class="primary-btn" type="submit">Kirim</button></form><p class="tiny muted chat-safety-note">Jangan bagikan kata sandi, alamat rumah, atau informasi pribadi.</p></section>`;
+  $("#chat-back").onclick=()=>{activeChatUser=null;loadChatHome();};
+  await loadChatMessages(otherId);
+  $("#chat-send-form").onsubmit=async e=>{e.preventDefault();const input=$("#chat-message-input"),body=input.value.trim();if(!body)return;const send=$("#chat-send-form button");send.disabled=true;const {error}=await supabase.from("messages").insert({sender_id:currentUser.id,recipient_id:otherId,body});send.disabled=false;if(error){toast(error.message);return;}input.value="";await loadChatMessages(otherId);};
+  subscribeMessages();
+}
+async function loadChatMessages(otherId){
+  const list=$("#chat-message-list");if(!list)return;
+  const {data,error}=await supabase.from("messages").select("id,sender_id,recipient_id,body,created_at,read_at").or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${currentUser.id})`).order("created_at",{ascending:true}).limit(300);
+  if(error){list.innerHTML=`<p class="muted">Gagal memuat pesan: ${safeText(error.message)}</p>`;return;}
+  list.innerHTML=(data||[]).map(m=>`<div class="chat-bubble ${m.sender_id===currentUser.id?'mine':'theirs'}"><div>${safeText(m.body)}</div><time>${new Date(m.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}${m.sender_id===currentUser.id?(m.read_at?' · Dibaca':' · Terkirim'):''}</time></div>`).join('')||'<p class="muted tiny chat-empty">Belum ada pesan. Mulai percakapan dengan sopan.</p>';
+  list.scrollTop=list.scrollHeight;
+  const unread=(data||[]).filter(m=>m.sender_id===otherId&&!m.read_at).map(m=>m.id);
+  if(unread.length) await supabase.from("messages").update({read_at:new Date().toISOString()}).in("id",unread);
+}
+function subscribeMessages(){
+  if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}
+  if(!currentUser)return;
+  messageChannel=supabase.channel('dehagram-messages-'+currentUser.id+'-'+(activeChatUser||'list'))
+    .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'recipient_id=eq.'+currentUser.id},()=>{if(activeChatUser)loadChatMessages(activeChatUser);else if($('#page-title')?.textContent==='Pesan')loadChatHome();updateNotificationBadge();})
+    .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'sender_id=eq.'+currentUser.id},()=>{if(activeChatUser)loadChatMessages(activeChatUser);else if($('#page-title')?.textContent==='Pesan')loadChatHome();})
+    .subscribe();
+}
+
 async function setView(view){
   const titles={home:"Beranda",explore:"Jelajahi anggota",friends:"Teman",messages:"Pesan",notifications:"Notifikasi",profile:"Profil"};
   $("#page-title").textContent=titles[view]||"Beranda";
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
   if(view==="home") await loadFeed();
   if(view==="explore"||view==="friends") await loadFriendsView();
-  if(view==="messages") $("#feed").innerHTML='<div class="empty-state">Pesan pribadi real-time disiapkan untuk tahap berikutnya.</div>';
+  if(view==="messages") await loadChatHome();
   if(view==="notifications") await loadNotifications();
   if(view==="profile"){const {data}=await supabase.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});$("#feed").innerHTML=`<div class="panel"><h2>${safeText(currentProfile.display_name)}</h2><p>${safeText(currentProfile.bio||"Belum ada bio.")}</p><button class="primary-btn" id="edit-profile">Edit profil</button><p class="muted tiny">${data?.length||0} postingan</p></div>`;$("#edit-profile").onclick=openProfile}
 }
@@ -309,7 +358,7 @@ async function startApp(){
   if(!currentUser)return showAuth();
   try{await loadProfile();showApp();subscribeNotifications();await refresh()}catch(e){toast(e.message);showAuth()}
 }
-$("#logout-btn").onclick=async()=>{if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}await supabase.auth.signOut();currentUser=null;showAuth()};
+$("#logout-btn").onclick=async()=>{if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}await supabase.auth.signOut();currentUser=null;showAuth()};
 $("#open-create").onclick=openCreate;$("#mobile-create").onclick=openCreate;$("#mobile-create-bottom").onclick=openCreate;$("#mobile-notifications").onclick=()=>setView("notifications");
 $("#refresh-feed").onclick=refresh;$("#find-people").onclick=()=>setView("explore");
 $("#admin-link").onclick=()=>toast("Panel admin akan diaktifkan setelah role administrator dikonfigurasi.");

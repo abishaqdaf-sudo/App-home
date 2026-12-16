@@ -56,3 +56,13 @@ Migrasi ini menambahkan trigger database untuk suka, komentar, dan mengikuti. Ti
 6. Notifikasi permintaan dan penerimaan teman akan masuk ke notifikasi Dehagram.
 
 Catatan privasi: daftar permintaan dan teman hanya dapat dibaca oleh akun yang terlibat. Pencarian anggota hanya menampilkan nama dan bio profil yang memang tersedia bagi anggota yang sudah masuk.
+
+
+## Chat pribadi real-time
+1. Pastikan migrasi `friends_migration.sql` sudah dijalankan.
+2. Jalankan `supabase/chat_migration.sql` satu kali di Supabase SQL Editor.
+3. Jika Realtime belum aktif, buka Database > Publications > supabase_realtime dan aktifkan tabel `messages`.
+4. Deploy seluruh isi folder ini ke branch `dehagram` di GitHub.
+5. Uji dengan dua akun yang sudah berteman: kirim pesan dari akun pertama dan pastikan pesan muncul langsung di akun kedua.
+
+Chat hanya tersedia untuk teman yang sudah menerima permintaan pertemanan. Isi pesan dibatasi 5.000 karakter.
