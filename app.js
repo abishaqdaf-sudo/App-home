@@ -22,7 +22,7 @@ async function loadProfile(){
   if(error) throw error;
   currentProfile=data;
   if(!data){const name=currentUser.user_metadata?.display_name||currentUser.email.split("@")[0];const res=await supabase.from("profiles").upsert({id:currentUser.id,display_name:name}).select().single();if(res.error)throw res.error;currentProfile=res.data}
-  $("#mini-name").textContent=currentProfile.display_name||"Pengguna";$("#mini-email").textContent=currentUser.email;$("#mini-avatar").textContent=initials(currentProfile.display_name);
+  $("#mini-name").textContent=currentProfile.display_name||"Pengguna";$("#mini-email").textContent=currentUser.email;$("#mini-avatar").innerHTML=currentProfile.avatar_url?`<img src="${safeText(currentProfile.avatar_url)}" alt="Foto profil">`:safeText(initials(currentProfile.display_name));
 }
 async function refresh(){
   if(!currentUser)return;
@@ -704,7 +704,7 @@ async function setView(view){
   if(view==="friends") await loadFriendsView();
   if(view==="messages") await loadChatHome();
   if(view==="notifications") await loadNotifications();
-  if(view==="profile"){const {data}=await supabase.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});$("#feed").innerHTML=`<div class="panel"><h2>${safeText(currentProfile.display_name)}</h2><p>${safeText(currentProfile.bio||"Belum ada bio.")}</p><button class="primary-btn" id="edit-profile">Edit profil</button><p class="muted tiny">${data?.length||0} postingan</p></div><div id="profile-reels-area" class="panel profile-reels-area"><div class="profile-reels-tabs"><button type="button" class="text-btn" id="profile-own-reels">Reels saya</button><button type="button" class="text-btn" id="profile-saved-reels">Reels tersimpan</button></div><div id="profile-reels-content"></div></div>`;$("#edit-profile").onclick=openProfile;const area=$("#profile-reels-content");await renderProfileReels(currentUser.id,area);$("#profile-saved-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area,{savedOnly:true});};$("#profile-own-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area);};}
+  if(view==="profile"){const {data}=await supabase.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});$("#feed").innerHTML=`<div class="panel profile-main-card"><div class="profile-main-avatar">${avatarHTML(currentProfile)}</div><h2>${safeText(currentProfile.display_name)}</h2><p>${safeText(currentProfile.bio||"Belum ada bio.")}</p><button class="primary-btn" id="edit-profile">Edit profil</button><p class="muted tiny">${data?.length||0} postingan</p></div><div id="profile-reels-area" class="panel profile-reels-area"><div class="profile-reels-tabs"><button type="button" class="text-btn" id="profile-own-reels">Reels saya</button><button type="button" class="text-btn" id="profile-saved-reels">Reels tersimpan</button></div><div id="profile-reels-content"></div></div>`;$("#edit-profile").onclick=openProfile;const area=$("#profile-reels-content");await renderProfileReels(currentUser.id,area);$("#profile-saved-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area,{savedOnly:true});};$("#profile-own-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area);};}
 }
 
 async function showMemberProfile(memberId){
@@ -722,7 +722,7 @@ async function showMemberProfile(memberId){
 }
 
 function openCreate(){if(!currentUser)return toast("Silakan masuk terlebih dahulu.");$("#post-message").textContent="";$("#create-dialog").showModal()}
-function openProfile(){$("#profile-name").value=currentProfile.display_name||"";$("#profile-bio").value=currentProfile.bio||"";$("#profile-message").textContent="";$("#profile-dialog").showModal()}
+function openProfile(){$("#profile-name").value=currentProfile.display_name||"";$("#profile-bio").value=currentProfile.bio||"";$("#profile-message").textContent="";$("#profile-photo-file").value="";$("#profile-photo-preview").innerHTML=currentProfile.avatar_url?`<img src="${safeText(currentProfile.avatar_url)}" alt="Pratinjau foto">`:safeText(initials(currentProfile.display_name));$("#profile-dialog").showModal()}
 async function toggleLike(postId,button){
   const {data}=await supabase.from("likes").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
   const result=data?await supabase.from("likes").delete().eq("post_id",postId).eq("user_id",currentUser.id):await supabase.from("likes").insert({post_id:postId,user_id:currentUser.id});
@@ -880,9 +880,25 @@ $("#comment-form").onsubmit=async e=>{
   const {error}=await supabase.from("comments").insert({post_id:activeCommentPost,user_id:currentUser.id,body});
   if(error){toast(error.message);return}$("#comment-input").value="";await openComments(activeCommentPost);await loadFeed();await updateNotificationBadge();
 };
+$("#profile-photo-file").onchange=()=>{
+  const file=$("#profile-photo-file").files?.[0];if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){toast("Gunakan foto JPG, PNG, atau WEBP.");$("#profile-photo-file").value="";return;}
+  if(file.size>5*1024*1024){toast("Ukuran foto maksimal 5 MB.");$("#profile-photo-file").value="";return;}
+  const reader=new FileReader();reader.onload=()=>{$("#profile-photo-preview").innerHTML=`<img src="${reader.result}" alt="Pratinjau foto">`;};reader.readAsDataURL(file);
+};
 $("#profile-form").onsubmit=async e=>{
-  e.preventDefault();const {data,error}=await supabase.from("profiles").update({display_name:$("#profile-name").value.trim(),bio:$("#profile-bio").value.trim(),updated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();
-  if(error){$("#profile-message").textContent=error.message;return}currentProfile=data;$("#mini-name").textContent=data.display_name;$("#profile-dialog").close();toast("Profil diperbarui.");
+  e.preventDefault();const message=$("#profile-message");message.textContent="Menyimpan profil...";
+  let avatarUrl=currentProfile.avatar_url||null;const file=$("#profile-photo-file").files?.[0];let uploadedPath=null;
+  if(file){const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";uploadedPath=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+    const up=await supabase.storage.from("avatar-media").upload(uploadedPath,file,{upsert:false,contentType:file.type});
+    if(up.error){message.textContent="Gagal upload foto: "+up.error.message;return;}
+    avatarUrl=supabase.storage.from("avatar-media").getPublicUrl(uploadedPath).data.publicUrl;
+  }
+  const {data,error}=await supabase.from("profiles").update({display_name:$("#profile-name").value.trim(),bio:$("#profile-bio").value.trim(),avatar_url:avatarUrl,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();
+  if(error){if(uploadedPath)await supabase.storage.from("avatar-media").remove([uploadedPath]);message.textContent=error.message;return;}
+  const oldUrl=currentProfile.avatar_url;currentProfile=data;$("#mini-name").textContent=data.display_name;$("#mini-avatar").innerHTML=data.avatar_url?`<img src="${safeText(data.avatar_url)}" alt="Foto profil">`:safeText(initials(data.display_name));$("#profile-dialog").close();toast("Profil dan foto berhasil diperbarui.");
+  const active=document.querySelector('.nav-item.active')?.dataset.view;if(active==="profile")await setView("profile");
+  if(file&&oldUrl&&oldUrl.includes("/avatar-media/")){const oldPath=oldUrl.split("/avatar-media/").pop().split("?")[0];if(oldPath)await supabase.storage.from("avatar-media").remove([decodeURIComponent(oldPath)]);}
 };
 const {data:{session}}=await supabase.auth.getSession();currentUser=session?.user||null;await startApp();
 supabase.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(currentUser)startApp();else showAuth()});
