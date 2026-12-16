@@ -151,3 +151,12 @@ Pembaruan Explore menggunakan tabel yang sudah ada (`profiles`, `posts`, dan `re
 5. Coba tombol reaksi (❤️ 👏 😂 🔥 😍) dan hadiah (🌹 Mawar, ⭐ Bintang, 💚 Hati). Pastikan animasi reaksi muncul di layar kedua akun dan hadiah tampil di daftar apresiasi.
 
 Catatan: hadiah tahap ini hanya apresiasi virtual tanpa koin, uang, atau pembayaran. Reaksi disiarkan melalui Supabase Realtime Broadcast; hadiah disimpan pada tabel `live_gifts` dan disinkronkan melalui Postgres Changes. Batas Live WebRTC beta maksimal 4 penonton per host tetap berlaku.
+
+
+## Live Co-host (beta)
+- Host dapat mengundang satu penonton yang sedang berada di ruang Live melalui tombol **Undang co-host**.
+- Masukkan User ID akun teman (UUID Supabase). Teman harus sudah membuka siaran sebagai penonton agar menerima undangan.
+- Teman menerima dialog persetujuan dan izin kamera/mikrofon. Setelah diterima, video co-host tampil sebagai jendela kecil di layar host.
+- Fitur memakai WebRTC peer-to-peer dan Supabase Realtime Broadcast; tidak memerlukan migrasi SQL tambahan.
+- Untuk uji coba, gunakan HTTPS dan dua akun/perangkat. Koneksi lintas jaringan yang ketat mungkin membutuhkan TURN server; implementasi beta ini hanya mengonfigurasi STUN publik.
+- Host dapat mengakhiri siaran untuk menutup seluruh koneksi. Co-host dapat keluar dengan meninggalkan ruang Live.

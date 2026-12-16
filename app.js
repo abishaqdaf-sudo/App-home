@@ -9,6 +9,7 @@ let presenceChannel = null, typingChannel = null, typingStopTimer = null, remote
 let onlineUserIds = new Set(), typingSubscribed = false, typingSignalActive = false;
 let activeStoryItems = [], activeStoryIndex = 0, storyViewerTimer = null, activeHighlightMode = false;
 let liveLocalStream=null, liveChannel=null, liveStreamId=null, liveHost=false, livePeers=new Map(), liveViewerPc=null, liveCommentChannel=null, liveCommentStreamId=null, liveViewerId=null;
+let liveCoHostPeers=new Map(), liveCoHostPc=null, liveCoHostStream=null, liveCoHostId=null;
 
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function safeText(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -698,6 +699,10 @@ function closeLiveResources(){
   if(liveCommentChannel){supabase.removeChannel(liveCommentChannel);liveCommentChannel=null;liveCommentStreamId=null;}
   for(const pc of livePeers.values())pc.close();livePeers.clear();
   if(liveViewerPc){liveViewerPc.close();liveViewerPc=null;}
+  for(const pc of liveCoHostPeers.values())pc.close();liveCoHostPeers.clear();
+  if(liveCoHostPc){liveCoHostPc.close();liveCoHostPc=null;}
+  if(liveCoHostStream){liveCoHostStream.getTracks().forEach(t=>t.stop());liveCoHostStream=null;}
+  liveCoHostId=null;
   if(liveLocalStream){liveLocalStream.getTracks().forEach(t=>t.stop());liveLocalStream=null;}
   liveStreamId=null;liveHost=false;liveViewerId=null;
 }
@@ -724,13 +729,22 @@ async function startLive(){
 }
 async function showLiveRoom(stream,isHost){
   liveStreamId=stream.id;liveHost=isHost;
-  const host=$('#feed');host.innerHTML=`<section class="live-room panel"><div class="live-room-head"><div><span class="live-pill">● LIVE</span><strong>${safeText(stream.title)}</strong></div><button class="text-btn" id="leave-live">${isHost?'Akhiri siaran':'Keluar'}</button></div><div class="live-video-wrap"><video id="live-video" autoplay playsinline ${isHost?'muted':''}></video><span class="live-viewer-count" id="live-viewer-count">● Terhubung</span></div><div class="live-room-body"><div class="live-live-actions"><div class="live-reaction-actions" aria-label="Kirim reaksi">${["❤️","👏","😂","🔥","😍"].map(emoji=>`<button type="button" class="live-reaction-btn" data-live-reaction="${emoji}" aria-label="Kirim ${emoji}">${emoji}</button>`).join("")}</div><div class="live-gift-actions"><span>🎁 Kirim apresiasi:</span>${[["🌹","Mawar"],["⭐","Bintang"],["💚","Hati"]].map(([emoji,label])=>`<button type="button" class="live-gift-btn" data-live-gift="${emoji}" data-gift-label="${label}">${emoji} ${label}</button>`).join("")}</div></div><div id="live-gift-feed" class="live-gift-feed" aria-live="polite"></div><div class="live-comments" id="live-comments"><p class="muted tiny">Selamat datang di Live.</p></div><form id="live-comment-form" class="live-comment-form"><input name="body" maxlength="500" placeholder="Tulis komentar..." required><button class="primary-btn">Kirim</button></form><p class="tiny muted live-limit-note">Live WebRTC beta: kualitas dan jumlah penonton bergantung pada jaringan. Rekomendasi maksimal 4 penonton per siaran. Hadiah di sini adalah apresiasi virtual tanpa pembayaran.</p></div></section>`;
+  const host=$('#feed');host.innerHTML=`<section class="live-room panel"><div class="live-room-head"><div><span class="live-pill">● LIVE</span><strong>${safeText(stream.title)}</strong></div><div class="live-head-actions">${isHost?'<button class="text-btn" id="invite-cohost">＋ Undang co-host</button>':''}<button class="text-btn" id="leave-live">${isHost?'Akhiri siaran':'Keluar'}</button></div></div><div class="live-video-wrap"><video id="live-video" autoplay playsinline ${isHost?'muted':''}></video><div id="live-cohost-tile" class="live-cohost-tile hidden"><video id="live-cohost-video" autoplay playsinline></video><span>Co-host</span></div><span class="live-viewer-count" id="live-viewer-count">● Terhubung</span></div><div class="live-room-body"><div class="live-live-actions"><div class="live-reaction-actions" aria-label="Kirim reaksi">${["❤️","👏","😂","🔥","😍"].map(emoji=>`<button type="button" class="live-reaction-btn" data-live-reaction="${emoji}" aria-label="Kirim ${emoji}">${emoji}</button>`).join("")}</div><div class="live-gift-actions"><span>🎁 Kirim apresiasi:</span>${[["🌹","Mawar"],["⭐","Bintang"],["💚","Hati"]].map(([emoji,label])=>`<button type="button" class="live-gift-btn" data-live-gift="${emoji}" data-gift-label="${label}">${emoji} ${label}</button>`).join("")}</div></div><div id="live-gift-feed" class="live-gift-feed" aria-live="polite"></div><div class="live-comments" id="live-comments"><p class="muted tiny">Selamat datang di Live.</p></div><form id="live-comment-form" class="live-comment-form"><input name="body" maxlength="500" placeholder="Tulis komentar..." required><button class="primary-btn">Kirim</button></form><p class="tiny muted live-limit-note">Live WebRTC beta: kualitas dan jumlah penonton bergantung pada jaringan. Rekomendasi maksimal 4 penonton per siaran. Hadiah di sini adalah apresiasi virtual tanpa pembayaran.</p></div></section>`;
   if(isHost){$('#live-video').srcObject=liveLocalStream;$('#live-video').muted=true;}else{$('#live-video').srcObject=null;}
   $('#leave-live').onclick=()=>endLive(isHost);
+  if(isHost)$('#invite-cohost').onclick=inviteLiveCohost;
   const channel=supabase.channel('dehagram-live-'+stream.id,{config:{broadcast:{self:false}}});liveChannel=channel;
   channel.on('broadcast',{event:'signal'},async({payload})=>{
     if(payload.to!==currentUser.id)return;
     if(isHost){await handleHostSignal(payload,channel);}else{await handleViewerSignal(payload,channel);}
+  }).on('broadcast',{event:'cohost-invite'},async({payload})=>{
+    if(isHost||payload?.to!==currentUser.id)return;
+    const hostName=currentProfile?.display_name||'Host';
+    if(!confirm(`${hostName} mengundang Anda menjadi co-host. Terima undangan?`))return;
+    await acceptLiveCohost(channel,payload.from);
+  }).on('broadcast',{event:'cohost-signal'},async({payload})=>{
+    if(!payload||payload.to!==currentUser.id)return;
+    if(isHost)await handleHostCohostSignal(payload,channel);else await handleGuestCohostSignal(payload,channel);
   }).on('broadcast',{event:'live-reaction'},({payload})=>{
     if(payload?.emoji)showLiveReaction(payload.emoji,payload.name||"Anggota");
   }).subscribe(async status=>{if(status==='SUBSCRIBED'&&!isHost){await channel.send({type:'broadcast',event:'signal',payload:{kind:'join',from:currentUser.id,to:stream.host_id}});}});
@@ -745,6 +759,50 @@ async function showLiveRoom(stream,isHost){
   host.querySelectorAll('[data-live-reaction]').forEach(btn=>btn.onclick=async()=>{const emoji=btn.dataset.liveReaction;const name=currentProfile?.display_name||"Anggota";showLiveReaction(emoji,name);await channel.send({type:'broadcast',event:'live-reaction',payload:{emoji,name}});});
   host.querySelectorAll('[data-live-gift]').forEach(btn=>btn.onclick=async()=>{const {error}=await supabase.from('live_gifts').insert({stream_id:stream.id,sender_id:currentUser.id,emoji:btn.dataset.liveGift,label:btn.dataset.giftLabel});if(error)toast('Hadiah belum dapat dikirim: '+error.message);});
 }
+async function inviteLiveCohost(){
+  const id=prompt('Masukkan User ID teman yang sedang menonton Live ini. Teman harus sudah bergabung sebagai penonton:');
+  if(!id)return;const target=id.trim();
+  if(!/^[0-9a-f-]{30,40}$/i.test(target)){toast('User ID tidak valid. Salin ID akun teman dari profil/admin Supabase.');return;}
+  if(target===currentUser.id){toast('Anda tidak bisa mengundang akun sendiri.');return;}
+  const {data:profile,error}=await supabase.from('profiles').select('display_name').eq('id',target).maybeSingle();
+  if(error||!profile){toast('Akun tidak ditemukan. Pastikan User ID benar.');return;}
+  await liveChannel.send({type:'broadcast',event:'cohost-invite',payload:{to:target,from:currentUser.id}});
+  toast('Undangan co-host dikirim ke '+(profile.display_name||'teman')+'. Pastikan dia sedang menonton Live.');
+}
+async function acceptLiveCohost(channel,hostId){
+  if(!navigator.mediaDevices?.getUserMedia){toast('Perangkat tidak mendukung kamera/mikrofon.');return;}
+  try{liveCoHostStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640}},audio:true});}
+  catch(e){toast('Izin kamera/mikrofon co-host gagal: '+e.message);return;}
+  liveCoHostId=hostId;
+  await channel.send({type:'broadcast',event:'cohost-signal',payload:{kind:'join',from:currentUser.id,to:hostId}});
+  toast('Anda bergabung sebagai co-host. Siapkan kamera dan mikrofon.');
+}
+async function handleHostCohostSignal(payload,channel){
+  if(payload.kind==='join'){
+    if(liveCoHostPeers.has(payload.from))return;
+    const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});liveCoHostPeers.set(payload.from,pc);
+    liveLocalStream?.getTracks().forEach(t=>pc.addTrack(t,liveLocalStream));
+    pc.ontrack=e=>{const tile=$('#live-cohost-tile'),video=$('#live-cohost-video');if(tile&&video){tile.classList.remove('hidden');video.srcObject=e.streams[0];}};
+    pc.onicecandidate=e=>{if(e.candidate)channel.send({type:'broadcast',event:'cohost-signal',payload:{kind:'ice',to:payload.from,from:currentUser.id,candidate:e.candidate}});};
+    pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)){pc.close();liveCoHostPeers.delete(payload.from);const tile=$('#live-cohost-tile');if(tile)tile.classList.add('hidden');}};
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+    await channel.send({type:'broadcast',event:'cohost-signal',payload:{kind:'offer',to:payload.from,from:currentUser.id,description:pc.localDescription}});
+  }else{
+    const pc=liveCoHostPeers.get(payload.from);if(!pc)return;
+    if(payload.kind==='answer')await pc.setRemoteDescription(payload.description);
+    if(payload.kind==='ice'&&payload.candidate)try{await pc.addIceCandidate(payload.candidate)}catch(e){console.warn(e)}
+  }
+}
+async function handleGuestCohostSignal(payload,channel){
+  if(payload.kind==='offer'){
+    if(liveCoHostPc)return;const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});liveCoHostPc=pc;
+    liveCoHostStream?.getTracks().forEach(t=>pc.addTrack(t,liveCoHostStream));
+    pc.onicecandidate=e=>{if(e.candidate)channel.send({type:'broadcast',event:'cohost-signal',payload:{kind:'ice',to:liveCoHostId,from:currentUser.id,candidate:e.candidate}});};
+    await pc.setRemoteDescription(payload.description);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+    await channel.send({type:'broadcast',event:'cohost-signal',payload:{kind:'answer',to:liveCoHostId,from:currentUser.id,description:pc.localDescription}});
+  }else if(payload.kind==='ice'&&liveCoHostPc&&payload.candidate){try{await liveCoHostPc.addIceCandidate(payload.candidate)}catch(e){console.warn(e)}}
+}
+
 async function sendLiveSignal(channel,payload){try{await channel.send({type:'broadcast',event:'signal',payload});}catch(e){console.warn('Live signaling:',e);}}
 async function handleHostSignal(payload,channel){
   if(payload.kind==='join'){
