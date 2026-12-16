@@ -108,9 +108,48 @@ async function renderActiveStory(){
       $("#story-viewers").innerHTML=ids.length?`<span>${ids.map(id=>safeText(nameMap.get(id)||"Anggota")).join(" · ")}</span>`:'<span>Belum ada yang melihat.</span>';
     }
   }else{$("#story-view-count").textContent="Story teman";$("#story-viewers").innerHTML="";}
+  await renderStoryInteractions(story,isOwner);
   const video=$("#story-view-media video");
   if(video){video.onended=()=>nextStory();}
   else storyViewerTimer=setTimeout(()=>nextStory(),7000);
+}
+async function renderStoryInteractions(story,isOwner){
+  const panel=$("#story-interactions");
+  if(!panel)return;
+  if(isOwner){
+    const [{data:reactions,error:reactionError},{data:replies,error:replyError}]=await Promise.all([
+      supabase.from("story_reactions").select("user_id,reaction").eq("story_id",story.id),
+      supabase.from("story_replies").select("id,sender_id,body,created_at").eq("story_id",story.id).order("created_at",{ascending:false}).limit(8)
+    ]);
+    if(reactionError||replyError){panel.innerHTML='<small>Interaksi Story belum dapat dimuat.</small>';return;}
+    const ids=[...new Set([...(reactions||[]).map(x=>x.user_id),...(replies||[]).map(x=>x.sender_id)])];
+    let profiles=[];if(ids.length){const r=await supabase.from("profiles").select("id,display_name").in("id",ids);if(!r.error)profiles=r.data||[];}
+    const names=new Map(profiles.map(x=>[x.id,x.display_name||"Anggota"]));
+    const counts={};(reactions||[]).forEach(x=>counts[x.reaction]=(counts[x.reaction]||0)+1);
+    const summary=Object.entries(counts).map(([emoji,count])=>`${emoji} ${count}`).join(" · ")||"Belum ada reaksi";
+    panel.innerHTML=`<div class="story-interaction-summary">${safeText(summary)}</div><div class="story-reply-list">${(replies||[]).map(x=>`<div><strong>${safeText(names.get(x.sender_id)||"Anggota")}</strong> ${safeText(x.body)}</div>`).join("")||'<small>Belum ada balasan.</small>'}</div>`;
+  }else{
+    const {data:mine,error}=await supabase.from("story_reactions").select("reaction").eq("story_id",story.id).eq("user_id",currentUser.id).maybeSingle();
+    if(error){panel.innerHTML='<small>Reaksi Story belum tersedia.</small>';return;}
+    const selected=mine?.reaction||"";
+    panel.innerHTML=`<div class="story-reaction-row">${["❤️","👍","😂","😮","👏"].map(emoji=>`<button type="button" class="story-reaction ${selected===emoji?'selected':''}" data-story-reaction="${emoji}" aria-label="Reaksi ${emoji}">${emoji}</button>`).join("")}</div><form id="story-reply-form" class="story-reply-form"><input id="story-reply-input" maxlength="1000" placeholder="Balas Story..." required><button type="submit" aria-label="Kirim balasan">Kirim</button></form><small id="story-reply-status" class="story-reply-status"></small>`;
+    $("#story-reply-form").onsubmit=async e=>{
+      e.preventDefault();const input=$("#story-reply-input");const body=input.value.trim();if(!body)return;
+      const send=$("#story-reply-status");send.textContent="Mengirim...";
+      const {error:sendError}=await supabase.from("story_replies").insert({story_id:story.id,sender_id:currentUser.id,body});
+      if(sendError){send.textContent="Gagal mengirim: "+sendError.message;return;}
+      input.value="";send.textContent="Balasan terkirim.";
+    };
+  }
+}
+async function setStoryReaction(story,emoji){
+  const {data:existing,error:readError}=await supabase.from("story_reactions").select("reaction").eq("story_id",story.id).eq("user_id",currentUser.id).maybeSingle();
+  if(readError){toast("Reaksi belum tersedia: "+readError.message);return;}
+  let result;
+  if(existing?.reaction===emoji)result=await supabase.from("story_reactions").delete().eq("story_id",story.id).eq("user_id",currentUser.id);
+  else result=await supabase.from("story_reactions").upsert({story_id:story.id,user_id:currentUser.id,reaction:emoji},{onConflict:"story_id,user_id"});
+  if(result.error){toast("Gagal menyimpan reaksi: "+result.error.message);return;}
+  await renderStoryInteractions(story,false);
 }
 async function nextStory(){stopStoryViewerTimer();if(activeStoryIndex<activeStoryItems.length-1){activeStoryIndex++;await renderActiveStory();}else{closeStoryViewer();await loadStories();}}
 async function previousStory(){if(activeStoryIndex>0){activeStoryIndex--;await renderActiveStory();}}
@@ -310,8 +349,8 @@ async function loadNotifications(){
   let profiles=[];
   if(actorIds.length){const r=await supabase.from("profiles").select("id,display_name,avatar_url").in("id",actorIds);if(!r.error)profiles=r.data||[];}
   const names=new Map(profiles.map(p=>[p.id,p.display_name||"Anggota Dehagram"]));
-  const icons={like:"♥",comment:"💬",follow:"＋",message:"✉",friend_request:"♧",friend_accepted:"✓"};
-  const verbs={like:"menyukai postingan Anda",comment:"mengomentari postingan Anda",follow:"mulai mengikuti Anda",message:"mengirim pesan kepada Anda",friend_request:"mengirim permintaan pertemanan",friend_accepted:"menerima permintaan pertemanan Anda"};
+  const icons={like:"♥",comment:"💬",follow:"＋",message:"✉",friend_request:"♧",friend_accepted:"✓",story_reply:"↩",story_reaction:"❤️"};
+  const verbs={like:"menyukai postingan Anda",comment:"mengomentari postingan Anda",follow:"mulai mengikuti Anda",message:"mengirim pesan kepada Anda",friend_request:"mengirim permintaan pertemanan",friend_accepted:"menerima permintaan pertemanan Anda",story_reply:"membalas Story Anda",story_reaction:"bereaksi pada Story Anda"};
   feed.innerHTML=`<div class="notification-toolbar"><strong>Aktivitas terbaru</strong><button class="text-btn" id="mark-all-read">Tandai semua dibaca</button></div>`+items.map(n=>{
     const actor=safeText(names.get(n.actor_id)||"Anggota Dehagram");
     const unread=!n.is_read;
@@ -601,6 +640,7 @@ $("#admin-link").onclick=()=>toast("Panel admin akan diaktifkan setelah role adm
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 document.body.addEventListener("click",async e=>{
   const addStory=e.target.closest("[data-add-story]");if(addStory){openCreateStory();return;}
+  const storyReaction=e.target.closest("[data-story-reaction]");if(storyReaction){const story=activeStoryItems[activeStoryIndex];if(story)await setStoryReaction(story,storyReaction.dataset.storyReaction);return;}
   const storyUser=e.target.closest("[data-story-user]");if(storyUser){await openStoryUser(storyUser.dataset.storyUser);return;}
   const like=e.target.closest("[data-like]");if(like)await toggleLike(like.dataset.like,like);
   const comment=e.target.closest("[data-comment]");if(comment)await openComments(comment.dataset.comment);

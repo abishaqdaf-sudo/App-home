@@ -99,3 +99,12 @@ Status online memakai Supabase Realtime Presence. Indikator mengetik memakai Rea
 5. Akun teman dapat menekan lingkaran Story untuk melihatnya. Story otomatis tidak ditampilkan lagi setelah 24 jam. Pemilik Story dapat melihat nama penonton dan menghapus Story sendiri.
 
 Batas unggahan: foto maksimal 10 MB; video MP4/WEBM maksimal 30 MB. Bucket Story terpisah dari bucket media postingan.
+
+## Balasan dan reaksi Stories
+
+1. Buka Supabase Dashboard → SQL Editor.
+2. Jalankan `supabase/story_interactions_migration.sql` satu kali setelah migrasi Stories sebelumnya.
+3. Upload isi folder `App-home-dehagram` ke branch `dehagram` dan tunggu Cloudflare Pages selesai deploy.
+4. Uji dengan dua akun yang sudah berstatus teman/accepted: akun kedua membuka Story akun pertama, memberi reaksi atau mengirim balasan. Akun pertama akan menerima notifikasi dan dapat melihat interaksi pada Story miliknya.
+
+Migrasi ini menambah tabel `story_reactions` dan `story_replies`; tidak perlu menjalankan ulang `schema.sql`.
