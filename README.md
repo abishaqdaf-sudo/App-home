@@ -108,3 +108,13 @@ Batas unggahan: foto maksimal 10 MB; video MP4/WEBM maksimal 30 MB. Bucket Story
 4. Uji dengan dua akun yang sudah berstatus teman/accepted: akun kedua membuka Story akun pertama, memberi reaksi atau mengirim balasan. Akun pertama akan menerima notifikasi dan dapat melihat interaksi pada Story miliknya.
 
 Migrasi ini menambah tabel `story_reactions` dan `story_replies`; tidak perlu menjalankan ulang `schema.sql`.
+
+
+## Highlight Story
+1. Jalankan `supabase/highlights_migration.sql` satu kali di Supabase SQL Editor.
+2. Deploy isi folder ini ke branch `dehagram`.
+3. Buka Story milik sendiri, lalu tekan **Simpan ke Highlight**.
+4. Isi nama kategori, misalnya Kegiatan Pesantren. URL sampul bersifat opsional.
+5. Highlight milik akun tampil di bawah deretan Stories Anda. Tekan untuk melihat; tekan **Hapus** untuk menghapus kategori dan seluruh isinya.
+
+Highlight menyimpan salinan URL media dan keterangan, sehingga tetap tersedia setelah Story biasa kedaluwarsa.

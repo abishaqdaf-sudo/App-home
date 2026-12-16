@@ -7,7 +7,7 @@ let currentUser = null, currentProfile = null, signUpMode = false, activeComment
 let notificationChannel = null, messageChannel = null, activeChatUser = null;
 let presenceChannel = null, typingChannel = null, typingStopTimer = null, remoteTypingTimer = null;
 let onlineUserIds = new Set(), typingSubscribed = false, typingSignalActive = false;
-let activeStoryItems = [], activeStoryIndex = 0, storyViewerTimer = null;
+let activeStoryItems = [], activeStoryIndex = 0, storyViewerTimer = null, activeHighlightMode = false;
 
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function safeText(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -64,16 +64,63 @@ async function loadStories(){
     return `<button type="button" class="story-tile" data-story-user="${safeText(id)}"><span class="story-ring">${avatarHTML(profile)}</span><span>${safeText(profile.display_name||"Anggota")}</span></button>`;
   }).join("");
   host.innerHTML=ownTile+tiles||'<span class="muted tiny">Belum ada Story. Jadilah yang pertama berbagi.</span>';
+  await loadHighlights();
+}
+
+
+async function loadHighlights(){
+  const host=$("#stories-list"); if(!host||!currentUser)return;
+  const {data,error}=await supabase.from("story_highlights").select("id,title,cover_url,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:true});
+  if(error){console.warn("Highlight belum dapat dimuat:",error.message);return;}
+  if(!data?.length)return;
+  const shelf=document.createElement("div");shelf.className="highlight-shelf";
+  shelf.innerHTML=`<div class="highlight-shelf-title">Highlight Anda</div><div class="highlight-shelf-items">${data.map(x=>`<button type="button" class="highlight-tile" data-open-highlight="${safeText(x.id)}"><span class="highlight-cover">${x.cover_url?`<img src="${safeText(x.cover_url)}" alt="">`:"✦"}</span><span>${safeText(x.title)}</span><small class="highlight-edit" data-highlight-delete="${safeText(x.id)}">Hapus</small></button>`).join("")}</div>`;
+  host.appendChild(shelf);
+}
+async function openHighlight(id){
+  const {data,error}=await supabase.from("story_highlight_items").select("id,highlight_id,user_id,media_url,media_type,caption,created_at").eq("highlight_id",id).order("created_at",{ascending:true});
+  if(error){toast("Gagal membuka Highlight: "+error.message);return;}
+  if(!data?.length){toast("Highlight belum memiliki cerita.");return;}
+  activeHighlightMode=true;activeStoryItems=data;activeStoryIndex=0;
+  if(!$("#story-view-dialog").open)$("#story-view-dialog").showModal();
+  await renderActiveStory();
+}
+async function saveStoryToHighlight(){
+  const story=activeStoryItems[activeStoryIndex];if(!story||story.user_id!==currentUser.id)return;
+  $("#highlight-message").textContent="";
+  $("#highlight-form").onsubmit=async e=>{
+    e.preventDefault();const title=$("#highlight-title").value.trim(),cover=$("#highlight-cover").value.trim();if(!title)return;
+    $("#highlight-message").textContent="Menyimpan...";
+    const {data:existing,error:findError}=await supabase.from("story_highlights").select("id").eq("user_id",currentUser.id).eq("title",title).maybeSingle();
+    if(findError){$("#highlight-message").textContent="Gagal memeriksa Highlight: "+findError.message;return;}
+    let highlightId=existing?.id;
+    if(!highlightId){
+      const {data:newHighlight,error:createError}=await supabase.from("story_highlights").insert({user_id:currentUser.id,title,cover_url:cover||null}).select("id").single();
+      if(createError){$("#highlight-message").textContent="Gagal membuat Highlight: "+createError.message;return;}highlightId=newHighlight.id;
+    }else if(cover){
+      const {error:updateError}=await supabase.from("story_highlights").update({cover_url:cover}).eq("id",highlightId).eq("user_id",currentUser.id);
+      if(updateError){$("#highlight-message").textContent="Gagal memperbarui sampul: "+updateError.message;return;}
+    }
+    const {error:saveError}=await supabase.from("story_highlight_items").upsert({highlight_id:highlightId,user_id:currentUser.id,source_story_id:story.id,media_url:story.media_url,media_type:story.media_type,caption:story.caption,created_at:story.created_at},{onConflict:"highlight_id,source_story_id"});
+    if(saveError){$("#highlight-message").textContent="Gagal menyimpan: "+saveError.message;return;}
+    $("#highlight-dialog").close();$("#highlight-form").reset();toast("Story berhasil disimpan ke Highlight.");await loadStories();
+  };
+  $("#highlight-dialog").showModal();
+}
+async function deleteHighlight(id){
+  if(!confirm("Hapus Highlight ini beserta cerita yang tersimpan di dalamnya?"))return;
+  const {error}=await supabase.from("story_highlights").delete().eq("id",id).eq("user_id",currentUser.id);
+  if(error){toast("Gagal menghapus Highlight: "+error.message);return;}toast("Highlight dihapus.");await loadStories();
 }
 
 function stopStoryViewerTimer(){if(storyViewerTimer){clearTimeout(storyViewerTimer);storyViewerTimer=null;}}
-function closeStoryViewer(){stopStoryViewerTimer();const dialog=$("#story-view-dialog");if(dialog?.open)dialog.close();activeStoryItems=[];activeStoryIndex=0;}
+function closeStoryViewer(){stopStoryViewerTimer();const dialog=$("#story-view-dialog");if(dialog?.open)dialog.close();activeStoryItems=[];activeStoryIndex=0;activeHighlightMode=false;}
 async function openStoryUser(userId){
   const {data:items,error}=await supabase.from("stories").select("id,user_id,media_url,media_type,caption,created_at,expires_at")
     .eq("user_id",userId).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:true});
   if(error){toast("Gagal membuka Story: "+error.message);return;}
   if(!items?.length){toast("Story sudah berakhir.");await loadStories();return;}
-  activeStoryItems=items;activeStoryIndex=0;
+  activeHighlightMode=false;activeStoryItems=items;activeStoryIndex=0;
   if(!$("#story-view-dialog").open)$("#story-view-dialog").showModal();
   await renderActiveStory();
 }
@@ -82,6 +129,7 @@ async function renderActiveStory(){
   const story=activeStoryItems[activeStoryIndex];
   if(!story){closeStoryViewer();await loadStories();return;}
   const isOwner=story.user_id===currentUser.id;
+  $("#story-save-highlight").classList.toggle("hidden",!isOwner||activeHighlightMode);
   const {data:owner}=await supabase.from("profiles").select("id,display_name,avatar_url").eq("id",story.user_id).maybeSingle();
   $("#story-view-owner").innerHTML=`${avatarHTML(owner||{})}<div><strong>${safeText(owner?.display_name||"Anggota Dehagram")}</strong><small>${new Date(story.created_at).toLocaleString("id-ID")}</small></div>`;
   $("#story-view-progress").innerHTML=activeStoryItems.map((_,i)=>`<span class="story-progress-segment"><i class="${i<activeStoryIndex?'done':i===activeStoryIndex?'current':''}"></i></span>`).join("");
@@ -89,14 +137,14 @@ async function renderActiveStory(){
     ?`<video src="${safeText(story.media_url)}" controls autoplay playsinline class="story-view-video"></video>`
     :`<img src="${safeText(story.media_url)}" alt="Story" class="story-view-image">`;
   $("#story-view-caption").textContent=story.caption||"";
-  $("#story-delete").classList.toggle("hidden",!isOwner);
+  $("#story-delete").classList.toggle("hidden",!isOwner||activeHighlightMode);
   $("#story-view-prev").disabled=activeStoryIndex===0;
   $("#story-view-next").textContent=activeStoryIndex===activeStoryItems.length-1?"×":"›";
-  if(!isOwner){
+  if(!isOwner&&!activeHighlightMode){
     const {error:viewError}=await supabase.from("story_views").upsert({story_id:story.id,viewer_id:currentUser.id,viewed_at:new Date().toISOString()},{onConflict:"story_id,viewer_id"});
     if(viewError)console.warn("Story view not recorded:",viewError.message);
   }
-  if(isOwner){
+  if(isOwner&&!activeHighlightMode){
     const {data:views,error}=await supabase.from("story_views").select("viewer_id,viewed_at").eq("story_id",story.id).order("viewed_at",{ascending:false});
     if(error){$("#story-view-count").textContent="Daftar penonton belum dapat dimuat.";$("#story-viewers").innerHTML="";}
     else{
@@ -107,8 +155,8 @@ async function renderActiveStory(){
       $("#story-view-count").textContent=`Dilihat ${ids.length} orang`;
       $("#story-viewers").innerHTML=ids.length?`<span>${ids.map(id=>safeText(nameMap.get(id)||"Anggota")).join(" · ")}</span>`:'<span>Belum ada yang melihat.</span>';
     }
-  }else{$("#story-view-count").textContent="Story teman";$("#story-viewers").innerHTML="";}
-  await renderStoryInteractions(story,isOwner);
+  }else if(activeHighlightMode){$("#story-view-count").textContent="Highlight tersimpan";$("#story-viewers").innerHTML="";}else{$("#story-view-count").textContent="Story teman";$("#story-viewers").innerHTML="";}
+  if(activeHighlightMode){$("#story-interactions").innerHTML="";}else await renderStoryInteractions(story,isOwner);
   const video=$("#story-view-media video");
   if(video){video.onended=()=>nextStory();}
   else storyViewerTimer=setTimeout(()=>nextStory(),7000);
@@ -617,7 +665,8 @@ $("#story-form").onsubmit=async e=>{
   $("#story-create-dialog").close();$("#story-form").reset();toast("Story berhasil dibagikan dan akan tayang 24 jam.");await loadStories();
 };
 $("#story-view-close").onclick=closeStoryViewer;
-$("#story-view-dialog").addEventListener("close",()=>{stopStoryViewerTimer();activeStoryItems=[];activeStoryIndex=0;});
+$("#story-save-highlight").onclick=saveStoryToHighlight;
+$("#story-view-dialog").addEventListener("close",()=>{stopStoryViewerTimer();activeStoryItems=[];activeStoryIndex=0;activeHighlightMode=false;});
 $("#story-view-next").onclick=nextStory;
 $("#story-view-prev").onclick=previousStory;
 $("#story-delete").onclick=async()=>{
@@ -641,6 +690,8 @@ document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",(
 document.body.addEventListener("click",async e=>{
   const addStory=e.target.closest("[data-add-story]");if(addStory){openCreateStory();return;}
   const storyReaction=e.target.closest("[data-story-reaction]");if(storyReaction){const story=activeStoryItems[activeStoryIndex];if(story)await setStoryReaction(story,storyReaction.dataset.storyReaction);return;}
+  const highlightDelete=e.target.closest("[data-highlight-delete]");if(highlightDelete){e.stopPropagation();await deleteHighlight(highlightDelete.dataset.highlightDelete);return;}
+  const highlightOpen=e.target.closest("[data-open-highlight]");if(highlightOpen){await openHighlight(highlightOpen.dataset.openHighlight);return;}
   const storyUser=e.target.closest("[data-story-user]");if(storyUser){await openStoryUser(storyUser.dataset.storyUser);return;}
   const like=e.target.closest("[data-like]");if(like)await toggleLike(like.dataset.like,like);
   const comment=e.target.closest("[data-comment]");if(comment)await openComments(comment.dataset.comment);

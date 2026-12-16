@@ -109,8 +109,20 @@
       <button type="button" class="story-nav story-prev" id="story-view-prev" aria-label="Story sebelumnya">‹</button>
       <button type="button" class="story-nav story-next" id="story-view-next" aria-label="Story berikutnya">›</button>
       <div class="story-view-caption" id="story-view-caption"></div>
-      <div class="story-view-footer"><div id="story-view-count" class="story-view-count"></div><div id="story-viewers" class="story-viewers"></div><div id="story-interactions" class="story-interactions"></div><div class="story-view-owner-actions"><button type="button" class="text-btn hidden" id="story-delete">Hapus Story</button></div></div>
+      <div class="story-view-footer"><div id="story-view-count" class="story-view-count"></div><div id="story-viewers" class="story-viewers"></div><div id="story-interactions" class="story-interactions"></div><div class="story-view-owner-actions"><button type="button" class="text-btn hidden" id="story-save-highlight">Simpan ke Highlight</button><button type="button" class="text-btn hidden" id="story-delete">Hapus Story</button></div></div>
     </div>
+  </dialog>
+
+
+
+  <dialog id="highlight-dialog" class="modal">
+    <form id="highlight-form" method="dialog">
+      <div class="modal-head"><h2>Simpan ke Highlight</h2><button type="button" class="icon-btn" data-close="highlight-dialog" aria-label="Tutup">×</button></div>
+      <label>Nama Highlight<input id="highlight-title" maxlength="30" placeholder="Contoh: Kegiatan Pesantren" required></label>
+      <label>URL sampul (opsional)<input id="highlight-cover" type="url" placeholder="https://..."></label>
+      <p id="highlight-message" class="notice" role="status"></p>
+      <button class="primary-btn full" type="submit">Simpan Highlight</button>
+    </form>
   </dialog>
 
   <dialog id="profile-dialog" class="modal">
