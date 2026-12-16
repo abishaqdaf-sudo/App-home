@@ -567,13 +567,47 @@ function subscribeMessages(){
     .subscribe();
 }
 
+async function loadReels(){
+  const feed=$("#feed");feed.innerHTML='<div class="empty-state">Memuat Reels...</div>';
+  const {data:reels,error}=await supabase.from("reels").select("id,user_id,video_url,caption,created_at").order("created_at",{ascending:false}).limit(40);
+  if(error){feed.innerHTML=`<div class="empty-state">Reels belum siap. Jalankan reels_migration.sql di Supabase.<br>${safeText(error.message)}</div>`;return;}
+  if(!reels?.length){feed.innerHTML='<div class="empty-state">Belum ada Reels. Jadilah yang pertama membagikan video!<br><button class="primary-btn reels-first-create" type="button">＋ Buat Reels</button></div>';feed.querySelector('.reels-first-create')?.addEventListener('click',openCreateReel);return;}
+  const ids=reels.map(r=>r.id),users=[...new Set(reels.map(r=>r.user_id))];
+  const [{data:profiles},{data:likes},{data:mine},{data:comments},{data:views}]=await Promise.all([
+    supabase.from("profiles").select("id,display_name,avatar_url").in("id",users),
+    supabase.from("reel_likes").select("reel_id").in("reel_id",ids),
+    supabase.from("reel_likes").select("reel_id").eq("user_id",currentUser.id).in("reel_id",ids),
+    supabase.from("reel_comments").select("id,reel_id,user_id,body,created_at").in("reel_id",ids).order("created_at",{ascending:true}),
+    supabase.from("reel_views").select("reel_id").in("reel_id",ids)
+  ]);
+  const pm=new Map((profiles||[]).map(x=>[x.id,x])),liked=new Set((mine||[]).map(x=>x.reel_id));
+  feed.innerHTML=`<div class="reels-toolbar"><span class="muted tiny">Video pendek komunitas Dehagram</span><button class="primary-btn" id="reel-create-open">＋ Buat Reels</button></div>`+reels.map(r=>{
+    const owner=pm.get(r.user_id)||{},my=r.user_id===currentUser.id;
+    const lc=(likes||[]).filter(x=>x.reel_id===r.id).length,cc=(comments||[]).filter(x=>x.reel_id===r.id).length,vc=(views||[]).filter(x=>x.reel_id===r.id).length;
+    const commentRows=(comments||[]).filter(x=>x.reel_id===r.id).slice(-3).map(c=>`<div class="reel-comment"><strong>${safeText(pm.get(c.user_id)?.display_name||"Anggota")}</strong> ${safeText(c.body)}</div>`).join("");
+    return `<article class="reel-card" data-reel-card="${r.id}"><div class="reel-owner">${avatarHTML(owner)}<div><strong>${safeText(owner.display_name||"Anggota Dehagram")}</strong><small>${new Date(r.created_at).toLocaleString("id-ID")}</small></div>${my?'<span class="reel-own-label">Reels Anda</span>':''}</div><video class="reel-video" src="${safeText(r.video_url)}" controls playsinline preload="metadata"></video><div class="reel-caption">${safeText(r.caption||"")}</div><div class="reel-actions"><button type="button" class="action-btn ${liked.has(r.id)?'liked':''}" data-reel-like="${r.id}">${liked.has(r.id)?'♥':'♡'} <small>${lc}</small></button><button type="button" class="action-btn" data-reel-comment="${r.id}">💬 <small>${cc}</small></button><span class="reel-views">▶ ${vc} tayangan</span></div><div class="reel-comments">${commentRows}</div><form class="reel-comment-form" data-reel-comment-form="${r.id}"><input name="body" maxlength="1000" placeholder="Tulis komentar..." required><button type="submit">Kirim</button></form></article>`;
+  }).join("");
+  $("#reel-create-open").onclick=openCreateReel;
+}
+function openCreateReel(){if(!currentUser)return toast("Silakan masuk terlebih dahulu.");$("#reel-message").textContent="";$("#reel-create-dialog").showModal();}
+async function toggleReelLike(id){
+  const {data,error}=await supabase.from("reel_likes").select("reel_id").eq("reel_id",id).eq("user_id",currentUser.id).maybeSingle();
+  if(error){toast(error.message);return;}
+  const result=data?await supabase.from("reel_likes").delete().eq("reel_id",id).eq("user_id",currentUser.id):await supabase.from("reel_likes").insert({reel_id:id,user_id:currentUser.id});
+  if(result.error)toast(result.error.message);else await loadReels();
+}
+async function addReelView(id){
+  await supabase.from("reel_views").upsert({reel_id:id,viewer_id:currentUser.id},{onConflict:"reel_id,viewer_id",ignoreDuplicates:true});
+}
+
 async function setView(view){
   if(view!=="messages"&&activeChatUser){activeChatUser=null;closeTypingChannel();}
-  const titles={home:"Beranda",explore:"Jelajahi anggota",friends:"Teman",messages:"Pesan",notifications:"Notifikasi",profile:"Profil"};
+  const titles={home:"Beranda",explore:"Jelajahi anggota",reels:"Reels",friends:"Teman",messages:"Pesan",notifications:"Notifikasi",profile:"Profil"};
   $("#page-title").textContent=titles[view]||"Beranda";
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
   closeMobileMenu();
   if(view==="home"){await Promise.all([loadFeed(),loadStories()]);}
+  if(view==="reels") await loadReels();
   if(view==="explore"||view==="friends") await loadFriendsView();
   if(view==="messages") await loadChatHome();
   if(view==="notifications") await loadNotifications();
@@ -688,6 +722,8 @@ $("#refresh-feed").onclick=refresh;$("#find-people").onclick=()=>setView("explor
 $("#admin-link").onclick=()=>toast("Panel admin akan diaktifkan setelah role administrator dikonfigurasi.");
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 document.body.addEventListener("click",async e=>{
+  const reelLike=e.target.closest("[data-reel-like]");if(reelLike){await toggleReelLike(reelLike.dataset.reelLike);return;}
+  const reelComment=e.target.closest("[data-reel-comment]");if(reelComment){const card=reelComment.closest(".reel-card");card?.querySelector(".reel-comment-form input")?.focus();return;}
   const addStory=e.target.closest("[data-add-story]");if(addStory){openCreateStory();return;}
   const storyReaction=e.target.closest("[data-story-reaction]");if(storyReaction){const story=activeStoryItems[activeStoryIndex];if(story)await setStoryReaction(story,storyReaction.dataset.storyReaction);return;}
   const highlightDelete=e.target.closest("[data-highlight-delete]");if(highlightDelete){e.stopPropagation();await deleteHighlight(highlightDelete.dataset.highlightDelete);return;}
@@ -703,7 +739,27 @@ document.body.addEventListener("click",async e=>{
     if(res.error)toast(res.error.message);else {loadSuggestions();updateNotificationBadge();}
   }
 });
+document.addEventListener("submit",async e=>{
+  const form=e.target.closest("[data-reel-comment-form]");if(!form)return;e.preventDefault();
+  const body=form.elements.body.value.trim();if(!body)return;
+  const {error}=await supabase.from("reel_comments").insert({reel_id:form.dataset.reelCommentForm,user_id:currentUser.id,body});
+  if(error){toast(error.message);return;}await loadReels();
+});
+document.addEventListener("play",e=>{const video=e.target.closest("video.reel-video");if(video&&video.dataset.viewTracked!=="yes"){video.dataset.viewTracked="yes";addReelView(video.closest("[data-reel-card]").dataset.reelCard);}},true);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).close());
+$("#reel-form").onsubmit=async e=>{
+  e.preventDefault();const file=$("#reel-file").files[0];if(!file)return;
+  if(!file.type.startsWith("video/")){ $("#reel-message").textContent="Pilih file video.";return; }
+  if(file.size>100*1024*1024){$("#reel-message").textContent="Ukuran video maksimal 100 MB.";return;}
+  $("#reel-message").textContent="Mengunggah video...";
+  const ext=(file.name.split(".").pop()||"mp4").toLowerCase(),path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+  const up=await supabase.storage.from("reel-media").upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error){$("#reel-message").textContent="Gagal mengunggah: "+up.error.message;return;}
+  const {data:urlData}=supabase.storage.from("reel-media").getPublicUrl(path);
+  const ins=await supabase.from("reels").insert({user_id:currentUser.id,video_url:urlData.publicUrl,caption:$("#reel-caption").value.trim()});
+  if(ins.error){await supabase.storage.from("reel-media").remove([path]);$("#reel-message").textContent="Gagal menyimpan Reels: "+ins.error.message;return;}
+  $("#reel-create-dialog").close();$("#reel-form").reset();toast("Reels berhasil dibagikan.");await setView("reels");
+};
 $("#post-form").onsubmit=async e=>{
   e.preventDefault();const file=$("#post-file").files[0];if(!file)return;
   if(file.size>50*1024*1024){$("#post-message").textContent="Ukuran file maksimal 50 MB.";return}

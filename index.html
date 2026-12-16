@@ -19,6 +19,7 @@
       <nav>
         <button class="nav-item active" data-view="home"><span>⌂</span> Beranda</button>
         <button class="nav-item" data-view="explore"><span>⌕</span> Jelajahi</button>
+        <button class="nav-item" data-view="reels"><span>▶</span> Reels</button>
         <button class="nav-item" data-view="friends"><span>♧</span> Teman</button>
         <button class="nav-item" data-view="messages"><span>✉</span> Pesan <b class="notification-badge hidden" data-message-badge></b></button>
         <button class="nav-item notification-nav" data-view="notifications"><span>♡</span> Notifikasi <b class="notification-badge hidden" data-notification-badge></b></button>
@@ -91,6 +92,17 @@
   </dialog>
 
 
+  <dialog id="reel-create-dialog" class="modal">
+    <form id="reel-form" method="dialog">
+      <div class="modal-head"><h2>Buat Reels</h2><button type="button" class="icon-btn" data-close="reel-create-dialog" aria-label="Tutup">×</button></div>
+      <label>Video pendek<input id="reel-file" type="file" accept="video/mp4,video/webm,video/quicktime" required></label>
+      <label>Caption dan hashtag<textarea id="reel-caption" maxlength="2200" rows="3" placeholder="Ceritakan video Anda... #Dehagram"></textarea></label>
+      <p class="tiny muted">Format MP4, WEBM, atau MOV · Maksimal 100 MB.</p>
+      <button class="primary-btn full" type="submit">Bagikan Reels</button>
+      <p id="reel-message" class="notice" role="status"></p>
+    </form>
+  </dialog>
+
   <dialog id="story-create-dialog" class="modal story-create-modal">
     <form id="story-form" method="dialog">
       <div class="modal-head"><h2>Buat Story</h2><button type="button" class="icon-btn" data-close="story-create-dialog" aria-label="Tutup">×</button></div>
@@ -146,7 +158,7 @@
 
   <div id="toast" class="toast" role="status"></div>
   <footer class="mobile-nav">
-    <button data-view="home" aria-label="Beranda">⌂</button><button data-view="explore" aria-label="Jelajahi">⌕</button><button id="mobile-create-bottom" aria-label="Buat">＋</button><button data-view="messages" aria-label="Pesan">✉<b class="notification-badge hidden" data-message-badge></b></button><button data-view="profile" aria-label="Profil">◉</button>
+    <button data-view="home" aria-label="Beranda">⌂</button><button data-view="explore" aria-label="Jelajahi">⌕</button><button data-view="reels" aria-label="Reels">▶</button><button id="mobile-create-bottom" aria-label="Buat">＋</button><button data-view="messages" aria-label="Pesan">✉<b class="notification-badge hidden" data-message-badge></b></button><button data-view="profile" aria-label="Profil">◉</button>
   </footer>
 </body>
 </html>

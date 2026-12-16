@@ -118,3 +118,10 @@ Migrasi ini menambah tabel `story_reactions` dan `story_replies`; tidak perlu me
 5. Highlight milik akun tampil di bawah deretan Stories Anda. Tekan untuk melihat; tekan **Hapus** untuk menghapus kategori dan seluruh isinya.
 
 Highlight menyimpan salinan URL media dan keterangan, sehingga tetap tersedia setelah Story biasa kedaluwarsa.
+
+
+## Reels
+1. Jalankan `supabase/reels_migration.sql` satu kali di Supabase SQL Editor.
+2. Deploy seluruh isi folder ini ke branch `dehagram`.
+3. Buka menu Reels untuk mengunggah video, memberi suka, berkomentar, dan melihat jumlah tayangan unik per akun.
+4. Video disimpan pada bucket publik `reel-media`; jangan unggah konten pribadi atau sensitif. Batas upload aplikasi 100 MB.
