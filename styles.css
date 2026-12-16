@@ -120,3 +120,15 @@ body:not(.is-authenticated) .sidebar{display:none}
 
 /* Reels */
 .reels-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}.reels-toolbar .primary-btn{padding:10px 14px}.reel-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:0 auto 22px;max-width:560px;box-shadow:var(--shadow)}.reel-owner{display:flex;align-items:center;gap:10px;padding:13px 15px}.reel-owner>div{display:grid;gap:3px}.reel-owner strong{font-size:13px}.reel-owner small{font-size:10px;color:var(--muted)}.reel-own-label{margin-left:auto;color:var(--green2);font-size:11px;font-weight:700}.reel-video{display:block;width:100%;max-height: min(76vh,760px);aspect-ratio:9/16;object-fit:contain;background:#101412}.reel-caption{padding:12px 15px 4px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.reel-actions{display:flex;align-items:center;gap:18px;padding:7px 15px}.reel-actions .action-btn{display:flex;align-items:center;gap:5px}.reel-actions small,.reel-views{font-size:12px;color:var(--muted)}.reel-views{margin-left:auto}.reel-comments{padding:0 15px 8px;display:grid;gap:5px}.reel-comment{font-size:12px;overflow-wrap:anywhere}.reel-comment strong{margin-right:5px}.reel-comment-form{display:flex;gap:8px;padding:8px 15px 14px}.reel-comment-form input{min-width:0;padding:9px 11px}.reel-comment-form button{border:0;background:none;color:var(--green2);font-weight:800}.reels-first-create{margin-top:12px}@media(max-width:720px){.reels-toolbar{padding:0 14px}.reel-card{border-radius:0;border-left:0;border-right:0;margin-bottom:12px}.reel-video{max-height:72vh}}
+
+/* Reels sharing and profile collections */
+.reel-share-actions{display:flex;flex-wrap:wrap;gap:14px;padding:0 15px 10px;border-bottom:1px solid var(--line)}
+.reel-share-actions .text-btn{font-size:12px;padding:5px 0}
+.profile-reels-area{margin-top:14px}
+.profile-reels-tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.profile-reel-heading,.member-reels-grid h3{font-size:15px;margin:10px 0}
+.profile-reel-item{display:inline-block;vertical-align:top;width:min(31%,180px);margin:0 1% 12px 0;overflow:hidden}
+.profile-reel-item video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#101412;border-radius:10px}
+.profile-reel-item p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.member-reels-grid{margin-top:16px}
+@media(max-width:560px){.profile-reel-item{width:48%;margin-right:1%}.reel-share-actions{gap:10px}.reel-share-actions .text-btn{font-size:11px}}

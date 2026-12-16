@@ -125,3 +125,13 @@ Highlight menyimpan salinan URL media dan keterangan, sehingga tetap tersedia se
 2. Deploy seluruh isi folder ini ke branch `dehagram`.
 3. Buka menu Reels untuk mengunggah video, memberi suka, berkomentar, dan melihat jumlah tayangan unik per akun.
 4. Video disimpan pada bucket publik `reel-media`; jangan unggah konten pribadi atau sensitif. Batas upload aplikasi 100 MB.
+
+
+## Pembaruan: Berbagi Reels ke Story dan Profil Anggota
+
+1. Jalankan `supabase/reel_sharing_profile_migration.sql` satu kali di Supabase SQL Editor.
+2. Upload isi folder `App-home-dehagram` ke branch GitHub `dehagram`.
+3. Pada halaman Reels tersedia tombol **Bagikan ke Story**, **Simpan**, dan **Profil anggota**.
+4. Profil sendiri memiliki tab **Reels saya** dan **Reels tersimpan**. Profil anggota menampilkan Reels miliknya.
+
+Berbagi ke Story membuat Story video baru menggunakan URL video Reels dan masa tayang default 24 jam.
