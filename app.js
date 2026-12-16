@@ -38,21 +38,30 @@ async function loadFeed(){
       supabase.from("profiles").select("id,display_name,avatar_url").in("id",userIds),
       supabase.from("likes").select("post_id").in("post_id",posts.map(p=>p.id)),
       supabase.from("likes").select("post_id").eq("user_id",currentUser.id).in("post_id",posts.map(p=>p.id)),
-      supabase.from("comments").select("post_id").in("post_id",posts.map(p=>p.id))
+      supabase.from("comments").select("id,post_id,user_id,body,created_at").in("post_id",posts.map(p=>p.id)).order("created_at",{ascending:true})
     ]);
     if(profileError) throw new Error("Gagal membaca profil penulis: "+profileError.message);
     if(likesError) console.warn("Feed: likes tidak dapat dimuat",likesError.message);
     if(mineError) console.warn("Feed: status suka tidak dapat dimuat",mineError.message);
     if(commentsError) console.warn("Feed: komentar tidak dapat dihitung",commentsError.message);
     const profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
+    const commentUserIds=[...new Set((comments||[]).map(c=>c.user_id).filter(Boolean))];
+    if(commentUserIds.length){
+      const {data:commentProfiles,error:commentProfileError}=await supabase.from("profiles").select("id,display_name,avatar_url").in("id",commentUserIds);
+      if(!commentProfileError)(commentProfiles||[]).forEach(p=>profileMap.set(p.id,p));
+    }
     const liked=new Set((mine||[]).map(x=>x.post_id));
     feed.innerHTML=posts.map(p=>{
       const profile=profileMap.get(p.user_id)||null;
       const name=profile?.display_name||"Anggota Dehagram";
       const media=p.media_type==="video"?`<video class="post-video" src="${safeText(p.media_url)}" controls playsinline></video>`:`<img class="post-media" src="${safeText(p.media_url)}" alt="Postingan">`;
       const count=(likes||[]).filter(x=>x.post_id===p.id).length;
-      const commentCount=(comments||[]).filter(x=>x.post_id===p.id).length;
-      return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(profile)}<div><strong>${safeText(name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")}</div></div></div>${media}<div class="post-actions"><button class="action-btn ${liked.has(p.id)?"liked":""}" data-like="${p.id}" aria-label="Suka">${liked.has(p.id)?"♥":"♡"}</button><button class="action-btn" data-comment="${p.id}" aria-label="Komentar">♧</button></div><div class="post-caption"><strong>${safeText(name)}</strong>${safeText(p.caption||"")}</div><div class="post-meta">${count} suka · ${commentCount} komentar</div></article>`;
+      const postComments=(comments||[]).filter(x=>x.post_id===p.id);
+      const commentCount=postComments.length;
+      const visibleComments=postComments.slice(-3);
+      const commentPreview=visibleComments.map(c=>`<div class="inline-comment"><strong>${safeText(profileMap.get(c.user_id)?.display_name||"Anggota Dehagram")}</strong><span>${safeText(c.body||"")}</span></div>`).join("");
+      const moreComments=commentCount>3?`<button class="text-btn inline-more" data-comment="${p.id}">Lihat semua ${commentCount} komentar</button>`:"";
+      return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(profile)}<div><strong>${safeText(name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")}</div></div></div>${media}<div class="post-actions"><button class="action-btn ${liked.has(p.id)?"liked":""}" data-like="${p.id}" aria-label="Suka">${liked.has(p.id)?"♥":"♡"}</button><button class="action-btn" data-comment="${p.id}" aria-label="Komentar">♧</button></div><div class="post-caption"><strong>${safeText(name)}</strong>${safeText(p.caption||"")}</div><div class="post-meta">${count} suka · ${commentCount} komentar</div><div class="inline-comments">${commentPreview}${moreComments}<button class="text-btn inline-add" data-comment="${p.id}">Tulis komentar...</button></div></article>`;
     }).join("");
   } catch(error) {
     console.error("Dehagram loadFeed error:",error);
