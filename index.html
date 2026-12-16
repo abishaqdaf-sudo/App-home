@@ -8,15 +8,12 @@
   <meta name="theme-color" content="#065f46">
   <title>APLIKASI DARUL HIKAM</title>
 
-  <!-- Tailwind CSS (untuk antarmuka Radio Streaming Darul Hikam) -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
@@ -49,7 +46,6 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
-    /* Container menyerupai layar HP (Penuh di layar HP asli) */
     .app-shell {
       width: 100%;
       max-width: 480px;
@@ -63,7 +59,6 @@
       color: var(--text);
     }
 
-    /* Judul Kaligrafi Arab Bercahaya di Atas Header */
     .header-title-arab {
       font-family: 'Aref Ruqaa', serif;
       font-size: 2.15rem;
@@ -97,7 +92,6 @@
       }
     }
 
-    /* Header Melengkung & Tetap di Atas Saat Discroll */
     .app-shell .header {
       background: radial-gradient(circle at 50% 25%, #086e51 0%, #065f46 50%, #033627 100%);
       color: #ffffff;
@@ -175,7 +169,6 @@
       font-weight: 400;
     }
 
-    /* Banner Info Mengambang */
     .info-banner {
       background: var(--card);
       margin: -22px 20px 18px;
@@ -208,7 +201,6 @@
       font-weight: 700;
     }
 
-    /* Grid Menu Utama */
     .section-label {
       padding: 0 22px 12px;
       font-size: 13px;
@@ -271,7 +263,6 @@
       color: var(--text-muted);
     }
 
-    /* Footer */
     .app-shell .footer {
       text-align: center;
       padding: 16px;
@@ -279,7 +270,7 @@
       color: var(--text-muted);
     }
 
-    /* Layar WebView Full-Screen dengan Tombol Mengambang */
+    /* Layar WebView Full-Screen */
     .webview-overlay {
       position: fixed;
       inset: 0;
@@ -302,58 +293,59 @@
       height: 100%;
     }
 
-    /* Kapsul Tombol Mengambang (Muka & Buka) dipindah ke Atas Tengah */
-    .floating-nav {
+    /* =====================================================================
+       TOMBOL MUKA & BUKA DI POJOK ATAS - TRANSPARAN
+       ===================================================================== */
+    .webview-btn {
       position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
+      top: 14px;
       z-index: 55;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(6, 95, 70, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 6px 10px;
-      border-radius: 50px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .floating-btn {
-      background: rgba(255, 255, 255, 0.16);
-      border: none;
-      color: #ffffff;
+      gap: 6px;
       padding: 8px 16px;
       border-radius: 30px;
       font-size: 12.5px;
       font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       text-decoration: none;
-      transition: transform 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
       white-space: nowrap;
     }
 
-    .floating-btn.btn-home {
-      background: #ffffff;
-      color: var(--primary);
-    }
-
-    .floating-btn:active {
+    .webview-btn:active {
       transform: scale(0.94);
     }
 
-    .floating-divider {
-      width: 1px;
-      height: 18px;
-      background: rgba(255, 255, 255, 0.25);
+    .webview-btn-home {
+      left: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--primary);
+      border-color: rgba(255, 255, 255, 0.6);
     }
 
-    /* Modal Pengaturan Link & Tambah Menu */
+    .webview-btn-home:hover {
+      background: #ffffff;
+    }
+
+    .webview-btn-open {
+      right: 14px;
+      background: rgba(6, 95, 70, 0.85);
+      color: #FFF9D6;
+      border-color: rgba(212, 175, 55, 0.6);
+    }
+
+    .webview-btn-open:hover {
+      background: rgba(6, 95, 70, 1);
+    }
+
+    /* Modal Pengaturan */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -469,7 +461,7 @@
     }
 
     /* =====================================================================
-       HALAMAN KHUSUS KUMPULAN APK (UNDUH FILE APK ANDROID)
+       HALAMAN KHUSUS KUMPULAN APK
        ===================================================================== */
     .apk-overlay {
       position: fixed;
@@ -609,7 +601,7 @@
     }
 
     /* =====================================================================
-       2. GAYA HALAMAN RADIO STREAMING DARUL HIKAM (TERINTEGRASI)
+       2. GAYA HALAMAN RADIO STREAMING DARUL HIKAM
        ===================================================================== */
     :root {
         --emerald-deepest: #02120a;
@@ -637,17 +629,14 @@
     .font-cinzel { font-family: 'Cinzel', serif; }
     .font-playfair { font-family: 'Playfair Display', serif; }
 
-    /* Pola Geometris Islami */
     .islamic-geo-pattern {
         background-image: url("data:image/svg+xml,%3Csvg width='68' height='68' viewBox='0 0 68 68' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='0.7' stroke-opacity='0.14'%3E%3Cpath d='M34 0 L42 26 L68 34 L42 42 L34 68 L26 42 L0 34 L26 26 Z'/%3E%3Ccircle cx='34' cy='34' r='13'/%3E%3Cpath d='M0 0 L68 68 M68 0 L0 68' stroke-opacity='0.06'/%3E%3C/g%3E%3C/svg%3E");
     }
 
-    /* Bingkai Emas Metalik */
     .gold-ring-gradient {
         background: conic-gradient(from 30deg, #D4AF37, #FFF9D6, #F7E29C, #9B6E10, #F7E29C, #D4AF37);
     }
 
-    /* Tombol Utama Play/Pause Emas 3D */
     .btn-gold-play-3d {
         background: radial-gradient(circle at 32% 28%, #FFFBE0 0%, #F7E29C 34%, #D4AF37 74%, #96680B 100%);
         box-shadow:
@@ -669,7 +658,6 @@
         transform: scale(0.94);
     }
 
-    /* Tombol Bulat Gelap Sekunder (Shuffle, Prev, Next, Repeat) */
     .btn-dark-circle {
         background: radial-gradient(circle at 35% 30%, #152b20 0%, #07120c 90%);
         border: 1.5px solid rgba(212, 175, 55, 0.65);
@@ -692,7 +680,6 @@
         box-shadow: 0 0 14px rgba(34, 229, 89, 0.4);
     }
 
-    /* Animasi Ayunan Lentera */
     @keyframes lanternSway {
         0%, 100% { transform: rotate(-2.5deg); }
         50% { transform: rotate(2.5deg); }
@@ -706,7 +693,6 @@
         animation: lanternSway 6.1s ease-in-out infinite reverse;
     }
 
-    /* Animasi Logo Berputar Lembut */
     @keyframes slowLogoSpin {
         from { transform: rotate(0deg); }
         to { transform: rotate(360deg); }
@@ -715,7 +701,6 @@
         animation: slowLogoSpin 32s linear infinite;
     }
 
-    /* Visualizer Gelombang Audio Horizontal Emas */
     @keyframes wavePulse {
         0%, 100% { transform: scaleY(0.32); }
         50% { transform: scaleY(1); }
@@ -732,7 +717,6 @@
         animation: wavePulse 0.85s ease-in-out infinite;
     }
 
-    /* Slider Hijau Terang dengan Knob Emas */
     input[type="range"].emerald-gold-slider {
         -webkit-appearance: none;
         appearance: none;
@@ -768,7 +752,6 @@
         cursor: pointer;
     }
 
-    /* Kartu Glassmorphism Panel */
     .islamic-glass-panel {
         background: linear-gradient(180deg, rgba(13, 62, 37, 0.65) 0%, rgba(4, 29, 17, 0.88) 100%);
         backdrop-filter: blur(12px);
@@ -777,7 +760,6 @@
         box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
     }
 
-    /* Tata Letak Responsif: Smartphone, Tablet, dan Desktop */
     .viewport-shell {
         width: 100%;
         min-height: 100vh;
@@ -825,7 +807,6 @@
         }
     }
 
-    /* MOBILE FIXED HEADER + BOTTOM NAVIGATION */
     @media screen and (max-width: 767px) {
         #heroPlayerCard {
             padding-top: 68px !important;
@@ -855,7 +836,6 @@
         }
     }
 
-    /* Penyesuaian Integrasi Radio dalam Aplikasi Darul Hikam */
     #radioPageOverlay {
       position: fixed;
       inset: 0;
@@ -882,7 +862,6 @@
         bottom: 145px !important;
       }
     }
-    /* Tombol Floating Muka khusus di Halaman Radio */
     .radio-floating-home {
       position: fixed;
       bottom: 14px;
@@ -927,7 +906,6 @@
       gap: 5px;
     }
 
-    /* Mini Bar Mengambang di Halaman Muka saat Radio Sedang Menyala */
     .mini-radio-dock {
       position: fixed;
       bottom: 16px;
@@ -994,7 +972,7 @@
     }
 
     /* =====================================================================
-       3. TAMPILAN RESPONSIF ELEGAN: HP, TABLET & KOMPUTER
+       3. TAMPILAN RESPONSIF ELEGAN
        ===================================================================== */
     :root {
       --gold: #c9a23a;
@@ -1007,7 +985,6 @@
       color: var(--text);
     }
 
-    /* Kartu menu lebih halus di semua ukuran */
     .menu-card {
       position: relative;
       overflow: hidden;
@@ -1053,7 +1030,6 @@
 
     .btn-settings { transition: background 0.2s ease; }
 
-    /* Panel jam & kalender (tampil di tablet & komputer) */
     .header-extra { display: none; }
 
     .header-extra .clock {
@@ -1111,14 +1087,12 @@
       margin: 0 auto;
     }
 
-    /* Pola geometris tipis untuk header */
     .app-shell .header {
       background-image:
         url("data:image/svg+xml,%3Csvg width='68' height='68' viewBox='0 0 68 68' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='0.7' stroke-opacity='0.12'%3E%3Cpath d='M34 0 L42 26 L68 34 L42 42 L34 68 L26 42 L0 34 L26 26 Z'/%3E%3Ccircle cx='34' cy='34' r='13'/%3E%3C/g%3E%3C/svg%3E"),
         radial-gradient(circle at 50% 25%, #086e51 0%, #065f46 50%, #033627 100%);
     }
 
-    /* ---------- HP (≤ 767px) ---------- */
     @media (max-width: 767px) {
       .app-shell { box-shadow: none; }
       .menu-grid { gap: 12px; padding: 0 16px 100px; }
@@ -1127,7 +1101,6 @@
       .menu-card { padding: 18px 12px; border-radius: 18px; }
     }
 
-    /* ---------- TABLET & KOMPUTER (≥ 768px) ---------- */
     @media (min-width: 768px) {
       body {
         background-color: #eef1ee;
@@ -1162,7 +1135,6 @@
       }
     }
 
-    /* ---------- TABLET (768px – 1023px) ---------- */
     @media (min-width: 768px) and (max-width: 1023px) {
       .app-shell .header {
         position: relative;
@@ -1208,7 +1180,6 @@
       .menu-desc { font-size: 12.5px; }
     }
 
-    /* ---------- KOMPUTER (≥ 1024px) ---------- */
     @media (min-width: 1024px) {
       .app-shell {
         display: grid;
@@ -1295,7 +1266,6 @@
       }
     }
 
-    /* Ruang tepi kolom kanan di komputer */
     @media (min-width: 1024px) {
       .app-shell > .info-banner,
       .app-shell > .section-label,
@@ -1317,60 +1287,48 @@
 </head>
 <body>
 
-  <!-- ELEMEN AUDIO GLOBAL PERMANEN (TETAP HIDUP SAAT KEMBALI KE MUKA / JELAJAH) -->
   <audio id="radioAudio" crossorigin="anonymous" preload="none"></audio>
 
-  <!-- =====================================================================
-       HALAMAN UTAMA: APLIKASI DARUL HIKAM
-       ===================================================================== -->
   <div class="app-shell">
-    <!-- HEADER & LOGO -->
     <header class="header">
       <button class="btn-settings" onclick="openSettings()">⚙️ Atur Link</button>
 
       <center>
- 
-
-  <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/files/1797162035202-2fa4bd4c-f38d-4b63-ba9b-13c05eb1bf7c.png' style='max-width: 80%; height: auto;'/> </center>       
-        
-        
-        <div class="logo-wrapper">
-          <img id="appLogo" src="https://i.imgur.com/0EgQMq1.png" alt="Logo Darul Hikam">
-          <span class="badge-gold">DH</span>
-        </div>
-
-        <h1 class="app-title">APLIKASI DARUL HIKAM</h1>
-        <p class="app-subtitle">Portal Digital Resmi &amp; Layanan Terpadu</p>
-
-        <div class="header-extra" aria-live="off">
-          <div class="clock"><span id="dhClock">--:--</span><small>WIB</small></div>
-          <div class="dates">
-            <div id="dhDateMasehi">&nbsp;</div>
-            <div id="dhDateHijri" class="hijri">&nbsp;</div>
-          </div>
-          <div class="header-divider"></div>
-          <p class="header-quote">&ldquo;Menuntut ilmu adalah kewajiban bagi setiap muslim.&rdquo;</p>
-        </div>
+        <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/files/1797162035202-2fa4bd4c-f38d-4b63-ba9b-13c05eb1bf7c.png' style='max-width: 80%; height: auto;'/>
       </center>
+
+      <div class="logo-wrapper">
+        <img id="appLogo" src="https://i.imgur.com/0EgQMq1.png" alt="Logo Darul Hikam">
+        <span class="badge-gold">DH</span>
+      </div>
+
+      <h1 class="app-title">APLIKASI DARUL HIKAM</h1>
+      <p class="app-subtitle">Portal Digital Resmi &amp; Layanan Terpadu</p>
+
+      <div class="header-extra" aria-live="off">
+        <div class="clock"><span id="dhClock">--:--</span><small>WIB</small></div>
+        <div class="dates">
+          <div id="dhDateMasehi">&nbsp;</div>
+          <div id="dhDateHijri" class="hijri">&nbsp;</div>
+        </div>
+        <div class="header-divider"></div>
+        <p class="header-quote">&ldquo;Menuntut ilmu adalah kewajiban bagi setiap muslim.&rdquo;</p>
+      </div>
     </header>
 
-    <!-- BANNER SAMBUTAN -->
     <div class="info-banner">
       <span>Assalamu'alaikum, Selamat Datang</span>
       <span class="status-dot">● Online</span>
     </div>
 
-    <!-- DAFTAR MENU -->
     <div class="section-label">Menu Utama</div>
     <main class="menu-grid" id="menuContainer"></main>
 
-    <!-- FOOTER -->
     <footer class="footer">
       &copy; 2026 APLIKASI DARUL HIKAM. All Rights Reserved.
     </footer>
   </div>
 
-  <!-- MINI PLAYER MENGAMBANG DI BERANDA (MUNCUL JIKA RADIO AKTIF) -->
   <div id="miniRadioDock" class="mini-radio-dock">
     <div class="mini-radio-info" onclick="openRadioPage()">
       <img id="miniRadioDisc" class="mini-radio-disc" src="https://images.zeno.fm/EyaB_rJIj9lZoxhmeaS328Aplox840WkUbQsk9LnKK4/rs:fill:304:304/q:75/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvMjY2ZGYxNTItOWZjNC00YmNjLWEyMzItMjJiZjg5ZTFjZGZkL2ltYWdlLz91PTE3MTg0NjM3ODQwMDA" alt="Radio DH">
@@ -1386,21 +1344,24 @@
   </div>
 
   <!-- =====================================================================
-       LAYAR WEBVIEW FULL-SCREEN UNTUK MENU SITUS (WEBSITE, WHATSDEHA, DLL)
+       LAYAR WEBVIEW FULL-SCREEN
        ===================================================================== -->
   <div class="webview-overlay" id="webviewOverlay">
     <iframe class="webview-frame" id="webviewFrame" src=""></iframe>
 
-    <!-- TOMBOL MENGAMBANG (MUKA & BUKA) -->
-    <div class="floating-nav">
-      <button class="floating-btn btn-home" onclick="closeWebview()">🏠 Muka</button>
-      <div class="floating-divider"></div>
-      <a id="externalLinkBtn" class="floating-btn" href="#" target="_blank">Buka ↗</a>
-    </div>
+    <!-- TOMBOL MUKA - POJOK KIRI ATAS -->
+    <button class="webview-btn webview-btn-home" onclick="closeWebview()" title="Kembali ke Muka">
+      🏠 Muka
+    </button>
+
+    <!-- TOMBOL BUKA - POJOK KANAN ATAS -->
+    <a id="externalLinkBtn" class="webview-btn webview-btn-open" href="#" target="_blank" title="Buka di Tab Baru">
+      Buka ↗
+    </a>
   </div>
 
   <!-- =====================================================================
-       HALAMAN KUMPULAN APK (UNDUH FILE APK ANDROID)
+       HALAMAN KUMPULAN APK
        ===================================================================== -->
   <div class="apk-overlay" id="apkPageOverlay">
     <div class="apk-header">
@@ -1408,23 +1369,22 @@
       <p>Kumpulan Aplikasi Resmi Pondok Pesantren Darul Hikam</p>
     </div>
 
-<div style="text-align: center;">
-  <h2>PEMBERITAHUAN</h2>
+    <div style="text-align: center; padding: 16px;">
+      <h2>PEMBERITAHUAN</h2>
 
-  <p>
-    Jika muncul peringatan <strong>"Aplikasi diblokir oleh Play Protect"</strong> saat menginstal aplikasi kami, mohon abaikan karena aplikasi ini <strong>100% aman</strong>. Hal ini terjadi karena aplikasi diunduh di luar Google Play Store.
-  </p>
+      <p>
+        Jika muncul peringatan <strong>"Aplikasi diblokir oleh Play Protect"</strong> saat menginstal aplikasi kami, mohon abaikan karena aplikasi ini <strong>100% aman</strong>. Hal ini terjadi karena aplikasi diunduh di luar Google Play Store.
+      </p>
 
-  <h2>Cara Instalasi:</h2>
+      <h2>Cara Instalasi:</h2>
 
-  <ol style="display: inline-block; text-align: left;">
-    <li>Klik <strong>"Detail selengkapnya"</strong> pada peringatan yang muncul.</li>
-    <li>Pilih <strong>"Tetap instal (tidak aman)"</strong>.</li>
-    <li>Jika masih gagal, buka <strong>Play Store &gt; Profil &gt; Play Protect &gt; Pengaturan</strong>, lalu matikan sementara "Pindai aplikasi dengan Play Protect".</li>
-  </ol>
-</div>
-    
-    
+      <ol style="display: inline-block; text-align: left;">
+        <li>Klik <strong>"Detail selengkapnya"</strong> pada peringatan yang muncul.</li>
+        <li>Pilih <strong>"Tetap instal (tidak aman)"</strong>.</li>
+        <li>Jika masih gagal, buka <strong>Play Store &gt; Profil &gt; Play Protect &gt; Pengaturan</strong>, lalu matikan sementara "Pindai aplikasi dengan Play Protect".</li>
+      </ol>
+    </div>
+
     <div class="apk-list-wrapper">
       <div class="apk-item-card">
         <div class="apk-item-info">
@@ -1475,23 +1435,20 @@
       </div>
     </div>
 
-    <!-- TOMBOL MENGAMBANG KEMBALI KE MUKA -->
     <div class="apk-floating-home">
       <button onclick="closeApkPage()">🏠 Muka</button>
     </div>
   </div>
 
   <!-- =====================================================================
-       HALAMAN RADIO STREAMING DARUL HIKAM (TERINTEGRASI SATU FILE HTML)
+       HALAMAN RADIO STREAMING DARUL HIKAM
        ===================================================================== -->
   <div id="radioPageOverlay" class="islamic-geo-pattern">
     <div class="viewport-shell">
         <div class="responsive-grid bg-gradient-to-b from-[#042414] via-[#06321c] to-[#02120a] lg:bg-none">
 
-            <!-- KOLOM KIRI: PEMUTAR RADIO UTAMA -->
             <div id="heroPlayerCard" class="relative flex-1 lg:flex-none flex flex-col justify-between bg-gradient-to-b from-[#052917] via-[#07361e] to-[#02130a] lg:rounded-[34px] lg:border-[2px] lg:border-[#D4AF37]/75 lg:shadow-[0_24px_65px_rgba(0,0,0,0.9)] overflow-hidden">
 
-                <!-- LAPISAN VISUAL LATAR: MIHRAB, LENTERA, MASJID & PITA EMAS -->
                 <div class="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
                     <div class="absolute top-0 left-0 right-0 h-[44%] islamic-geo-pattern opacity-90"></div>
                     <div class="absolute top-[18%] left-1/2 -translate-x-1/2 w-[260px] h-[260px] rounded-full bg-[#FFF9D6]/30 blur-2xl"></div>
@@ -1510,7 +1467,6 @@
                         <path d="M 0,190 Q 14,132 70,119 Q 100,69 156,61 Q 188,39 210,14 Q 232,39 264,61 Q 320,69 350,119 Q 406,132 420,190" fill="none" stroke="url(#goldMihrabLine)" stroke-width="1" opacity="0.55"/>
                     </svg>
 
-                    <!-- Lentera Emas Gantung Kiri -->
                     <div class="absolute top-[48px] left-[16px] md:left-[24px] w-[46px] md:w-[52px] lantern-left">
                         <svg viewBox="0 0 80 185" class="w-full h-auto drop-shadow-[0_0_16px_rgba(247,226,156,0.75)]">
                             <defs>
@@ -1540,7 +1496,6 @@
                         </svg>
                     </div>
 
-                    <!-- Lentera Emas Gantung Kanan -->
                     <div class="absolute top-[48px] right-[16px] md:right-[24px] w-[46px] md:w-[52px] lantern-right">
                         <svg viewBox="0 0 80 185" class="w-full h-auto drop-shadow-[0_0_16px_rgba(247,226,156,0.75)]">
                             <defs>
@@ -1570,7 +1525,6 @@
                         </svg>
                     </div>
 
-                    <!-- Siluet Masjid Zamrud & Gelombang Pita Hijau-Emas Tengah -->
                     <svg class="absolute top-[24%] left-0 w-full h-[185px]" viewBox="0 0 420 185" preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="ribbonGreenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -1586,7 +1540,6 @@
                         <path d="M 0,124 Q 95,164 210,140 Q 325,118 420,152" fill="none" stroke="url(#goldMihrabLine)" stroke-width="1.2" opacity="0.75"/>
                     </svg>
 
-                    <!-- Gelombang Pita Hijau-Emas Bagian Bawah -->
                     <svg class="absolute bottom-[56px] lg:bottom-0 left-0 w-full h-[64px]" viewBox="0 0 420 64" preserveAspectRatio="none">
                         <path d="M 0,18 Q 105,48 210,28 Q 315,8 420,34 L 420,64 L 0,64 Z" fill="#021109"/>
                         <path d="M 0,12 Q 105,42 210,22 Q 315,2 420,28 L 420,42 Q 315,16 210,36 Q 105,56 0,26 Z" fill="url(#ribbonGreenGrad)"/>
@@ -1594,7 +1547,6 @@
                     </svg>
                 </div>
 
-                <!-- HEADER ATAS: MENU HAMBURGER & SHARE -->
                 <header class="relative z-20 flex items-center justify-between px-5 pt-4 pb-1">
                     <button id="btnOpenDrawer" aria-label="Buka Menu Stasiun" class="w-10 h-10 rounded-full flex items-center justify-center text-white hover:text-[#F7E29C] hover:bg-white/10 active:scale-95 transition">
                         <svg class="w-6 h-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
@@ -1604,7 +1556,6 @@
                         </svg>
                     </button>
 
-                    <!-- Badge Sleep Timer Aktif -->
                     <div id="sleepHeaderPill" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-[#02140b]/90 border border-[#D4AF37]/70 text-[11px] font-semibold text-[#F7E29C] shadow">
                         <i data-lucide="moon" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
                         <span id="sleepTimerDisplay">00:00</span>
@@ -1621,10 +1572,8 @@
                     </button>
                 </header>
 
-                <!-- KONTEN UTAMA HERO PLAYER -->
                 <main id="mobileHomeSection" class="relative z-10 flex-1 flex flex-col items-center justify-between px-5 md:px-7 pb-6 lg:pb-8">
 
-                    <!-- LOGO LINGKARAN BESAR BERBINGKAI EMAS GANDA -->
                     <div class="relative flex items-center justify-center mt-1">
                         <div class="w-[172px] h-[172px] md:w-[186px] md:h-[186px] lg:w-[164px] lg:h-[164px] rounded-full p-[4.5px] gold-ring-gradient shadow-[0_0_32px_rgba(247,226,156,0.55),0_14px_28px_rgba(0,0,0,0.85)]">
                             <div class="w-full h-full rounded-full p-[3px] bg-[#042615]">
@@ -1664,7 +1613,6 @@
                         </div>
                     </div>
 
-                    <!-- LENCANA LIVE CAPSULE -->
                     <div class="mt-2">
                         <div id="liveBadgePill" class="inline-flex items-center gap-2.5 px-5 py-1.5 rounded-full bg-[#041d11]/95 border border-[#22e559]/70 shadow-[0_0_18px_rgba(34,229,89,0.35)] transition-all duration-300">
                             <span class="relative flex h-3 w-3">
@@ -1675,7 +1623,6 @@
                         </div>
                     </div>
 
-                    <!-- JUDUL, TAGLINE & ORNAMEN BUNGA EMAS -->
                     <div class="text-center mt-1">
                         <p class="text-[18px] md:text-[20px] font-semibold text-white tracking-wide leading-tight drop-shadow">
                             Radio Streaming
@@ -1698,10 +1645,8 @@
                         </div>
                     </div>
 
-                    <!-- VISUALIZER GELOMBANG AUDIO HORIZONTAL EMAS -->
                     <div id="goldWaveformContainer" class="wave-container w-full h-11 flex items-center justify-center gap-[3px] px-2 my-1" aria-hidden="true"></div>
 
-                    <!-- 5 TOMBOL KONTROL HORIZONTAL -->
                     <div class="w-full flex items-center justify-center gap-3.5 md:gap-5 my-1">
                         <button id="btnShuffle" title="Acak Program Unggulan" aria-label="Acak Program" class="btn-dark-circle w-11 h-11 rounded-full flex items-center justify-center text-white/90">
                             <i data-lucide="shuffle" class="w-4 h-4"></i>
@@ -1741,7 +1686,6 @@
                         </button>
                     </div>
 
-                    <!-- BARIS PROGRES DURASI & VOLUME -->
                     <div class="w-full space-y-2.5 mt-1">
                         <div class="flex items-center gap-3">
                             <span id="listenElapsedText" class="text-[12px] font-mono font-medium text-white/90 w-11 text-left">00:00</span>
@@ -1766,10 +1710,8 @@
                 </main>
             </div>
 
-            <!-- KOLOM KANAN: PANEL JADWAL, PLAYLIST & PENGATURAN -->
             <div id="secondaryDashboard" class="hidden lg:flex flex-col flex-1 lg:rounded-[34px] lg:border-[2px] lg:border-[#D4AF37]/65 lg:shadow-[0_24px_65px_rgba(0,0,0,0.88)] bg-gradient-to-br from-[#052716]/95 via-[#031c10]/98 to-[#010e07] p-5 md:p-7">
 
-                <!-- Header Dashboard Desktop -->
                 <div class="hidden lg:flex items-center justify-between gap-4 pb-4 mb-4 border-b border-[#D4AF37]/30">
                     <div>
                         <div class="flex items-center gap-2">
@@ -1801,10 +1743,8 @@
                     </div>
                 </div>
 
-                <!-- Konten Sub-Halaman -->
                 <div class="flex-1 flex flex-col">
 
-                    <!-- SUB-VIEW 1: LIVE RADIO (JADWAL SIARAN HARIAN) -->
                     <section id="view-live-radio" class="sub-view-panel flex-1 flex flex-col">
                         <div class="flex items-center justify-between mb-3">
                             <div>
@@ -1816,7 +1756,6 @@
                         <div id="scheduleGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
                     </section>
 
-                    <!-- SUB-VIEW 2: PLAYLIST (PROGRAM UNGGULAN) -->
                     <section id="view-playlist" class="sub-view-panel hidden flex-1 flex-col">
                         <div class="mb-3">
                             <h3 class="font-cinzel text-lg font-bold text-[#F7E29C]">Playlist &amp; Program Unggulan</h3>
@@ -1866,7 +1805,6 @@
                         </div>
                     </section>
 
-                    <!-- SUB-VIEW 3: SETTINGS -->
                     <section id="view-settings" class="sub-view-panel hidden flex-1 flex-col">
                         <div class="mb-3">
                             <h3 class="font-cinzel text-lg font-bold text-[#F7E29C]">Settings &amp; Informasi Stasiun</h3>
@@ -1906,7 +1844,6 @@
                         </div>
                     </section>
 
-                    <!-- SUB-VIEW 4: RUANG KOMENTAR PENDENGAR -->
                     <section id="view-comments" class="sub-view-panel hidden flex-1 flex-col">
                         <div class="mb-3">
                             <h3 class="font-cinzel text-lg font-bold text-[#F7E29C]">Ruang Komentar Pendengar</h3>
@@ -1990,14 +1927,12 @@
                     </section>
                 </div>
 
-                <!-- Footer Desktop -->
                 <div class="hidden lg:flex items-center justify-between pt-3 mt-4 border-t border-[#D4AF37]/25 text-[11px] text-white/60">
                     <span class="font-playfair italic text-[#F7E29C]/90">"Suara Kebaikan &bull; Dakwah &amp; Ketenangan Hati"</span>
                     <span>&copy; Radio Streaming Darul Hikam</span>
                 </div>
             </div>
 
-            <!-- BILAH NAVIGASI BAWAH GELAP MELENGKUNG -->
             <nav class="lg:hidden relative z-30 bg-[#0b130f]/95 backdrop-blur-md border-t border-[#D4AF37]/40 rounded-t-[24px] px-2 py-2 grid grid-cols-5 gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.85)]">
                 <button data-mob-tab="home" class="mob-nav-btn active relative flex flex-col items-center justify-center py-1 text-[#F7E29C] transition">
                     <i data-lucide="home" class="w-5 h-5 mb-1"></i>
@@ -2030,7 +1965,6 @@
                 </button>
             </nav>
 
-            <!-- DRAWER MENU SAMPING -->
             <div id="drawerOverlay" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs"></div>
             <aside id="sideMenuDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-[285px] bg-gradient-to-b from-[#042414] to-[#021109] border-r border-[#D4AF37]/60 p-5 flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-out shadow-2xl">
                 <div>
@@ -2079,7 +2013,6 @@
                 </div>
             </aside>
 
-            <!-- NOTIFIKASI TOAST -->
             <div id="toastBanner" class="pointer-events-none opacity-0 translate-y-3 transition-all duration-300 fixed bottom-20 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#031b0f]/95 border border-[#F7E29C] shadow-[0_8px_24px_rgba(0,0,0,0.85)] text-xs font-semibold text-[#F7E29C] whitespace-nowrap">
                 Notifikasi
             </div>
@@ -2087,16 +2020,13 @@
         </div>
     </div>
 
-    <!-- TOMBOL MENGAMBANG KEMBALI KE MUKA (RADIO TETAP MENYALA!) -->
     <div class="radio-floating-home">
       <button onclick="closeRadioPage()">🏠 Muka</button>
       <span class="radio-floating-status">● Audio Tetap Aktif</span>
     </div>
   </div>
 
-  <!-- =====================================================================
-       MODAL PENGATURAN LINK & TAMBAH MENU
-       ===================================================================== -->
+  <!-- MODAL PENGATURAN -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -2139,83 +2069,6 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       SCRIPT DRAG FLOATING NAV
-       ===================================================================== -->
-  <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const floatingNav = document.querySelector(".floating-nav");
-    if (!floatingNav) return;
-
-    let isDragging = false;
-    let startX, startY, initialX, initialY;
-
-    function getCoords(e) {
-      if (e.touches && e.touches.length > 0) {
-        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      }
-      return { x: e.clientX, y: e.clientY };
-    }
-
-    function dragStart(e) {
-      isDragging = true;
-      const coords = getCoords(e);
-      startX = coords.x;
-      startY = coords.y;
-
-      const rect = floatingNav.getBoundingClientRect();
-      initialX = rect.left;
-      initialY = rect.top;
-
-      floatingNav.style.transform = "none";
-      floatingNav.style.left = initialX + "px";
-      floatingNav.style.top = initialY + "px";
-      floatingNav.style.bottom = "auto";
-      floatingNav.style.right = "auto";
-    }
-
-    function dragMove(e) {
-      if (!isDragging) return;
-      const coords = getCoords(e);
-      const dx = coords.x - startX;
-      const dy = coords.y - startY;
-
-      let newX = initialX + dx;
-      let newY = initialY + dy;
-
-      const maxX = window.innerWidth - floatingNav.offsetWidth;
-      const maxY = window.innerHeight - floatingNav.offsetHeight;
-
-      newX = Math.max(10, Math.min(newX, maxX - 10));
-      newY = Math.max(10, Math.min(newY, maxY - 10));
-
-      floatingNav.style.left = newX + "px";
-      floatingNav.style.top = newY + "px";
-    }
-
-    function dragEnd() {
-      isDragging = false;
-    }
-
-    floatingNav.addEventListener("mousedown", dragStart);
-    window.addEventListener("mousemove", dragMove);
-    window.addEventListener("mouseup", dragEnd);
-
-    floatingNav.addEventListener("touchstart", (e) => {
-      dragStart(e);
-    }, { passive: true });
-    
-    window.addEventListener("touchmove", (e) => {
-      if (isDragging) dragMove(e);
-    }, { passive: true });
-    
-    window.addEventListener("touchend", dragEnd);
-  });
-  </script>
-
-  <!-- =====================================================================
-       SCRIPT UTAMA NAVIGASI & MENU APLIKASI DARUL HIKAM
-       ===================================================================== -->
   <script>
     const DEFAULT_MENUS = [
       {
@@ -2233,7 +2086,7 @@
         icon: "🌐",
         color: "#d1fae5",
         url: "https://blog.darul-hikam.pages.dev/"
-      },      
+      },
       {
         id: "Dehatube",
         title: "DehaTube",
@@ -2497,1143 +2350,9 @@
     setInterval(updateDhClock, 15000);
   </script>
 
-  <!-- =====================================================================
-       SCRIPT PEMUTAR RADIO STREAMING DARUL HIKAM
-       ===================================================================== -->
   <script>
-        lucide.createIcons();
+    lucide.createIcons();
+  </script>
 
-        const STREAM_URL = "https://stream.zeno.fm/aqthwogyblxvv";
-
-        const audio = document.getElementById("radioAudio");
-        const btnPlayPause = document.getElementById("btnPlayPause");
-        const iconPlay = document.getElementById("iconPlay");
-        const iconPause = document.getElementById("iconPause");
-        const iconSpinner = document.getElementById("iconSpinner");
-        const playGlowRing = document.getElementById("playGlowRing");
-        const stationLogoImg = document.getElementById("stationLogoImg");
-        const waveformContainer = document.getElementById("goldWaveformContainer");
-
-        const liveDotPing = document.getElementById("liveDotPing");
-        const liveDotCore = document.getElementById("liveDotCore");
-        const liveStatusText = document.getElementById("liveStatusText");
-
-        const volumeSlider = document.getElementById("volumeSlider");
-        const streamProgressSlider = document.getElementById("streamProgressSlider");
-        const listenElapsedText = document.getElementById("listenElapsedText");
-
-        let isPlaying = false;
-        let userRequestedPlay = false;
-        let autoReconnectEnabled = true;
-        let reconnectTimer = null;
-        let lastVolume = 0.75;
-        let elapsedSeconds = 0;
-        let elapsedInterval = null;
-        let sleepTimerInterval = null;
-        let currentMobTab = "home";
-
-        const waveHeights = [
-            12, 12, 14, 14, 18, 28, 42, 65, 92, 68, 45, 26, 18,
-            24, 38, 62, 85, 55, 34, 48, 76, 98, 74, 46, 30,
-            44, 70, 95, 68, 42, 24, 36, 58, 86, 64, 40, 24, 16, 14, 12, 12
-        ];
-        waveformContainer.innerHTML = waveHeights.map((h, idx) => {
-            const delay = ((idx % 7) * 0.11).toFixed(2);
-            const dur = (0.65 + (idx % 5) * 0.12).toFixed(2);
-            return `<span class="wave-bar" style="height:${h}%; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
-        }).join("");
-
-        const dailySchedule = [
-            { start: 0, end: 4, time: "00:00 - 04:30", title: "Murottal Al-Qur'an Malam", desc: "Lantunan ayat suci penyejuk sepertiga malam" },
-            { start: 4, end: 6, time: "04:30 - 06:30", title: "Kajian Subuh & Tafsir", desc: "Tausiyah pagi & tadabbur ayat Al-Qur'an" },
-            { start: 6, end: 9, time: "06:30 - 09:30", title: "Sapa Pagi & Tilawah", desc: "Semangat pagi bersama lantunan tilawah & dzikir" },
-            { start: 9, end: 12, time: "09:30 - 12:00", title: "Syiar Islam & Dialog Pesantren", desc: "Kajian tematik keluarga & fiqih muamalah" },
-            { start: 12, end: 15, time: "12:00 - 15:00", title: "Kajian Dzuhur & Murottal", desc: "Untaian nasihat kebaikan di tengah hari" },
-            { start: 15, end: 18, time: "15:00 - 18:00", title: "Mutiara Hikmah Sore", desc: "Renungan islami & dzikir petang" },
-            { start: 18, end: 20, time: "18:00 - 20:00", title: "Gema Maghrib & Isya", desc: "Murottal merdu & kajian ba'da Maghrib" },
-            { start: 20, end: 24, time: "20:00 - 24:00", title: "Sholawat & Nasyid Religi", desc: "Alunan sholawat & kisah teladan sahabat" }
-        ];
-
-        let toastTimer;
-        function showToast(msg) {
-            const toast = document.getElementById("toastBanner");
-            toast.textContent = msg;
-            toast.classList.remove("opacity-0", "translate-y-3");
-            toast.classList.add("opacity-100", "translate-y-0");
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove("opacity-100", "translate-y-0");
-                toast.classList.add("opacity-0", "translate-y-3");
-            }, 2600);
-        }
-
-        function getCurrentProgram() {
-            const h = new Date().getHours();
-            return dailySchedule.find(item => h >= item.start && h < item.end) || dailySchedule[0];
-        }
-
-        function startElapsedCounter() {
-            clearInterval(elapsedInterval);
-            elapsedInterval = setInterval(() => {
-                elapsedSeconds++;
-                const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
-                const secs = String(elapsedSeconds % 60).padStart(2, "0");
-                listenElapsedText.textContent = `${mins}:${secs}`;
-
-                const pct = Math.min(100, 25 + ((elapsedSeconds % 180) / 180) * 75);
-                streamProgressSlider.value = pct;
-                updateGreenSliderFill(streamProgressSlider, pct);
-            }, 1000);
-        }
-
-        function stopElapsedCounter() {
-            clearInterval(elapsedInterval);
-        }
-
-        function updatePlayerState(state) {
-            const miniDock = document.getElementById("miniRadioDock");
-            const miniDisc = document.getElementById("miniRadioDisc");
-            const miniToggleBtn = document.getElementById("miniRadioToggleBtn");
-            const miniSubText = document.getElementById("miniRadioSubText");
-            if (miniDock) {
-                if (state === "playing") {
-                    miniDock.classList.add("visible");
-                    if (miniDisc) miniDisc.classList.add("logo-rotating");
-                    if (miniToggleBtn) miniToggleBtn.textContent = "Jeda";
-                    if (miniSubText) miniSubText.textContent = "Sedang Mengudara • Klik untuk buka";
-                } else if (state === "loading") {
-                    miniDock.classList.add("visible");
-                    if (miniSubText) miniSubText.textContent = "Menghubungkan siaran...";
-                } else {
-                    if (miniDisc) miniDisc.classList.remove("logo-rotating");
-                    if (miniToggleBtn) miniToggleBtn.textContent = "Putar";
-                    if (miniSubText) miniSubText.textContent = "Siaran Dijeda • Klik untuk buka";
-                }
-            }
-
-            iconPlay.classList.add("hidden");
-            iconPause.classList.add("hidden");
-            iconSpinner.classList.add("hidden");
-            playGlowRing.classList.add("hidden");
-            liveDotPing.classList.add("hidden");
-            stationLogoImg.classList.remove("logo-rotating");
-            waveformContainer.classList.remove("active");
-
-            if (state === "playing") {
-                isPlaying = true;
-                iconPause.classList.remove("hidden");
-                playGlowRing.classList.remove("hidden");
-                stationLogoImg.classList.add("logo-rotating");
-                waveformContainer.classList.add("active");
-                liveDotPing.classList.remove("hidden");
-                liveDotCore.className = "relative inline-flex rounded-full h-3 w-3 bg-[#22e559] shadow-[0_0_10px_#22e559]";
-                liveStatusText.textContent = "LIVE";
-                startElapsedCounter();
-            } else if (state === "loading") {
-                iconSpinner.classList.remove("hidden");
-                liveDotCore.className = "relative inline-flex rounded-full h-3 w-3 bg-[#facc15] shadow-[0_0_8px_#facc15]";
-                liveStatusText.textContent = "MEMUAT...";
-            } else {
-                isPlaying = false;
-                iconPlay.classList.remove("hidden");
-                liveDotCore.className = "relative inline-flex rounded-full h-3 w-3 bg-[#22e559] shadow-[0_0_8px_#22e559]";
-                liveStatusText.textContent = "LIVE";
-                stopElapsedCounter();
-            }
-        }
-
-        function startRadioStream() {
-            clearTimeout(reconnectTimer);
-            userRequestedPlay = true;
-            updatePlayerState("loading");
-
-            audio.src = STREAM_URL;
-            audio.load();
-            audio.play()
-                .then(() => updatePlayerState("playing"))
-                .catch(() => {
-                    updatePlayerState("paused");
-                    showToast("Ketuk tombol Play untuk memulai siaran");
-                });
-        }
-
-        function stopRadioStream() {
-            clearTimeout(reconnectTimer);
-            userRequestedPlay = false;
-            audio.pause();
-            audio.removeAttribute("src");
-            audio.load();
-            updatePlayerState("paused");
-        }
-
-        btnPlayPause.addEventListener("click", () => {
-            if (isPlaying) stopRadioStream();
-            else startRadioStream();
-        });
-
-        document.getElementById("btnPrevReload").addEventListener("click", () => {
-            elapsedSeconds = 0;
-            listenElapsedText.textContent = "00:00";
-            showToast("Memuat ulang siaran langsung...");
-            startRadioStream();
-        });
-
-        document.getElementById("btnNextInfo").addEventListener("click", () => {
-            const prog = getCurrentProgram();
-            showToast(`Mengudara: ${prog.title}`);
-        });
-
-        document.getElementById("btnShuffle").addEventListener("click", () => {
-            const randomProg = dailySchedule[Math.floor(Math.random() * dailySchedule.length)];
-            showToast(`Rekomendasi: ${randomProg.title} (${randomProg.time} WIB)`);
-        });
-
-        const btnRepeatToggle = document.getElementById("btnRepeatToggle");
-        btnRepeatToggle.addEventListener("click", () => {
-            autoReconnectEnabled = !autoReconnectEnabled;
-            btnRepeatToggle.classList.toggle("toggle-on", autoReconnectEnabled);
-            showToast(autoReconnectEnabled ? "Auto-Reconnect diaktifkan" : "Auto-Reconnect dimatikan");
-        });
-
-        audio.addEventListener("playing", () => updatePlayerState("playing"));
-        audio.addEventListener("waiting", () => { if (userRequestedPlay) updatePlayerState("loading"); });
-        audio.addEventListener("error", () => {
-            if (userRequestedPlay && autoReconnectEnabled) {
-                showToast("Koneksi terputus, menyambung ulang...");
-                reconnectTimer = setTimeout(() => { if (userRequestedPlay) startRadioStream(); }, 3000);
-            } else {
-                updatePlayerState("paused");
-            }
-        });
-
-        function updateGreenSliderFill(sliderEl, percent) {
-            sliderEl.style.background = `linear-gradient(to right, #22e559 0%, #22e559 ${percent}%, rgba(255,255,255,0.22) ${percent}%, rgba(255,255,255,0.22) 100%)`;
-        }
-
-        updateGreenSliderFill(streamProgressSlider, 35);
-        streamProgressSlider.addEventListener("input", (e) => {
-            const val = parseInt(e.target.value, 10);
-            updateGreenSliderFill(streamProgressSlider, val);
-            if (val >= 95 && isPlaying) {
-                showToast("Menyelaraskan ke titik Live Streaming terbaru...");
-                startRadioStream();
-            }
-        });
-
-        function applyVolumeLevel(val) {
-            updateGreenSliderFill(volumeSlider, val);
-            audio.volume = val / 100;
-        }
-        applyVolumeLevel(75);
-
-        volumeSlider.addEventListener("input", (e) => {
-            const v = parseInt(e.target.value, 10);
-            if (v > 0) lastVolume = v / 100;
-            applyVolumeLevel(v);
-        });
-
-        document.getElementById("btnMute").addEventListener("click", () => {
-            if (audio.volume > 0) {
-                lastVolume = audio.volume;
-                volumeSlider.value = 0;
-                applyVolumeLevel(0);
-                showToast("Suara dibisukan");
-            } else {
-                const restore = Math.round((lastVolume || 0.75) * 100);
-                volumeSlider.value = restore;
-                applyVolumeLevel(restore);
-                showToast(`Volume ${restore}%`);
-            }
-        });
-
-        document.getElementById("btnMaxVol").addEventListener("click", () => {
-            volumeSlider.value = 100;
-            lastVolume = 1;
-            applyVolumeLevel(100);
-            showToast("Volume Maksimal (100%)");
-        });
-
-        const heroPlayerCard = document.getElementById("heroPlayerCard");
-        const secondaryDashboard = document.getElementById("secondaryDashboard");
-        const mobNavBtns = document.querySelectorAll(".mob-nav-btn");
-        const deskTabBtns = document.querySelectorAll(".desk-tab-btn");
-        const subViewPanels = document.querySelectorAll(".sub-view-panel");
-
-        function switchDesktopSubView(viewId) {
-            subViewPanels.forEach(p => {
-                if (p.id === viewId) {
-                    p.classList.remove("hidden");
-                    p.classList.add("flex");
-                } else {
-                    p.classList.add("hidden");
-                    p.classList.remove("flex");
-                }
-            });
-            deskTabBtns.forEach(b => {
-                if (b.dataset.deskTab === viewId) {
-                    b.classList.add("active", "bg-gradient-to-r", "from-[#D4AF37]", "to-[#F7E29C]", "text-[#1a1203]", "font-bold");
-                    b.classList.remove("text-white/80");
-                } else {
-                    b.classList.remove("active", "bg-gradient-to-r", "from-[#D4AF37]", "to-[#F7E29C]", "text-[#1a1203]", "font-bold");
-                    b.classList.add("text-white/80");
-                }
-            });
-        }
-
-        function syncResponsiveLayout(tabName = currentMobTab) {
-            currentMobTab = tabName;
-            const isDesktop = window.innerWidth >= 1024;
-
-            if (isDesktop) {
-                heroPlayerCard.classList.remove("hidden");
-                heroPlayerCard.classList.add("flex");
-                secondaryDashboard.classList.remove("hidden");
-                secondaryDashboard.classList.add("flex");
-                if (tabName !== "home") switchDesktopSubView(`view-${tabName}`);
-            } else {
-                if (tabName === "home") {
-                    heroPlayerCard.classList.remove("hidden");
-                    heroPlayerCard.classList.add("flex");
-                    secondaryDashboard.classList.add("hidden");
-                    secondaryDashboard.classList.remove("flex");
-                } else {
-                    heroPlayerCard.classList.add("hidden");
-                    heroPlayerCard.classList.remove("flex");
-                    secondaryDashboard.classList.remove("hidden");
-                    secondaryDashboard.classList.add("flex");
-                    switchDesktopSubView(`view-${tabName}`);
-                }
-            }
-
-            mobNavBtns.forEach(btn => {
-                const line = btn.querySelector(".mob-active-line");
-                if (btn.dataset.mobTab === tabName) {
-                    btn.classList.add("active", "text-[#F7E29C]");
-                    btn.classList.remove("text-white/80");
-                    if (line) line.classList.remove("hidden");
-                } else {
-                    btn.classList.remove("active", "text-[#F7E29C]");
-                    btn.classList.add("text-white/80");
-                    if (line) line.classList.add("hidden");
-                }
-            });
-        }
-
-        mobNavBtns.forEach(btn => btn.addEventListener("click", () => syncResponsiveLayout(btn.dataset.mobTab)));
-        deskTabBtns.forEach(btn => btn.addEventListener("click", () => switchDesktopSubView(btn.dataset.deskTab)));
-        window.addEventListener("resize", () => syncResponsiveLayout(currentMobTab));
-
-        function renderScheduleGrid() {
-            const now = new Date();
-            const h = now.getHours();
-            const curProg = getCurrentProgram();
-
-            document.getElementById("desktopActiveTitle").textContent = curProg.title;
-            document.getElementById("nowScheduleSubtitle").textContent = `Sedang Mengudara: ${curProg.title}`;
-
-            const hh = String(now.getHours()).padStart(2, "0");
-            const mm = String(now.getMinutes()).padStart(2, "0");
-            document.getElementById("wibClockBadge").textContent = `${hh}:${mm} WIB`;
-
-            const grid = document.getElementById("scheduleGrid");
-            grid.innerHTML = dailySchedule.map(item => {
-                const isNow = h >= item.start && h < item.end;
-                return `
-                    <div class="islamic-glass-panel rounded-2xl p-3.5 ${isNow ? 'border-[#22e559] bg-[#125433]/85 shadow-[0_0_16px_rgba(34,229,89,0.25)]' : ''}">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-mono font-bold ${isNow ? 'text-[#86efac]' : 'text-[#F7E29C]'}">${item.time} WIB</span>
-                            ${isNow ? '<span class="text-[9px] px-2 py-0.5 rounded-full bg-[#22e559] text-[#02120a] font-extrabold uppercase">ON AIR</span>' : ''}
-                        </div>
-                        <h4 class="text-sm font-bold text-white mt-1">${item.title}</h4>
-                        <p class="text-[11px] text-white/75 mt-0.5">${item.desc}</p>
-                    </div>
-                `;
-            }).join("");
-        }
-        renderScheduleGrid();
-        setInterval(renderScheduleGrid, 60000);
-
-        function configureSleepTimer(minutes) {
-            clearInterval(sleepTimerInterval);
-            const pill = document.getElementById("sleepHeaderPill");
-            const disp = document.getElementById("sleepTimerDisplay");
-            const badge = document.getElementById("sleepStatusBadge");
-
-            if (minutes <= 0) {
-                pill.classList.add("hidden");
-                pill.classList.remove("flex");
-                badge.textContent = "Nonaktif";
-                showToast("Sleep Timer dibatalkan");
-                return;
-            }
-
-            let remaining = minutes * 60;
-            pill.classList.remove("hidden");
-            pill.classList.add("flex");
-            showToast(`Radio mati otomatis dalam ${minutes} menit`);
-
-            const updateClock = () => {
-                const m = String(Math.floor(remaining / 60)).padStart(2, "0");
-                const s = String(remaining % 60).padStart(2, "0");
-                disp.textContent = `${m}:${s}`;
-                badge.textContent = `Sisa ${m}:${s}`;
-            };
-            updateClock();
-
-            sleepTimerInterval = setInterval(() => {
-                remaining--;
-                if (remaining <= 0) {
-                    clearInterval(sleepTimerInterval);
-                    pill.classList.add("hidden");
-                    pill.classList.remove("flex");
-                    badge.textContent = "Nonaktif";
-                    stopRadioStream();
-                    showToast("Waktu tidur selesai. Radio dimatikan.");
-                } else {
-                    updateClock();
-                }
-            }, 1000);
-        }
-
-        const sideMenuDrawer = document.getElementById("sideMenuDrawer");
-        const drawerOverlay = document.getElementById("drawerOverlay");
-
-        function openSideDrawer() {
-            drawerOverlay.classList.remove("hidden");
-            sideMenuDrawer.classList.remove("-translate-x-full");
-        }
-        function closeSideDrawer() {
-            sideMenuDrawer.classList.add("-translate-x-full");
-            drawerOverlay.classList.add("hidden");
-        }
-        function goDrawerTab(tab) {
-            closeSideDrawer();
-            syncResponsiveLayout(tab);
-        }
-
-        document.getElementById("btnOpenDrawer").addEventListener("click", openSideDrawer);
-        document.getElementById("btnCloseDrawer").addEventListener("click", closeSideDrawer);
-        drawerOverlay.addEventListener("click", closeSideDrawer);
-
-        function copyStreamToClipboard(text) {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand("copy");
-                showToast("Tautan Radio Darul Hikam disalin!");
-            } catch (e) {
-                showToast("Gagal menyalin tautan");
-            }
-            document.body.removeChild(ta);
-        }
-
-        document.getElementById("btnCopyUrl").addEventListener("click", () => copyStreamToClipboard(STREAM_URL));
-
-        document.getElementById("btnShare").addEventListener("click", async () => {
-            const sharePayload = {
-                title: "Radio Streaming Darul Hikam",
-                text: "Dengarkan Radio Streaming Darul Hikam - Suara Kebaikan • Dakwah & Ketenangan Hati",
-                url: window.location.href.startsWith("http") ? window.location.href : STREAM_URL
-            };
-            if (navigator.share) {
-                try { await navigator.share(sharePayload); } catch (e) {}
-            } else {
-                copyStreamToClipboard(sharePayload.url);
-            }
-        });
-
-        syncResponsiveLayout("home");
-        updatePlayerState("paused");
-    </script>
-
-  <!-- =====================================================================
-       SCRIPT FIREBASE LOGIN & RUANG KOMENTAR PENDENGAR
-       ===================================================================== -->
-  <script type="module">
-      import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-      import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-      import { getDatabase, ref, push, set, get, update, remove, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
-
-      const rdhFirebaseConfig = {
-        apiKey: "AIzaSyDwje2L71VdUUhchSYxc6qYQvDG33swv00",
-        authDomain: "radio-darul-hikam.firebaseapp.com",
-        databaseURL: "https://radio-darul-hikam-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "radio-darul-hikam",
-        storageBucket: "radio-darul-hikam.firebasestorage.app",
-        messagingSenderId: "449074926415",
-        appId: "1:449074926415:web:243b2b8b9706ab33506b3a",
-        measurementId: "G-MZRSPTFC9P"
-      };
-
-      const RDH_ADMIN_UID = "yMVc17ld66SMeo0YsPSLrc6FoA33";
-
-      const rdhApp = getApps().length ? getApps()[0] : initializeApp(rdhFirebaseConfig);
-      const rdhAuth = getAuth(rdhApp);
-      const rdhDb = getDatabase(rdhApp);
-      const rdhEl = id => document.getElementById(id);
-      let rdhCurrentUser = null;
-      let rdhProfile = { name: "Pendengar", photo: "" };
-      let rdhStopComments = null;
-      let rdhRegisterMode = false;
-
-      function rdhStatus(id, message, isError = false) {
-        const el = rdhEl(id);
-        if (!el) return;
-        el.textContent = message;
-        el.classList.toggle("text-red-300", isError);
-        el.classList.toggle("text-[#F7E29C]", !isError);
-      }
-      function rdhPhotoIsValid(url) { return /^https:\/\/.+/i.test(url || ""); }
-      function rdhAvatar(url, name) {
-        const img = document.createElement("img");
-        img.src = rdhPhotoIsValid(url) ? url : "https://www.gravatar.com/avatar/?d=mp&s=100";
-        img.alt = "Foto " + (name || "pendengar");
-        img.className = "w-9 h-9 rounded-full object-cover border border-[#D4AF37]/40 bg-[#052917] shrink-0";
-        img.onerror = () => { img.src = "https://www.gravatar.com/avatar/?d=mp&s=100"; };
-        return img;
-      }
-      function rdhDate(value) {
-        if (!value) return "";
-        return new Date(value).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-      }
-      function rdhButton(text, cls, handler) {
-        const b = document.createElement("button");
-        b.type = "button"; b.textContent = text;
-        b.className = cls;
-        b.addEventListener("click", handler);
-        return b;
-      }
-      function rdhShowRegister(show) {
-        rdhRegisterMode = show;
-        rdhEl("rdh-auth-title").textContent = show ? "Daftar Akun Pendengar" : "Masuk Pendengar";
-        rdhEl("rdh-register-name-wrap").classList.toggle("hidden", !show);
-        rdhEl("rdh-login-actions").classList.toggle("hidden", show);
-        rdhEl("rdh-register-actions").classList.toggle("hidden", !show);
-        rdhEl("rdh-register-actions").classList.toggle("flex", show);
-        rdhStatus("rdh-auth-status", "");
-      }
-      rdhEl("rdh-show-register").addEventListener("click", () => rdhShowRegister(true));
-      rdhEl("rdh-show-login").addEventListener("click", () => rdhShowRegister(false));
-
-      rdhEl("rdh-register-btn").addEventListener("click", async () => {
-        const name = rdhEl("rdh-register-name").value.trim();
-        const email = rdhEl("rdh-email").value.trim();
-        const password = rdhEl("rdh-password").value;
-        if (name.length < 2) return rdhStatus("rdh-auth-status", "Nama minimal 2 karakter.", true);
-        if (!email || password.length < 6) return rdhStatus("rdh-auth-status", "Masukkan email dan password minimal 6 karakter.", true);
-        const btn = rdhEl("rdh-register-btn"); btn.disabled = true;
-        try {
-          const cred = await createUserWithEmailAndPassword(rdhAuth, email, password);
-          await updateProfile(cred.user, { displayName: name });
-          await set(ref(rdhDb, "profiles/" + cred.user.uid), { name, photo: "", updatedAt: Date.now() });
-          rdhStatus("rdh-auth-status", "Akun berhasil dibuat. Anda sudah masuk.");
-        } catch (e) { rdhStatus("rdh-auth-status", rdhFriendlyError(e), true); }
-        finally { btn.disabled = false; }
-      });
-
-      rdhEl("rdh-login-btn").addEventListener("click", async () => {
-        const email = rdhEl("rdh-email").value.trim();
-        const password = rdhEl("rdh-password").value;
-        if (!email || !password) return rdhStatus("rdh-auth-status", "Isi email dan password.", true);
-        const btn = rdhEl("rdh-login-btn"); btn.disabled = true;
-        try { await signInWithEmailAndPassword(rdhAuth, email, password); }
-        catch (e) { rdhStatus("rdh-auth-status", rdhFriendlyError(e), true); }
-        finally { btn.disabled = false; }
-      });
-      function rdhFriendlyError(e) {
-        const map = {
-          "auth/email-already-in-use": "Email sudah terdaftar. Silakan masuk.",
-          "auth/invalid-email": "Format email tidak benar.",
-          "auth/weak-password": "Password terlalu lemah; gunakan minimal 6 karakter.",
-          "auth/invalid-credential": "Email atau password salah.",
-          "auth/network-request-failed": "Koneksi internet bermasalah. Coba lagi.",
-          "auth/too-many-requests": "Terlalu banyak percobaan. Coba beberapa saat lagi."
-        };
-        return map[e.code] || e.message || "Terjadi kesalahan. Coba lagi.";
-      }
-
-      rdhEl("rdh-logout-btn").addEventListener("click", () => signOut(rdhAuth));
-      rdhEl("rdh-save-profile").addEventListener("click", async () => {
-        if (!rdhCurrentUser) return;
-        const name = rdhEl("rdh-profile-edit-name").value.trim();
-        const photo = rdhEl("rdh-profile-edit-photo").value.trim();
-        if (name.length < 2) return alert("Nama minimal 2 karakter.");
-        if (photo && !rdhPhotoIsValid(photo)) return alert("URL foto harus diawali https://");
-        try {
-          await update(ref(rdhDb, "profiles/" + rdhCurrentUser.uid), { name, photo, updatedAt: Date.now() });
-          await updateProfile(rdhCurrentUser, { displayName: name });
-          rdhProfile = { name, photo };
-          rdhRenderProfile();
-          rdhStatus("rdh-post-status", "Profil berhasil diperbarui.");
-        } catch (e) { alert(rdhFriendlyError(e)); }
-      });
-      function rdhRenderProfile() {
-        rdhEl("rdh-profile-name").textContent = rdhProfile.name;
-        rdhEl("rdh-profile-email").textContent = rdhCurrentUser?.email || "";
-        rdhEl("rdh-profile-avatar").src = rdhPhotoIsValid(rdhProfile.photo) ? rdhProfile.photo : "https://www.gravatar.com/avatar/?d=mp&s=100";
-        rdhEl("rdh-profile-edit-name").value = rdhProfile.name;
-        rdhEl("rdh-profile-edit-photo").value = rdhProfile.photo || "";
-      }
-
-      document.querySelectorAll("#view-comments .rdh-emoji-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const field = rdhEl("rdh-comment-input");
-          field.value += btn.dataset.emoji || ""; field.focus();
-        });
-      });
-      rdhEl("rdh-send-comment").addEventListener("click", async () => {
-        if (!rdhCurrentUser) return;
-        const message = rdhEl("rdh-comment-input").value.trim();
-        if (!message) return rdhStatus("rdh-post-status", "Komentar masih kosong.", true);
-        if (message.length > 1000) return rdhStatus("rdh-post-status", "Komentar maksimal 1.000 karakter.", true);
-        const btn = rdhEl("rdh-send-comment"); btn.disabled = true;
-        try {
-          const item = push(ref(rdhDb, "comments"));
-          await set(item, { uid: rdhCurrentUser.uid, name: rdhProfile.name, photo: rdhProfile.photo || "", message, createdAt: Date.now() });
-          rdhEl("rdh-comment-input").value = "";
-          rdhStatus("rdh-post-status", "Komentar berhasil dikirim.");
-        } catch (e) { rdhStatus("rdh-post-status", rdhFriendlyError(e), true); }
-        finally { btn.disabled = false; }
-      });
-
-      async function rdhReply(commentId) {
-        const message = prompt("Tulis balasan (maksimal 500 karakter):");
-        if (!message || !message.trim()) return;
-        const clean = message.trim().slice(0, 500);
-        try {
-          const replyRef = push(ref(rdhDb, "comments/" + commentId + "/replies"));
-          await set(replyRef, { uid: rdhCurrentUser.uid, name: rdhProfile.name, photo: rdhProfile.photo || "", message: clean, createdAt: Date.now() });
-        } catch (e) { alert(rdhFriendlyError(e)); }
-      }
-      async function rdhLike(commentId) {
-        const likeRef = ref(rdhDb, "comments/" + commentId + "/likes/" + rdhCurrentUser.uid);
-        try { await runTransaction(likeRef, value => value === true ? null : true); }
-        catch (e) { alert(rdhFriendlyError(e)); }
-      }
-      async function rdhDeleteComment(commentId) {
-        if (rdhCurrentUser.uid !== RDH_ADMIN_UID) return;
-        if (!confirm("Hapus komentar ini beserta balasannya?")) return;
-        try { await remove(ref(rdhDb, "comments/" + commentId)); }
-        catch (e) { alert(rdhFriendlyError(e)); }
-      }
-      async function rdhDeleteReply(commentId, replyId) {
-        if (rdhCurrentUser.uid !== RDH_ADMIN_UID) return;
-        if (!confirm("Hapus balasan ini?")) return;
-        try { await remove(ref(rdhDb, "comments/" + commentId + "/replies/" + replyId)); }
-        catch (e) { alert(rdhFriendlyError(e)); }
-      }
-      function rdhRenderReply(replyId, reply, commentId) {
-        const box = document.createElement("div");
-        box.className = "ml-5 mt-2 rounded-xl bg-black/20 border-l-2 border-[#D4AF37]/50 p-3";
-        const head = document.createElement("div"); head.className = "flex items-center gap-2 mb-2";
-        head.appendChild(rdhAvatar(reply.photo, reply.name));
-        const meta = document.createElement("div"); meta.className = "min-w-0";
-        const name = document.createElement("p"); name.className = "text-xs font-bold text-[#F7E29C]"; name.textContent = reply.name || "Pendengar";
-        const time = document.createElement("p"); time.className = "text-[10px] text-white/45"; time.textContent = rdhDate(reply.createdAt);
-        meta.append(name, time); head.appendChild(meta); box.appendChild(head);
-        const msg = document.createElement("p"); msg.className = "text-xs leading-relaxed text-white/90 whitespace-pre-wrap break-words"; msg.textContent = reply.message || ""; box.appendChild(msg);
-        if (rdhCurrentUser.uid === RDH_ADMIN_UID) box.appendChild(rdhButton("Hapus balasan", "mt-2 text-[10px] rounded-lg px-2 py-1 bg-red-900/80 text-white", () => rdhDeleteReply(commentId, replyId)));
-        return box;
-      }
-      function rdhRenderComment(commentId, item) {
-        const card = document.createElement("article");
-        card.className = "rounded-xl border border-[#D4AF37]/25 bg-black/20 p-3";
-        const head = document.createElement("div"); head.className = "flex items-center gap-2 mb-2";
-        head.appendChild(rdhAvatar(item.photo, item.name));
-        const meta = document.createElement("div"); meta.className = "min-w-0 flex-1";
-        const name = document.createElement("p"); name.className = "text-xs font-bold text-[#F7E29C] truncate"; name.textContent = item.name || "Pendengar";
-        const time = document.createElement("p"); time.className = "text-[10px] text-white/45"; time.textContent = rdhDate(item.createdAt);
-        meta.append(name, time); head.appendChild(meta); card.appendChild(head);
-        const msg = document.createElement("p"); msg.className = "text-sm leading-relaxed text-white/90 whitespace-pre-wrap break-words"; msg.textContent = item.message || ""; card.appendChild(msg);
-        const actions = document.createElement("div"); actions.className = "flex flex-wrap items-center gap-2 mt-3";
-        const likes = item.likes || {};
-        const likeCount = Object.values(likes).filter(v => v === true).length;
-        const liked = likes[rdhCurrentUser.uid] === true;
-        actions.appendChild(rdhButton((liked ? "♥" : "♡") + " Suka " + likeCount, "text-[11px] rounded-lg px-2.5 py-1.5 bg-[#D4AF37]/15 text-[#F7E29C]", () => rdhLike(commentId)));
-        actions.appendChild(rdhButton("↩ Balas", "text-[11px] rounded-lg px-2.5 py-1.5 bg-white/10 text-white", () => rdhReply(commentId)));
-        if (rdhCurrentUser.uid === RDH_ADMIN_UID) actions.appendChild(rdhButton("Hapus", "text-[11px] rounded-lg px-2.5 py-1.5 bg-red-900/80 text-white", () => rdhDeleteComment(commentId)));
-        card.appendChild(actions);
-        if (item.replies) {
-          Object.entries(item.replies).sort((a,b) => (a[1].createdAt || 0) - (b[1].createdAt || 0)).forEach(([rid, reply]) => card.appendChild(rdhRenderReply(rid, reply, commentId)));
-        }
-        return card;
-      }
-      function rdhListenComments() {
-        if (rdhStopComments) rdhStopComments();
-        rdhStopComments = onValue(ref(rdhDb, "comments"), snapshot => {
-          const list = rdhEl("rdh-comments-list"); list.replaceChildren();
-          if (!snapshot.exists()) {
-            const empty = document.createElement("p"); empty.className = "text-center text-xs text-white/55 py-5"; empty.textContent = "Belum ada komentar. Jadilah pendengar pertama!"; list.appendChild(empty); return;
-          }
-          Object.entries(snapshot.val()).sort((a,b) => (b[1].createdAt || 0) - (a[1].createdAt || 0)).forEach(([id, item]) => list.appendChild(rdhRenderComment(id, item)));
-        }, error => {
-          const list = rdhEl("rdh-comments-list"); list.textContent = "Komentar belum dapat dimuat: " + error.message;
-        });
-      }
-
-      onAuthStateChanged(rdhAuth, async user => {
-        rdhCurrentUser = user;
-        if (rdhStopComments) { rdhStopComments(); rdhStopComments = null; }
-        rdhEl("rdh-auth-panel").classList.toggle("hidden", !!user);
-        rdhEl("rdh-member-panel").classList.toggle("hidden", !user);
-        if (!user) {
-          rdhEl("rdh-comments-list").textContent = "Masuk menggunakan email untuk melihat komentar pendengar.";
-          return;
-        }
-        try {
-          const snap = await get(ref(rdhDb, "profiles/" + user.uid));
-          const data = snap.val() || {};
-          rdhProfile = { name: data.name || user.displayName || "Pendengar", photo: data.photo || "" };
-          rdhRenderProfile();
-          rdhListenComments();
-        } catch (e) {
-          rdhEl("rdh-comments-list").textContent = "Profil belum dapat dimuat: " + e.message;
-        }
-      });
-    </script>
-
-<script data-pplx-inline-edit>
-(function () {
-  if (window === window.top) return;
-
-  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
-  const MAX_FONT_BYTES = 500 * 1024;
-  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
-  const DEFAULT_LINE_HEIGHT = 16;
-  let scrollForwarding = false;
-  let scrollRaf = 0;
-  let trustedTopOrigin = null;
-
-  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
-  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
-  // across multiple labels.
-  function matchesAllowedOrigin(origin) {
-    if (!origin) return false;
-    for (const entry of allowedParentOrigins) {
-      if (!entry.includes("*")) {
-        if (entry === origin) return true;
-        continue;
-      }
-      const pattern = new RegExp(
-        "^" +
-          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
-          "$",
-      );
-      if (pattern.test(origin)) return true;
-    }
-    return false;
-  }
-
-  // Trust decision: when the sender is same-origin-visible (event.origin is a
-  // real origin like https://www.perplexity.ai) we trust event.origin directly.
-  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
-  // broker's stamped `parentOrigin` to identify the top window. The fallback
-  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
-  // on the response path (see postToTrustedTop) to ensure replies can't be
-  // delivered to anyone but the actual top window of that claimed origin.
-  function getTrustedParentOrigin(event) {
-    const forwardedParentOrigin =
-      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
-    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
-    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
-  }
-
-  // All responses go to window.top with targetOrigin = the allowlisted origin.
-  // An attacker that iframes us inside their own null-origin broker can claim
-  // any parentOrigin they like, but the browser will drop the reply whenever
-  // the real top's origin doesn't match — so the screenshot never leaves.
-  function postToTrustedTop(message) {
-    if (!trustedTopOrigin) return;
-    try {
-      window.top.postMessage(message, trustedTopOrigin);
-    } catch (_error) {}
-  }
-
-  const PICK_CAPABILITIES = ["pick"];
-  const PICK_CHAIN_LENGTH = 4;
-  const PICK_MAX_TEXT_CHARS = 120;
-  const PICK_MAX_HTML_CHARS = 300;
-
-  function truncate(value, maxChars) {
-    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
-  }
-
-  function isPickableElement(element) {
-    return (
-      element instanceof Element &&
-      element !== document.documentElement &&
-      element !== document.body
-    );
-  }
-
-  function resolvePickTarget(x, y) {
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-    const element = document.elementFromPoint(x, y);
-    return isPickableElement(element) ? element.closest("svg") || element : null;
-  }
-
-  function pickLabel(element) {
-    if (element.id) return element.localName + "#" + element.id;
-    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
-  }
-
-  // Only attributes that help find the element in source. data-* values and URL
-  // query strings or fragments can carry tokens.
-  const PICK_ATTRIBUTES = new Set([
-    "id",
-    "class",
-    "name",
-    "type",
-    "role",
-    "alt",
-    "aria-label",
-    "href",
-    "src",
-  ]);
-
-  function pickAttributeValue(attribute) {
-    return attribute.name === "href" || attribute.name === "src"
-      ? attribute.value.split(/[?#]/)[0]
-      : attribute.value;
-  }
-
-  function describePickElement(element) {
-    const chain = [];
-    for (
-      let current = element;
-      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
-      current = current.parentElement
-    ) {
-      chain.unshift(current);
-    }
-    const attributes = Array.from(element.attributes)
-      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
-      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
-      .join("");
-    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
-    return {
-      chain: chain.map(pickLabel),
-      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
-      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
-    };
-  }
-
-  // Hover asks once per frame, and innerText on a large section forces layout,
-  // so only the rect is re-read while the pointer stays on the same element.
-  // Clicks ask for fresh details since the page may have changed the element.
-  let lastPick = null;
-
-  function describePickTarget(element, fresh) {
-    if (fresh || lastPick?.element !== element) {
-      lastPick = { element, details: describePickElement(element) };
-    }
-    const rect = element.getBoundingClientRect();
-    return {
-      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
-      ...lastPick.details,
-    };
-  }
-
-  function inlineAll(original, clone) {
-    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
-
-    try {
-      const computedStyle = getComputedStyle(original);
-      // cssText on a computed style is the serialized declaration in modern
-      // Chromium/Safari — a single read beats enumerating ~400 longhand
-      // properties. Firefox returns "" here, so we fall back on empty.
-      const serialized = computedStyle.cssText;
-      if (serialized) {
-        clone.style.cssText = serialized;
-      } else {
-        const parts = new Array(computedStyle.length);
-        for (let index = 0; index < computedStyle.length; index += 1) {
-          const property = computedStyle[index];
-          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
-        }
-        clone.style.cssText = parts.join("");
-      }
-    } catch (_error) {}
-
-    const originalChildren = original.children;
-    const clonedChildren = clone.children;
-    for (
-      let index = 0;
-      index < originalChildren.length && index < clonedChildren.length;
-      index += 1
-    ) {
-      inlineAll(originalChildren[index], clonedChildren[index]);
-    }
-  }
-
-  function extractFontUrl(srcValue) {
-    const matches = [
-      ...srcValue.matchAll(
-        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
-      ),
-    ];
-    if (matches.length === 0) return null;
-    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
-    if (woff2) return woff2[1];
-    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
-    if (woff) return woff[1];
-    return matches[0][1];
-  }
-
-  // Cache resolved font URL -> data URI across captures. Fonts on a page
-  // essentially never change, and a batch run emits multiple captures back to
-  // back — without this we'd refetch + re-base64 every time.
-  const fontDataUriCache = new Map();
-  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
-
-  async function fetchAsDataUri(url) {
-    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
-    let dataUri = null;
-    try {
-      const response = await fetch(url, { mode: "cors", credentials: "omit" });
-      if (response.ok) {
-        const blob = await response.blob();
-        if (blob.size <= MAX_FONT_BYTES) {
-          dataUri = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onloadend = () =>
-              resolve(typeof reader.result === "string" ? reader.result : null);
-            reader.onerror = () => resolve(null);
-            reader.readAsDataURL(blob);
-          });
-        }
-      }
-    } catch (_error) {
-      dataUri = null;
-    }
-    fontDataUriCache.set(url, dataUri);
-    return dataUri;
-  }
-
-  function collectFontFaceRuleTexts() {
-    const rules = [];
-    for (const sheet of document.styleSheets) {
-      let cssRules;
-      try {
-        cssRules = sheet.cssRules;
-      } catch (_error) {
-        continue;
-      }
-      if (!cssRules) continue;
-      for (const rule of cssRules) {
-        const cssText = rule.cssText || "";
-        if (cssText.startsWith("@font-face")) rules.push(cssText);
-      }
-    }
-    return rules;
-  }
-
-  async function buildInlinedFontCss() {
-    const ruleTexts = collectFontFaceRuleTexts();
-    if (ruleTexts.length === 0) return null;
-
-    const resolved = ruleTexts.map((cssText) => {
-      if (!SRC_DECLARATION_RE.test(cssText)) return null;
-      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
-      if (!srcMatch) return null;
-      const url = extractFontUrl(srcMatch[1]);
-      if (!url) return null;
-      try {
-        return { cssText, url: new URL(url, document.baseURI).href };
-      } catch (_error) {
-        return null;
-      }
-    });
-
-    const dataUris = await Promise.all(
-      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
-    );
-
-    const inlined = [];
-    let totalBytes = 0;
-    for (let index = 0; index < resolved.length; index += 1) {
-      const entry = resolved[index];
-      const dataUri = dataUris[index];
-      if (!entry || !dataUri) continue;
-      const approxBytes = dataUri.length * 0.75;
-      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
-      totalBytes += approxBytes;
-      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
-    }
-    return inlined.length > 0 ? inlined.join("\n") : null;
-  }
-
-  function stripExternal(clone) {
-    const images = clone.querySelectorAll("img");
-    for (let index = 0; index < images.length; index += 1) {
-      const src = images[index].getAttribute("src");
-      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
-    }
-
-    const elements = clone.querySelectorAll("*");
-    for (let index = 0; index < elements.length; index += 1) {
-      const style = elements[index].style.cssText;
-      if (style && style.includes("url(")) {
-        elements[index].style.cssText = style.replace(
-          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
-          "none",
-        );
-      }
-    }
-  }
-
-  function emitScroll() {
-    scrollRaf = 0;
-    if (!scrollForwarding) return;
-    postToTrustedTop({
-      type: "INLINE_EDIT_SCROLL",
-      scrollX: window.scrollX,
-      scrollY: window.scrollY,
-      capabilities: PICK_CAPABILITIES,
-    });
-  }
-
-  window.addEventListener(
-    "scroll",
-    function () {
-      if (!scrollForwarding || scrollRaf) return;
-      scrollRaf = requestAnimationFrame(emitScroll);
-    },
-    { passive: true, capture: true },
-  );
-
-  async function handleCaptureRequest(event) {
-    const requestId = event.data.requestId;
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    function postResult(dataUrl) {
-      postToTrustedTop({
-        type: "INLINE_EDIT_SCREENSHOT_RESULT",
-        requestId,
-        dataUrl,
-        scrollX,
-        scrollY,
-      });
-    }
-
-    try {
-      // Wait for any pending web fonts to resolve so both inline metrics and
-      // the @font-face inlining below see the same loaded faces.
-      if (document.fonts && document.fonts.ready) {
-        try {
-          await document.fonts.ready;
-        } catch (_error) {}
-      }
-
-      const clone = document.documentElement.cloneNode(true);
-      inlineAll(document.documentElement, clone);
-
-      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
-      for (let index = 0; index < removedNodes.length; index += 1) {
-        removedNodes[index].remove();
-      }
-
-      stripExternal(clone);
-
-      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
-      // can resolve them — external font URLs aren't fetched during
-      // foreignObject rendering, which would otherwise force a fallback face
-      // and change text metrics.
-      const inlinedFontCss = await buildInlinedFontCss();
-      if (inlinedFontCss) {
-        const styleEl = document.createElement("style");
-        styleEl.textContent = inlinedFontCss;
-        const head = clone.querySelector("head");
-        if (head) head.appendChild(styleEl);
-        else clone.insertBefore(styleEl, clone.firstChild);
-      }
-
-      const html = new XMLSerializer().serializeToString(clone);
-      const svg =
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
-        '<foreignObject width="100%" height="100%">' +
-        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
-        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
-        html +
-        "</div></div></foreignObject></svg>";
-      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-      const image = new Image();
-      image.onload = function () {
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        canvas.getContext("2d").drawImage(image, 0, 0);
-        postResult(canvas.toDataURL("image/png"));
-      };
-      image.onerror = function () {
-        postResult(null);
-      };
-      image.src = svgUrl;
-    } catch (_error) {
-      postResult(null);
-    }
-  }
-
-  window.addEventListener("message", function (event) {
-    if (!event.data) return;
-    // Only accept messages from the direct parent frame. Blocks sibling /
-    // unrelated-window postMessage senders that could otherwise reach us.
-    if (event.source !== window.parent) return;
-
-    const trustedParentOrigin = getTrustedParentOrigin(event);
-    if (!trustedParentOrigin) return;
-    trustedTopOrigin = trustedParentOrigin;
-
-    if (event.data.type === "INLINE_EDIT_PICK") {
-      const element = resolvePickTarget(event.data.x, event.data.y);
-      postToTrustedTop({
-        type: "INLINE_EDIT_PICK_RESULT",
-        seq: event.data.seq,
-        target: element ? describePickTarget(element, event.data.fresh === true) : null,
-      });
-      return;
-    }
-
-    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
-      scrollForwarding = true;
-      emitScroll();
-      return;
-    }
-
-    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
-      scrollForwarding = false;
-      if (scrollRaf) cancelAnimationFrame(scrollRaf);
-      scrollRaf = 0;
-      return;
-    }
-
-    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
-      const { deltaX, deltaY, deltaMode } = event.data;
-      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
-      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
-      const lineHeight =
-        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
-      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
-      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
-      // The selection overlay receives the wheel event instead of this iframe.
-      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
-      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
-      emitScroll();
-      return;
-    }
-
-    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
-
-    handleCaptureRequest(event);
-  });
-})();
-</script>
 </body>
 </html>
