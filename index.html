@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251f">
+  <title>Dehagram — Share Your Moments</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">D</span><span>dehagram</span></a>
+      <nav>
+        <button class="nav-item active" data-view="home"><span>⌂</span> Beranda</button>
+        <button class="nav-item" data-view="explore"><span>⌕</span> Jelajahi</button>
+        <button class="nav-item" data-view="messages"><span>✉</span> Pesan</button>
+        <button class="nav-item" data-view="notifications"><span>♡</span> Notifikasi</button>
+        <button class="nav-item" data-view="profile"><span>◉</span> Profil</button>
+      </nav>
+      <button class="nav-item create-btn" id="open-create"><span>＋</span> Buat postingan</button>
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="admin-link"><span>⚙</span> Admin</button>
+        <button class="nav-item" id="logout-btn"><span>↪</span> Keluar</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="mobile-header">
+        <a class="brand" href="#"><span class="brand-mark">D</span><span>dehagram</span></a>
+        <button class="icon-btn" id="mobile-create" aria-label="Buat postingan">＋</button>
+      </header>
+      <section id="auth-view" class="auth-wrap">
+        <div class="auth-card">
+          <div class="brand auth-brand"><span class="brand-mark">D</span><span>dehagram</span></div>
+          <h1>Temukan cerita, bagikan momen.</h1>
+          <p class="muted">Bergabung dan terhubung dengan komunitas Dehagram.</p>
+          <form id="auth-form">
+            <label>Email<input id="email" type="email" autocomplete="email" required placeholder="nama@email.com"></label>
+            <label>Password<input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Minimal 6 karakter"></label>
+            <label id="name-field" class="hidden">Nama pengguna<input id="display-name" type="text" maxlength="40" placeholder="Nama yang ditampilkan"></label>
+            <button class="primary-btn full" id="auth-submit">Masuk</button>
+          </form>
+          <p class="auth-switch"><span id="auth-prompt">Belum punya akun?</span> <button id="toggle-auth">Daftar</button></p>
+          <p class="tiny muted">Dengan melanjutkan, Anda menyetujui aturan komunitas Dehagram.</p>
+          <p id="auth-message" class="notice" role="status"></p>
+        </div>
+      </section>
+
+      <section id="app-view" class="hidden">
+        <div class="content-grid">
+          <div class="feed-column">
+            <div class="stories-panel panel">
+              <div class="section-heading"><h2>Stories</h2><span class="muted tiny">Momen singkat</span></div>
+              <div id="stories-list" class="stories-list"><span class="muted tiny">Stories akan tampil di sini.</span></div>
+            </div>
+            <div class="feed-heading"><h1 id="page-title">Beranda</h1><button class="text-btn" id="refresh-feed">Muat ulang</button></div>
+            <div id="feed" class="feed-list"><div class="empty-state">Memuat postingan...</div></div>
+          </div>
+          <aside class="right-column">
+            <div class="profile-mini panel">
+              <div class="avatar" id="mini-avatar">D</div>
+              <div><strong id="mini-name">Pengguna</strong><p class="muted tiny" id="mini-email"></p></div>
+            </div>
+            <div class="panel suggestion-panel">
+              <div class="section-heading"><h3>Temukan teman</h3><button class="text-btn" id="find-people">Lihat semua</button></div>
+              <div id="suggestions"><p class="muted tiny">Saran anggota akan muncul di sini.</p></div>
+            </div>
+            <p class="tiny muted footer-note">Tentang · Panduan komunitas · Privasi<br>© 2026 Dehagram</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="create-dialog" class="modal">
+    <form id="post-form" method="dialog">
+      <div class="modal-head"><h2>Buat postingan</h2><button type="button" class="icon-btn" data-close="create-dialog">×</button></div>
+      <label>Foto atau video<input id="post-file" type="file" accept="image/*,video/mp4,video/webm" required></label>
+      <label>Caption<textarea id="post-caption" maxlength="2200" rows="4" placeholder="Apa yang ingin Anda bagikan?"></textarea></label>
+      <button class="primary-btn full" type="submit">Bagikan</button>
+      <p id="post-message" class="notice"></p>
+    </form>
+  </dialog>
+
+  <dialog id="profile-dialog" class="modal">
+    <form id="profile-form" method="dialog">
+      <div class="modal-head"><h2>Edit profil</h2><button type="button" class="icon-btn" data-close="profile-dialog">×</button></div>
+      <label>Nama tampilan<input id="profile-name" maxlength="40" required></label>
+      <label>Bio<textarea id="profile-bio" maxlength="160" rows="3"></textarea></label>
+      <button class="primary-btn full" type="submit">Simpan profil</button>
+      <p id="profile-message" class="notice"></p>
+    </form>
+  </dialog>
+
+  <dialog id="comment-dialog" class="modal">
+    <form id="comment-form" method="dialog">
+      <div class="modal-head"><h2>Komentar</h2><button type="button" class="icon-btn" data-close="comment-dialog">×</button></div>
+      <div id="comments-list" class="comments-list"></div>
+      <label>Tulis komentar<input id="comment-input" maxlength="1000" required placeholder="Tambahkan komentar..."></label>
+      <button class="primary-btn full" type="submit">Kirim komentar</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <footer class="mobile-nav">
+    <button data-view="home" aria-label="Beranda">⌂</button><button data-view="explore" aria-label="Jelajahi">⌕</button><button id="mobile-create-bottom" aria-label="Buat">＋</button><button data-view="messages" aria-label="Pesan">✉</button><button data-view="profile" aria-label="Profil">◉</button>
+  </footer>
+</body>
+</html>
