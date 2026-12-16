@@ -66,3 +66,17 @@ Catatan privasi: daftar permintaan dan teman hanya dapat dibaca oleh akun yang t
 5. Uji dengan dua akun yang sudah berteman: kirim pesan dari akun pertama dan pastikan pesan muncul langsung di akun kedua.
 
 Chat hanya tersedia untuk teman yang sudah menerima permintaan pertemanan. Isi pesan dibatasi 5.000 karakter.
+
+
+## Status pesan dan notifikasi pesan baru
+1. Di Supabase SQL Editor, jalankan `supabase/message_status_migration.sql` satu kali.
+2. Pastikan tabel `messages` termasuk dalam publication `supabase_realtime`.
+3. Deploy isi folder ini ke branch `dehagram` di GitHub.
+4. Uji dengan dua akun yang sudah berteman: kirim pesan, biarkan penerima membuka aplikasi, lalu buka percakapan untuk melihat status `Dibaca`.
+
+Status:
+- Terkirim: pesan tersimpan di database.
+- Diterima: aplikasi penerima menerima pesan saat online.
+- Dibaca: penerima membuka percakapan dan pesan ditandai telah dibaca.
+
+Badge Pesan menunjukkan jumlah pesan yang belum dibaca. Badge Notifikasi juga menerima pemberitahuan pesan baru.
