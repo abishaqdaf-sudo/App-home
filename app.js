@@ -9,7 +9,7 @@ let presenceChannel = null, typingChannel = null, typingStopTimer = null, remote
 let onlineUserIds = new Set(), typingSubscribed = false, typingSignalActive = false;
 let activeStoryItems = [], activeStoryIndex = 0, storyViewerTimer = null, activeHighlightMode = false;
 let liveLocalStream=null, liveChannel=null, liveStreamId=null, liveHost=false, livePeers=new Map(), liveViewerPc=null, liveCommentChannel=null, liveCommentStreamId=null, liveViewerId=null;
-let liveCoHostPeers=new Map(), liveCoHostPc=null, liveCoHostStream=null, liveCoHostId=null, liveModeratorIds=new Set();
+let liveCoHostPeers=new Map(), liveCoHostPc=null, liveCoHostStream=null, liveCoHostId=null;
 
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
 function safeText(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -459,7 +459,7 @@ async function loadNotifications(){
   const feed=$("#feed");
   feed.innerHTML='<div class="empty-state">Memuat notifikasi...</div>';
   const {data:items,error}=await supabase.from("notifications")
-    .select("id,recipient_id,actor_id,kind,post_id,live_stream_id,is_read,created_at")
+    .select("id,recipient_id,actor_id,kind,post_id,is_read,created_at")
     .eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(60);
   if(error){
     feed.innerHTML=`<div class="empty-state">Notifikasi gagal dimuat.<br>${safeText(error.message)}<br><small>Pastikan migrasi notifikasi sudah dijalankan di Supabase.</small></div>`;
@@ -470,12 +470,12 @@ async function loadNotifications(){
   let profiles=[];
   if(actorIds.length){const r=await supabase.from("profiles").select("id,display_name,avatar_url").in("id",actorIds);if(!r.error)profiles=r.data||[];}
   const names=new Map(profiles.map(p=>[p.id,p.display_name||"Anggota Dehagram"]));
-  const icons={like:"♥",comment:"💬",follow:"＋",message:"✉",friend_request:"♧",friend_accepted:"✓",story_reply:"↩",story_reaction:"❤️",live_start:"🔴"};
-  const verbs={like:"menyukai postingan Anda",comment:"mengomentari postingan Anda",follow:"mulai mengikuti Anda",message:"mengirim pesan kepada Anda",friend_request:"mengirim permintaan pertemanan",friend_accepted:"menerima permintaan pertemanan Anda",story_reply:"membalas Story Anda",story_reaction:"bereaksi pada Story Anda",live_start:"memulai siaran Live"};
+  const icons={like:"♥",comment:"💬",follow:"＋",message:"✉",friend_request:"♧",friend_accepted:"✓",story_reply:"↩",story_reaction:"❤️"};
+  const verbs={like:"menyukai postingan Anda",comment:"mengomentari postingan Anda",follow:"mulai mengikuti Anda",message:"mengirim pesan kepada Anda",friend_request:"mengirim permintaan pertemanan",friend_accepted:"menerima permintaan pertemanan Anda",story_reply:"membalas Story Anda",story_reaction:"bereaksi pada Story Anda"};
   feed.innerHTML=`<div class="notification-toolbar"><strong>Aktivitas terbaru</strong><button class="text-btn" id="mark-all-read">Tandai semua dibaca</button></div>`+items.map(n=>{
     const actor=safeText(names.get(n.actor_id)||"Anggota Dehagram");
     const unread=!n.is_read;
-    return `<button class="notification-item ${unread?"unread":""}" data-notification="${n.id}" data-post-target="${n.post_id||""}" data-live-target="${n.live_stream_id||""}"><span class="notification-icon kind-${n.kind}">${icons[n.kind]||"•"}</span><span class="notification-copy"><span><strong>${actor}</strong> ${verbs[n.kind]||"melakukan aktivitas"}</span><small>${new Date(n.created_at).toLocaleString("id-ID")}</small></span>${unread?'<i class="unread-dot"></i>':''}</button>`;
+    return `<button class="notification-item ${unread?"unread":""}" data-notification="${n.id}" data-post-target="${n.post_id||""}"><span class="notification-icon kind-${n.kind}">${icons[n.kind]||"•"}</span><span class="notification-copy"><span><strong>${actor}</strong> ${verbs[n.kind]||"melakukan aktivitas"}</span><small>${new Date(n.created_at).toLocaleString("id-ID")}</small></span>${unread?'<i class="unread-dot"></i>':''}</button>`;
   }).join("");
   const markBtn=$("#mark-all-read");
   if(markBtn)markBtn.onclick=async()=>{
@@ -486,8 +486,7 @@ async function loadNotifications(){
     const {error:updateError}=await supabase.from("notifications").update({is_read:true}).eq("id",btn.dataset.notification).eq("recipient_id",currentUser.id);
     if(updateError){toast(updateError.message);return;}
     await updateNotificationBadge();
-    if(btn.dataset.liveTarget){await joinLive(btn.dataset.liveTarget);}
-    else if(btn.dataset.postTarget){await setView("home");}
+    if(btn.dataset.postTarget){await setView("home");}
     else {btn.classList.remove("unread");btn.querySelector(".unread-dot")?.remove();}
   }));
   await updateNotificationBadge();
@@ -728,15 +727,12 @@ async function startLive(){
   if(error){liveLocalStream.getTracks().forEach(t=>t.stop());liveLocalStream=null;toast('Gagal memulai Live: '+error.message);return;}
   liveStreamId=data.id;liveHost=true;await showLiveRoom(data,true);
 }
-
 async function showLiveRoom(stream,isHost){
   liveStreamId=stream.id;liveHost=isHost;
-  const host=$('#feed');host.innerHTML=`<section class="live-room panel"><div class="live-room-head"><div><span class="live-pill">● LIVE</span><strong>${safeText(stream.title)}</strong></div><div class="live-head-actions">${isHost?'<button class="text-btn" id="invite-cohost">＋ Undang co-host</button><button class="text-btn" id="manage-live-moderators">🛡 Moderator</button>':''}<button class="text-btn" id="leave-live">${isHost?'Akhiri siaran':'Keluar'}</button></div></div><div class="live-video-wrap"><video id="live-video" autoplay playsinline ${isHost?'muted':''}></video><div id="live-cohost-tile" class="live-cohost-tile hidden"><video id="live-cohost-video" autoplay playsinline></video><span>Co-host</span></div><span class="live-viewer-count" id="live-viewer-count">● Terhubung</span></div><div class="live-room-body"><div class="live-live-actions"><div class="live-reaction-actions" aria-label="Kirim reaksi">${["❤️","👏","😂","🔥","😍"].map(emoji=>`<button type="button" class="live-reaction-btn" data-live-reaction="${emoji}" aria-label="Kirim ${emoji}">${emoji}</button>`).join("")}</div><div class="live-gift-actions"><span>🎁 Kirim apresiasi:</span>${[["🌹","Mawar"],["⭐","Bintang"],["💚","Hati"]].map(([emoji,label])=>`<button type="button" class="live-gift-btn" data-live-gift="${emoji}" data-gift-label="${label}">${emoji} ${label}</button>`).join("")}</div></div><div id="live-gift-feed" class="live-gift-feed" aria-live="polite"></div><div class="live-comments" id="live-comments"><p class="muted tiny">Selamat datang di Live.</p></div><form id="live-comment-form" class="live-comment-form"><input name="body" maxlength="500" placeholder="Tulis komentar..." required><button class="primary-btn">Kirim</button></form><p class="tiny muted live-limit-note">Live WebRTC beta: kualitas dan jumlah penonton bergantung pada jaringan. Rekomendasi maksimal 4 penonton per siaran. Hadiah di sini adalah apresiasi virtual tanpa pembayaran.</p></div></section>`;
+  const host=$('#feed');host.innerHTML=`<section class="live-room panel"><div class="live-room-head"><div><span class="live-pill">● LIVE</span><strong>${safeText(stream.title)}</strong></div><div class="live-head-actions">${isHost?'<button class="text-btn" id="invite-cohost">＋ Undang co-host</button>':''}<button class="text-btn" id="leave-live">${isHost?'Akhiri siaran':'Keluar'}</button></div></div><div class="live-video-wrap"><video id="live-video" autoplay playsinline ${isHost?'muted':''}></video><div id="live-cohost-tile" class="live-cohost-tile hidden"><video id="live-cohost-video" autoplay playsinline></video><span>Co-host</span></div><span class="live-viewer-count" id="live-viewer-count">● Terhubung</span></div><div class="live-room-body"><div class="live-live-actions"><div class="live-reaction-actions" aria-label="Kirim reaksi">${["❤️","👏","😂","🔥","😍"].map(emoji=>`<button type="button" class="live-reaction-btn" data-live-reaction="${emoji}" aria-label="Kirim ${emoji}">${emoji}</button>`).join("")}</div><div class="live-gift-actions"><span>🎁 Kirim apresiasi:</span>${[["🌹","Mawar"],["⭐","Bintang"],["💚","Hati"]].map(([emoji,label])=>`<button type="button" class="live-gift-btn" data-live-gift="${emoji}" data-gift-label="${label}">${emoji} ${label}</button>`).join("")}</div></div><div id="live-gift-feed" class="live-gift-feed" aria-live="polite"></div><div class="live-comments" id="live-comments"><p class="muted tiny">Selamat datang di Live.</p></div><form id="live-comment-form" class="live-comment-form"><input name="body" maxlength="500" placeholder="Tulis komentar..." required><button class="primary-btn">Kirim</button></form><p class="tiny muted live-limit-note">Live WebRTC beta: kualitas dan jumlah penonton bergantung pada jaringan. Rekomendasi maksimal 4 penonton per siaran. Hadiah di sini adalah apresiasi virtual tanpa pembayaran.</p></div></section>`;
   if(isHost){$('#live-video').srcObject=liveLocalStream;$('#live-video').muted=true;}else{$('#live-video').srcObject=null;}
   $('#leave-live').onclick=()=>endLive(isHost);
-  if(isHost){$('#invite-cohost').onclick=inviteLiveCohost;$('#manage-live-moderators').onclick=manageLiveModerators;}
-  liveModeratorIds=new Set();
-  const {data:mods}=await supabase.from('live_moderators').select('user_id').eq('stream_id',stream.id);(mods||[]).forEach(m=>liveModeratorIds.add(m.user_id));
+  if(isHost)$('#invite-cohost').onclick=inviteLiveCohost;
   const channel=supabase.channel('dehagram-live-'+stream.id,{config:{broadcast:{self:false}}});liveChannel=channel;
   channel.on('broadcast',{event:'signal'},async({payload})=>{
     if(payload.to!==currentUser.id)return;
@@ -757,11 +753,9 @@ async function showLiveRoom(stream,isHost){
   liveCommentChannel=supabase.channel('dehagram-live-comments-'+stream.id)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'live_comments',filter:'stream_id=eq.'+stream.id},async payload=>appendLiveComment(payload.new))
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'live_gifts',filter:'stream_id=eq.'+stream.id},async payload=>appendLiveGift(payload.new))
-    .on('postgres_changes',{event:'DELETE',schema:'public',table:'live_comments',filter:'stream_id=eq.'+stream.id},payload=>{const row=$(`[data-delete-live-comment="${payload.old.id}"]`)?.closest('[data-live-comment-row]');row?.remove();})
     .subscribe();
   await loadLiveGifts(stream.id);
   $('#live-comment-form').onsubmit=async e=>{e.preventDefault();const body=e.target.body.value.trim();if(!body)return;const {error}=await supabase.from('live_comments').insert({stream_id:stream.id,user_id:currentUser.id,body});if(error)toast(error.message);else e.target.reset();};
-  $('#live-comments').onclick=async e=>{const b=e.target.closest('[data-delete-live-comment]');if(!b)return;const {error}=await supabase.from('live_comments').delete().eq('id',b.dataset.deleteLiveComment).eq('stream_id',stream.id);if(error)toast('Tidak dapat menghapus komentar: '+error.message);else b.closest('[data-live-comment-row]')?.remove();};
   host.querySelectorAll('[data-live-reaction]').forEach(btn=>btn.onclick=async()=>{const emoji=btn.dataset.liveReaction;const name=currentProfile?.display_name||"Anggota";showLiveReaction(emoji,name);await channel.send({type:'broadcast',event:'live-reaction',payload:{emoji,name}});});
   host.querySelectorAll('[data-live-gift]').forEach(btn=>btn.onclick=async()=>{const {error}=await supabase.from('live_gifts').insert({stream_id:stream.id,sender_id:currentUser.id,emoji:btn.dataset.liveGift,label:btn.dataset.giftLabel});if(error)toast('Hadiah belum dapat dikirim: '+error.message);});
 }
@@ -833,22 +827,11 @@ async function joinLive(id,hostId){
   const {data:stream,error}=await supabase.from('live_streams').select('*').eq('id',id).eq('status','live').single();if(error){toast('Siaran sudah berakhir atau tidak tersedia.');await loadLiveList();return;}
   if(hostId===currentUser.id){toast('Ini siaran Anda sendiri.');return;}await showLiveRoom(stream,false);
 }
-function liveCommentHTML(comment,name){const canModerate=liveHost||liveModeratorIds.has(currentUser.id);return `<p data-live-comment-row><strong>${safeText(name||'Anggota')}</strong> ${safeText(comment.body)} ${canModerate?`<button type="button" class="live-comment-delete" data-delete-live-comment="${safeText(comment.id)}" aria-label="Hapus komentar">Hapus</button>`:''}</p>`;}
 async function loadLiveComments(streamId){
   const {data,error}=await supabase.from('live_comments').select('id,user_id,body,created_at').eq('stream_id',streamId).order('created_at',{ascending:true}).limit(80);if(error){toast('Komentar live: '+error.message);return;}
-  const ids=[...new Set((data||[]).map(x=>x.user_id))];let profiles=[];if(ids.length){const r=await supabase.from('profiles').select('id,display_name').in('id',ids);if(!r.error)profiles=r.data||[];}const names=new Map(profiles.map(x=>[x.id,x.display_name||'Anggota']));$('#live-comments').innerHTML=(data||[]).map(x=>liveCommentHTML(x,names.get(x.user_id))).join('')||'<p class="muted tiny">Belum ada komentar.</p>';
+  const ids=[...new Set((data||[]).map(x=>x.user_id))];let profiles=[];if(ids.length){const r=await supabase.from('profiles').select('id,display_name').in('id',ids);if(!r.error)profiles=r.data||[];}const names=new Map(profiles.map(x=>[x.id,x.display_name||'Anggota']));$('#live-comments').innerHTML=(data||[]).map(x=>`<p><strong>${safeText(names.get(x.user_id)||'Anggota')}</strong> ${safeText(x.body)}</p>`).join('')||'<p class="muted tiny">Belum ada komentar.</p>';
 }
-async function appendLiveComment(comment){const {data}=await supabase.from('profiles').select('display_name').eq('id',comment.user_id).maybeSingle();const box=$('#live-comments');if(!box)return;box.insertAdjacentHTML('beforeend',liveCommentHTML(comment,data?.display_name));box.scrollTop=box.scrollHeight;}
-async function manageLiveModerators(){
-  const id=prompt('Masukkan User ID anggota yang akan dijadikan moderator Live:');if(!id)return;
-  const {data:profile,error:profileError}=await supabase.from('profiles').select('id,display_name').eq('id',id.trim()).maybeSingle();
-  if(profileError||!profile){toast('User ID tidak ditemukan.');return;}
-  if(profile.id===currentUser.id){toast('Anda adalah host.');return;}
-  const {error}=await supabase.from('live_moderators').insert({stream_id:liveStreamId,user_id:profile.id,granted_by:currentUser.id});
-  if(error){toast('Gagal menambahkan moderator: '+error.message);return;}
-  liveModeratorIds.add(profile.id);toast((profile.display_name||'Anggota')+' sekarang menjadi moderator.');
-  await loadLiveComments(liveStreamId);
-}
+async function appendLiveComment(comment){const {data}=await supabase.from('profiles').select('display_name').eq('id',comment.user_id).maybeSingle();const box=$('#live-comments');if(!box)return;box.insertAdjacentHTML('beforeend',`<p><strong>${safeText(data?.display_name||'Anggota')}</strong> ${safeText(comment.body)}</p>`);box.scrollTop=box.scrollHeight;}
 async function loadLiveGifts(streamId){
   const {data,error}=await supabase.from('live_gifts').select('id,sender_id,emoji,label,created_at').eq('stream_id',streamId).order('created_at',{ascending:true}).limit(40);
   if(error){console.warn('Live gifts:',error.message);return;}
@@ -943,22 +926,6 @@ async function openComments(postId){
     `<div class="comment"><strong>${safeText(names.get(c.user_id)||"Anggota Dehagram")}</strong>${safeText(c.body)}</div>`
   ).join("");
 }
-// Login menggunakan akun Google/Gmail melalui Supabase OAuth.
-$("#google-login").onclick=async()=>{
-  const button=$("#google-login");
-  button.disabled=true;
-  button.textContent="Menghubungkan ke Google...";
-  $("#auth-message").textContent="";
-  const {error}=await supabase.auth.signInWithOAuth({
-    provider:"google",
-    options:{redirectTo:window.location.origin}
-  });
-  if(error){
-    $("#auth-message").textContent="Login Google gagal: "+error.message;
-    button.disabled=false;
-    button.innerHTML='<span class="google-g-mark">G</span> Lanjutkan dengan Google';
-  }
-};
 $("#toggle-auth").onclick=()=>{signUpMode=!signUpMode;$("#name-field").classList.toggle("hidden",!signUpMode);$("#auth-submit").textContent=signUpMode?"Daftar":"Masuk";$("#toggle-auth").textContent=signUpMode?"Masuk":"Daftar";$("#auth-prompt").textContent=signUpMode?"Sudah punya akun?":"Belum punya akun?";$("#auth-message").textContent=""};
 $("#auth-form").onsubmit=async e=>{
   e.preventDefault();$("#auth-message").textContent="Memproses...";
