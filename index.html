@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Warta Darul Hikam – Situs Berita &amp; Panel Admin</title>
-<meta name="claude:search" content="Situs berita berbahasa Indonesia dengan tampilan pembaca dan panel admin yang dikunci dengan login email. Admin dapat mengelola artikel (termasuk gambar sampul dari alamat URL), kategori, media (unggah gambar dan video ke Cloudinary, link video YouTube dengan pemutar), komentar, pengguna, halaman, iklan, analitik, dan pengaturan. Mirip CMS berita seperti WordPress.">
+<meta name="claude:search" content="Situs berita berbahasa Indonesia dengan tampilan pembaca dan panel admin yang dikunci dengan login email. Admin dapat mengelola artikel (termasuk gambar sampul dari alamat URL), kategori, media (unggah gambar dan video ke Cloudinary, link video YouTube dengan pemutar), komentar, pengguna, halaman, iklan, analitik, dan pengaturan. Mirip CMS berita seperti WordPress. Header atas berupa banner gambar yang bisa diganti dari menu Pengaturan.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap">
 <style>
@@ -162,8 +162,18 @@ dialog{max-height:92vh;overflow:auto}
 .ad.side .adt{min-height:150px;display:flex;flex-direction:column;justify-content:center}
 .ad.inline{margin:24px 0}
 .lnk{cursor:pointer}.lnk:hover{color:var(--ac);text-decoration:underline}
+/* Header atas (banner) */
+.hdr{position:relative;display:flex;align-items:center;justify-content:center;padding:22px 20px;color:#fff;background:var(--hd) center/cover no-repeat;text-align:center}
+.hdr .hdt{width:100%;max-width:1100px;margin:0 auto}
+.hdr.l .hdt{text-align:left}
+.hdr .hdn{display:inline-block;font:700 clamp(28px,5vw,48px)/1.1 var(--sf);color:var(--gold2);text-shadow:0 2px 12px #0008}
+.hdr p{margin:6px 0 0;font-size:clamp(13px,2vw,17px);opacity:.92;text-shadow:0 1px 8px #0009}
+.top.hb .brand{display:none}
+.hdpv{border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:6px}
+.hdpv .top{position:static}
+.hdbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 /* Motif bintang islami */
-.top,.ft{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='.2'%3E%3Crect x='13' y='13' width='22' height='22'/%3E%3Crect x='13' y='13' width='22' height='22' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E")}
+.top,.ft,.hdr:not(.im){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='.2'%3E%3Crect x='13' y='13' width='22' height='22'/%3E%3Crect x='13' y='13' width='22' height='22' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E")}
 .tag{color:var(--ac)}.hero{border-bottom:2px solid var(--gold)}
 .side .brand{color:var(--ac)}.btn.p{color:#fff}
 .bsm{font:400 26px/1.5 Amiri,serif;color:var(--gold2);opacity:1!important;margin:10px 0 0!important;direction:rtl;text-align:left}
@@ -202,12 +212,19 @@ const AD_DEF=[{id:1,n:'Banner header (728×90)',slot:'header',on:true},{id:2,n:'
 const AD_SL={header:'Atas halaman depan dan artikel',side:'Di bawah isi artikel',inline:'Di tengah isi artikel'};
 const adFix=a=>(Array.isArray(a)&&a.length?a:AD_DEF).map((x,k)=>({id:x.id||k+1,n:x.n||'Iklan '+(k+1),slot:['header','side','inline'].includes(x.slot)?x.slot:(AD_DEF[k]?AD_DEF[k].slot:'inline'),on:!!x.on,img:x.img||'',link:x.link||'',t:x.t||'',k:x.k||''}));
 D.ads=adFix(D.ads);
+/* Header atas: banner gambar yang bisa diatur dari Pengaturan */
+const hdFix=x=>{x=x&&typeof x==='object'?x:{};return{on:x.on!==false,img:typeof x.img==='string'?x.img:'',h:['s','m','l'].includes(x.h)?x.h:'m',ov:x.ov!==false,tx:x.tx!==false,al:x.al==='l'?'l':'c'}};
+D.cf=D.cf||{};D.cf.hd=hdFix(D.cf.hd);
+const saveHd=()=>{S('wn2',D);cloudPush('hdr')};
+const hdU=u=>{if(!u||!/^https:\/\/[^\s'"<>()\\]+$/.test(u))return '';return u.startsWith('https://res.cloudinary.com/')&&u.includes('/image/upload/')&&!/\/upload\/[a-z]{1,2}_/.test(u)?u.replace('/upload/','/upload/f_auto,q_auto,w_1920,c_limit/'):u};
+const hdBan=(H,pv)=>{if(!H.on)return '';const u=hdU(H.img),mh={s:110,m:190,l:300}[H.h]||190;
+ return `<div class="hdr${H.al==='l'?' l':''}${u?' im':''}" style="min-height:${mh}px;${u?`background-image:${H.ov?'linear-gradient(#0000004d,#00000099),':''}url('${u}')`:''}">${H.tx?`<div class="hdt">${pv?`<span class="hdn">${esc(D.cf.name)}</span>`:`<a class="hdn" href="#">${esc(D.cf.name)}</a>`}${D.cf.tag?`<p>${esc(D.cf.tag)}</p>`:''}</div>`:''}</div>`};
 const saveAd=()=>{S('wn2',D);cloudPush('ads')};
 const hariIni=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const saveU=()=>{S('wn2',D);cloudPush('users')};
 /* ===== Sinkron ke Firestore: data admin tampil di semua peramban ===== */
 var CFS=null,CREM=null,CERR=false;
-const CK={media:()=>MED.filter(m=>m.u||m.cv||m.vid).map(m=>{const r={...m};delete r.src;return r}),mcfg:()=>MC,pages:()=>PG,cats:()=>CATS,hid:()=>HID,arts:()=>D.arts,users:()=>D.us,ads:()=>D.ads};
+const CK={media:()=>MED.filter(m=>m.u||m.cv||m.vid).map(m=>{const r={...m};delete r.src;return r}),mcfg:()=>MC,pages:()=>PG,cats:()=>CATS,hid:()=>HID,arts:()=>D.arts,users:()=>D.us,ads:()=>D.ads,hdr:()=>({...D.cf.hd,nm:D.cf.name,tg:D.cf.tag})};
 function cloudPush(k){try{if(!CFS||!FBU)return;CFS.collection('site').doc(k).set({v:JSON.stringify(CK[k]()),t:Date.now()}).catch(()=>{if(!CERR){CERR=true;toast('Gagal menyimpan ke server. Periksa Rules Firestore.')}})}catch(e){}}
 function cloudSeed(){try{if(!CREM||!FBU)return;Object.keys(CK).forEach(k=>{if(!CREM.has(k))cloudPush(k)})}catch(e){}}
 function cloudApply(k,v){try{const x=JSON.parse(v);
@@ -218,7 +235,8 @@ function cloudApply(k,v){try{const x=JSON.parse(v);
  else if(k==='hid'){HID=x;S('wn-cat-hid',HID)}
  else if(k==='arts'){D.arts=x;S('wn2',D)}
  else if(k==='users'){D.us=userFix(x);S('wn2',D)}
- else if(k==='ads'){D.ads=adFix(x);S('wn2',D)}}catch(e){}}
+ else if(k==='ads'){D.ads=adFix(x);S('wn2',D)}
+ else if(k==='hdr'){D.cf.hd=hdFix(x);if(x.nm)D.cf.name=x.nm;if(typeof x.tg==='string')D.cf.tag=x.tg;S('wn2',D)}}catch(e){}}
 function cloudPull(){if(!CFS)return;flushPV();CFS.collection('site').get().then(sn=>{CREM=new Set();sn.forEach(d=>{CREM.add(d.id);const r=d.data();if(r&&r.v)cloudApply(d.id,r.v)});cloudSeed();render()}).catch(()=>{CREM=null})}
 let PG=L('wn-pages',null);
 if(!PG){PG=[...D.pg.map((t,k)=>({id:k+1,t,k:'',b:'',u:'',s:'terbit',nav:false})),{id:Date.now(),t:'Playlist',k:'Kumpulan playlist pilihan redaksi.',b:'',u:'https://playlist.darul-hikam.pages.dev',s:'terbit',nav:true}];S('wn-pages',PG)}
@@ -266,7 +284,9 @@ const udlg=files=>{const d=document.getElementById('dlg');PEND=files.filter(f=>/
 const lkdlg=m=>{const d=document.getElementById('dlg'),url=m?(m.vid?'https://www.youtube.com/watch?v='+m.vid:m.cv||m.u||''):'';
  d.innerHTML=`<h3 class="mh">${m?'Ubah media':'Tambah lewat link'}</h3><p class="mut msub">Tempel link YouTube, atau link gambar/video dari Cloudinary.</p><label for="lku">Link</label><input id="lku" type="url" placeholder="https://www.youtube.com/watch?v=..." value="${esc(url)}"><div id="lkp"></div>${mfld('lk',m&&m.n,m&&m.k)}<p id="lkerr" role="alert" class="merr"></p><div class="mact"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="lsave" data-i="${m?m.id:''}">Simpan</button></div>`;d.showModal();lkpv()};
 const lkpv=()=>{const i=document.getElementById('lku'),b=document.getElementById('lkp');if(!i||!b)return;const l=i.value.trim(),y=ytid(l),v=okc(l)&&l.includes('/video/upload/'),g=okc(l)&&l.includes('/image/upload/'),t=y?vth({vid:y}):v?vth({cv:l}):g?cu(l):'';b.innerHTML=t?'<div style="margin-top:10px">'+vbox(t,170,'Pratinjau',y||v)+'</div>':''};
-document.addEventListener('input',e=>{if(e.target.id==='lku')lkpv()});
+const hdRead=()=>{const g=i=>document.getElementById(i);return hdFix({on:g('hdon').checked,img:g('hdi').value.trim(),h:g('hdh').value,ov:g('hdov').checked,tx:g('hdtx').checked,al:g('hda').value})};
+const hdPrev=()=>{const b=document.getElementById('hdpv');if(!b||!document.getElementById('hdi'))return;const H=hdRead();b.innerHTML=hdBan(H,1)||'<p class="mut" style="padding:14px;margin:0">Header dinonaktifkan</p>'};
+document.addEventListener('input',e=>{if(e.target.id==='lku')lkpv();if(e.target.id==='hdi')hdPrev()});
 const ytdlg=m=>{const d=document.getElementById('dlg');d.innerHTML=`<h3 style="margin:0 0 4px;font:700 22px var(--sf)">${m?'Ubah video YouTube':'Tambah video YouTube'}</h3><label for="yu">Link YouTube</label><input id="yu" type="url" placeholder="https://www.youtube.com/watch?v=..." value="${m?'https://www.youtube.com/watch?v='+m.vid:''}"><label for="yn">Judul video</label><input id="yn" maxlength="80" value="${m?esc(m.n):''}"><p id="yerr" role="alert" style="color:var(--warn);min-height:20px;margin:8px 0 0;font-size:13px"></p><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="ysave" data-i="${m?m.id:''}">Simpan video</button></div>`;d.showModal()};
 document.addEventListener('close',e=>{if(e.target.id==='dlg')e.target.innerHTML=''},true);
 const ecadd=()=>{const d=document.getElementById('dlg'),inp=d.querySelector('#ecn'),er=d.querySelector('#ecerr'),sel=d.querySelector('#ec');if(!inp||!sel)return;const n=inp.value.trim();
@@ -327,7 +347,7 @@ function pub(h){
   const [m,...r]=f;
   body=!m?'<p class="mut">Belum ada berita di kategori ini.</p>':`<div class="hero news" data-go="baca-${m.id}"><div><span class="tag">${m.c}</span><h1>${esc(m.t)}</h1><p class="mut">${esc(ring(m))}</p><span class="mut">${esc(m.a)} · ${tgl(m.d)}</span><div><a class="more" href="#baca-${m.id}">Baca selengkapnya</a></div></div><div class="cover" style="${cov(m.id,m.c)}"></div></div>
   <div class="grid">${r.map(a=>`<div class="news" data-go="baca-${a.id}"><div class="cover" style="${cov(a.id,a.c)}"></div><span class="tag" style="display:block;margin-top:10px">${a.c}</span><h3>${esc(a.t)}</h3><p class="mut" style="margin:0 0 6px;font-size:14px">${esc(ring(a))}</p><span class="mut" style="font-size:13px">${tgl(a.d)}</span><div><a class="more" href="#baca-${a.id}">Baca selengkapnya</a></div></div>`).join('')}</div>`}
- return `<header class="top"><div class="in"><a class="brand" href="#">${esc(D.cf.name)}</a><nav>${CATS.filter(c=>!HID.includes(c)).map(c=>`<a href="#kat-${encodeURIComponent(c)}" class="${h==='kat-'+encodeURIComponent(c)?'on':''}">${c}</a>`).join('')}${MC.show?`<a href="#media" class="${h==='media'?'on':''}">${esc(MC.n)}</a>`:''}${PG.filter(p=>p.s==='terbit'&&p.nav).map(p=>`<a href="#hal-${p.id}" class="${h==='hal-'+p.id?'on':''}">${esc(p.t)}</a>`).join('')}</nav><a class="btn" href="#admin-dashboard">Panel admin</a></div></header><main class="${full?'pgfull':'wrap'}">${full?'':adBox('header')}${body}</main>${full?'':ftr()}<nav class="bnav" aria-label="Menu bawah"><a href="#" class="${!h||h.startsWith('kat-')||h.startsWith('baca-')?'on':''}"><span>⌂</span><b>Beranda</b></a>${MC.show?`<a href="#media" class="${h==='media'?'on':''}"><span>▣</span><b>${esc(MC.n)}</b></a>`:''}${PG.filter(p=>p.s==='terbit'&&p.nav).slice(0,2).map(p=>`<a href="#hal-${p.id}" class="${h==='hal-'+p.id?'on':''}"><span>❖</span><b>${esc(p.t)}</b></a>`).join('')}<a href="#admin-dashboard"><span>⚙</span><b>Admin</b></a></nav>`;
+ return `${hdBan(D.cf.hd)}<header class="top${D.cf.hd.on&&D.cf.hd.tx?' hb':''}"><div class="in"><a class="brand" href="#">${esc(D.cf.name)}</a><nav>${CATS.filter(c=>!HID.includes(c)).map(c=>`<a href="#kat-${encodeURIComponent(c)}" class="${h==='kat-'+encodeURIComponent(c)?'on':''}">${c}</a>`).join('')}${MC.show?`<a href="#media" class="${h==='media'?'on':''}">${esc(MC.n)}</a>`:''}${PG.filter(p=>p.s==='terbit'&&p.nav).map(p=>`<a href="#hal-${p.id}" class="${h==='hal-'+p.id?'on':''}">${esc(p.t)}</a>`).join('')}</nav><a class="btn" href="#admin-dashboard">Panel admin</a></div></header><main class="${full?'pgfull':'wrap'}">${full?'':adBox('header')}${body}</main>${full?'':ftr()}<nav class="bnav" aria-label="Menu bawah"><a href="#" class="${!h||h.startsWith('kat-')||h.startsWith('baca-')?'on':''}"><span>⌂</span><b>Beranda</b></a>${MC.show?`<a href="#media" class="${h==='media'?'on':''}"><span>▣</span><b>${esc(MC.n)}</b></a>`:''}${PG.filter(p=>p.s==='terbit'&&p.nav).slice(0,2).map(p=>`<a href="#hal-${p.id}" class="${h==='hal-'+p.id?'on':''}"><span>❖</span><b>${esc(p.t)}</b></a>`).join('')}<a href="#admin-dashboard"><span>⚙</span><b>Admin</b></a></nav>`;
 }
 
 function rowsArt(){
@@ -352,7 +372,7 @@ function adm(v){
  halaman:()=>`<div class="card">${PG.length?PG.map(p=>`<div class="row pgr"><div style="min-width:0"><b>${esc(p.t)}</b> <span class="chip ${p.s==='terbit'?'ok':'am'}">${p.s==='terbit'?'Terbit':'Tersembunyi'}</span>${p.nav?' <span class="chip">Di menu</span>':''}${p.u?' <span class="chip">Situs luar</span>':''}<div class="mut" style="font-size:12px;word-break:break-all">${p.k?esc(p.k):'Belum ada keterangan'}${p.u?' · '+esc(p.u):''}</div></div><div style="white-space:nowrap"><button class="btn s" data-a="pgtgl" data-i="${p.id}">${p.s==='terbit'?'Sembunyikan':'Terbitkan'}</button> <button class="btn s" data-a="pgedit" data-i="${p.id}">Ubah</button> <button class="btn s d" data-a="pgdel" data-i="${p.id}">Hapus</button></div></div>`).join(''):'<p class="mut" style="margin:0">Belum ada halaman. Klik “Tambah halaman”.</p>'}</div>`,
  iklan:()=>`<div class="card" style="margin-bottom:14px"><p class="mut" style="margin:0;font-size:14px">Aktifkan slot iklan agar tampil di situs. Tiap slot bisa diisi gambar, link tujuan, atau teks. Slot aktif tanpa materi menampilkan ruang iklan bawaan.</p></div><div class="card">${D.ads.map(a=>`<div class="row pgr"><div style="min-width:0"><b>${esc(a.n)}</b> <span class="chip ${a.on?'ok':'am'}">${a.on?'Aktif':'Nonaktif'}</span><div class="mut" style="font-size:12px">${AD_SL[a.slot]}</div><div class="mut" style="font-size:12px;word-break:break-all">${a.img?'Gambar terpasang':a.t?esc(a.t):'Belum ada materi (ruang iklan bawaan)'}${a.link?' · '+esc(a.link):''}</div></div><div style="white-space:nowrap;display:flex;gap:10px;align-items:center"><input type="checkbox" class="tg" data-ad="${a.id}" ${a.on?'checked':''} aria-label="Aktifkan ${esc(a.n)}"><button class="btn s" data-a="adedit" data-i="${a.id}">Ubah</button></div></div>`).join('')}</div>`,
  analitik:()=>`<div class="card"><h3 style="margin:0 0 16px">Kunjungan per hari</h3>${bars(vis,hari)}</div><div class="card" style="margin-top:18px"><h3 style="margin:0 0 6px">Pembaca per kategori</h3>${CATS.map(c=>`<div class="row"><span>${c}</span><b>${D.arts.filter(a=>a.c===c).reduce((s,a)=>s+pv(a),0).toLocaleString('id-ID')}</b></div>`).join('')}</div>`,
- pengaturan:()=>`<div class="card" style="max-width:560px"><label for="cn">Nama situs</label><input id="cn" value="${esc(D.cf.name)}"><label for="ct">Slogan</label><input id="ct" value="${esc(D.cf.tag)}"><label for="cm">Email redaksi</label><input id="cm" value="${esc(D.cf.mail)}"><div class="row" style="margin-top:8px"><span>Izinkan komentar pembaca</span><input type="checkbox" class="tg" id="ck" ${D.cf.kom?'checked':''}></div><div class="row"><span>Tampilan</span><select id="tm" style="max-width:150px"><option value="">Ikuti perangkat</option><option value="light" ${tema==='light'?'selected':''}>Terang</option><option value="dark" ${tema==='dark'?'selected':''}>Gelap</option></select></div><button class="btn p" data-a="cfg" style="margin-top:14px">Simpan pengaturan</button></div>`};
+ pengaturan:()=>`<div class="card" style="max-width:560px"><label for="cn">Nama situs</label><input id="cn" value="${esc(D.cf.name)}"><label for="ct">Slogan</label><input id="ct" value="${esc(D.cf.tag)}"><label for="cm">Email redaksi</label><input id="cm" value="${esc(D.cf.mail)}"><div class="row" style="margin-top:8px"><span>Izinkan komentar pembaca</span><input type="checkbox" class="tg" id="ck" ${D.cf.kom?'checked':''}></div><div class="row"><span>Tampilan</span><select id="tm" style="max-width:150px"><option value="">Ikuti perangkat</option><option value="light" ${tema==='light'?'selected':''}>Terang</option><option value="dark" ${tema==='dark'?'selected':''}>Gelap</option></select></div><button class="btn p" data-a="cfg" style="margin-top:14px">Simpan pengaturan</button></div><div class="card" style="max-width:560px;margin-top:18px"><h3 style="margin:0 0 2px;font:700 20px var(--sf)">Header atas</h3><p class="mut" style="margin:0 0 6px;font-size:13px">Banner di bagian paling atas situs. Unggah gambar sendiri atau tempel link.</p><div class="row"><span>Tampilkan header atas</span><input type="checkbox" class="tg" id="hdon" ${D.cf.hd.on?'checked':''}></div><div id="hdpv" class="hdpv">${hdBan(D.cf.hd,1)||'<p class="mut" style="padding:14px;margin:0">Header dinonaktifkan</p>'}</div><input id="hdu" type="file" accept="image/*" hidden><div class="hdbt"><button class="btn p s" data-a="hdup">Unggah gambar</button><button class="btn d s" data-a="hdrm">Hapus gambar</button></div><label for="hdi">Atau tempel link gambar</label><input id="hdi" type="url" placeholder="https://res.cloudinary.com/..." value="${esc(D.cf.hd.img)}"><label for="hdh">Tinggi header</label><select id="hdh"><option value="s" ${D.cf.hd.h==='s'?'selected':''}>Ringkas</option><option value="m" ${D.cf.hd.h==='m'?'selected':''}>Sedang</option><option value="l" ${D.cf.hd.h==='l'?'selected':''}>Tinggi</option></select><label for="hda">Posisi teks</label><select id="hda"><option value="c" ${D.cf.hd.al==='c'?'selected':''}>Tengah</option><option value="l" ${D.cf.hd.al==='l'?'selected':''}>Kiri</option></select><div class="row" style="margin-top:8px"><span>Tampilkan nama &amp; slogan situs</span><input type="checkbox" class="tg" id="hdtx" ${D.cf.hd.tx?'checked':''}></div><div class="row"><span>Lapisan gelap di atas gambar</span><input type="checkbox" class="tg" id="hdov" ${D.cf.hd.ov?'checked':''}></div><button class="btn p" data-a="hdsave" style="margin-top:14px">Simpan header</button></div>`};
  const cur=MENU.find(m=>m[0]===v)||MENU[0],act={artikel:'<button class="btn p" data-a="new">Tulis artikel</button>',kategori:'<button class="btn p" data-a="knew">Tambah kategori</button>',halaman:'<button class="btn p" data-a="pgnew">Tambah halaman</button>',pengguna:'<button class="btn p" data-a="usrnew">Tambah anggota</button>',media:'<button class="btn p" data-a="mup">Unggah gambar/video</button> <button class="btn p" data-a="ytnew">Tambah lewat link</button><input id="mu" type="file" accept="image/*,video/*" multiple hidden>'}[v]||'';
  return `<div class="adm"><aside class="side"><div class="brand">${esc(D.cf.name)}</div>${MENU.map(m=>m[0]==='-'?`<small>${m[1]}</small>`:`<a href="#admin-${m[0]}" class="${m[0]===cur[0]?'on':''}"><span>${m[1]}</span>${m[2]}</a>`).join('')}<small></small><a href="#">↗ Lihat situs</a><a href="#" data-a="out">⎋ Keluar</a></aside><main class="mainc"><div class="bar"><h2>${cur[2]}</h2>${act}</div>${(V[cur[0]]||V.dashboard)()}</main><nav class="bnav" aria-label="Menu bawah admin">${[['dashboard','▦','Dasbor'],['artikel','✎','Artikel'],['media','▣','Media'],['halaman','❑','Halaman'],['pengaturan','⚙','Atur']].map(m=>`<a href="#admin-${m[0]}" class="${m[0]===cur[0]?'on':''}"><span>${m[1]}</span><b>${m[2]}</b></a>`).join('')}</nav></div>`;
 }
@@ -533,7 +553,10 @@ document.addEventListener('click',e=>{
  if(A==='del'){if(b.dataset.sure){D.arts=D.arts.filter(x=>x.id!==i);save();render();toast('Artikel dihapus')}else{b.dataset.sure=1;b.textContent='Yakin?'}}
  if(A==='ok'||A==='cspam'){const c=D.cm.find(c=>c.id===i);if(!c)return;c.s=A==='ok'?'setuju':'spam';if(c.cid&&CFS&&FBU)CFS.collection('comments').doc(c.cid).update({s:c.s}).catch(()=>toast('Gagal memperbarui di server'));save();render();toast(A==='ok'?'Komentar disetujui':'Ditandai sebagai spam')}
  if(A==='cdel'){const c0=D.cm.find(c=>c.id===i);if(c0&&c0.cid&&CFS&&FBU)CFS.collection('comments').doc(c0.cid).delete().catch(()=>toast('Gagal menghapus di server'));D.cm=D.cm.filter(c=>c.id!==i);save();render();toast('Komentar dihapus')}
- if(A==='cfg'){D.cf.name=document.getElementById('cn').value||'Warta Darul Hikam';D.cf.tag=document.getElementById('ct').value;D.cf.mail=document.getElementById('cm').value;D.cf.kom=document.getElementById('ck').checked;tema=document.getElementById('tm').value;S('wn-tema',tema);save();render();toast('Pengaturan disimpan')}
+ if(A==='hdup'){document.getElementById('hdu').click();return}
+ if(A==='hdrm'){document.getElementById('hdi').value='';hdPrev();return}
+ if(A==='hdsave'){const H=hdRead();if(H.img&&!hdU(H.img)){toast('Link gambar harus diawali https:// dan tidak boleh mengandung spasi');return}D.cf.hd=H;saveHd();render();toast('Header disimpan');return}
+ if(A==='cfg'){D.cf.name=document.getElementById('cn').value||'Warta Darul Hikam';D.cf.tag=document.getElementById('ct').value;D.cf.mail=document.getElementById('cm').value;D.cf.kom=document.getElementById('ck').checked;tema=document.getElementById('tm').value;S('wn-tema',tema);save();cloudPush('hdr');render();toast('Pengaturan disimpan')}
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='ei')epv();
@@ -541,6 +564,12 @@ document.addEventListener('input',e=>{
  if(e.target.id==='q'){q=e.target.value;document.getElementById('tb').innerHTML=rowsArt()}
 });
 document.addEventListener('change',e=>{
+ if(e.target.id==='hdu'){(async()=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!f.type.startsWith('image/')){toast('File bukan gambar');return}
+  if(f.size>10*1048576){toast('Ukuran gambar maksimal 10 MB');return}
+  try{const r=await cldUp(f,'image',v=>prog('Mengunggah header '+Math.round(v*100)+'%'));prog();const i=document.getElementById('hdi');if(i){i.value=r.secure_url;hdPrev()}MED.unshift({id:Date.now(),n:f.name,u:r.secure_url,d:new Date().toISOString().slice(0,10)});saveM();toast('Gambar diunggah. Klik Simpan header.')}
+  catch(er){prog();toast(er.message)}})()}
+ if(e.target.id&&/^hd(on|h|a|tx|ov)$/.test(e.target.id))hdPrev();
  if(e.target.id==='mu'){const f=[...e.target.files];e.target.value='';udlg(f)}
  if(e.target.id==='epk'&&e.target.value){const ei=document.getElementById('dlg').querySelector('#ei');if(ei){ei.value=e.target.value;epv()}}
  if(e.target.id==='eu'){(async()=>{const f=e.target.files[0];e.target.value='';if(!f)return;
