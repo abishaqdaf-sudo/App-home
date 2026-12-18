@@ -48,6 +48,8 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
 .stats b{display:block;font:700 28px var(--sf);margin-top:2px}
+.stats a.card{display:block;color:inherit}.stats a.card:hover{border-color:var(--ac)}
+.cmf textarea{min-height:90px}.cmi{padding:12px 0;border-bottom:1px solid var(--line)}.cmi:last-child{border:0}
 .cols{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -188,7 +190,7 @@ function cloudApply(k,v){try{const x=JSON.parse(v);
  else if(k==='cats'){CATS=x;S('wn-cats',CATS)}
  else if(k==='hid'){HID=x;S('wn-cat-hid',HID)}
  else if(k==='arts'){D.arts=x;S('wn2',D)}}catch(e){}}
-function cloudPull(){if(!CFS)return;CFS.collection('site').get().then(sn=>{CREM=new Set();sn.forEach(d=>{CREM.add(d.id);const r=d.data();if(r&&r.v)cloudApply(d.id,r.v)});cloudSeed();render()}).catch(()=>{CREM=null})}
+function cloudPull(){if(!CFS)return;flushPV();CFS.collection('site').get().then(sn=>{CREM=new Set();sn.forEach(d=>{CREM.add(d.id);const r=d.data();if(r&&r.v)cloudApply(d.id,r.v)});cloudSeed();render()}).catch(()=>{CREM=null})}
 let PG=L('wn-pages',null);
 if(!PG){PG=[...D.pg.map((t,k)=>({id:k+1,t,k:'',b:'',u:'',s:'terbit',nav:false})),{id:Date.now(),t:'Playlist',k:'Kumpulan playlist pilihan redaksi.',b:'',u:'https://playlist.darul-hikam.pages.dev',s:'terbit',nav:true}];S('wn-pages',PG)}
 const savePG=()=>{try{localStorage.setItem('wn-pages',JSON.stringify(PG));cloudPush('pages');return true}catch(e){return false}};
@@ -278,7 +280,7 @@ function pub(h){
  else if(h.startsWith('hal-')){const pg=PG.find(x=>x.id==h.slice(4));body=halv(pg);full=!!(pg&&pg.s==='terbit'&&pg.u&&okp(pg.u))}
  else if(h.startsWith('baca-')){const a=D.arts.find(x=>x.id==h.slice(5));
   if(!a)body='<p>Artikel tidak ditemukan.</p>';
-  else body=`<article class="read"><span class="tag">${a.c}</span><h1>${esc(a.t)}</h1><p class="mut" style="font:14px var(--sn)">${esc(a.a)} · ${tgl(a.d)}</p><div class="cover" style="${cov(a.id,a.c)};height:300px;margin-bottom:24px"></div>${(a.b||lorem).split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</article>`}
+  else body=`<article class="read"><span class="tag">${a.c}</span><h1>${esc(a.t)}</h1><p class="mut" style="font:14px var(--sn)">${esc(a.a)} · ${tgl(a.d)}</p><div class="cover" style="${cov(a.id,a.c)};height:300px;margin-bottom:24px"></div>${(a.b||lorem).split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</article>${cmBox(a)}`}
  else{const f=pubd.filter(a=>!h.startsWith('kat-')||a.c===decodeURIComponent(h.slice(4)));
   const [m,...r]=f;
   body=!m?'<p class="mut">Belum ada berita di kategori ini.</p>':`<div class="hero news" data-go="baca-${m.id}"><div><span class="tag">${m.c}</span><h1>${esc(m.t)}</h1><p class="mut">${esc(ring(m))}</p><span class="mut">${esc(m.a)} · ${tgl(m.d)}</span><div><a class="more" href="#baca-${m.id}">Baca selengkapnya</a></div></div><div class="cover" style="${cov(m.id,m.c)}"></div></div>
@@ -288,24 +290,26 @@ function pub(h){
 
 function rowsArt(){
  const l=D.arts.filter(a=>a.t.toLowerCase().includes(q.toLowerCase())&&(!fl||a.s===fl));
- return l.length?l.map(a=>`<tr><td><b>${esc(a.t)}</b><div class="mut" style="font-size:12px">${esc(a.a)} · ${tgl(a.d)}</div></td><td>${a.c}</td><td>${chip(a.s)}</td><td>${a.v.toLocaleString('id-ID')}</td><td style="white-space:nowrap"><button class="btn s" data-a="edit" data-i="${a.id}">Ubah</button> <button class="btn s d" data-a="del" data-i="${a.id}">Hapus</button></td></tr>`).join(''):'<tr><td colspan="5" class="mut">Tidak ada artikel yang cocok. Ubah kata kunci atau tulis artikel baru.</td></tr>';
+ return l.length?l.map(a=>`<tr><td><b>${esc(a.t)}</b><div class="mut" style="font-size:12px">${esc(a.a)} · ${tgl(a.d)}</div></td><td>${a.c}</td><td>${chip(a.s)}</td><td>${pv(a).toLocaleString('id-ID')}</td><td style="white-space:nowrap"><button class="btn s" data-a="edit" data-i="${a.id}">Ubah</button> <button class="btn s d" data-a="del" data-i="${a.id}">Hapus</button></td></tr>`).join(''):'<tr><td colspan="5" class="mut">Tidak ada artikel yang cocok. Ubah kata kunci atau tulis artikel baru.</td></tr>';
 }
 function adm(v){
- const tot=D.arts.reduce((s,a)=>s+a.v,0),tunggu=D.cm.filter(c=>c.s==='tunggu').length;
- const bars=(arr,lab)=>{const m=Math.max(...arr);return `<div class="chart" style="margin-bottom:22px">${arr.map((x,i)=>`<div style="height:${x/m*100}%" title="${x}"><span>${lab[i]}</span></div>`).join('')}</div>`};
- const hari=['Sen','Sel','Rab','Kam','Jum','Sab','Min'],vis=[5200,6100,5800,7400,8900,6700,4300];
+ const tot=D.arts.reduce((s,a)=>s+pv(a),0),tunggu=D.cm.filter(c=>c.s==='tunggu').length;
+ const bars=(arr,lab)=>{const m=Math.max(...arr)||1;return `<div class="chart" style="margin-bottom:22px">${arr.map((x,i)=>`<div style="height:${x/m*100}%" title="${x}"><span>${lab[i]}</span></div>`).join('')}</div>`};
+ const hari=[6,5,4,3,2,1,0].map(o=>NH[new Date(Date.now()-o*864e5).getDay()]),vis=[6,5,4,3,2,1,0].map(o=>ST.d[dk(o)]||0);
  const V={
- dashboard:()=>`<div class="stats"><div class="card"><span class="mut">Total pembaca</span><b>${tot.toLocaleString('id-ID')}</b></div><div class="card"><span class="mut">Artikel terbit</span><b>${D.arts.filter(a=>a.s==='terbit').length}</b></div><div class="card"><span class="mut">Menunggu tinjauan</span><b>${D.arts.filter(a=>a.s==='tinjau'||a.s==='draf').length}</b></div><div class="card"><span class="mut">Komentar baru</span><b>${tunggu}</b></div></div>
- <div class="cols"><div class="card"><h3 style="margin:0 0 16px">Pembaca 7 hari terakhir</h3>${bars(vis,hari)}</div><div class="card"><h3 style="margin:0 0 6px">Terpopuler</h3>${[...D.arts].sort((a,b)=>b.v-a.v).slice(0,4).map(a=>`<div class="row"><span>${esc(a.t.slice(0,44))}…</span><b>${a.v.toLocaleString('id-ID')}</b></div>`).join('')}</div></div>
- <div class="card tw" style="margin-top:18px"><h3 style="margin:0 0 8px">Artikel terbaru</h3><table>${D.arts.slice(-4).reverse().map(a=>`<tr><td>${esc(a.t)}</td><td>${a.c}</td><td>${chip(a.s)}</td></tr>`).join('')}</table></div>`,
+ dashboard:()=>{const kt=D.cm.filter(c=>c.s==='setuju').length,tn=D.arts.filter(a=>a.s==='terbit').length,pn=D.arts.filter(a=>a.s==='tinjau'||a.s==='draf').length;
+ return `<div class="stats"><a class="card" href="#admin-analitik"><span class="mut">Total pembaca</span><b>${tot.toLocaleString('id-ID')}</b></a><a class="card" href="#admin-analitik"><span class="mut">Pembaca hari ini</span><b>${vis[6].toLocaleString('id-ID')}</b></a><a class="card" href="#admin-artikel"><span class="mut">Artikel terbit</span><b>${tn}</b></a><a class="card" href="#admin-artikel"><span class="mut">Menunggu tinjauan</span><b>${pn}</b></a><a class="card" href="#admin-komentar"><span class="mut">Komentar baru</span><b>${tunggu}</b></a><a class="card" href="#admin-komentar"><span class="mut">Komentar disetujui</span><b>${kt}</b></a><a class="card" href="#admin-kategori"><span class="mut">Kategori</span><b>${CATS.length}</b></a><a class="card" href="#admin-pengguna"><span class="mut">Pengguna</span><b>${D.us.length}</b></a></div>
+ <div class="cols"><div class="card"><h3 style="margin:0 0 16px">Pembaca 7 hari terakhir</h3>${bars(vis,hari)}</div><div class="card"><h3 style="margin:0 0 6px">Terpopuler</h3>${[...D.arts].sort((a,b)=>pv(b)-pv(a)).slice(0,4).map(a=>`<div class="row"><span>${esc(a.t.slice(0,44))}…</span><b>${pv(a).toLocaleString('id-ID')}</b></div>`).join('')}</div></div>
+ <div class="cols" style="margin-top:18px"><div class="card"><h3 style="margin:0 0 6px">Komentar terbaru</h3>${D.cm.length?[...D.cm].reverse().slice(0,4).map(c=>`<div class="row"><div style="min-width:0"><b>${esc(c.n)}</b> ${chip(c.s)}<div style="font-size:13px">${esc(c.x.slice(0,70))}${c.x.length>70?'…':''}</div></div>${c.s==='tunggu'?`<button class="btn s" data-a="ok" data-i="${c.id}">Setujui</button>`:''}</div>`).join(''):'<p class="mut" style="margin:0">Belum ada komentar.</p>'}<div style="margin-top:10px"><a class="mut" href="#admin-komentar" style="font-size:13px">Lihat semua komentar →</a></div></div>
+ <div class="card tw"><h3 style="margin:0 0 8px">Artikel terbaru</h3><table>${D.arts.slice(-4).reverse().map(a=>`<tr><td>${esc(a.t)}</td><td>${a.c}</td><td>${chip(a.s)}</td></tr>`).join('')}</table></div></div>`},
  artikel:()=>`<div class="tb"><input id="q" placeholder="Cari judul artikel" value="${esc(q)}"><select id="fl"><option value="">Semua status</option>${['terbit','tinjau','draf'].map(s=>`<option value="${s}" ${fl===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select></div><div class="card tw"><table><thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Dibaca</th><th></th></tr></thead><tbody id="tb">${rowsArt()}</tbody></table></div>`,
  kategori:()=>`<div class="card">${CATS.map((c,i)=>{const n=D.arts.filter(a=>a.c===c).length;return `<div class="row"><div><b>${esc(c)}</b><div class="mut" style="font-size:12px">${n} artikel · ${HID.includes(c)?'Belum tampil di halaman depan':'Tampil di halaman depan'}</div></div><div style="white-space:nowrap"><button class="btn s" data-a="ktgl" data-i="${i}">${HID.includes(c)?'Tampilkan':'Sembunyikan'}</button> <button class="btn s" data-a="kedit" data-i="${i}">Ubah</button> <button class="btn s d" data-a="kdel" data-i="${i}">Hapus</button></div></div>`}).join('')}${mrow()}</div>`,
  media:()=>MED.length?`<div class="media">${MED.map(m=>`<div class="card" style="padding:8px">${thumb(m,110)}<div class="mtt">${esc(m.n)}</div>${mcap(m)}<div class="mut mmeta">${m.src&&!m.u?kb(m.src):mtp(m)} · ${tgl(m.d)}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn s" data-a="medit" data-i="${m.id}">Ubah</button><button class="btn s d" data-a="mdel" data-i="${m.id}">Hapus</button></div></div>`).join('')}</div>`:`<div class="card"><p class="mut" style="margin:0">Belum ada gambar. Klik “Unggah gambar/video” untuk menambahkan.</p></div>`,
- komentar:()=>`<div class="card">${D.cm.map(c=>`<div class="row"><div><b>${esc(c.n)}</b> ${chip(c.s)}<div>${esc(c.x)}</div><div class="mut" style="font-size:12px">Pada: ${esc(c.p)}</div></div><div style="white-space:nowrap"><button class="btn s" data-a="ok" data-i="${c.id}">Setujui</button> <button class="btn s d" data-a="cdel" data-i="${c.id}">Hapus</button></div></div>`).join('')||'<p class="mut">Belum ada komentar.</p>'}</div>`,
+ komentar:()=>{const o={tunggu:0,setuju:1,spam:2},l=[...D.cm].reverse().sort((x,y)=>(o[x.s]??3)-(o[y.s]??3));return `<div class="card">${l.map(c=>`<div class="row"><div style="min-width:0"><b>${esc(c.n)}</b> ${chip(c.s)}<div>${esc(c.x)}</div><div class="mut" style="font-size:12px">Pada: ${esc(c.p)}${c.t?' · '+tgl(c.t):''}</div></div><div style="white-space:nowrap">${c.s!=='setuju'?`<button class="btn s" data-a="ok" data-i="${c.id}">Setujui</button> `:''}${c.s!=='spam'?`<button class="btn s" data-a="cspam" data-i="${c.id}">Spam</button> `:''}<button class="btn s d" data-a="cdel" data-i="${c.id}">Hapus</button></div></div>`).join('')||'<p class="mut">Belum ada komentar.</p>'}</div>`},
  pengguna:()=>`<div class="card tw"><table><thead><tr><th>Nama</th><th>Email</th><th>Peran</th></tr></thead>${D.us.map(u=>`<tr><td><b>${u.n}</b></td><td>${u.e}</td><td>${u.r}</td></tr>`).join('')}</table></div>`,
  halaman:()=>`<div class="card">${PG.length?PG.map(p=>`<div class="row pgr"><div style="min-width:0"><b>${esc(p.t)}</b> <span class="chip ${p.s==='terbit'?'ok':'am'}">${p.s==='terbit'?'Terbit':'Tersembunyi'}</span>${p.nav?' <span class="chip">Di menu</span>':''}${p.u?' <span class="chip">Situs luar</span>':''}<div class="mut" style="font-size:12px;word-break:break-all">${p.k?esc(p.k):'Belum ada keterangan'}${p.u?' · '+esc(p.u):''}</div></div><div style="white-space:nowrap"><button class="btn s" data-a="pgtgl" data-i="${p.id}">${p.s==='terbit'?'Sembunyikan':'Terbitkan'}</button> <button class="btn s" data-a="pgedit" data-i="${p.id}">Ubah</button> <button class="btn s d" data-a="pgdel" data-i="${p.id}">Hapus</button></div></div>`).join(''):'<p class="mut" style="margin:0">Belum ada halaman. Klik “Tambah halaman”.</p>'}</div>`,
  iklan:()=>`<div class="card">${D.ads.map((a,i)=>`<div class="row"><b>${a.n}</b><input type="checkbox" class="tg" data-ad="${i}" ${a.on?'checked':''} aria-label="Aktifkan ${a.n}"></div>`).join('')}</div>`,
- analitik:()=>`<div class="card"><h3 style="margin:0 0 16px">Kunjungan per hari</h3>${bars(vis,hari)}</div><div class="card" style="margin-top:18px"><h3 style="margin:0 0 6px">Pembaca per kategori</h3>${CATS.map(c=>`<div class="row"><span>${c}</span><b>${D.arts.filter(a=>a.c===c).reduce((s,a)=>s+a.v,0).toLocaleString('id-ID')}</b></div>`).join('')}</div>`,
+ analitik:()=>`<div class="card"><h3 style="margin:0 0 16px">Kunjungan per hari</h3>${bars(vis,hari)}</div><div class="card" style="margin-top:18px"><h3 style="margin:0 0 6px">Pembaca per kategori</h3>${CATS.map(c=>`<div class="row"><span>${c}</span><b>${D.arts.filter(a=>a.c===c).reduce((s,a)=>s+pv(a),0).toLocaleString('id-ID')}</b></div>`).join('')}</div>`,
  pengaturan:()=>`<div class="card" style="max-width:560px"><label for="cn">Nama situs</label><input id="cn" value="${esc(D.cf.name)}"><label for="ct">Slogan</label><input id="ct" value="${esc(D.cf.tag)}"><label for="cm">Email redaksi</label><input id="cm" value="${esc(D.cf.mail)}"><div class="row" style="margin-top:8px"><span>Izinkan komentar pembaca</span><input type="checkbox" class="tg" id="ck" ${D.cf.kom?'checked':''}></div><div class="row"><span>Tampilan</span><select id="tm" style="max-width:150px"><option value="">Ikuti perangkat</option><option value="light" ${tema==='light'?'selected':''}>Terang</option><option value="dark" ${tema==='dark'?'selected':''}>Gelap</option></select></div><button class="btn p" data-a="cfg" style="margin-top:14px">Simpan pengaturan</button></div>`};
  const cur=MENU.find(m=>m[0]===v)||MENU[0],act={artikel:'<button class="btn p" data-a="new">Tulis artikel</button>',kategori:'<button class="btn p" data-a="knew">Tambah kategori</button>',halaman:'<button class="btn p" data-a="pgnew">Tambah halaman</button>',media:'<button class="btn p" data-a="mup">Unggah gambar/video</button> <button class="btn p" data-a="ytnew">Tambah lewat link</button><input id="mu" type="file" accept="image/*,video/*" multiple hidden>'}[v]||'';
  return `<div class="adm"><aside class="side"><div class="brand">${esc(D.cf.name)}</div>${MENU.map(m=>m[0]==='-'?`<small>${m[1]}</small>`:`<a href="#admin-${m[0]}" class="${m[0]===cur[0]?'on':''}"><span>${m[1]}</span>${m[2]}</a>`).join('')}<small></small><a href="#">↗ Lihat situs</a><a href="#" data-a="out">⎋ Keluar</a></aside><main class="mainc"><div class="bar"><h2>${cur[2]}</h2>${act}</div>${(V[cur[0]]||V.dashboard)()}</main><nav class="bnav" aria-label="Menu bawah admin">${[['dashboard','▦','Dasbor'],['artikel','✎','Artikel'],['media','▣','Media'],['halaman','❑','Halaman'],['pengaturan','⚙','Atur']].map(m=>`<a href="#admin-${m[0]}" class="${m[0]===cur[0]?'on':''}"><span>${m[1]}</span><b>${m[2]}</b></a>`).join('')}</nav></div>`;
@@ -350,11 +354,29 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='lg')return;e.prev
  if(!AU){if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Masukkan alamat email yang valid.';return}if(pw.length<8){er.textContent='Kata sandi minimal 8 karakter.';return}if(pw!==f.pw2.value){er.textContent='Kata sandi dan ulangannya tidak sama.';return}AU={e:em,h:await hash(em+':'+pw)};S('wn-auth',AU)}
  else if(em!==AU.e||await hash(em+':'+pw)!==AU.h){er.textContent='Email atau kata sandi salah.';return}
  SS.set('wn-in','1');render()});
+/* ===== Statistik pembaca & komentar nyata ===== */
+var ST=L('wn-stats',{t:0,a:{},d:{}}),PV=[],PC={},PCL={},ADT=0;
+const NH=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const dk=(o=0)=>{const x=new Date(Date.now()-o*864e5);return ''+x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')};
+const pv=a=>(a.v||0)+(ST.a[a.id]||0);
+function incCloud(id,day){try{const I=firebase.firestore.FieldValue.increment;CFS.collection('site').doc('stats').set({t:I(1),['a_'+id]:I(1),['d_'+day]:I(1)},{merge:true}).catch(()=>{})}catch(e){}}
+function flushPV(){if(!CFS)return;PV.splice(0).forEach(p=>incCloud(p[0],p[1]))}
+function trackView(id){if(SS.get('pv'+id))return;SS.set('pv'+id,'1');const day=dk();ST.t=(ST.t||0)+1;ST.a[id]=(ST.a[id]||0)+1;ST.d[day]=(ST.d[day]||0)+1;S('wn-stats',ST);if(CFS)incCloud(id,day);else PV.push([id,day])}
+const rr=()=>{const h=location.hash.slice(1),d=document.getElementById('dlg');if(h.startsWith('admin')&&!(d&&d.open))render()};
+function ldAdm(){if(!CFS||!FBU||Date.now()-ADT<15000)return;ADT=Date.now();
+ CFS.collection('site').doc('stats').get().then(d=>{if(!d.exists)return;const x=d.data(),n={t:0,a:{},d:{}};for(const k in x){if(k==='t')n.t=x.t;else if(k.slice(0,2)==='a_')n.a[k.slice(2)]=x[k];else if(k.slice(0,2)==='d_')n.d[k.slice(2)]=x[k]}ST=n;S('wn-stats',ST);rr()}).catch(()=>{});
+ CFS.collection('comments').get().then(sn=>{let ch=false;const live=new Set();sn.forEach(d=>{live.add(d.id);const r=d.data(),ex=D.cm.find(c=>c.cid===d.id);if(!ex){D.cm.push({id:Math.floor(Math.random()*1e9)+1e9,cid:d.id,n:r.n,x:r.x,p:r.p,aid:r.aid,s:r.s,t:r.t});ch=true}else if(ex.s!==r.s){ex.s=r.s;ch=true}});
+  const n0=D.cm.length;D.cm=D.cm.filter(c=>!c.cid||live.has(c.cid));if(D.cm.length!==n0)ch=true;if(ch){S('wn2',D);rr()}}).catch(()=>{})}
+function ldPC(id){if(PCL[id]||!CFS)return;PCL[id]=1;CFS.collection('comments').where('aid','==',id).where('s','==','setuju').get().then(sn=>{PC[id]=[];sn.forEach(d=>PC[id].push(d.data()));PC[id].sort((a,b)=>(a.t||0)-(b.t||0));const el=document.getElementById('cml');if(el&&location.hash==='#baca-'+id)el.innerHTML=cmList(id)}).catch(()=>{PCL[id]=0})}
+const cmList=id=>{const l=[...(PC[id]||[]),...D.cm.filter(c=>c.aid===id&&c.s==='setuju'&&!c.cid)];return l.length?l.map(c=>`<div class="cmi"><b>${esc(c.n)}</b> <span class="mut" style="font-size:12px">${c.t?tgl(c.t):''}</span><div>${esc(c.x)}</div></div>`).join(''):'<p class="mut" style="margin:0">Belum ada komentar. Jadilah yang pertama.</p>'};
+const cmBox=a=>D.cf.kom?`<section class="read cmf" style="margin-top:36px"><h3 style="font:700 22px var(--sf);margin:0 0 6px">Komentar</h3><div id="cml">${cmList(a.id)}</div><h4 style="margin:22px 0 0">Tulis komentar</h4><label for="cmn">Nama</label><input id="cmn" maxlength="40" autocomplete="name"><label for="cmx">Komentar</label><textarea id="cmx" maxlength="500"></textarea><input id="cmh" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px"><button class="btn p" data-a="csend" data-i="${a.id}" style="margin-top:12px">Kirim komentar</button><p class="mut" style="font-size:12px">Komentar tampil setelah disetujui redaksi.</p></section>`:'';
 function render(){
  document.documentElement.dataset.theme=tema;
  const h=location.hash.slice(1);
  document.getElementById('app').innerHTML=h.startsWith('admin')?(masuk()?adm(h.slice(6)||'dashboard'):login()):pub(h);
  document.title=D.cf.name+' – Situs Berita & Panel Admin';
+ if(h.startsWith('baca-')){const a=D.arts.find(x=>x.id==h.slice(5));if(a&&a.s==='terbit'){trackView(a.id);ldPC(a.id)}}
+ else if(h.startsWith('admin')&&masuk())ldAdm();
 }
 function editor(id){
  const a=D.arts.find(x=>x.id==id)||{t:'',c:CATS[0],s:'draf',b:''};
@@ -365,6 +387,16 @@ function editor(id){
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
  const b=e.target.closest('[data-a]');if(!b)return;const A=b.dataset.a,i=+b.dataset.i,dlg=document.getElementById('dlg');
+ if(A==='csend'){const n=(document.getElementById('cmn').value||'').trim().slice(0,40),x=(document.getElementById('cmx').value||'').trim().slice(0,500);
+  if(document.getElementById('cmh').value)return;
+  if(!n||x.length<3){toast('Isi nama dan komentar terlebih dahulu');return}
+  if(SS.get('cmlast')&&Date.now()-(+SS.get('cmlast'))<30000){toast('Tunggu sebentar sebelum mengirim lagi');return}
+  const a=D.arts.find(z=>z.id===i);if(!a)return;
+  const rec={n,x,aid:i,p:a.t,s:'tunggu',t:Date.now()};
+  const done=()=>{SS.set('cmlast',String(Date.now()));document.getElementById('cmx').value='';toast('Komentar terkirim. Menunggu persetujuan redaksi.')};
+  if(CFS){CFS.collection('comments').add(rec).then(done).catch(()=>toast('Gagal mengirim komentar. Periksa Rules Firestore.'))}
+  else{D.cm.push({id:Date.now(),...rec});S('wn2',D);done()}
+  return}
  if(A==='new')editor();
  if(A==='edit')editor(i);
  if(A==='close')dlg.close();
@@ -436,8 +468,8 @@ document.addEventListener('click',e=>{
   if(i)Object.assign(D.arts.find(x=>x.id===i),o);else D.arts.push({id:Date.now(),a:'Sari Wulandari',d:'2026-12-18',v:0,...o});
   save();dlg.close();render();toast('Artikel disimpan')}
  if(A==='del'){if(b.dataset.sure){D.arts=D.arts.filter(x=>x.id!==i);save();render();toast('Artikel dihapus')}else{b.dataset.sure=1;b.textContent='Yakin?'}}
- if(A==='ok'){D.cm.find(c=>c.id===i).s='setuju';save();render();toast('Komentar disetujui')}
- if(A==='cdel'){D.cm=D.cm.filter(c=>c.id!==i);save();render();toast('Komentar dihapus')}
+ if(A==='ok'||A==='cspam'){const c=D.cm.find(c=>c.id===i);if(!c)return;c.s=A==='ok'?'setuju':'spam';if(c.cid&&CFS&&FBU)CFS.collection('comments').doc(c.cid).update({s:c.s}).catch(()=>toast('Gagal memperbarui di server'));save();render();toast(A==='ok'?'Komentar disetujui':'Ditandai sebagai spam')}
+ if(A==='cdel'){const c0=D.cm.find(c=>c.id===i);if(c0&&c0.cid&&CFS&&FBU)CFS.collection('comments').doc(c0.cid).delete().catch(()=>toast('Gagal menghapus di server'));D.cm=D.cm.filter(c=>c.id!==i);save();render();toast('Komentar dihapus')}
  if(A==='cfg'){D.cf.name=document.getElementById('cn').value||'Warta Darul Hikam';D.cf.tag=document.getElementById('ct').value;D.cf.mail=document.getElementById('cm').value;D.cf.kom=document.getElementById('ck').checked;tema=document.getElementById('tm').value;S('wn-tema',tema);save();render();toast('Pengaturan disimpan')}
 });
 document.addEventListener('input',e=>{
