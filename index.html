@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Warta Darul Hikam – Situs Berita &amp; Panel Admin</title>
-<meta name="claude:search" content="Situs berita berbahasa Indonesia dengan tampilan pembaca dan panel admin yang dikunci dengan login email. Admin dapat mengelola artikel (termasuk gambar sampul dari alamat URL), kategori, media, komentar, pengguna, halaman, iklan, analitik, dan pengaturan. Mirip CMS berita seperti WordPress.">
+<meta name="claude:search" content="Situs berita berbahasa Indonesia dengan tampilan pembaca dan panel admin yang dikunci dengan login email. Admin dapat mengelola artikel (termasuk gambar sampul dari alamat URL), kategori, media (unggah gambar dan video ke Cloudinary, link video YouTube dengan pemutar), komentar, pengguna, halaman, iklan, analitik, dan pengaturan. Mirip CMS berita seperti WordPress.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap">
 <style>
@@ -63,6 +63,29 @@ td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}tr:las
 .tb{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tb input{max-width:280px}.tb select{max-width:170px}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(640px,94vw);padding:22px}
 dialog::backdrop{background:#0008}
+dialog textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);resize:vertical;min-height:72px}
+.mh{margin:0 0 2px;font:700 22px var(--sf)}.msub{margin:0 0 12px;font-size:13px}
+.mact{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}.merr{color:var(--warn);min-height:20px;margin:8px 0 0;font-size:13px}
+.mfl{display:grid;gap:12px;max-height:56vh;overflow:auto}
+.mfi{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.mth{width:96px;height:96px;border-radius:9px;overflow:hidden;background:#111}.mth img,.mth video{width:100%;height:100%;object-fit:cover;display:block}
+.mfn{display:block;font-size:12px;word-break:break-all}
+.mtt{font-size:14px;font-weight:600;margin-top:8px;word-break:break-word}
+.mcap{margin:3px 0 0;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+dialog .mcap{display:block;-webkit-line-clamp:unset}.mmeta{font-size:12px;margin-top:4px}
+.media{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.pgh{font:700 34px var(--sf);margin:0 0 6px}.pgk{margin:0 0 20px;font-size:15px}.pgo{font-size:13px;margin:8px 0 0}
+.pgf{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);margin-top:18px}.pgf iframe{display:block;width:100%;height:calc(100vh - 230px);min-height:520px;border:0}
+.pgr{flex-wrap:wrap}
+.pgfull{width:100%;max-width:none;margin:0;padding:0}
+.pgbar{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+.pgbar .pgt{font:700 18px var(--sf);margin-right:10px}.pgbar .pgk{font-size:13px}.pgbar .btn{text-decoration:none}
+.pgfull .pgf{margin:0;border:0;border-radius:0}.pgfull .pgf iframe{height:calc(100vh - 124px);height:calc(100dvh - 124px);min-height:420px}
+.pgf:fullscreen{background:var(--bg)}.pgf:fullscreen iframe{height:100vh;height:100dvh}
+.pgfull .pgx{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+.vth{position:relative;width:100%;border-radius:10px;overflow:hidden;background:#111}.vth img{width:100%;height:100%;object-fit:cover;display:block}
+.vplay{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:#000b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;padding-left:3px;pointer-events:none}
+@media(max-width:520px){.mfi{grid-template-columns:1fr}.mth{width:100%;height:150px}}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;font-size:13px;z-index:20}
 .lg{max-width:390px;margin:10vh auto;padding:26px}
 .more{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--ac)}.more:hover{text-decoration:underline}
@@ -76,7 +99,8 @@ dialog::backdrop{background:#0008}
 const L=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const CATS=['Nasional','Ekonomi','Teknologi','Olahraga','Budaya','Sains'];
+let CATS=L('wn-cats',['Nasional','Ekonomi','Teknologi','Olahraga','Budaya','Sains']);
+const saveC=()=>S('wn-cats',CATS);
 const lorem='Menurut keterangan yang dihimpun redaksi, perkembangan ini menjadi perhatian banyak pihak sepanjang pekan. Narasumber menyebut langkah lanjutan akan diumumkan dalam waktu dekat.\n\nSejumlah pengamat menilai dampaknya akan terasa luas, terutama bagi warga yang bergantung pada layanan terkait. Redaksi akan terus memperbarui laporan ini.';
 const seed={arts:[
 {id:1,t:'Pemerintah Luncurkan Program Beasiswa Daerah Terpencil',c:'Nasional',a:'Sari Wulandari',s:'terbit',d:'2026-12-17',v:12840},
@@ -93,8 +117,75 @@ pg:['Tentang Kami','Pedoman Media Siber','Kontak Redaksi','Kebijakan Privasi','I
 cf:{name:'Warta Darul Hikam',tag:'Kabar jernih dari seluruh nusantara',mail:'redaksi@wartanusa.id',kom:true}};
 let D=L('wn2',seed),q='',fl='',tema=L('wn-tema','');
 const save=()=>S('wn2',D);
+let PG=L('wn-pages',null);
+if(!PG){PG=[...D.pg.map((t,k)=>({id:k+1,t,k:'',b:'',u:'',s:'terbit',nav:false})),{id:Date.now(),t:'Playlist',k:'Kumpulan playlist pilihan redaksi.',b:'',u:'https://playlist.darul-hikam.pages.dev',s:'terbit',nav:true}];S('wn-pages',PG)}
+const savePG=()=>{try{localStorage.setItem('wn-pages',JSON.stringify(PG));return true}catch(e){return false}};
+const okp=u=>{try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'}catch(e){return false}};
+const halv=p=>{if(!p||p.s!=='terbit')return '<p>Halaman tidak ditemukan.</p>';
+ const u=p.u&&okp(p.u)?(location.protocol==='https:'?p.u.replace(/^http:\/\//i,'https://'):p.u):'';
+ const tx=p.b?`<div class="read">${p.b.split('\n\n').map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:'';
+ if(u)return `<div class="pgbar"><div><b class="pgt">${esc(p.t)}</b>${p.k?`<span class="mut pgk">${esc(p.k)}</span>`:''}</div><div><button class="btn s" data-a="pgfs">⛶ Layar penuh</button> <a class="btn s" href="${esc(u)}" target="_blank" rel="noopener">Buka di tab baru ↗</a></div></div><div class="pgf" id="pgf"><iframe src="${esc(u)}" title="${esc(p.t)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation allow-downloads" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>${tx?`<div class="pgx">${tx}</div>`:''}`;
+ return `<article class="pgv"><h1 class="pgh">${esc(p.t)}</h1>${p.k?`<p class="mut pgk">${esc(p.k)}</p>`:''}${tx}</article>`};
+const pgdlg=id=>{const d=document.getElementById('dlg'),p=id?PG.find(x=>x.id===id):null,v=p||{t:'',k:'',b:'',u:'',s:'terbit',nav:true};
+ d.innerHTML=`<h3 class="mh">${p?'Ubah halaman':'Tambah halaman'}</h3><p class="mut msub">Halaman bisa berisi teks, situs luar, atau keduanya.</p><label for="pt">Judul halaman (nama menu)</label><input id="pt" maxlength="40" value="${esc(v.t)}" placeholder="Contoh: Playlist"><label for="pk">Keterangan <span class="mut">(opsional)</span></label><textarea id="pk" rows="2" maxlength="200" placeholder="Deskripsi singkat di bawah judul">${esc(v.k)}</textarea><label for="pb">Isi halaman <span class="mut">(opsional)</span></label><textarea id="pb" rows="6" placeholder="Tulis isi halaman. Pisahkan paragraf dengan baris kosong.">${esc(v.b)}</textarea><label for="pu">Alamat situs luar <span class="mut">(opsional)</span></label><input id="pu" type="url" placeholder="https://playlist.darul-hikam.pages.dev" value="${esc(v.u)}"><p class="mut" style="margin:4px 0 0;font-size:12px">Situs ini ditampilkan di dalam halaman. Beberapa situs menolak ditampilkan di sini.</p><div class="row" style="margin-top:8px"><span>Tampilkan di menu atas</span><input type="checkbox" class="tg" id="pn" ${v.nav?'checked':''} aria-label="Tampilkan di menu atas"></div><div class="row"><span>Terbitkan</span><input type="checkbox" class="tg" id="ps" ${v.s==='terbit'?'checked':''} aria-label="Terbitkan"></div><p id="perr" role="alert" class="merr"></p><div class="mact"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="pgsave" data-i="${id||''}">Simpan halaman</button></div>`;d.showModal()};
+let MED=L('wn-media',[]),EM=null,UPL=false;
+const CLD={c:'q9sknwmd',p:'wartadeha'};
+let HID=L('wn-cat-hid',[]);const saveH=()=>S('wn-cat-hid',HID);
+let MC=L('wn-media-cfg',{n:'Media',show:true});const saveMC=()=>S('wn-media-cfg',MC);
+const saveM=()=>{try{localStorage.setItem('wn-media',JSON.stringify(MED));return true}catch(e){return false}};
+const kb=u=>{const k=Math.round(u.length*.75/1024);return k>=1024?(k/1024).toFixed(1)+' MB':k+' KB'};
+const okv=v=>/^[A-Za-z0-9_-]{11}$/.test(v||'');
+const ytid=u=>{try{const x=new URL(String(u).trim());let h=x.hostname.toLowerCase();if(h.startsWith('www.'))h=h.slice(4);if(h.startsWith('m.'))h=h.slice(2);let v='';if(h==='youtu.be')v=x.pathname.split('/')[1]||'';else if(h==='youtube.com'||h==='music.youtube.com'||h==='youtube-nocookie.com'){v=x.searchParams.get('v')||'';if(!v){const p=x.pathname.split('/');if(['embed','shorts','live','v'].includes(p[1]))v=p[2]||''}}return okv(v)?v:''}catch(e){return ''}};
+const vth=m=>m.vid&&okv(m.vid)?'https://img.youtube.com/vi/'+m.vid+'/hqdefault.jpg':m.cv&&okc(m.cv)&&m.cv.includes('/video/upload/')?m.cv.replace('/video/upload/','/video/upload/so_0,c_fill,w_480,h_320,q_auto,f_jpg/').replace(/\.[a-z0-9]+(\?.*)?$/i,'.jpg'):'';
+const vbox=(t,h,alt,play)=>`<div class="vth" style="height:${h}px">${t?`<img src="${t}" alt="${esc(alt||'')}" loading="lazy" onerror="this.style.display='none'">`:''}${play?'<span class="vplay">▶</span>':''}</div>`;
+const thumb=(m,h)=>(m.vid||m.cv)?vbox(vth(m),h,m.n,1):`<img src='${m.u&&okc(m.u)?cimg(m,'c_fill,w_480,h_'+(h*2)+',q_auto,f_auto'):(m.src||'')}' alt='${esc(m.n)}' loading='lazy' style='width:100%;height:${h}px;object-fit:cover;border-radius:10px;display:block'>`;
+const okc=u=>String(u||'').startsWith('https://res.cloudinary.com/')&&!/[\s'"<>]/.test(u);
+const player=m=>m.cv?(okc(m.cv)?`<video controls preload='metadata' playsinline src='${m.cv}' style='width:100%;max-height:70vh;border-radius:10px;background:#000'></video><p style='margin:8px 0 0;font-size:13px'><a href='${m.cv}' target='_blank' rel='noopener'>Buka video ↗</a></p>`:'<p class="mut">Video tidak valid.</p>'):okv(m.vid)?`<div style='aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden'><iframe src='https://www.youtube-nocookie.com/embed/${m.vid}?rel=0' title='${esc(m.n)}' allow='encrypted-media; picture-in-picture; fullscreen' allowfullscreen referrerpolicy='strict-origin-when-cross-origin' style='width:100%;height:100%;border:0'></iframe></div><p style='margin:8px 0 0;font-size:13px'><a href='https://www.youtube.com/watch?v=${m.vid}' target='_blank' rel='noopener'>Buka di YouTube ↗</a></p>`:'<p class="mut">Video tidak valid.</p>';
+const mcap=m=>m.k?`<p class="mcap mut">${esc(m.k)}</p>`:'';
+const mtp=m=>m.vid?'Video YouTube':m.cv?'Video Cloudinary':m.u?'Gambar Cloudinary':'Gambar';
+const mfld=(id,t,k)=>`<label for="${id}n">Judul</label><input id="${id}n" maxlength="80" value="${esc(t||'')}" placeholder="Judul gambar atau video"><label for="${id}k">Keterangan <span class="mut">(opsional)</span></label><textarea id="${id}k" rows="3" maxlength="300" placeholder="Keterangan singkat, sumber, atau lokasi">${esc(k||'')}</textarea>`;
+let PEND=[];
+const udlg=files=>{const d=document.getElementById('dlg');PEND=files.filter(f=>/^(image|video)\//.test(f.type)).map(f=>({f,u:URL.createObjectURL(f)}));
+ if(!PEND.length){toast('Pilih file gambar atau video');return}
+ d.innerHTML=`<h3 class="mh">Unggah media</h3><p class="mut msub">Beri judul dan keterangan untuk tiap file sebelum diunggah.</p><div class="mfl">${PEND.map((p,j)=>`<div class="mfi"><div class="mth">${p.f.type.startsWith('video/')?`<video src="${p.u}" muted preload="metadata"></video>`:`<img src="${p.u}" alt="">`}</div><div><span class="mut mfn">${esc(p.f.name)} · ${(p.f.size/1048576).toFixed(1)} MB</span>${mfld('u'+j,p.f.name.replace(/\.[^.]+$/,''),'')}</div></div>`).join('')}</div><div class="mact"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="usave">Unggah ${PEND.length} file</button></div>`;d.showModal()};
+const lkdlg=m=>{const d=document.getElementById('dlg'),url=m?(m.vid?'https://www.youtube.com/watch?v='+m.vid:m.cv||m.u||''):'';
+ d.innerHTML=`<h3 class="mh">${m?'Ubah media':'Tambah lewat link'}</h3><p class="mut msub">Tempel link YouTube, atau link gambar/video dari Cloudinary.</p><label for="lku">Link</label><input id="lku" type="url" placeholder="https://www.youtube.com/watch?v=..." value="${esc(url)}"><div id="lkp"></div>${mfld('lk',m&&m.n,m&&m.k)}<p id="lkerr" role="alert" class="merr"></p><div class="mact"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="lsave" data-i="${m?m.id:''}">Simpan</button></div>`;d.showModal();lkpv()};
+const lkpv=()=>{const i=document.getElementById('lku'),b=document.getElementById('lkp');if(!i||!b)return;const l=i.value.trim(),y=ytid(l),v=okc(l)&&l.includes('/video/upload/'),g=okc(l)&&l.includes('/image/upload/'),t=y?vth({vid:y}):v?vth({cv:l}):g?cu(l):'';b.innerHTML=t?'<div style="margin-top:10px">'+vbox(t,170,'Pratinjau',y||v)+'</div>':''};
+document.addEventListener('input',e=>{if(e.target.id==='lku')lkpv()});
+const ytdlg=m=>{const d=document.getElementById('dlg');d.innerHTML=`<h3 style="margin:0 0 4px;font:700 22px var(--sf)">${m?'Ubah video YouTube':'Tambah video YouTube'}</h3><label for="yu">Link YouTube</label><input id="yu" type="url" placeholder="https://www.youtube.com/watch?v=..." value="${m?'https://www.youtube.com/watch?v='+m.vid:''}"><label for="yn">Judul video</label><input id="yn" maxlength="80" value="${m?esc(m.n):''}"><p id="yerr" role="alert" style="color:var(--warn);min-height:20px;margin:8px 0 0;font-size:13px"></p><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="ysave" data-i="${m?m.id:''}">Simpan video</button></div>`;d.showModal()};
+document.addEventListener('close',e=>{if(e.target.id==='dlg')e.target.innerHTML=''},true);
+const ecadd=()=>{const d=document.getElementById('dlg'),inp=d.querySelector('#ecn'),er=d.querySelector('#ecerr'),sel=d.querySelector('#ec');if(!inp||!sel)return;const n=inp.value.trim();
+ if(!n){er.textContent='Nama kategori wajib diisi.';return}
+ if(n.toLowerCase()===MC.n.toLowerCase()||CATS.some(c=>c.toLowerCase()===n.toLowerCase())){er.textContent='Nama kategori ini sudah ada.';return}
+ CATS.push(n);saveC();const o=document.createElement('option');o.textContent=n;sel.append(o);sel.value=n;inp.value='';er.textContent='';d.querySelector('#ecbox').hidden=true;toast('Kategori “'+n+'” ditambahkan')};
+document.addEventListener('keydown',e=>{if(e.target.id==='ecn'&&e.key==='Enter'){e.preventDefault();ecadd()}});
+const cldUp=(file,res,onp)=>new Promise((ok,no)=>{const fd=new FormData();fd.append('file',file);fd.append('upload_preset',CLD.p);const x=new XMLHttpRequest();x.open('POST','https://api.cloudinary.com/v1_1/'+CLD.c+'/'+res+'/upload');x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};x.onload=()=>{try{const r=JSON.parse(x.responseText);if(x.status>=200&&x.status<300&&r.secure_url)ok(r);else no(new Error((r.error&&r.error.message)||'Gagal mengunggah ke Cloudinary'))}catch(e){no(new Error('Respons Cloudinary tidak dikenali'))}};x.onerror=()=>no(new Error('Tidak bisa terhubung ke Cloudinary. Periksa koneksi, atau halaman ini memblokir permintaan ke situs lain.'));x.send(fd)});
+const prog=m=>{let t=document.getElementById('upst');if(!m){if(t)t.remove();return}if(!t){t=document.createElement('div');t.id='upst';t.className='toast';t.setAttribute('role','status');t.style.bottom='calc(70px + env(safe-area-inset-bottom,0px))';document.body.append(t)}t.textContent=m};
+const cimg=(m,t)=>m.u.replace('/upload/','/upload/'+(m.rot?'a_'+m.rot+'/':'')+t+'/');
+const cu=u=>u.startsWith('https://res.cloudinary.com/')&&u.includes('/image/upload/')&&!/\/upload\/[a-z]{1,2}_/.test(u)?u.replace('/upload/','/upload/f_auto,q_auto,w_1200/'):u;
+const epv=()=>{const d=document.getElementById('dlg'),ei=d.querySelector('#ei'),bx=d.querySelector('#epv');if(!ei||!bx)return;const v=ei.value.trim();if(!v.startsWith('http')){bx.replaceChildren();return}const im=new Image();im.alt='Pratinjau sampul';im.style.cssText='width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px';im.src=okc(v)&&v.includes('/image/upload/')?v.replace('/upload/','/upload/c_limit,w_700,q_auto,f_auto/'):v;bx.replaceChildren(im)};
+const vedit=m=>{const d=document.getElementById('dlg');d.innerHTML=`<h3 style="margin:0 0 4px;font:700 22px var(--sf)">Ubah video Cloudinary</h3><label for="vn2">Judul video</label><input id="vn2" maxlength="80" value="${esc(m.n)}"><label for="vl2">Link video Cloudinary</label><input id="vl2" type="url" value="${esc(m.cv)}"><p id="verr" role="alert" style="color:var(--warn);min-height:20px;margin:8px 0 0;font-size:13px"></p><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="vsave" data-i="${m.id}">Simpan</button></div>`;d.showModal()};
+const mrow=()=>`<div class="row"><div><b>${esc(MC.n)}</b> <span class="chip">Bawaan</span><div class="mut" style="font-size:12px">${MED.length} item · galeri foto dan video · ${MC.show?'Tampil':'Belum tampil'} di halaman depan</div></div><div style="white-space:nowrap"><a class="btn s" href="#admin-media">Kelola isi</a> <button class="btn s" data-a="mtgl">${MC.show?'Sembunyikan':'Tampilkan'}</button> <button class="btn s" data-a="mcedit">Ubah</button></div></div>`;
+const mcdlg=()=>{const d=document.getElementById('dlg');d.innerHTML=`<h3 style="margin:0 0 4px;font:700 22px var(--sf)">Ubah kategori Media</h3><label for="mcn">Nama kategori</label><input id="mcn" value="${esc(MC.n)}" maxlength="30"><div class="row" style="margin-top:8px"><span>Tampilkan di halaman depan</span><input type="checkbox" class="tg" id="mct" ${MC.show?'checked':''} aria-label="Tampilkan di halaman depan"></div><p id="mcerr" role="alert" style="color:var(--warn);min-height:20px;margin:4px 0 0;font-size:13px"></p><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="mcsave">Simpan kategori</button></div>`;d.showModal()};
+const kdlg=i=>{const d=document.getElementById('dlg'),k=i>=0?CATS[i]:'',hid=i>=0&&HID.includes(k),blm=[...CATS.filter(c=>HID.includes(c)&&c!==k).map(c=>({n:c})),...(MC.show?[]:[{n:MC.n,m:1}])];
+ d.innerHTML=`<h3 style="margin:0 0 4px;font:700 22px var(--sf)">${i>=0?'Ubah kategori':'Tambah kategori'}</h3><label for="kn">Nama kategori</label><input id="kn" value="${esc(k)}" maxlength="30"><div class="row" style="margin-top:8px"><span>Tampilkan di halaman depan</span><input type="checkbox" class="tg" id="kt" ${hid?'':'checked'} aria-label="Tampilkan di halaman depan"></div><p id="kerr" role="alert" style="color:var(--warn);min-height:20px;margin:4px 0 0;font-size:13px"></p>${i<0?`<div style="margin-top:6px"><b style="font-size:13px">Kategori yang belum tampil di halaman depan</b>${blm.length?blm.map(c=>`<div class="row"><span>${esc(c.n)}</span><button class="btn s" data-a="${c.m?'mtgl':'kshow'}" data-n="${esc(c.n)}">Tampilkan</button></div>`).join(''):'<p class="mut" style="margin:6px 0 0;font-size:13px">Semua kategori sudah tampil di halaman depan.</p>'}</div>`:''}<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="ksave" data-i="${i}">Simpan kategori</button></div>`;if(!d.open)d.showModal()};
+const muat=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
+async function putar(src,deg){const im=await muat(src),c=document.createElement('canvas');c.width=im.height;c.height=im.width;
+ const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(im,-im.width/2,-im.height/2);return c.toDataURL('image/jpeg',.85)}
+async function unggahMedia(files){
+ if(UPL){toast('Masih ada unggahan yang berjalan');return}
+ UPL=true;let ok=0;const hari=new Date().toISOString().slice(0,10);
+ for(let k=0;k<files.length;k++){const f=files[k].f,vid=f.type.startsWith('video/'),img=f.type.startsWith('image/');
+  if(!vid&&!img){toast(f.name+' bukan gambar atau video');continue}
+  if(f.size>(vid?100:10)*1048576){toast(f.name+' terlalu besar (maks. '+(vid?'100':'10')+' MB)');continue}
+  try{const r=await cldUp(f,vid?'video':'image',v=>prog('Mengunggah '+f.name+' ('+(k+1)+'/'+files.length+') '+Math.round(v*100)+'%'));
+   const it={id:Date.now()+k,n:files[k].n||f.name,k:files[k].k||'',d:hari};if(vid)it.cv=r.secure_url;else it.u=r.secure_url;MED.unshift(it);ok++}
+  catch(e){toast(f.name+': '+e.message)}}
+ prog();UPL=false;
+ if(ok){if(saveM())toast(ok+' file diunggah ke Cloudinary');else toast('Terunggah ke Cloudinary, tetapi daftar Media gagal disimpan di peramban')}
+ render()}
 if(D.cf&&D.cf.name==='Warta Nusa'){D.cf.name='Warta Darul Hikam';save()}
-const cov=(id,c)=>{const z=D.arts.find(x=>x.id===id);const h=(id*47+CATS.indexOf(c)*31)%360;const im=z&&z.img&&/^(https?:|data:image\/)/.test(z.img)?`url('${z.img.replace(/'/g,'%27').replace(/"/g,'%22')}') center/cover,`:'';return `background:${im}linear-gradient(135deg,hsl(${h},50%,38%),hsl(${(h+50)%360},55%,22%))`};
+const cov=(id,c)=>{const z=D.arts.find(x=>x.id===id);const h=(id*47+CATS.indexOf(c)*31)%360;const im=z&&z.img&&/^(https?:|data:image\/)/.test(z.img)?`url('${cu(z.img).replace(/'/g,'%27').replace(/"/g,'%22')}') center/cover,`:'';return `background:${im}linear-gradient(135deg,hsl(${h},50%,38%),hsl(${(h+50)%360},55%,22%))`};
 const ring=a=>a.x||((a.b||lorem).replace(/\s+/g,' ').slice(0,150)+'…');
 const tgl=d=>new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
 const chip=s=>`<span class="chip ${{terbit:'ok',setuju:'ok',draf:'',tinjau:'am',tunggu:'am',spam:'wr'}[s]||''}">${s[0].toUpperCase()+s.slice(1)}</span>`;
@@ -104,15 +195,17 @@ const MENU=[['dashboard','▦','Dasbor'],['artikel','✎','Artikel'],['kategori'
 
 function pub(h){
  const pubd=D.arts.filter(a=>a.s==='terbit').sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
- let body;
- if(h.startsWith('baca-')){const a=D.arts.find(x=>x.id==h.slice(5));
+ let body,full=false;
+ if(h==='media'){body=`<h1 style="font:700 34px var(--sf);margin:0 0 6px">${esc(MC.n)}</h1><p class="mut" style="margin:0 0 20px">Galeri foto dan video dari redaksi.</p>${MED.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">${MED.map(m=>`<div class="news" data-a="mview" data-i="${m.id}" style="cursor:pointer">${thumb(m,170)}<div class="mtt">${esc(m.n)}</div>${mcap(m)}<span class="mut mmeta">${tgl(m.d)}${m.vid||m.cv?' · Video':''}</span></div>`).join('')}</div>`:'<p class="mut">Belum ada media yang ditampilkan.</p>'}`}
+ else if(h.startsWith('hal-')){const pg=PG.find(x=>x.id==h.slice(4));body=halv(pg);full=!!(pg&&pg.s==='terbit'&&pg.u&&okp(pg.u))}
+ else if(h.startsWith('baca-')){const a=D.arts.find(x=>x.id==h.slice(5));
   if(!a)body='<p>Artikel tidak ditemukan.</p>';
   else body=`<article class="read"><span class="tag">${a.c}</span><h1>${esc(a.t)}</h1><p class="mut" style="font:14px var(--sn)">${esc(a.a)} · ${tgl(a.d)}</p><div class="cover" style="${cov(a.id,a.c)};height:300px;margin-bottom:24px"></div>${(a.b||lorem).split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</article>`}
  else{const f=pubd.filter(a=>!h.startsWith('kat-')||a.c===decodeURIComponent(h.slice(4)));
   const [m,...r]=f;
   body=!m?'<p class="mut">Belum ada berita di kategori ini.</p>':`<div class="hero news" data-go="baca-${m.id}"><div><span class="tag">${m.c}</span><h1>${esc(m.t)}</h1><p class="mut">${esc(ring(m))}</p><span class="mut">${esc(m.a)} · ${tgl(m.d)}</span><div><a class="more" href="#baca-${m.id}">Baca selengkapnya</a></div></div><div class="cover" style="${cov(m.id,m.c)}"></div></div>
   <div class="grid">${r.map(a=>`<div class="news" data-go="baca-${a.id}"><div class="cover" style="${cov(a.id,a.c)}"></div><span class="tag" style="display:block;margin-top:10px">${a.c}</span><h3>${esc(a.t)}</h3><p class="mut" style="margin:0 0 6px;font-size:14px">${esc(ring(a))}</p><span class="mut" style="font-size:13px">${tgl(a.d)}</span><div><a class="more" href="#baca-${a.id}">Baca selengkapnya</a></div></div>`).join('')}</div>`}
- return `<header class="top"><div class="in"><a class="brand" href="#">${esc(D.cf.name)}</a><nav>${CATS.map(c=>`<a href="#kat-${encodeURIComponent(c)}">${c}</a>`).join('')}</nav><a class="btn" href="#admin-dashboard">Panel admin</a></div></header><main class="wrap">${body}</main>`;
+ return `<header class="top"><div class="in"><a class="brand" href="#">${esc(D.cf.name)}</a><nav>${CATS.filter(c=>!HID.includes(c)).map(c=>`<a href="#kat-${encodeURIComponent(c)}">${c}</a>`).join('')}${MC.show?`<a href="#media">${esc(MC.n)}</a>`:''}${PG.filter(p=>p.s==='terbit'&&p.nav).map(p=>`<a href="#hal-${p.id}">${esc(p.t)}</a>`).join('')}</nav><a class="btn" href="#admin-dashboard">Panel admin</a></div></header><main class="${full?'pgfull':'wrap'}">${body}</main>`;
 }
 
 function rowsArt(){
@@ -128,24 +221,54 @@ function adm(v){
  <div class="cols"><div class="card"><h3 style="margin:0 0 16px">Pembaca 7 hari terakhir</h3>${bars(vis,hari)}</div><div class="card"><h3 style="margin:0 0 6px">Terpopuler</h3>${[...D.arts].sort((a,b)=>b.v-a.v).slice(0,4).map(a=>`<div class="row"><span>${esc(a.t.slice(0,44))}…</span><b>${a.v.toLocaleString('id-ID')}</b></div>`).join('')}</div></div>
  <div class="card tw" style="margin-top:18px"><h3 style="margin:0 0 8px">Artikel terbaru</h3><table>${D.arts.slice(-4).reverse().map(a=>`<tr><td>${esc(a.t)}</td><td>${a.c}</td><td>${chip(a.s)}</td></tr>`).join('')}</table></div>`,
  artikel:()=>`<div class="tb"><input id="q" placeholder="Cari judul artikel" value="${esc(q)}"><select id="fl"><option value="">Semua status</option>${['terbit','tinjau','draf'].map(s=>`<option value="${s}" ${fl===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select></div><div class="card tw"><table><thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Dibaca</th><th></th></tr></thead><tbody id="tb">${rowsArt()}</tbody></table></div>`,
- kategori:()=>`<div class="card">${CATS.map(c=>`<div class="row"><b>${c}</b><span class="mut">${D.arts.filter(a=>a.c===c).length} artikel</span></div>`).join('')}</div>`,
- media:()=>`<div class="media">${D.arts.map(a=>`<div class="card" style="padding:8px"><div class="cover" style="${cov(a.id,a.c)}"></div><div class="mut" style="font-size:12px;margin-top:6px">foto-${a.id}.jpg</div></div>`).join('')}</div>`,
+ kategori:()=>`<div class="card">${CATS.map((c,i)=>{const n=D.arts.filter(a=>a.c===c).length;return `<div class="row"><div><b>${esc(c)}</b><div class="mut" style="font-size:12px">${n} artikel · ${HID.includes(c)?'Belum tampil di halaman depan':'Tampil di halaman depan'}</div></div><div style="white-space:nowrap"><button class="btn s" data-a="ktgl" data-i="${i}">${HID.includes(c)?'Tampilkan':'Sembunyikan'}</button> <button class="btn s" data-a="kedit" data-i="${i}">Ubah</button> <button class="btn s d" data-a="kdel" data-i="${i}">Hapus</button></div></div>`}).join('')}${mrow()}</div>`,
+ media:()=>MED.length?`<div class="media">${MED.map(m=>`<div class="card" style="padding:8px">${thumb(m,110)}<div class="mtt">${esc(m.n)}</div>${mcap(m)}<div class="mut mmeta">${m.src&&!m.u?kb(m.src):mtp(m)} · ${tgl(m.d)}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn s" data-a="medit" data-i="${m.id}">Ubah</button><button class="btn s d" data-a="mdel" data-i="${m.id}">Hapus</button></div></div>`).join('')}</div>`:`<div class="card"><p class="mut" style="margin:0">Belum ada gambar. Klik “Unggah gambar/video” untuk menambahkan.</p></div>`,
  komentar:()=>`<div class="card">${D.cm.map(c=>`<div class="row"><div><b>${esc(c.n)}</b> ${chip(c.s)}<div>${esc(c.x)}</div><div class="mut" style="font-size:12px">Pada: ${esc(c.p)}</div></div><div style="white-space:nowrap"><button class="btn s" data-a="ok" data-i="${c.id}">Setujui</button> <button class="btn s d" data-a="cdel" data-i="${c.id}">Hapus</button></div></div>`).join('')||'<p class="mut">Belum ada komentar.</p>'}</div>`,
  pengguna:()=>`<div class="card tw"><table><thead><tr><th>Nama</th><th>Email</th><th>Peran</th></tr></thead>${D.us.map(u=>`<tr><td><b>${u.n}</b></td><td>${u.e}</td><td>${u.r}</td></tr>`).join('')}</table></div>`,
- halaman:()=>`<div class="card">${D.pg.map(p=>`<div class="row"><b>${p}</b>${chip('terbit')}</div>`).join('')}</div>`,
+ halaman:()=>`<div class="card">${PG.length?PG.map(p=>`<div class="row pgr"><div style="min-width:0"><b>${esc(p.t)}</b> <span class="chip ${p.s==='terbit'?'ok':'am'}">${p.s==='terbit'?'Terbit':'Tersembunyi'}</span>${p.nav?' <span class="chip">Di menu</span>':''}${p.u?' <span class="chip">Situs luar</span>':''}<div class="mut" style="font-size:12px;word-break:break-all">${p.k?esc(p.k):'Belum ada keterangan'}${p.u?' · '+esc(p.u):''}</div></div><div style="white-space:nowrap"><button class="btn s" data-a="pgtgl" data-i="${p.id}">${p.s==='terbit'?'Sembunyikan':'Terbitkan'}</button> <button class="btn s" data-a="pgedit" data-i="${p.id}">Ubah</button> <button class="btn s d" data-a="pgdel" data-i="${p.id}">Hapus</button></div></div>`).join(''):'<p class="mut" style="margin:0">Belum ada halaman. Klik “Tambah halaman”.</p>'}</div>`,
  iklan:()=>`<div class="card">${D.ads.map((a,i)=>`<div class="row"><b>${a.n}</b><input type="checkbox" class="tg" data-ad="${i}" ${a.on?'checked':''} aria-label="Aktifkan ${a.n}"></div>`).join('')}</div>`,
  analitik:()=>`<div class="card"><h3 style="margin:0 0 16px">Kunjungan per hari</h3>${bars(vis,hari)}</div><div class="card" style="margin-top:18px"><h3 style="margin:0 0 6px">Pembaca per kategori</h3>${CATS.map(c=>`<div class="row"><span>${c}</span><b>${D.arts.filter(a=>a.c===c).reduce((s,a)=>s+a.v,0).toLocaleString('id-ID')}</b></div>`).join('')}</div>`,
  pengaturan:()=>`<div class="card" style="max-width:560px"><label for="cn">Nama situs</label><input id="cn" value="${esc(D.cf.name)}"><label for="ct">Slogan</label><input id="ct" value="${esc(D.cf.tag)}"><label for="cm">Email redaksi</label><input id="cm" value="${esc(D.cf.mail)}"><div class="row" style="margin-top:8px"><span>Izinkan komentar pembaca</span><input type="checkbox" class="tg" id="ck" ${D.cf.kom?'checked':''}></div><div class="row"><span>Tampilan</span><select id="tm" style="max-width:150px"><option value="">Ikuti perangkat</option><option value="light" ${tema==='light'?'selected':''}>Terang</option><option value="dark" ${tema==='dark'?'selected':''}>Gelap</option></select></div><button class="btn p" data-a="cfg" style="margin-top:14px">Simpan pengaturan</button></div>`};
- const cur=MENU.find(m=>m[0]===v)||MENU[0],act={artikel:'<button class="btn p" data-a="new">Tulis artikel</button>'}[v]||'';
+ const cur=MENU.find(m=>m[0]===v)||MENU[0],act={artikel:'<button class="btn p" data-a="new">Tulis artikel</button>',kategori:'<button class="btn p" data-a="knew">Tambah kategori</button>',halaman:'<button class="btn p" data-a="pgnew">Tambah halaman</button>',media:'<button class="btn p" data-a="mup">Unggah gambar/video</button> <button class="btn p" data-a="ytnew">Tambah lewat link</button><input id="mu" type="file" accept="image/*,video/*" multiple hidden>'}[v]||'';
  return `<div class="adm"><aside class="side"><div class="brand">${esc(D.cf.name)}</div>${MENU.map(m=>m[0]==='-'?`<small>${m[1]}</small>`:`<a href="#admin-${m[0]}" class="${m[0]===cur[0]?'on':''}"><span>${m[1]}</span>${m[2]}</a>`).join('')}<small></small><a href="#">↗ Lihat situs</a><a href="#" data-a="out">⎋ Keluar</a></aside><main class="mainc"><div class="bar"><h2>${cur[2]}</h2>${act}</div>${(V[cur[0]]||V.dashboard)()}</main></div>`;
 }
 
 const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
 let AU=L('wn-auth',null);
-const masuk=()=>SS.get('wn-in')==='1';
+// ===== Login admin dengan Firebase Authentication =====
+// Isi dari Firebase Console > Project settings > Your apps > Web app > Config.
+// Selama masih kosong, halaman memakai login lokal bawaan.
+const FB={apiKey:'AIzaSyB7osp2SvRZqfb0OFGUQjfgrHzI7p0K23o',authDomain:'warta-af8fe.firebaseapp.com',projectId:'warta-af8fe',storageBucket:'warta-af8fe.firebasestorage.app',messagingSenderId:'443446692854',appId:'1:443446692854:web:e10efc7cf057fec56095d7',measurementId:'G-YPP49905MD'};
+// Email Gmail yang boleh masuk sebagai admin (huruf kecil). Kosong = tidak ada yang boleh masuk.
+const ADMIN_EMAILS=['abishaqdaf@gmail.com'];
+const FBON=!!(FB.apiKey&&FB.authDomain&&FB.projectId&&FB.appId);
+let FBA=null,FBU=null,FBRDY=!FBON,FBERR='';
+const masuk=()=>FBON?!!FBU:SS.get('wn-in')==='1';
+function fbMuat(){if(!FBON)return;
+ const load=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>no(new Error(src));document.head.append(t)});
+ load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js').then(()=>load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js')).then(()=>{
+  firebase.initializeApp(FB);FBA=firebase.auth();
+  FBA.onAuthStateChanged(u=>{const em=u?(u.email||'').toLowerCase():'',sandi=!!u&&(u.providerData||[]).some(x=>x&&x.providerId==='password'),boleh=!!u&&(u.emailVerified!==false||sandi)&&ADMIN_EMAILS.includes(em);FBU=boleh?u:null;
+   if(u&&!boleh){console.warn('Login ditolak:',em,'verified=',u.emailVerified,'sandi=',sandi);FBERR='Akun '+em+' belum diizinkan sebagai admin.'+(ADMIN_EMAILS.length?'':' Tambahkan email ini ke ADMIN_EMAILS di kode.');FBA.signOut()}
+   FBRDY=true;render()})
+ }).catch(()=>{FBRDY=true;FBERR='Firebase gagal dimuat. Periksa koneksi, atau halaman ini memblokir skrip dari luar.';render()})}
+const fbMsg=err=>{const c=(err&&err.code)||'';
+ if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';
+ if(c==='auth/popup-blocked')return 'Popup diblokir peramban. Izinkan popup lalu coba lagi.';
+ if(c==='auth/unauthorized-domain')return 'Domain ini belum didaftarkan di Authorized domains Firebase.';
+ if(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(c))return 'Email atau kata sandi salah.';
+ if(c==='auth/too-many-requests')return 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.';
+ if(c==='auth/network-request-failed')return 'Tidak bisa terhubung ke Firebase. Periksa koneksi internet.';
+ if(c==='auth/operation-not-allowed')return 'Metode login ini belum diaktifkan di Firebase Console (Authentication > Sign-in method).';
+ return 'Gagal masuk'+(c?' ('+c+')':'')+'.'};
+function loginFb(){const brand=`<a class="brand" href="#" style="color:var(--ink)">${esc(D.cf.name)}</a>`;
+ if(!FBRDY)return `<div class="lg card">${brand}<p class="mut">Memuat…</p></div>`;
+ const er=FBERR;
+ return `<div class="lg card">${brand}<h2 style="font:700 22px var(--sf);margin:14px 0 2px">Masuk ke panel admin</h2><p class="mut" style="margin:0">Masuk dengan email dan kata sandi, atau dengan akun Google (Gmail) yang terdaftar sebagai admin.</p><form id="lg"><label for="lge">Email</label><input id="lge" name="email" type="email" required autocomplete="username"><label for="lgp">Kata sandi</label><input id="lgp" name="pw" type="password" required autocomplete="current-password"><p id="lgerr" role="alert" style="color:var(--warn);min-height:20px;margin:10px 0 0;font-size:13px">${esc(er)}</p><button class="btn p" style="width:100%;margin-top:6px">Masuk dengan Email</button></form><p class="mut" style="text-align:center;margin:12px 0 6px;font-size:13px">atau</p><button type="button" class="btn" data-a="fbgoogle" style="width:100%">Masuk dengan Google</button><p style="margin:14px 0 0;font-size:13px"><a href="#" class="mut">Kembali ke situs</a></p></div>`}
 const hash=async s=>{try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let x=5381;for(const c of s)x=(x*33^c.charCodeAt(0))>>>0;return 'f'+x}};
-function login(){const baru=!AU;return `<div class="lg card"><a class="brand" href="#" style="color:var(--ink)">${esc(D.cf.name)}</a><h2 style="font:700 22px var(--sf);margin:14px 0 2px">${baru?'Buat akun admin':'Masuk ke panel admin'}</h2><p class="mut" style="margin:0">${baru?'Email dan kata sandi ini hanya untuk Anda. Simpan baik-baik.':'Masukkan email dan kata sandi admin.'}</p><form id="lg"><label for="lge">Email</label><input id="lge" name="email" type="email" required autocomplete="username"><label for="lgp">Kata sandi</label><input id="lgp" name="pw" type="password" required autocomplete="${baru?'new-password':'current-password'}">${baru?'<label for="lgp2">Ulangi kata sandi</label><input id="lgp2" name="pw2" type="password" required autocomplete="new-password">':''}<p id="lgerr" role="alert" style="color:var(--warn);min-height:20px;margin:10px 0 0;font-size:13px"></p><button class="btn p" style="width:100%;margin-top:6px">${baru?'Buat akun dan masuk':'Masuk'}</button></form><p style="margin:14px 0 0;font-size:13px"><a href="#" class="mut">Kembali ke situs</a></p></div>`}
+function login(){if(FBON)return loginFb();const baru=!AU;return `<div class="lg card"><a class="brand" href="#" style="color:var(--ink)">${esc(D.cf.name)}</a><h2 style="font:700 22px var(--sf);margin:14px 0 2px">${baru?'Buat akun admin':'Masuk ke panel admin'}</h2><p class="mut" style="margin:0">${baru?'Email dan kata sandi ini hanya untuk Anda. Simpan baik-baik.':'Masukkan email dan kata sandi admin.'}</p><form id="lg"><label for="lge">Email</label><input id="lge" name="email" type="email" required autocomplete="username"><label for="lgp">Kata sandi</label><input id="lgp" name="pw" type="password" required autocomplete="${baru?'new-password':'current-password'}">${baru?'<label for="lgp2">Ulangi kata sandi</label><input id="lgp2" name="pw2" type="password" required autocomplete="new-password">':''}<p id="lgerr" role="alert" style="color:var(--warn);min-height:20px;margin:10px 0 0;font-size:13px"></p><button class="btn p" style="width:100%;margin-top:6px">${baru?'Buat akun dan masuk':'Masuk'}</button></form><p style="margin:14px 0 0;font-size:13px"><a href="#" class="mut">Kembali ke situs</a></p></div>`}
 document.addEventListener('submit',async e=>{if(e.target.id!=='lg')return;e.preventDefault();const f=e.target.elements,em=f.email.value.trim().toLowerCase(),pw=f.pw.value,er=document.getElementById('lgerr');
+ if(FBON){FBERR='';er.textContent='';if(!FBA){er.textContent='Firebase belum siap. Muat ulang halaman.';return}try{await FBA.signInWithEmailAndPassword(em,pw)}catch(err){er.textContent=fbMsg(err)}return}
  if(!AU){if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Masukkan alamat email yang valid.';return}if(pw.length<8){er.textContent='Kata sandi minimal 8 karakter.';return}if(pw!==f.pw2.value){er.textContent='Kata sandi dan ulangannya tidak sama.';return}AU={e:em,h:await hash(em+':'+pw)};S('wn-auth',AU)}
  else if(em!==AU.e||await hash(em+':'+pw)!==AU.h){er.textContent='Email atau kata sandi salah.';return}
  SS.set('wn-in','1');render()});
@@ -158,8 +281,8 @@ function render(){
 function editor(id){
  const a=D.arts.find(x=>x.id==id)||{t:'',c:CATS[0],s:'draf',b:''};
  const d=document.getElementById('dlg');
- d.innerHTML=`<h3 style="margin:0 0 4px;font:700 22px var(--sf)">${id?'Ubah artikel':'Artikel baru'}</h3><label for="et">Judul</label><input id="et" value="${esc(a.t)}"><label for="ei">Alamat gambar sampul (URL)</label><input id="ei" type="url" placeholder="https://contoh.com/foto.jpg" value="${esc(a.img||'')}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label for="ec">Kategori</label><select id="ec">${CATS.map(c=>`<option ${a.c===c?'selected':''}>${c}</option>`).join('')}</select></div><div><label for="es">Status</label><select id="es">${['draf','tinjau','terbit'].map(s=>`<option value="${s}" ${a.s===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select></div></div><label for="ex">Potongan artikel (tampil di halaman depan)</label><textarea id="ex" rows="3" maxlength="300" placeholder="Ringkasan singkat, 1–2 kalimat">${esc(a.x||'')}</textarea><div class="mut" style="font-size:12px;margin-top:4px">Kosongkan untuk memakai awal isi artikel secara otomatis.</div><label for="eb">Isi artikel lengkap</label><textarea id="eb" rows="8">${esc(a.b||'')}</textarea><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="save" data-i="${id||''}">Simpan artikel</button></div>`;
- d.showModal();
+ d.innerHTML=`<h3 style="margin:0 0 4px;font:700 22px var(--sf)">${id?'Ubah artikel':'Artikel baru'}</h3><label for="et">Judul</label><input id="et" value="${esc(a.t)}"><label for="ei">Gambar sampul (unggah atau tempel URL)</label><input id="ei" type="url" placeholder="https://contoh.com/foto.jpg" value="${esc(a.img||'')}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><button type="button" class="btn s" data-a="eup">Unggah gambar</button>${MED.some(m=>m.u)?`<select id="epk" style="max-width:220px" aria-label="Pilih dari Media"><option value="">Pilih dari Media…</option>${MED.filter(m=>m.u).map(m=>`<option value="${esc(m.u)}">${esc(m.n)}</option>`).join('')}</select>`:''}<input id="eu" type="file" accept="image/*" hidden></div><div id="epv"></div>'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label for="ec">Kategori</label><select id="ec">${CATS.map(c=>`<option ${a.c===c?'selected':''}>${esc(c)}</option>`).join('')}</select><button type="button" class="btn s" data-a="ecnew" style="margin-top:6px">+ Kategori baru</button><div id="ecbox" hidden style="margin-top:6px"><input id="ecn" placeholder="Nama kategori baru" maxlength="30" aria-label="Nama kategori baru"><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="btn s p" data-a="ecadd">Tambah</button><button type="button" class="btn s" data-a="eccancel">Batal</button></div><p id="ecerr" role="alert" style="color:var(--warn);min-height:18px;margin:4px 0 0;font-size:13px"></p></div></div><div><label for="es">Status</label><select id="es">${['draf','tinjau','terbit'].map(s=>`<option value="${s}" ${a.s===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select></div></div><label for="ex">Potongan artikel (tampil di halaman depan)</label><textarea id="ex" rows="3" maxlength="300" placeholder="Ringkasan singkat, 1–2 kalimat">${esc(a.x||'')}</textarea><div class="mut" style="font-size:12px;margin-top:4px">Kosongkan untuk memakai awal isi artikel secara otomatis.</div><label for="eb">Isi artikel lengkap</label><textarea id="eb" rows="8">${esc(a.b||'')}</textarea><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="save" data-i="${id||''}">Simpan artikel</button></div>`;
+ d.showModal();epv();
 }
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
@@ -167,7 +290,69 @@ document.addEventListener('click',e=>{
  if(A==='new')editor();
  if(A==='edit')editor(i);
  if(A==='close')dlg.close();
- if(A==='out'){SS.del('wn-in');toast('Anda sudah keluar')}
+ if(A==='mview'){const m=MED.find(x=>x.id===i);if(!m)return;if(m.vid||m.cv){dlg.innerHTML=`${player(m)}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><div><b style="word-break:break-word">${esc(m.n)}</b>${mcap(m)}</div><button class="btn" data-a="close">Tutup</button></div>`;dlg.showModal();return}dlg.innerHTML=`<img src="${m.u&&okc(m.u)?cimg(m,'c_limit,w_1400,q_auto,f_auto'):m.src}" alt="${esc(m.n)}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--bg)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><div><b style="word-break:break-word">${esc(m.n)}</b>${mcap(m)}</div><button class="btn" data-a="close">Tutup</button></div>`;dlg.showModal()}
+ if(A==='mup')document.getElementById('mu').click();
+ if(A==='eup')dlg.querySelector('#eu').click();
+ if(A==='pgfs'){const f=document.getElementById('pgf');if(f&&f.requestFullscreen)f.requestFullscreen().catch(()=>toast('Layar penuh tidak didukung peramban ini'));else toast('Layar penuh tidak didukung peramban ini')}
+ if(A==='pgnew')pgdlg();
+ if(A==='pgedit')pgdlg(i);
+ if(A==='pgtgl'){const p=PG.find(x=>x.id===i);if(!p)return;p.s=p.s==='terbit'?'sembunyi':'terbit';savePG();render();toast(p.s==='terbit'?'Halaman diterbitkan':'Halaman disembunyikan')}
+ if(A==='pgdel'){if(b.dataset.sure){PG=PG.filter(x=>x.id!==i);savePG();render();toast('Halaman dihapus')}else{b.dataset.sure=1;b.textContent='Yakin?'}}
+ if(A==='pgsave'){const t=dlg.querySelector('#pt').value.trim(),er=dlg.querySelector('#perr');let u=dlg.querySelector('#pu').value.trim();
+  if(!t){er.textContent='Judul halaman wajib diisi.';return}
+  if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
+  if(u&&!okp(u)){er.textContent='Alamat situs tidak valid. Contoh: https://playlist.darul-hikam.pages.dev';return}
+  const v={t,k:dlg.querySelector('#pk').value.trim(),b:dlg.querySelector('#pb').value.trim(),u,nav:dlg.querySelector('#pn').checked,s:dlg.querySelector('#ps').checked?'terbit':'sembunyi'};
+  if(i){const p=PG.find(x=>x.id===i);if(!p)return;Object.assign(p,v)}else PG.push({id:Date.now(),...v});
+  if(!savePG()){er.textContent='Penyimpanan peramban penuh.';return}
+  dlg.close();render();toast('Halaman disimpan')}
+ if(A==='ytnew')lkdlg();
+ if(A==='usave'){const it=PEND.map((p,j)=>({f:p.f,n:dlg.querySelector('#u'+j+'n').value.trim(),k:dlg.querySelector('#u'+j+'k').value.trim()}));if(it.some(x=>!x.n)){toast('Judul wajib diisi');return}PEND.forEach(p=>URL.revokeObjectURL(p.u));PEND=[];dlg.close();unggahMedia(it)}
+ if(A==='lsave'){const l=dlg.querySelector('#lku').value.trim(),n=dlg.querySelector('#lkn').value.trim(),k=dlg.querySelector('#lkk').value.trim(),er=dlg.querySelector('#lkerr'),y=ytid(l),cl=okc(l)&&/\/(video|image)\/upload\//.test(l);
+  if(!y&&!cl){er.textContent='Link tidak dikenali. Gunakan link YouTube atau link Cloudinary (https://res.cloudinary.com/...).';return}
+  if(!n){er.textContent='Judul wajib diisi.';return}
+  const f=y?{vid:y,cv:undefined,u:undefined}:l.includes('/video/upload/')?{cv:l,vid:undefined,u:undefined}:{u:l,vid:undefined,cv:undefined};
+  if(i){const m=MED.find(x=>x.id===i);if(!m)return;Object.assign(m,f,{n,k})}else MED.unshift({id:Date.now(),n,k,d:new Date().toISOString().slice(0,10),...f});
+  if(!saveM()){er.textContent='Penyimpanan peramban penuh. Hapus media lama dulu.';return}
+  dlg.close();render();toast('Media disimpan')}
+ if(A==='ysave'){const v=ytid(dlg.querySelector('#yu').value),n=dlg.querySelector('#yn').value.trim(),er=dlg.querySelector('#yerr');
+  if(!v){er.textContent='Link YouTube tidak valid. Contoh: https://www.youtube.com/watch?v=...';return}
+  if(i){const m=MED.find(x=>x.id===i);if(!m)return;m.vid=v;m.n=n||m.n}else MED.unshift({id:Date.now(),n:n||'Video YouTube',vid:v,d:new Date().toISOString().slice(0,10)});
+  if(!saveM()){er.textContent='Penyimpanan peramban penuh. Hapus media lama dulu.';return}
+  dlg.close();render();toast('Video disimpan')}
+ if(A==='medit'){const m=MED.find(x=>x.id===i);if(!m)return;if(m.vid||m.cv){lkdlg(m);return}EM={id:i,src:m.src,u:m.u,rot:m.rot||0};
+  dlg.innerHTML=`<h3 class="mh" style="margin-bottom:10px">Ubah gambar</h3><img id="mprev" src="${m.u&&okc(m.u)?cimg(m,'c_limit,w_900,q_auto,f_auto'):m.src}" alt="Pratinjau" style="width:100%;max-height:300px;object-fit:contain;border-radius:10px;background:var(--bg)"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn s" data-a="rot" data-d="-90">↺ Putar kiri</button><button class="btn s" data-a="rot" data-d="90">↻ Putar kanan</button><button class="btn s" data-a="rep">Ganti gambar</button><input id="mr" type="file" accept="image/*" hidden></div>${mfld('m',m.n,m.k)}<div class="mact"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="msave">Simpan</button></div>`;dlg.showModal()}
+ if(A==='rot'&&EM&&EM.u){EM.rot=((EM.rot||0)+(+b.dataset.d)+360)%360;dlg.querySelector('#mprev').src=cimg(EM,'c_limit,w_900,q_auto,f_auto')}
+ if(A==='rot'&&EM&&!EM.u){putar(EM.src,+b.dataset.d).then(u=>{EM.src=u;dlg.querySelector('#mprev').src=u}).catch(()=>toast('Gagal memutar gambar'))}
+ if(A==='rep')dlg.querySelector('#mr').click();
+ if(A==='msave'&&EM){const m=MED.find(x=>x.id===EM.id),n=dlg.querySelector('#mn').value.trim();if(!n){toast('Judul wajib diisi');return}
+  const lama={n:m.n,src:m.src,u:m.u,rot:m.rot};m.n=n;m.k=dlg.querySelector('#mk').value.trim();m.src=EM.src||undefined;m.u=EM.u;m.rot=EM.rot;
+  if(!saveM()){m.n=lama.n;m.src=lama.src;m.u=lama.u;m.rot=lama.rot;toast('Penyimpanan peramban penuh. Hapus gambar lama dulu.');return}
+  EM=null;dlg.close();render();toast('Gambar disimpan')}
+ if(A==='mdel'){if(b.dataset.sure){MED=MED.filter(x=>x.id!==i);saveM();render();toast('Dihapus dari daftar Media (file tetap ada di Cloudinary)')}else{b.dataset.sure=1;b.textContent='Yakin?'}}
+ if(A==='out'){SS.del('wn-in');if(FBON&&FBA)FBA.signOut();toast('Anda sudah keluar')}
+ if(A==='fbgoogle'){e.preventDefault();FBERR='';if(!FBA){toast('Firebase belum siap. Muat ulang halaman.');return}
+  const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  FBA.signInWithPopup(pr).catch(err=>{if(err&&err.code==='auth/popup-blocked'){FBA.signInWithRedirect(pr);return}FBERR=fbMsg(err);if(FBERR)render()})}
+ if(A==='knew'||A==='kedit')kdlg(A==='kedit'?i:-1);
+ if(A==='mcedit')mcdlg();
+ if(A==='ecnew'){dlg.querySelector('#ecbox').hidden=false;dlg.querySelector('#ecn').focus()}
+ if(A==='eccancel'){dlg.querySelector('#ecbox').hidden=true;dlg.querySelector('#ecn').value='';dlg.querySelector('#ecerr').textContent=''}
+ if(A==='ecadd')ecadd();
+ if(A==='vsave'){const m=MED.find(x=>x.id===i),l=dlg.querySelector('#vl2').value.trim(),n=dlg.querySelector('#vn2').value.trim(),er=dlg.querySelector('#verr');if(!m)return;
+  if(!okc(l)){er.textContent='Link harus diawali https://res.cloudinary.com/';return}
+  m.cv=l;m.n=n||m.n;saveM();dlg.close();render();toast('Video disimpan')}
+ if(A==='mtgl'){const kn=dlg.open&&dlg.querySelector('#kn'),cur=kn?kn.value:'';MC.show=!MC.show;saveMC();render();if(kn){kdlg(-1);dlg.querySelector('#kn').value=cur}toast(MC.show?'Media tampil di halaman depan':'Media disembunyikan dari halaman depan')}
+ if(A==='mcsave'){const n=dlg.querySelector('#mcn').value.trim(),er=dlg.querySelector('#mcerr');if(!n){er.textContent='Nama kategori wajib diisi.';return}if(CATS.some(c=>c.toLowerCase()===n.toLowerCase())){er.textContent='Nama kategori ini sudah ada.';return}MC.n=n;MC.show=dlg.querySelector('#mct').checked;saveMC();dlg.close();render();toast('Kategori Media disimpan')}
+ if(A==='kshow'){const cur=dlg.querySelector('#kn').value;HID=HID.filter(c=>c!==b.dataset.n);saveH();render();kdlg(-1);dlg.querySelector('#kn').value=cur;toast('Kategori kini tampil di halaman depan')}
+ if(A==='ktgl'){const c=CATS[i];HID=HID.includes(c)?HID.filter(x=>x!==c):[...HID,c];saveH();render();toast(HID.includes(c)?'Kategori disembunyikan dari halaman depan':'Kategori tampil di halaman depan')}
+ if(A==='ksave'){const n=dlg.querySelector('#kn').value.trim(),er=dlg.querySelector('#kerr');
+  if(!n){er.textContent='Nama kategori wajib diisi.';return}
+  if(n.toLowerCase()===MC.n.toLowerCase()||CATS.some((c,j)=>j!==i&&c.toLowerCase()===n.toLowerCase())){er.textContent='Nama kategori ini sudah ada.';return}
+  const tampil=dlg.querySelector('#kt').checked;if(i>=0){const o=CATS[i];CATS[i]=n;D.arts.forEach(a=>{if(a.c===o)a.c=n});HID=HID.filter(c=>c!==o)}else CATS.push(n);HID=HID.filter(c=>c!==n);if(!tampil)HID.push(n);saveH();
+  saveC();save();dlg.close();render();toast('Kategori disimpan')}
+ if(A==='kdel'){const n=D.arts.filter(a=>a.c===CATS[i]).length;if(n){toast('Pindahkan dulu '+n+' artikel di kategori ini');return}
+  if(b.dataset.sure){HID=HID.filter(c=>c!==CATS[i]);saveH();CATS.splice(i,1);saveC();render();toast('Kategori dihapus')}else{b.dataset.sure=1;b.textContent='Yakin?'}}
  if(A==='save'){const t=dlg.querySelector('#et').value.trim();if(!t){toast('Judul wajib diisi');return}
   const o={t,img:dlg.querySelector('#ei').value.trim(),x:dlg.querySelector('#ex').value.trim(),c:dlg.querySelector('#ec').value,s:dlg.querySelector('#es').value,b:dlg.querySelector('#eb').value};
   if(i)Object.assign(D.arts.find(x=>x.id===i),o);else D.arts.push({id:Date.now(),a:'Sari Wulandari',d:'2026-12-18',v:0,...o});
@@ -178,14 +363,25 @@ document.addEventListener('click',e=>{
  if(A==='cfg'){D.cf.name=document.getElementById('cn').value||'Warta Darul Hikam';D.cf.tag=document.getElementById('ct').value;D.cf.mail=document.getElementById('cm').value;D.cf.kom=document.getElementById('ck').checked;tema=document.getElementById('tm').value;S('wn-tema',tema);save();render();toast('Pengaturan disimpan')}
 });
 document.addEventListener('input',e=>{
+ if(e.target.id==='ei')epv();
  if(e.target.id==='q'){q=e.target.value;document.getElementById('tb').innerHTML=rowsArt()}
 });
 document.addEventListener('change',e=>{
+ if(e.target.id==='mu'){const f=[...e.target.files];e.target.value='';udlg(f)}
+ if(e.target.id==='epk'&&e.target.value){const ei=document.getElementById('dlg').querySelector('#ei');if(ei){ei.value=e.target.value;epv()}}
+ if(e.target.id==='eu'){(async()=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!f.type.startsWith('image/')){toast('File bukan gambar');return}
+  if(f.size>10*1048576){toast('Ukuran gambar maksimal 10 MB');return}
+  try{const r=await cldUp(f,'image',v=>prog('Mengunggah sampul '+Math.round(v*100)+'%'));prog();const ei=document.getElementById('dlg').querySelector('#ei');if(ei)ei.value=r.secure_url;MED.unshift({id:Date.now(),n:f.name,u:r.secure_url,d:new Date().toISOString().slice(0,10)});saveM();epv();toast('Gambar sampul diunggah ke Cloudinary')}
+  catch(er){prog();toast(er.message)}})()}
+ if(e.target.id==='mr'&&EM){const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^image\//.test(f.type)){toast('File bukan gambar');return}
+  cldUp(f,'image',v=>prog('Mengunggah '+Math.round(v*100)+'%')).then(r=>{prog();EM.u=r.secure_url;EM.rot=0;EM.src=null;document.getElementById('mprev').src=cimg(EM,'c_limit,w_900,q_auto,f_auto')}).catch(er=>{prog();toast(er.message)})}
  if(e.target.id==='fl'){fl=e.target.value;document.getElementById('tb').innerHTML=rowsArt()}
  if(e.target.dataset.ad!==undefined){D.ads[e.target.dataset.ad].on=e.target.checked;save();toast('Iklan diperbarui')}
 });
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-render();
+render();fbMuat();
 </script>
 </body>
 </html>
