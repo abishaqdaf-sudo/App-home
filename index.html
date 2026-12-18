@@ -5,12 +5,12 @@
 <title>Warta Darul Hikam – Situs Berita &amp; Panel Admin</title>
 <meta name="claude:search" content="Situs berita berbahasa Indonesia dengan tampilan pembaca dan panel admin yang dikunci dengan login email. Admin dapat mengelola artikel (termasuk gambar sampul dari alamat URL), kategori, media (unggah gambar dan video ke Cloudinary, link video YouTube dengan pemutar), komentar, pengguna, halaman, iklan, analitik, dan pengaturan. Mirip CMS berita seperti WordPress.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap">
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--ink:#0f1b2d;--mut:#5d6b80;--line:#e1e6ee;--ac:#0b7a75;--ac2:#e6f3f2;--warn:#b3261e;--ok:#1b7f3b;--amb:#9a6700;
+:root{--bg:#f6f3e8;--card:#fffdf6;--ink:#10291d;--mut:#5f6f63;--line:#e3dcc3;--ac:#0d6b4a;--ac2:#e2f0e6;--warn:#b3261e;--ok:#1b7f3b;--amb:#9a6700;--hd:#0c3b29;--gold:#c9a227;--gold2:#f0d98c;
 --sf:"Source Serif 4",Georgia,serif;--sn:"Plus Jakarta Sans",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b121d;--card:#131d2c;--ink:#e8edf5;--mut:#93a1b5;--line:#243349;--ac:#3cc2b9;--ac2:#10302f;--warn:#ff8a80;--ok:#6fd48c;--amb:#e3b341}}
-:root[data-theme="dark"]{--bg:#0b121d;--card:#131d2c;--ink:#e8edf5;--mut:#93a1b5;--line:#243349;--ac:#3cc2b9;--ac2:#10302f;--warn:#ff8a80;--ok:#6fd48c;--amb:#e3b341}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08140e;--card:#0f2118;--ink:#ecf2e8;--mut:#9bb0a0;--line:#1f3a2c;--ac:#4fd196;--ac2:#12332a;--warn:#ff8a80;--ok:#6fd48c;--amb:#e3b341;--hd:#06231a;--gold:#d8b64a;--gold2:#f0d98c}}
+:root[data-theme="dark"]{--bg:#08140e;--card:#0f2118;--ink:#ecf2e8;--mut:#9bb0a0;--line:#1f3a2c;--ac:#4fd196;--ac2:#12332a;--warn:#ff8a80;--ok:#6fd48c;--amb:#e3b341;--hd:#06231a;--gold:#d8b64a;--gold2:#f0d98c}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sn)}
 button,input,select,textarea{font:inherit;color:inherit}a{color:inherit;text-decoration:none}
@@ -21,9 +21,9 @@ input,select,textarea{width:100%;border:1px solid var(--line);background:var(--c
 label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 .sf{font-family:var(--sf)}.mut{color:var(--mut)}
 /* publik */
-.top{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+.top{background:var(--hd);color:#fff;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--gold)}
 .top .in{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px;overflow-x:auto}
-.brand{font:700 24px var(--sf);white-space:nowrap}.top nav{display:flex;gap:16px;flex:1;font-size:14px;white-space:nowrap}
+.brand{font:700 24px var(--sf);white-space:nowrap}.top .brand,.ft .brand{color:var(--gold2)}.top nav{display:flex;gap:16px;flex:1;font-size:14px;white-space:nowrap}
 .top nav a{opacity:.8}.top nav a:hover{opacity:1}.top .btn{background:transparent;color:#fff;border-color:#ffffff55}
 .wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
 .cover{height:100%;min-height:150px;border-radius:10px}
@@ -141,7 +141,7 @@ dialog{width:calc(100vw - 20px);max-height:88vh;max-height:88dvh;overflow:auto;p
 @media(min-width:821px){.bnav{display:none}}
 
 /* footer */
-.ft{background:#0f1b2d;color:#fff;margin-top:40px}
+.ft{background:var(--hd);color:#fff;margin-top:40px;border-top:3px solid var(--gold)}
 .ftin{max-width:1100px;margin:0 auto;padding:38px 20px 22px;display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:30px}
 .ft .brand{font-size:27px;display:inline-block}
 .ft p{margin:8px 0 0;font-size:14px;line-height:1.65;opacity:.8}
@@ -162,6 +162,11 @@ dialog{max-height:92vh;overflow:auto}
 .ad.side .adt{min-height:150px;display:flex;flex-direction:column;justify-content:center}
 .ad.inline{margin:24px 0}
 .lnk{cursor:pointer}.lnk:hover{color:var(--ac);text-decoration:underline}
+/* Motif bintang islami */
+.top,.ft{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='.2'%3E%3Crect x='13' y='13' width='22' height='22'/%3E%3Crect x='13' y='13' width='22' height='22' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E")}
+.tag{color:var(--ac)}.hero{border-bottom:2px solid var(--gold)}
+.side .brand{color:var(--ac)}.btn.p{color:#fff}
+.bsm{font:400 26px/1.5 Amiri,serif;color:var(--gold2);opacity:1!important;margin:10px 0 0!important;direction:rtl;text-align:left}
 </style>
 </head>
 <body>
@@ -225,7 +230,7 @@ const halv=p=>{if(!p||p.s!=='terbit')return '<p>Halaman tidak ditemukan.</p>';
  if(u)return `<div class="pgbar"><div><b class="pgt">${esc(p.t)}</b>${p.k?`<span class="mut pgk">${esc(p.k)}</span>`:''}</div><div><button class="btn s" data-a="pgfs">⛶ Layar penuh</button> <a class="btn s" href="${esc(u)}" target="_blank" rel="noopener">Buka di tab baru ↗</a></div></div><div class="pgf" id="pgf"><iframe src="${esc(u)}" title="${esc(p.t)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation allow-downloads" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>${tx?`<div class="pgx">${tx}</div>`:''}`;
  return `<article class="pgv"><h1 class="pgh">${esc(p.t)}</h1>${p.k?`<p class="mut pgk">${esc(p.k)}</p>`:''}${tx}</article>`};
 const ftr=()=>{const kt=CATS.filter(c=>!HID.includes(c)),pg=PG.filter(p=>p.s==='terbit'),th=new Date().getFullYear();
- return `<footer class="ft"><div class="ftin"><div><a class="brand" href="#">${esc(D.cf.name)}</a>${D.cf.tag?`<p>${esc(D.cf.tag)}</p>`:''}<p class="ftad"><span aria-hidden="true">📍</span><span>Pondok Gebangsari, Kuwarasan, Kebumen</span></p>${D.cf.mail?`<p>✉ ${esc(D.cf.mail)}</p>`:''}</div>
+ return `<footer class="ft"><div class="ftin"><div><a class="brand" href="#">${esc(D.cf.name)}</a>${D.cf.tag?`<p>${esc(D.cf.tag)}</p>`:''}<p class="bsm" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p><p class="ftad"><span aria-hidden="true">📍</span><span>Pondok Gebangsari, Kuwarasan, Kebumen</span></p>${D.cf.mail?`<p>✉ ${esc(D.cf.mail)}</p>`:''}</div>
  <div><h4>Kategori</h4><ul>${kt.map(c=>`<li><a href="#kat-${encodeURIComponent(c)}">${esc(c)}</a></li>`).join('')}${MC.show?`<li><a href="#media">${esc(MC.n)}</a></li>`:''}</ul></div>
  <div><h4>Halaman</h4><ul>${pg.length?pg.map(p=>`<li><a href="#hal-${p.id}">${esc(p.t)}</a></li>`).join(''):'<li class="mut">Belum ada halaman</li>'}</ul></div>
  <div><h4>Redaksi</h4><ul><li><a href="#">Beranda</a></li><li><a href="#admin-dashboard">Panel admin</a></li></ul></div></div>
@@ -295,7 +300,7 @@ async function unggahMedia(files){
  if(ok){if(saveM())toast(ok+' file diunggah ke Cloudinary');else toast('Terunggah ke Cloudinary, tetapi daftar Media gagal disimpan di peramban')}
  render()}
 if(D.cf&&D.cf.name==='Warta Nusa'){D.cf.name='Warta Darul Hikam';save()}
-const cov=(id,c)=>{const z=D.arts.find(x=>x.id===id);const h=(id*47+CATS.indexOf(c)*31)%360;const im=z&&z.img&&/^(https?:|data:image\/)/.test(z.img)?`url('${cu(z.img).replace(/'/g,'%27').replace(/"/g,'%22')}') center/cover,`:'';return `background:${im}linear-gradient(135deg,hsl(${h},50%,38%),hsl(${(h+50)%360},55%,22%))`};
+const cov=(id,c)=>{const z=D.arts.find(x=>x.id===id);const hs=[150,162,140,45,172],h=hs[(id*47+CATS.indexOf(c)*31)%5];const im=z&&z.img&&/^(https?:|data:image\/)/.test(z.img)?`url('${cu(z.img).replace(/'/g,'%27').replace(/"/g,'%22')}') center/cover,`:'';return `background:${im}linear-gradient(135deg,hsl(${h},50%,38%),hsl(${(h+22)%360},55%,20%))`};
 const adBox=s=>{const a=D.ads.find(x=>x.slot===s&&x.on);if(!a)return '';
  const u=a.link&&okp(a.link)?a.link:'',im=a.img&&/^https?:\/\//i.test(a.img)?cu(a.img):'';
  const tt=a.t||(im?'':'Ruang iklan tersedia'),kk=a.k||(im||a.t?'':'Pasang iklan Anda di sini'+(D.cf.mail?' · hubungi '+D.cf.mail:''));
