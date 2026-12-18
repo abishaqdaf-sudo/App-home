@@ -147,7 +147,7 @@ const L=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}cat
 const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let CATS=L('wn-cats',['Nasional','Ekonomi','Teknologi','Olahraga','Budaya','Sains']);
-const saveC=()=>S('wn-cats',CATS);
+const saveC=()=>{S('wn-cats',CATS);cloudPush('cats')};
 const lorem='Menurut keterangan yang dihimpun redaksi, perkembangan ini menjadi perhatian banyak pihak sepanjang pekan. Narasumber menyebut langkah lanjutan akan diumumkan dalam waktu dekat.\n\nSejumlah pengamat menilai dampaknya akan terasa luas, terutama bagi warga yang bergantung pada layanan terkait. Redaksi akan terus memperbarui laporan ini.';
 const seed={arts:[
 {id:1,t:'Pemerintah Luncurkan Program Beasiswa Daerah Terpencil',c:'Nasional',a:'Sari Wulandari',s:'terbit',d:'2026-12-17',v:12840},
@@ -163,10 +163,23 @@ ads:[{n:'Banner header (728×90)',on:true},{n:'Sisi artikel (300×250)',on:true}
 pg:['Tentang Kami','Pedoman Media Siber','Kontak Redaksi','Kebijakan Privasi','Iklan'],
 cf:{name:'Warta Darul Hikam',tag:'Kabar jernih dari seluruh nusantara',mail:'redaksi@wartanusa.id',kom:true}};
 let D=L('wn2',seed),q='',fl='',tema=L('wn-tema','');
-const save=()=>S('wn2',D);
+const save=()=>{S('wn2',D);cloudPush('arts')};
+/* ===== Sinkron ke Firestore: data admin tampil di semua peramban ===== */
+var CFS=null,CREM=null,CERR=false;
+const CK={media:()=>MED.filter(m=>m.u||m.cv||m.vid).map(m=>{const r={...m};delete r.src;return r}),mcfg:()=>MC,pages:()=>PG,cats:()=>CATS,hid:()=>HID,arts:()=>D.arts};
+function cloudPush(k){try{if(!CFS||!FBU)return;CFS.collection('site').doc(k).set({v:JSON.stringify(CK[k]()),t:Date.now()}).catch(()=>{if(!CERR){CERR=true;toast('Gagal menyimpan ke server. Periksa Rules Firestore.')}})}catch(e){}}
+function cloudSeed(){try{if(!CREM||!FBU)return;Object.keys(CK).forEach(k=>{if(!CREM.has(k))cloudPush(k)})}catch(e){}}
+function cloudApply(k,v){try{const x=JSON.parse(v);
+ if(k==='media'){MED=x;try{localStorage.setItem('wn-media',JSON.stringify(MED))}catch(e){}}
+ else if(k==='mcfg'){MC=x;S('wn-media-cfg',MC)}
+ else if(k==='pages'){PG=x;S('wn-pages',PG)}
+ else if(k==='cats'){CATS=x;S('wn-cats',CATS)}
+ else if(k==='hid'){HID=x;S('wn-cat-hid',HID)}
+ else if(k==='arts'){D.arts=x;S('wn2',D)}}catch(e){}}
+function cloudPull(){if(!CFS)return;CFS.collection('site').get().then(sn=>{CREM=new Set();sn.forEach(d=>{CREM.add(d.id);const r=d.data();if(r&&r.v)cloudApply(d.id,r.v)});cloudSeed();render()}).catch(()=>{CREM=null})}
 let PG=L('wn-pages',null);
 if(!PG){PG=[...D.pg.map((t,k)=>({id:k+1,t,k:'',b:'',u:'',s:'terbit',nav:false})),{id:Date.now(),t:'Playlist',k:'Kumpulan playlist pilihan redaksi.',b:'',u:'https://playlist.darul-hikam.pages.dev',s:'terbit',nav:true}];S('wn-pages',PG)}
-const savePG=()=>{try{localStorage.setItem('wn-pages',JSON.stringify(PG));return true}catch(e){return false}};
+const savePG=()=>{try{localStorage.setItem('wn-pages',JSON.stringify(PG));cloudPush('pages');return true}catch(e){return false}};
 const okp=u=>{try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'}catch(e){return false}};
 const halv=p=>{if(!p||p.s!=='terbit')return '<p>Halaman tidak ditemukan.</p>';
  const u=p.u&&okp(p.u)?(location.protocol==='https:'?p.u.replace(/^http:\/\//i,'https://'):p.u):'';
@@ -177,9 +190,9 @@ const pgdlg=id=>{const d=document.getElementById('dlg'),p=id?PG.find(x=>x.id===i
  d.innerHTML=`<h3 class="mh">${p?'Ubah halaman':'Tambah halaman'}</h3><p class="mut msub">Halaman bisa berisi teks, situs luar, atau keduanya.</p><label for="pt">Judul halaman (nama menu)</label><input id="pt" maxlength="40" value="${esc(v.t)}" placeholder="Contoh: Playlist"><label for="pk">Keterangan <span class="mut">(opsional)</span></label><textarea id="pk" rows="2" maxlength="200" placeholder="Deskripsi singkat di bawah judul">${esc(v.k)}</textarea><label for="pb">Isi halaman <span class="mut">(opsional)</span></label><textarea id="pb" rows="6" placeholder="Tulis isi halaman. Pisahkan paragraf dengan baris kosong.">${esc(v.b)}</textarea><label for="pu">Alamat situs luar <span class="mut">(opsional)</span></label><input id="pu" type="url" placeholder="https://playlist.darul-hikam.pages.dev" value="${esc(v.u)}"><p class="mut" style="margin:4px 0 0;font-size:12px">Situs ini ditampilkan di dalam halaman. Beberapa situs menolak ditampilkan di sini.</p><div class="row" style="margin-top:8px"><span>Tampilkan di menu atas</span><input type="checkbox" class="tg" id="pn" ${v.nav?'checked':''} aria-label="Tampilkan di menu atas"></div><div class="row"><span>Terbitkan</span><input type="checkbox" class="tg" id="ps" ${v.s==='terbit'?'checked':''} aria-label="Terbitkan"></div><p id="perr" role="alert" class="merr"></p><div class="mact"><button class="btn" data-a="close">Batal</button><button class="btn p" data-a="pgsave" data-i="${id||''}">Simpan halaman</button></div>`;d.showModal()};
 let MED=L('wn-media',[]),EM=null,UPL=false;
 const CLD={c:'q9sknwmd',p:'wartadeha'};
-let HID=L('wn-cat-hid',[]);const saveH=()=>S('wn-cat-hid',HID);
-let MC=L('wn-media-cfg',{n:'Media',show:true});const saveMC=()=>S('wn-media-cfg',MC);
-const saveM=()=>{try{localStorage.setItem('wn-media',JSON.stringify(MED));return true}catch(e){return false}};
+let HID=L('wn-cat-hid',[]);const saveH=()=>{S('wn-cat-hid',HID);cloudPush('hid')};
+let MC=L('wn-media-cfg',{n:'Media',show:true});const saveMC=()=>{S('wn-media-cfg',MC);cloudPush('mcfg')};
+const saveM=()=>{try{localStorage.setItem('wn-media',JSON.stringify(MED));cloudPush('media');return true}catch(e){return false}};
 const kb=u=>{const k=Math.round(u.length*.75/1024);return k>=1024?(k/1024).toFixed(1)+' MB':k+' KB'};
 const okv=v=>/^[A-Za-z0-9_-]{11}$/.test(v||'');
 const ytid=u=>{try{const x=new URL(String(u).trim());let h=x.hostname.toLowerCase();if(h.startsWith('www.'))h=h.slice(4);if(h.startsWith('m.'))h=h.slice(2);let v='';if(h==='youtu.be')v=x.pathname.split('/')[1]||'';else if(h==='youtube.com'||h==='music.youtube.com'||h==='youtube-nocookie.com'){v=x.searchParams.get('v')||'';if(!v){const p=x.pathname.split('/');if(['embed','shorts','live','v'].includes(p[1]))v=p[2]||''}}return okv(v)?v:''}catch(e){return ''}};
@@ -293,9 +306,9 @@ let FBA=null,FBU=null,FBRDY=!FBON,FBERR='';
 const masuk=()=>FBON?!!FBU:SS.get('wn-in')==='1';
 function fbMuat(){if(!FBON)return;
  const load=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>no(new Error(src));document.head.append(t)});
- load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js').then(()=>load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js')).then(()=>{
-  firebase.initializeApp(FB);FBA=firebase.auth();
-  FBA.onAuthStateChanged(u=>{const em=u?(u.email||'').toLowerCase():'',sandi=!!u&&(u.providerData||[]).some(x=>x&&x.providerId==='password'),boleh=!!u&&(u.emailVerified!==false||sandi)&&ADMIN_EMAILS.includes(em);FBU=boleh?u:null;
+ load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js').then(()=>load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js')).then(()=>load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js')).then(()=>{
+  firebase.initializeApp(FB);FBA=firebase.auth();CFS=firebase.firestore();cloudPull();
+  FBA.onAuthStateChanged(u=>{const em=u?(u.email||'').toLowerCase():'',sandi=!!u&&(u.providerData||[]).some(x=>x&&x.providerId==='password'),boleh=!!u&&(u.emailVerified!==false||sandi)&&ADMIN_EMAILS.includes(em);FBU=boleh?u:null;cloudSeed();
    if(u&&!boleh){console.warn('Login ditolak:',em,'verified=',u.emailVerified,'sandi=',sandi);FBERR='Akun '+em+' belum diizinkan sebagai admin.'+(ADMIN_EMAILS.length?'':' Tambahkan email ini ke ADMIN_EMAILS di kode.');FBA.signOut()}
    FBRDY=true;render()})
  }).catch(()=>{FBRDY=true;FBERR='Firebase gagal dimuat. Periksa koneksi, atau halaman ini memblokir skrip dari luar.';render()})}
