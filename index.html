@@ -169,6 +169,17 @@ dialog{max-height:92vh;overflow:auto}
 .hdr .hdn{display:inline-block;font:700 clamp(28px,5vw,48px)/1.1 var(--sf);color:var(--gold2);text-shadow:0 2px 12px #0008}
 .hdr p{margin:6px 0 0;font-size:clamp(13px,2vw,17px);opacity:.92;text-shadow:0 1px 8px #0009}
 .top.hb .brand{display:none}
+.hdr.hs{min-height:110px}.hdr.hm{min-height:190px}.hdr.hl{min-height:300px}
+.hdr .hdn{overflow-wrap:anywhere}
+@media(max-width:820px){
+.hdr{padding:16px 16px;background-position:center}
+.hdr.hs{min-height:84px}.hdr.hm{min-height:128px}.hdr.hl{min-height:180px}
+.hdr .hdn{font-size:clamp(22px,7.5vw,32px);line-height:1.15}
+.hdr p{margin-top:4px;font-size:13px;line-height:1.4}
+.hdr.l .hdt{text-align:left}
+.top .in{padding-top:8px}
+.hdpv .hdr{padding:12px 14px}
+}
 .hdpv{border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:6px}
 .hdpv .top{position:static}
 .hdbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
@@ -217,8 +228,8 @@ const hdFix=x=>{x=x&&typeof x==='object'?x:{};return{on:x.on!==false,img:typeof 
 D.cf=D.cf||{};D.cf.hd=hdFix(D.cf.hd);
 const saveHd=()=>{S('wn2',D);cloudPush('hdr')};
 const hdU=u=>{if(!u||!/^https:\/\/[^\s'"<>()\\]+$/.test(u))return '';return u.startsWith('https://res.cloudinary.com/')&&u.includes('/image/upload/')&&!/\/upload\/[a-z]{1,2}_/.test(u)?u.replace('/upload/','/upload/f_auto,q_auto,w_1920,c_limit/'):u};
-const hdBan=(H,pv)=>{if(!H.on)return '';const u=hdU(H.img),mh={s:110,m:190,l:300}[H.h]||190;
- return `<div class="hdr${H.al==='l'?' l':''}${u?' im':''}" style="min-height:${mh}px;${u?`background-image:${H.ov?'linear-gradient(#0000004d,#00000099),':''}url('${u}')`:''}">${H.tx?`<div class="hdt">${pv?`<span class="hdn">${esc(D.cf.name)}</span>`:`<a class="hdn" href="#">${esc(D.cf.name)}</a>`}${D.cf.tag?`<p>${esc(D.cf.tag)}</p>`:''}</div>`:''}</div>`};
+const hdBan=(H,pv)=>{if(!H.on)return '';const u=hdU(H.img);
+ return `<div class="hdr h${H.h}${H.al==='l'?' l':''}${u?' im':''}" style="${u?`background-image:${H.ov?'linear-gradient(#0000004d,#00000099),':''}url('${u}')`:''}">${H.tx?`<div class="hdt">${pv?`<span class="hdn">${esc(D.cf.name)}</span>`:`<a class="hdn" href="#">${esc(D.cf.name)}</a>`}${D.cf.tag?`<p>${esc(D.cf.tag)}</p>`:''}</div>`:''}</div>`};
 const saveAd=()=>{S('wn2',D);cloudPush('ads')};
 const hariIni=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const saveU=()=>{S('wn2',D);cloudPush('users')};
