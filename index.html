@@ -114,6 +114,8 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 #mentionPop .mItem{display:flex;align-items:center;gap:9px;padding:8px 12px;cursor:pointer}#mentionPop .mItem.on,#mentionPop .mItem:hover{background:var(--chip)}
 #mentionPop .avatar{width:30px;height:30px;font-size:12px;cursor:pointer}
 #newPill{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:700;box-shadow:0 4px 18px #0005;cursor:pointer}
+#engModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
+.engStats{padding:10px 0;border-top:1px solid var(--line);margin-top:8px;display:flex;gap:16px;color:var(--muted)}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -298,6 +300,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 <div id="storyModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Tambah cerita</h3><label class="profilePhotoBtn">📷 Pilih foto / video<input id="storyFile" type="file" accept="image/*,video/*"></label><div id="storyPrev" style="margin:10px 0"></div><input id="storyCap" maxlength="120" placeholder="Tambahkan teks (opsional)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt);outline:none"><div class="muted" style="margin-top:8px">Cerita hilang otomatis setelah 24 jam dan dapat dilihat oleh pengikut Anda.</div><div class="composeTools" style="margin-top:10px"><span class="muted" id="storyStatus"></span><button class="profileSecondary" onclick="closeStoryModal()">Batal</button><button class="send" id="storySend" disabled>Bagikan</button></div></div></div>
 <div id="storyViewer" class="hidden"><div class="svBox"><div id="svBars"></div><div class="svHead"><div class="avatar" id="svAvatar" style="width:36px;height:36px;cursor:default"></div><div style="flex:1;min-width:0"><b id="svName"></b><div id="svTime" style="font-size:12px;color:#ddd"></div></div><button id="svDel" class="hidden" title="Hapus cerita">🗑</button><button id="svClose" title="Tutup">✕</button></div><div id="svMedia"></div><div class="svZone svPrev" id="svPrev"></div><div class="svZone svNext" id="svNext"></div><div id="svCap"></div><div id="svViews"></div><div id="svReply" class="hidden"><button data-rx="❤️">❤️</button><button data-rx="😂">😂</button><button data-rx="😮">😮</button><button data-rx="👏">👏</button><input id="svReplyIn" maxlength="300" placeholder="Balas cerita…"><button id="svReplySend" title="Kirim">➤</button></div></div></div>
 <div id="listPickModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Tambahkan ke daftar</h3><div id="listPickBody"></div><div class="composeTools" style="margin-top:10px"><button class="profileSecondary" onclick="newListFor()">＋ Daftar baru</button><button class="send" onclick="closeListPick()">Selesai</button></div></div></div>
+<div id="engModal" class="hidden"><div class="editBox" style="padding:0"><div class="tabs" style="align-items:center"><button class="tab" data-etb="likes" onclick="setEngTab('likes')">Suka</button><button class="tab" data-etb="reposts" onclick="setEngTab('reposts')">Repost</button><button class="back" style="margin:0 8px;flex:none" onclick="closeEng()">✕</button></div><div id="engList" style="max-height:60vh;overflow:auto"></div></div></div>
 <div id="followModal" class="hidden"><div class="editBox" style="padding:0"><div class="tabs" style="align-items:center"><button class="tab" data-ftab="followers" onclick="setFollowTab('followers')">Pengikut</button><button class="tab" data-ftab="following" onclick="setFollowTab('following')">Mengikuti</button><button class="back" style="margin:0 8px;flex:none" onclick="closeFollow()">✕</button></div><div id="followList" style="max-height:60vh;overflow:auto"></div></div></div>
 <div id="reportModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Laporkan postingan</h3><select id="reportReason" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)"><option>Spam atau iklan</option><option>Pelecehan atau perundungan</option><option>Ujaran kebencian</option><option>Konten tidak pantas</option><option>Informasi palsu</option><option>Lainnya</option></select><textarea id="reportDetail" maxlength="300" placeholder="Detail tambahan (opsional)" style="margin-top:10px;min-height:80px"></textarea><div class="composeTools" style="margin-top:10px"><button class="profileSecondary" onclick="closeReport()">Batal</button><button class="send" id="reportSend">Kirim laporan</button></div></div></div>
 <div id="quoteModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Kutip postingan</h3><textarea id="quoteText" maxlength="280" placeholder="Tambahkan komentar Anda"></textarea><div id="quotePreview"></div><div class="composeTools" style="margin-top:10px"><button type="button" class="emojiBtn" onclick="openEmoji(this,'quoteText')">😊</button><span class="counter" id="quoteCount">0/280</span><button class="profileSecondary" onclick="closeQuote()">Batal</button><button class="send" id="quoteSend">Kirim</button></div></div></div>
@@ -662,6 +665,8 @@ function postCard(p,opts={}){
  if(p.quoteOf)body.appendChild(quoteEmbed(byId(p.quoteOf)));
  if(p.poll&&p.poll.options)body.appendChild(pollEl(p));
  const likes=p.likes||[],rts=p.reposts||[],rc=posts.filter(x=>x.parentId===p.id).length,saved=(myData().bookmarks||[]).includes(p.id);
+ if(opts.detail&&(likes.length||rts.length)){const es=document.createElement('div');es.className='engStats';
+  [['likes',likes.length,'Suka'],['reposts',rts.length,'Repost']].forEach(([k,n,l])=>{if(!n)return;const a=document.createElement('a');a.className='lnk';a.style.color='var(--muted)';a.innerHTML='<b style="color:var(--txt)"></b> '+l;a.querySelector('b').textContent=n;a.onclick=e=>{e.stopPropagation();openEng(p.id,k)};es.appendChild(a)});body.appendChild(es)}
  const act=document.createElement('div');act.className='postActions';
  act.append(
   actBtn('💬 '+rc,'',()=>showView('post',p.id)),
@@ -823,6 +828,7 @@ function renderAll(){
  if(curView==='chat')renderChat();
  if(curView==='settings')renderSettings();
  if(followUid)renderFollowList();
+ if(engPost)renderEng();
  if(curView==='lists')renderLists();
  if(curView==='list')renderListDetail();
  if(pickUid)renderListPick();
@@ -1004,7 +1010,7 @@ function openEmoji(btn,tid){
  pop.classList.remove('hidden');
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#emojiPop')&&!e.target.closest('.emojiBtn'))$('emojiPop').classList.add('hidden')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();closeFollow();closeStoryModal();closeListPick();$('emojiPop').classList.add('hidden')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();closeFollow();closeEng();closeStoryModal();closeListPick();$('emojiPop').classList.add('hidden')}});
 
 $('olderBtn').onclick=loadOlder;
 /* ---------- Autocomplete @mention ---------- */
@@ -1054,6 +1060,20 @@ function pickMention(i){
   else if(e.key==='Escape'){closeMention()}
  });
 });
+
+/* ---------- Daftar penyuka / repost ---------- */
+let engPost=null,engTab='likes';
+function openEng(pid,tab){engPost=pid;engTab=tab;$('engModal').classList.remove('hidden');renderEng()}
+function closeEng(){engPost=null;$('engModal').classList.add('hidden')}
+function setEngTab(t){engTab=t;renderEng()}
+$('engModal').addEventListener('click',e=>{if(e.target.id==='engModal')closeEng()});
+function renderEng(){
+ if(!engPost)return;const p=byId(engPost),l=$('engList');
+ document.querySelectorAll('[data-etb]').forEach(b=>b.classList.toggle('active',b.dataset.etb===engTab));
+ l.innerHTML='';const ids=((p&&p[engTab])||[]).filter(id=>!isBlocked(id)).slice().reverse();
+ if(!ids.length){l.innerHTML='<div class="empty">Belum ada.</div>';return}
+ ids.forEach(id=>{const row=userRow(id,users[id]||{name:'Anggota Sohib'});row.onclick=()=>{closeEng();showView('profile',id)};l.appendChild(row)});
+}
 
 /* ---------- Daftar pengikut ---------- */
 let followUid=null,followTab='followers';
