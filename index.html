@@ -198,10 +198,10 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 
    <section id="profileView" class="appView hidden">
     <div class="top"><button class="back" onclick="history.back()">←</button><div><span id="profileTopName">Profil</span><small id="profileTopCount"></small></div></div>
-    <div style="height:110px;background:linear-gradient(135deg,#0879bd,#5741ad)"></div>
+    <div id="profileBanner" style="height:140px;background:linear-gradient(135deg,#0879bd,#5741ad)"></div>
     <div style="padding:22px;border-bottom:1px solid var(--line)">
      <div style="display:flex;align-items:center;gap:14px"><div class="avatar" id="profileAvatar" style="width:76px;height:76px;font-size:28px;cursor:default">S</div><div style="flex:1;min-width:0"><h2 id="profileName" style="margin:0 0 3px">Profil Saya</h2><div class="muted" id="profileUser"></div><div class="muted" id="profileEmail"></div></div><div id="profileActions"></div></div>
-     <div class="profilePhotoTools" id="photoTools"><label class="profilePhotoBtn">📷 Ganti foto profil<input id="profilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="profileSecondary" id="removePhotoBtn" style="padding:8px 12px;font-size:13px">Hapus foto</button><span class="profilePhotoStatus" id="profilePhotoStatus">JPG, PNG, atau WebP · maks. 8 MB</span></div>
+     <div class="profilePhotoTools" id="photoTools"><label class="profilePhotoBtn">📷 Ganti foto profil<input id="profilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="profilePhotoBtn">🖼 Ganti banner<input id="profileBannerFile" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="profileSecondary" id="removePhotoBtn" style="padding:8px 12px;font-size:13px">Hapus foto</button><span class="profilePhotoStatus" id="profilePhotoStatus">JPG, PNG, atau WebP · maks. 8 MB</span></div>
      <p id="profileBio" style="margin-top:16px;white-space:pre-wrap">Anggota komunitas Sohib</p>
      <div class="profileMeta" id="profilePublicMeta"></div>
      <div class="muted" id="profileCount" style="margin-top:12px"></div>
@@ -855,6 +855,7 @@ function renderProfile(){
  $('profileCount').innerHTML='<b style="color:var(--txt)">'+following+'</b> Mengikuti &nbsp; <b style="color:var(--txt)">'+followers+'</b> Pengikut &nbsp; <b style="color:var(--txt)">'+np+'</b> Postingan';
  $('profileTopCount').textContent=np+' postingan';
  $('photoTools').classList.toggle('hidden',!isMe);
+ $('profileBanner').style.cssText=u.bannerURL?'height:140px;background:url("'+String(u.bannerURL).replace(/"/g,'%22')+'") center/cover no-repeat':'height:140px;background:linear-gradient(135deg,#0879bd,#5741ad)';
  $('profileAvatar').style.cursor=isMe?'pointer':'default';$('profileAvatar').title=isMe?'Ganti foto profil':'';$('profileAvatar').onclick=isMe?()=>$('profilePhotoFile').click():null;
  const act=$('profileActions');act.innerHTML='';
  if(isMe){const b=document.createElement('button');b.className='profileAction';b.textContent='✎ Edit profil';b.onclick=openProfileEditor;act.appendChild(b)}
@@ -1093,6 +1094,15 @@ $('profilePhotoFile').addEventListener('change',async e=>{
   await db.collection('sohib_users').doc(me.uid).set({photoURL:up.url,updatedAt:FV.serverTimestamp()},{merge:true});
   status.textContent='Foto profil berhasil diperbarui.';
  }catch(err){status.textContent='Gagal mengunggah: '+friendlyError(err)}
+ finally{e.target.value=''}
+});
+$('profileBannerFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;const st=$('profilePhotoStatus');
+ if(!file.type.startsWith('image/')){st.textContent='Pilih file gambar.';e.target.value='';return}
+ if(file.size>8*1024*1024){st.textContent='Ukuran banner maksimal 8 MB.';e.target.value='';return}
+ st.textContent='Mengunggah banner…';
+ try{const up=await uploadCloudinary(file);await db.collection('sohib_users').doc(me.uid).set({bannerURL:up.url,updatedAt:FV.serverTimestamp()},{merge:true});st.textContent='Banner berhasil diperbarui.'}
+ catch(err){st.textContent='Gagal mengunggah: '+friendlyError(err)}
  finally{e.target.value=''}
 });
 function openProfileEditor(){
