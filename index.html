@@ -184,6 +184,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 
    <section id="messagesView" class="appView hidden">
     <div class="top">Pesan</div>
+    <div style="padding:10px 16px;border-bottom:1px solid var(--line)"><div class="search" style="padding:9px 14px">🔍 <input id="dmSearch" placeholder="Cari percakapan atau anggota"></div></div>
     <div id="convoList"></div>
     <div id="newChat"></div>
    </section>
@@ -191,7 +192,8 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
    <section id="chatView" class="appView hidden">
     <div class="top"><button class="back" onclick="history.back()">←</button><div class="avatar" id="chatAvatar" style="width:34px;height:34px"></div><div><span id="chatName"></span><small id="chatUser"></small></div></div>
     <div id="chatBody"></div>
-    <div class="chatBar"><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'chatText')">😊</button><textarea id="chatText" maxlength="500" rows="1" placeholder="Tulis pesan… (Enter untuk kirim)"></textarea><button class="send" id="chatSend" disabled>Kirim</button></div>
+    <div id="chatFileInfo" class="hidden muted" style="padding:6px 14px"></div>
+    <div class="chatBar"><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'chatText')">😊</button><label class="emojiBtn" style="display:grid;place-items:center;cursor:pointer" title="Kirim foto">📷<input id="chatFile" type="file" accept="image/*" hidden></label><textarea id="chatText" maxlength="500" rows="1" placeholder="Tulis pesan… (Enter untuk kirim)"></textarea><button class="send" id="chatSend" disabled>Kirim</button></div>
    </section>
 
    <section id="profileView" class="appView hidden">
@@ -1004,7 +1006,8 @@ function convos(){
  return Object.values(m).sort((a,b)=>ms(b.last.createdAt)-ms(a.last.createdAt));
 }
 function renderMessages(){
- const l=$('convoList');l.innerHTML='';const cs=convos();
+ const l=$('convoList');l.innerHTML='';const q=$('dmSearch').value.trim().toLowerCase().replace(/^@/,'');
+ const cs=convos().filter(c=>{if(!q)return true;const u=users[c.peer]||{};return (u.name||'').toLowerCase().includes(q)||(u.username||'').includes(q)});
  if(!cs.length)l.innerHTML='<div class="empty">Belum ada percakapan. Pilih anggota di bawah untuk mulai berkirim pesan.</div>';
  cs.forEach(c=>{
   const u=users[c.peer]||{},row=document.createElement('div');row.className='userRow convo';row.onclick=()=>showView('chat',c.peer);
@@ -1018,7 +1021,7 @@ function renderMessages(){
  });
  const n=$('newChat');n.innerHTML='<div style="padding:14px 16px;font-size:17px;font-weight:800;border-top:1px solid var(--line)">Mulai percakapan baru</div>';
  const have=new Set(cs.map(c=>c.peer));
- Object.entries(users).filter(([id])=>id!==me.uid&&!have.has(id)).slice(0,10).forEach(([id,u])=>{const row=userRow(id,u);row.onclick=()=>showView('chat',id);n.appendChild(row)});
+ Object.entries(users).filter(([id,u])=>id!==me.uid&&!have.has(id)&&!isBlocked(id)&&(!q||(u.name||'').toLowerCase().includes(q)||(u.username||'').includes(q))).slice(0,10).forEach(([id,u])=>{const row=userRow(id,u);row.onclick=()=>showView('chat',id);n.appendChild(row)});
 }
 function renderChat(){
  const peer=curArg,u=users[peer]||{},body=$('chatBody');
@@ -1030,20 +1033,36 @@ function renderChat(){
   const d=document.createElement('div');d.className='bubble'+(x.from===me.uid?' mine':'');
   const t=document.createElement('div');t.textContent=x.text;
   const tm=document.createElement('div');tm.className='bt';tm.textContent=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'…';
-  d.append(t,tm);body.appendChild(d);
+  if(x.media&&x.media.url){const im=document.createElement('img');im.src=x.media.url;im.style.cssText='max-width:100%;max-height:260px;border-radius:12px;display:block;margin-bottom:4px;cursor:zoom-in';im.onclick=()=>openLightbox(x.media.url);im.onload=()=>{body.scrollTop=body.scrollHeight};d.appendChild(im)}
+  if(!(x.media&&x.text==='📷 Foto'))d.appendChild(t);
+  if(x.from===me.uid){const del=document.createElement('button');del.textContent='🗑';del.title='Hapus pesan';del.style.cssText='background:none;border:0;color:inherit;opacity:.7;cursor:pointer;font-size:12px;padding:0 4px';del.onclick=async()=>{if(confirm('Hapus pesan ini?'))try{await db.collection('sohib_messages').doc(x.id).delete()}catch(e){alert(friendlyError(e))}};tm.prepend(del)}
+  d.appendChild(tm);body.appendChild(d);
  });
  markDm(peer);body.scrollTop=body.scrollHeight;
 }
+let chatFile=null;
+function clearChatFile(){chatFile=null;$('chatFile').value='';$('chatFileInfo').classList.add('hidden');$('chatFileInfo').textContent=''}
+function updChatSend(){$('chatSend').disabled=!($('chatText').value.trim()||chatFile)}
+$('chatFile').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!f.type.startsWith('image/')||f.size>8*1024*1024){alert('Pilih gambar dengan ukuran maksimal 8 MB.');e.target.value='';return}
+ chatFile=f;const info=$('chatFileInfo');info.textContent='📷 '+f.name+'  ';
+ const x=document.createElement('a');x.className='lnk';x.textContent='✕ batalkan';x.onclick=()=>{clearChatFile();updChatSend()};info.appendChild(x);info.classList.remove('hidden');updChatSend();
+});
 async function sendDm(){
- const text=$('chatText').value.trim(),peer=curArg;if(!text||!peer||peer===me.uid)return;
+ const raw=$('chatText').value.trim(),peer=curArg;if((!raw&&!chatFile)||!peer||peer===me.uid)return;
  if(isBlocked(peer)){alert('Anda memblokir akun ini. Buka blokir di profilnya untuk mengirim pesan.');return}
  $('chatSend').disabled=true;
- try{await db.collection('sohib_messages').add({cid:cidOf(me.uid,peer),participants:[me.uid,peer],from:me.uid,to:peer,text,createdAt:FV.serverTimestamp()});$('chatText').value=''}
- catch(e){alert('Gagal mengirim: '+friendlyError(e))}
- finally{$('chatSend').disabled=!$('chatText').value.trim()}
+ try{
+  let media=null;if(chatFile){$('chatFileInfo').textContent='Mengunggah foto…';media=await uploadCloudinary(chatFile)}
+  await db.collection('sohib_messages').add({cid:cidOf(me.uid,peer),participants:[me.uid,peer],from:me.uid,to:peer,text:raw||'📷 Foto',...(media?{media}:{}),createdAt:FV.serverTimestamp()});
+  $('chatText').value='';clearChatFile();
+ }catch(e){alert('Gagal mengirim: '+friendlyError(e))}
+ finally{updChatSend()}
 }
 $('chatSend').onclick=sendDm;
-$('chatText').addEventListener('input',()=>{$('chatSend').disabled=!$('chatText').value.trim()});
+$('dmSearch').addEventListener('input',renderMessages);
+$('chatText').addEventListener('input',updChatSend);
 $('chatText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendDm()}});
 
 /* ---------- Profil ---------- */
