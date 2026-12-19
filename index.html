@@ -225,6 +225,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
     <div class="tabs"><button class="tab active" data-ptab="posts" onclick="setProfTab('posts')">Postingan</button><button class="tab" data-ptab="replies" onclick="setProfTab('replies')">Balasan</button><button class="tab" data-ptab="media" onclick="setProfTab('media')">Media</button><button class="tab" data-ptab="likes" onclick="setProfTab('likes')">Suka</button></div>
     <div class="feed" id="profileFeed"></div>
    </section>
+  <div id="olderWrap" class="hidden" style="padding:18px;text-align:center"><button class="profileSecondary" id="olderBtn">⬇ Muat postingan lebih lama</button></div>
   </main>
 
   <aside class="right">
@@ -279,7 +280,7 @@ const auth=firebase.auth(), db=firebase.firestore(), FV=firebase.firestore.Field
 const $=id=>document.getElementById(id);
 
 let registering=false, selectedFile=null, me=null, users={}, posts=[], myPriv={};
-let unsubPosts=null, unsubUsers=null, unsubMe=null, unsubNotif=null, notifs=[], markingRead=false, unsubMsg=null, msgs=[];
+let unsubPosts=null, unsubUsers=null, unsubMe=null, unsubNotif=null, notifs=[], markingRead=false, unsubMsg=null, msgs=[], livePosts=[], olderPosts=[], hasMorePosts=true;
 let listLimits={}, exploreTab='all';
 let curView='home', curArg=null, homeTab='all', profTab='posts';
 
@@ -330,12 +331,12 @@ auth.onAuthStateChanged(async user=>{
 async function logout(){stopListeners();await auth.signOut();location.hash=''}
 
 /* ---------- Data ---------- */
-function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=null;users={};posts=[];notifs=[];msgs=[]}
+function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=null;users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
 function startListeners(){
  stopListeners();
  const dr=localStorage.getItem('sohib_draft_'+me.uid);if(dr&&!$('postText').value){$('postText').value=dr;updCounter($('postText'),$('charCount'),$('sendPost'),false)}
  unsubPosts=db.collection('sohib_posts').orderBy('createdAt','desc').limit(300).onSnapshot(snap=>{
-  posts=snap.docs.map(d=>({id:d.id,...d.data()}));renderAll();
+  livePosts=snap.docs.map(d=>({id:d.id,...d.data()}));mergePosts();renderAll();
  },e=>{console.error(e);$('feed').innerHTML='<div class="empty">Tidak dapat memuat postingan. Periksa Firestore Rules dan indeks.</div>'});
  unsubUsers=db.collection('sohib_users').limit(300).onSnapshot(snap=>{
   snap.docs.forEach(d=>users[d.id]=d.data());renderAll();
@@ -354,6 +355,21 @@ function startListeners(){
 }
 async function loadPrivate(){try{const s=await db.collection('sohib_private').doc(me.uid).get();myPriv=s.exists?s.data():{}}catch(e){console.warn(e)}}
 const myData=()=>users[me.uid]||{};
+function mergePosts(){const ids=new Set(livePosts.map(p=>p.id));posts=[...livePosts,...olderPosts.filter(o=>!ids.has(o.id))].sort((a,b)=>ms(b.createdAt)-ms(a.createdAt))}
+async function refreshOlder(id){
+ if(!olderPosts.some(p=>p.id===id))return;
+ try{const s=await db.collection('sohib_posts').doc(id).get();olderPosts=s.exists?olderPosts.map(p=>p.id===id?{id,...s.data()}:p):olderPosts.filter(p=>p.id!==id);mergePosts();renderAll()}catch(e){console.warn(e)}
+}
+async function loadOlder(){
+ const btn=$('olderBtn'),last=[...posts].reverse().find(p=>p.createdAt&&p.createdAt.toDate);if(!last)return;
+ btn.disabled=true;btn.textContent='Memuat…';
+ try{
+  const snap=await db.collection('sohib_posts').orderBy('createdAt','desc').startAfter(last.createdAt).limit(100).get();
+  const add=snap.docs.map(d=>({id:d.id,...d.data()}));
+  olderPosts=[...olderPosts,...add.filter(a=>!olderPosts.some(o=>o.id===a.id))];hasMorePosts=snap.size===100;mergePosts();renderAll();
+ }catch(e){alert('Gagal memuat: '+friendlyError(e))}
+ finally{btn.disabled=false;btn.textContent='⬇ Muat postingan lebih lama'}
+}
 const byId=id=>posts.find(p=>p.id===id);
 function author(p){const u=users[p.uid]||{};return{uid:p.uid,name:u.name||p.name||'Anggota Sohib',photoURL:users[p.uid]?(u.photoURL||''):(p.photoURL||''),username:u.username||(p.email||u.email||'anggota').split('@')[0]}}
 function setAvatar(el,photo,name){el.innerHTML='';if(photo){const im=document.createElement('img');im.src=photo;el.appendChild(im)}else el.textContent=(name||'S').trim().charAt(0).toUpperCase()}
@@ -421,6 +437,7 @@ async function createPost(text,file,parentId,quoteOf,poll){
 async function toggleArr(p,field){
  const ref=db.collection('sohib_posts').doc(p.id),uid=me.uid;let added=false;
  try{await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists)return;let a=s.data()[field]||[];added=!a.includes(uid);a=added?[...a,uid]:a.filter(x=>x!==uid);tx.update(ref,{[field]:a})})}catch(e){alert(friendlyError(e));return}
+ refreshOlder(p.id);
  if(added)notifyUser(p.uid,field==='likes'?'like':'repost',p.id,p.text,(field==='likes'?'like_':'rt_')+p.id+'_'+uid);
 }
 async function toggleMy(field,val){
@@ -456,7 +473,7 @@ function pollEl(p){
 }
 async function votePoll(p,i){
  if(Date.now()>p.poll.endsAt)return;
- try{await db.collection('sohib_posts').doc(p.id).update({['votes.'+me.uid]:i})}catch(e){alert('Gagal memilih: '+friendlyError(e))}
+ try{await db.collection('sohib_posts').doc(p.id).update({['votes.'+me.uid]:i});refreshOlder(p.id)}catch(e){alert('Gagal memilih: '+friendlyError(e))}
 }
 let quotingId=null;
 function quoteEmbed(q){
@@ -506,11 +523,11 @@ $('editSave').onclick=async()=>{
  const p=byId(editingId);if(!p)return;const text=$('editPostText').value.trim();
  if(!text&&!(p.media&&p.media.url)){alert('Teks tidak boleh kosong.');return}
  $('editSave').disabled=true;
- try{await db.collection('sohib_posts').doc(p.id).update({text,editedAt:FV.serverTimestamp()});closeEdit()}
+ try{await db.collection('sohib_posts').doc(p.id).update({text,editedAt:FV.serverTimestamp()});refreshOlder(p.id);closeEdit()}
  catch(e){alert('Gagal menyimpan: '+friendlyError(e))}
  finally{$('editSave').disabled=false}
 };
-async function deletePost(id){if(!confirm('Hapus postingan ini?'))return;try{await db.collection('sohib_posts').doc(id).delete();if(curView==='post'&&curArg===id)history.back()}catch(e){alert(friendlyError(e))}}
+async function deletePost(id){if(!confirm('Hapus postingan ini?'))return;try{await db.collection('sohib_posts').doc(id).delete();olderPosts=olderPosts.filter(x=>x.id!==id);mergePosts();renderAll();if(curView==='post'&&curArg===id)history.back()}catch(e){alert(friendlyError(e))}}
 
 /* ---------- Komposer ---------- */
 function updCounter(inp,cnt,btn,hasFile){const n=inp.value.length;cnt.textContent=n+'/280';cnt.classList.toggle('warn',n>260);btn.disabled=!inp.value.trim()&&!hasFile}
@@ -716,6 +733,7 @@ function renderAll(){
  if(curView==='messages')renderMessages();
  if(curView==='chat')renderChat();
  if(curView==='settings')renderSettings();
+ $('olderWrap').classList.toggle('hidden',!(['home','explore','profile','bookmarks'].includes(curView)&&livePosts.length>=300&&hasMorePosts));
  const du=convos().reduce((s,c)=>s+c.unread,0);
  ['msgBadge','mMsgBadge'].forEach(id=>{const b=$(id);b.textContent=du>9?'9+':du;b.classList.toggle('hidden',!du)});
  renderRight();
@@ -884,6 +902,7 @@ function openEmoji(btn,tid){
 document.addEventListener('click',e=>{if(!e.target.closest('#emojiPop')&&!e.target.closest('.emojiBtn'))$('emojiPop').classList.add('hidden')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();$('emojiPop').classList.add('hidden')}});
 
+$('olderBtn').onclick=loadOlder;
 /* ---------- Autocomplete @mention ---------- */
 let mSel=0,mList=[],mTa=null;
 function mentionToken(ta){
