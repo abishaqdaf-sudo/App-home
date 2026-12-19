@@ -91,6 +91,20 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 .exFilters{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px}.exFilters label{display:flex;gap:5px;align-items:center;cursor:pointer}.exFilters select{padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)}.exFilters code{background:var(--chip);padding:1px 5px;border-radius:5px}
 mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 #followModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
+#storyModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
+.storiesBar{display:flex;gap:14px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line)}
+.stItem{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;width:64px;flex:none}
+.stRing{padding:3px;border-radius:50%;background:linear-gradient(45deg,#f9a825,#f91880,#5741ad)}.stRing.seen{background:var(--line)}
+.stRing .avatar{width:54px;height:54px;border:3px solid var(--bg);cursor:pointer}.stPlus{background:var(--chip)!important;color:var(--blue)!important;font-size:22px}
+.stName{font-size:12px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+#storyViewer{position:fixed;inset:0;background:#000;z-index:90;display:grid;place-items:center}
+.svBox{position:relative;width:min(420px,100vw);height:min(100vh,780px);background:#111;color:#fff;overflow:hidden;border-radius:14px}
+#svMedia{position:absolute;inset:0;display:grid;place-items:center}#svMedia img,#svMedia video{max-width:100%;max-height:100%;object-fit:contain}
+#svBars{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:4px;z-index:3}.svBar{flex:1;height:3px;background:#fff4;border-radius:3px;overflow:hidden}.svBar i{display:block;height:100%;background:#fff;width:0}
+.svHead{position:absolute;top:18px;left:10px;right:10px;display:flex;align-items:center;gap:10px;z-index:4;text-shadow:0 1px 4px #000}.svHead button{background:#0007;color:#fff;border:0;border-radius:50%;width:34px;height:34px}
+#svCap{position:absolute;bottom:44px;left:0;right:0;padding:14px 16px;text-align:center;background:linear-gradient(transparent,#000b);z-index:3;overflow-wrap:anywhere}
+#svViews{position:absolute;bottom:10px;left:16px;right:16px;font-size:13px;z-index:3;color:#ddd}
+.svZone{position:absolute;top:70px;bottom:100px;width:35%;z-index:2;cursor:pointer}.svPrev{left:0}.svNext{right:0}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -132,6 +146,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
   <main>
    <section id="homeView" class="appView hidden">
     <div class="top">Beranda</div>
+    <div id="storiesBar" class="storiesBar"></div>
     <div class="tabs"><button class="tab active" id="tabAll" onclick="setHomeTab('all')">Untuk Anda</button><button class="tab" id="tabFollowing" onclick="setHomeTab('following')">Mengikuti</button></div>
     <div class="composer"><div class="avatar" id="myAvatar">S</div><div class="composeBody">
      <textarea id="postText" maxlength="280" placeholder="Apa yang sedang terjadi?"></textarea>
@@ -253,6 +268,8 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 <div id="lightbox" class="hidden" onclick="closeLightbox()"><img id="lightboxImg" alt=""><button class="lbClose" onclick="closeLightbox()">✕</button></div>
 <div id="emojiPop" class="hidden"></div>
 <div id="mentionPop" class="hidden"></div>
+<div id="storyModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Tambah cerita</h3><label class="profilePhotoBtn">📷 Pilih foto / video<input id="storyFile" type="file" accept="image/*,video/*"></label><div id="storyPrev" style="margin:10px 0"></div><input id="storyCap" maxlength="120" placeholder="Tambahkan teks (opsional)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt);outline:none"><div class="muted" style="margin-top:8px">Cerita hilang otomatis setelah 24 jam dan dapat dilihat oleh pengikut Anda.</div><div class="composeTools" style="margin-top:10px"><span class="muted" id="storyStatus"></span><button class="profileSecondary" onclick="closeStoryModal()">Batal</button><button class="send" id="storySend" disabled>Bagikan</button></div></div></div>
+<div id="storyViewer" class="hidden"><div class="svBox"><div id="svBars"></div><div class="svHead"><div class="avatar" id="svAvatar" style="width:36px;height:36px;cursor:default"></div><div style="flex:1;min-width:0"><b id="svName"></b><div id="svTime" style="font-size:12px;color:#ddd"></div></div><button id="svDel" class="hidden" title="Hapus cerita">🗑</button><button id="svClose" title="Tutup">✕</button></div><div id="svMedia"></div><div class="svZone svPrev" id="svPrev"></div><div class="svZone svNext" id="svNext"></div><div id="svCap"></div><div id="svViews"></div></div></div>
 <div id="followModal" class="hidden"><div class="editBox" style="padding:0"><div class="tabs" style="align-items:center"><button class="tab" data-ftab="followers" onclick="setFollowTab('followers')">Pengikut</button><button class="tab" data-ftab="following" onclick="setFollowTab('following')">Mengikuti</button><button class="back" style="margin:0 8px;flex:none" onclick="closeFollow()">✕</button></div><div id="followList" style="max-height:60vh;overflow:auto"></div></div></div>
 <div id="reportModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Laporkan postingan</h3><select id="reportReason" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)"><option>Spam atau iklan</option><option>Pelecehan atau perundungan</option><option>Ujaran kebencian</option><option>Konten tidak pantas</option><option>Informasi palsu</option><option>Lainnya</option></select><textarea id="reportDetail" maxlength="300" placeholder="Detail tambahan (opsional)" style="margin-top:10px;min-height:80px"></textarea><div class="composeTools" style="margin-top:10px"><button class="profileSecondary" onclick="closeReport()">Batal</button><button class="send" id="reportSend">Kirim laporan</button></div></div></div>
 <div id="quoteModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Kutip postingan</h3><textarea id="quoteText" maxlength="280" placeholder="Tambahkan komentar Anda"></textarea><div id="quotePreview"></div><div class="composeTools" style="margin-top:10px"><button type="button" class="emojiBtn" onclick="openEmoji(this,'quoteText')">😊</button><span class="counter" id="quoteCount">0/280</span><button class="profileSecondary" onclick="closeQuote()">Batal</button><button class="send" id="quoteSend">Kirim</button></div></div></div>
@@ -284,7 +301,7 @@ const auth=firebase.auth(), db=firebase.firestore(), FV=firebase.firestore.Field
 const $=id=>document.getElementById(id);
 
 let registering=false, selectedFile=null, me=null, users={}, posts=[], myPriv={};
-let unsubPosts=null, unsubUsers=null, unsubMe=null, unsubNotif=null, notifs=[], markingRead=false, unsubMsg=null, msgs=[], livePosts=[], olderPosts=[], hasMorePosts=true, unsubDm=null, dmState={};
+let unsubPosts=null, unsubUsers=null, unsubMe=null, unsubNotif=null, notifs=[], markingRead=false, unsubMsg=null, msgs=[], livePosts=[], olderPosts=[], hasMorePosts=true, unsubDm=null, dmState={}, stories=[], unsubStories=null;
 let listLimits={}, exploreTab='all';
 let curView='home', curArg=null, homeTab='all', profTab='posts';
 
@@ -335,7 +352,7 @@ auth.onAuthStateChanged(async user=>{
 async function logout(){stopListeners();await auth.signOut();location.hash=''}
 
 /* ---------- Data ---------- */
-function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg,unsubDm].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=unsubDm=null;dmState={};users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
+function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg,unsubDm,unsubStories].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=unsubDm=unsubStories=null;dmState={};stories=[];users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
 function startListeners(){
  stopListeners();
  const dr=localStorage.getItem('sohib_draft_'+me.uid);if(dr&&!$('postText').value){$('postText').value=dr;updCounter($('postText'),$('charCount'),$('sendPost'),false)}
@@ -345,6 +362,7 @@ function startListeners(){
  unsubUsers=db.collection('sohib_users').limit(300).onSnapshot(snap=>{
   snap.docs.forEach(d=>users[d.id]=d.data());renderAll();
  },e=>console.warn('Daftar anggota tidak dapat dibaca',e));
+ unsubStories=db.collection('sohib_stories').where('expiresAt','>',firebase.firestore.Timestamp.now()).onSnapshot(snap=>{stories=snap.docs.map(d=>({id:d.id,...d.data()}));renderStories()},e=>console.warn('Cerita tidak dapat dibaca',e));
  unsubDm=db.collection('sohib_dmstate').where('participants','array-contains',me.uid).onSnapshot(snap=>{snap.docs.forEach(d=>dmState[d.id]=d.data());if(curView==='chat')renderChat()},e=>console.warn('Status pesan tidak dapat dibaca',e));
  let firstMsg=true;
  unsubMsg=db.collection('sohib_messages').where('participants','array-contains',me.uid).limit(500).onSnapshot(snap=>{
@@ -739,6 +757,7 @@ function renderAll(){
  if(curView==='chat')renderChat();
  if(curView==='settings')renderSettings();
  if(followUid)renderFollowList();
+ renderStories();
  $('olderWrap').classList.toggle('hidden',!(['home','explore','profile','bookmarks'].includes(curView)&&livePosts.length>=300&&hasMorePosts));
  const du=convos().reduce((s,c)=>s+c.unread,0);
  ['msgBadge','mMsgBadge'].forEach(id=>{const b=$(id);b.textContent=du>9?'9+':du;b.classList.toggle('hidden',!du)});
@@ -909,7 +928,7 @@ function openEmoji(btn,tid){
  pop.classList.remove('hidden');
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#emojiPop')&&!e.target.closest('.emojiBtn'))$('emojiPop').classList.add('hidden')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();closeFollow();$('emojiPop').classList.add('hidden')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();closeFollow();closeStoryModal();$('emojiPop').classList.add('hidden')}});
 
 $('olderBtn').onclick=loadOlder;
 /* ---------- Autocomplete @mention ---------- */
@@ -975,6 +994,86 @@ function renderFollowList(){
  if(!shown.length){l.innerHTML='<div class="empty">'+(followTab==='following'?'Belum mengikuti siapa pun.':'Belum ada pengikut.')+'</div>';return}
  shown.forEach(id=>{const row=userRow(id,users[id]||{name:'Anggota Sohib'});row.onclick=()=>{closeFollow();showView('profile',id)};l.appendChild(row)});
 }
+
+/* ---------- Cerita (Stories) ---------- */
+let svList=[],svIdx=0,svTimer=null,storyFile=null;
+const stSeenKey=()=>'sohib_stseen_'+me.uid;
+function stSeen(){try{return new Set(JSON.parse(localStorage.getItem(stSeenKey())||'[]'))}catch(e){return new Set()}}
+function stMark(id){const s=stSeen();if(s.has(id))return;s.add(id);localStorage.setItem(stSeenKey(),JSON.stringify([...s].slice(-300)))}
+function storyGroups(){
+ const now=Date.now(),f=myData().following||[],hid=hiddenSet(),g={};
+ stories.filter(s=>s.expiresAt&&s.expiresAt.toMillis()>now&&(s.uid===me.uid||(f.includes(s.uid)&&!hid.has(s.uid))))
+  .sort((a,b)=>ms(a.createdAt)-ms(b.createdAt)).forEach(s=>{(g[s.uid]=g[s.uid]||[]).push(s)});
+ return g;
+}
+function renderStories(){
+ const bar=$('storiesBar');if(!bar||!me)return;bar.innerHTML='';
+ const g=storyGroups(),seen=stSeen();
+ const add=document.createElement('div');add.className='stItem';add.onclick=openStoryModal;
+ add.innerHTML='<div class="stRing seen"><div class="avatar stPlus">＋</div></div><div class="stName">Tambah</div>';bar.appendChild(add);
+ const unseen=uid=>g[uid].some(s=>!seen.has(s.id));
+ Object.keys(g).sort((a,b)=>a===me.uid?-1:b===me.uid?1:unseen(b)-unseen(a)).forEach(uid=>{
+  const u=users[uid]||{},it=document.createElement('div');it.className='stItem';it.onclick=()=>openStories(uid);
+  const ring=document.createElement('div');ring.className='stRing'+(unseen(uid)?'':' seen');
+  const av=document.createElement('div');av.className='avatar';setAvatar(av,u.photoURL,u.name);ring.appendChild(av);
+  const nm=document.createElement('div');nm.className='stName';nm.textContent=uid===me.uid?'Cerita Anda':((u.name||'Anggota').split(' ')[0]);
+  it.append(ring,nm);bar.appendChild(it);
+ });
+}
+function openStories(uid){
+ const g=storyGroups()[uid];if(!g||!g.length)return;
+ svList=g;const seen=stSeen(),i=g.findIndex(s=>!seen.has(s.id));svIdx=i<0?0:i;
+ $('storyViewer').classList.remove('hidden');showStory();
+}
+function closeStories(){clearTimeout(svTimer);svTimer=null;$('storyViewer').classList.add('hidden');$('svMedia').innerHTML='';svList=[];renderStories()}
+function nextStory(){if(svIdx<svList.length-1){svIdx++;showStory()}else closeStories()}
+function prevStory(){if(svIdx>0)svIdx--;showStory()}
+function showStory(){
+ clearTimeout(svTimer);const s=svList[svIdx];if(!s)return closeStories();
+ const u=users[s.uid]||{};setAvatar($('svAvatar'),u.photoURL,u.name);$('svName').textContent=u.name||'Anggota Sohib';$('svTime').textContent=rel(s.createdAt);
+ const bars=$('svBars');bars.innerHTML='';
+ svList.forEach((x,i)=>{const b=document.createElement('div');b.className='svBar';const f=document.createElement('i');f.style.width=i<svIdx?'100%':'0';b.appendChild(f);bars.appendChild(b)});
+ const fill=bars.children[svIdx].firstChild,m=$('svMedia');m.innerHTML='';
+ const run=d=>{clearTimeout(svTimer);fill.style.transition='width '+d+'ms linear';requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width='100%'}));svTimer=setTimeout(nextStory,d)};
+ if(s.media&&s.media.resourceType==='video'){
+  const v=document.createElement('video');v.src=s.media.url;v.autoplay=true;v.playsInline=true;
+  v.onloadedmetadata=()=>run(Math.min(30000,Math.max(3000,(v.duration||8)*1000)));v.onerror=()=>run(4000);m.appendChild(v);
+ }else{const im=document.createElement('img');im.src=s.media&&s.media.url||'';m.appendChild(im);run(5000)}
+ $('svCap').textContent=s.caption||'';$('svCap').style.display=s.caption?'block':'none';
+ const own=s.uid===me.uid;$('svDel').classList.toggle('hidden',!own);
+ const vs=(s.views||[]).filter(x=>x!==me.uid);
+ $('svViews').textContent=own?('👁 '+vs.length+' dilihat'+(vs.length?' · '+vs.slice(0,4).map(x=>(users[x]&&users[x].name)||'Seseorang').join(', ')+(vs.length>4?' dan '+(vs.length-4)+' lainnya':''):'')):'';
+ stMark(s.id);
+ if(!own&&!(s.views||[]).includes(me.uid))db.collection('sohib_stories').doc(s.id).update({views:FV.arrayUnion(me.uid)}).catch(()=>{});
+}
+$('svClose').onclick=closeStories;$('svPrev').onclick=prevStory;$('svNext').onclick=nextStory;
+$('svDel').onclick=async()=>{
+ const s=svList[svIdx];if(!s||!confirm('Hapus cerita ini?'))return;clearTimeout(svTimer);
+ try{await db.collection('sohib_stories').doc(s.id).delete();svList.splice(svIdx,1);if(!svList.length)closeStories();else{if(svIdx>=svList.length)svIdx=svList.length-1;showStory()}}
+ catch(e){alert('Gagal menghapus: '+friendlyError(e));showStory()}
+};
+document.addEventListener('keydown',e=>{
+ if($('storyViewer').classList.contains('hidden'))return;
+ if(e.key==='ArrowRight')nextStory();else if(e.key==='ArrowLeft')prevStory();else if(e.key==='Escape')closeStories();
+});
+function openStoryModal(){storyFile=null;$('storyFile').value='';$('storyPrev').innerHTML='';$('storyCap').value='';$('storyStatus').textContent='';$('storySend').disabled=true;$('storyModal').classList.remove('hidden')}
+function closeStoryModal(){$('storyModal').classList.add('hidden')}
+$('storyModal').addEventListener('click',e=>{if(e.target.id==='storyModal')closeStoryModal()});
+$('storyFile').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!(f.type.startsWith('image/')||f.type.startsWith('video/'))||f.size>30*1024*1024){alert('Pilih foto atau video dengan ukuran maksimal 30 MB.');e.target.value='';return}
+ storyFile=f;const url=URL.createObjectURL(f),el=document.createElement(f.type.startsWith('video/')?'video':'img');
+ el.src=url;el.style.cssText='max-width:100%;max-height:260px;border-radius:12px';if(el.tagName==='VIDEO'){el.controls=true;el.playsInline=true}
+ $('storyPrev').innerHTML='';$('storyPrev').appendChild(el);$('storySend').disabled=false;
+});
+$('storySend').onclick=async()=>{
+ if(!storyFile)return;$('storySend').disabled=true;$('storyStatus').textContent='Mengunggah…';
+ try{
+  const up=await uploadCloudinary(storyFile);
+  await db.collection('sohib_stories').add({uid:me.uid,media:{url:up.url,publicId:up.publicId,resourceType:up.resourceType},caption:$('storyCap').value.trim(),views:[],createdAt:FV.serverTimestamp(),expiresAt:firebase.firestore.Timestamp.fromMillis(Date.now()+24*60*60*1000)});
+  closeStoryModal();
+ }catch(e){$('storyStatus').textContent='Gagal: '+friendlyError(e);$('storySend').disabled=false}
+};
 
 /* ---------- Pengaturan ---------- */
 function renderSettings(){
