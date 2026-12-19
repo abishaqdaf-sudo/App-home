@@ -65,6 +65,12 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 .chatBar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--bg)}
 .chatBar textarea{flex:1;resize:none;border-radius:22px;border:1px solid var(--line);background:var(--input);color:var(--txt);padding:10px 14px;outline:none;max-height:100px}
 .convo .last{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emojiBtn{background:transparent;border:0;font-size:20px;border-radius:50%;width:36px;height:36px}.emojiBtn:hover{background:var(--actHover)}
+#emojiPop{position:fixed;z-index:60;width:264px;max-height:210px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;box-shadow:0 8px 28px #0004}
+#emojiPop button{background:transparent;border:0;font-size:22px;border-radius:8px;padding:4px}#emojiPop button:hover{background:var(--hover)}
+#lightbox{position:fixed;inset:0;background:#000d;z-index:80;display:grid;place-items:center;cursor:zoom-out}
+#lightbox img{max-width:94vw;max-height:92vh;border-radius:8px}.lbClose{position:absolute;top:16px;right:16px;background:#fff3;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:18px}
+.postMedia{cursor:zoom-in}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -109,7 +115,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
     <div class="composer"><div class="avatar" id="myAvatar">S</div><div class="composeBody">
      <textarea id="postText" maxlength="280" placeholder="Apa yang sedang terjadi?"></textarea>
      <div id="mediaPreview"></div>
-     <div class="composeTools"><label class="mediaLabel">📷 Foto / Video <input id="mediaFile" type="file" accept="image/*,video/*"></label><span class="muted" id="uploadStatus"></span><span class="counter" id="charCount">0/280</span><button class="send" id="sendPost" disabled>Posting</button></div>
+     <div class="composeTools"><label class="mediaLabel">📷 Foto / Video <input id="mediaFile" type="file" accept="image/*,video/*"></label><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'postText')">😊</button><span class="muted" id="uploadStatus"></span><span class="counter" id="charCount">0/280</span><button class="send" id="sendPost" disabled>Posting</button></div>
     </div></div>
     <div class="feed" id="feed"><div class="empty">Memuat postingan…</div></div>
    </section>
@@ -137,7 +143,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
     <div class="composer hidden" id="replyBox"><div class="avatar" id="replyAvatar">S</div><div class="composeBody">
      <div class="muted" id="replyTo"></div>
      <textarea id="replyText" maxlength="280" placeholder="Posting balasan Anda" style="min-height:55px"></textarea>
-     <div class="composeTools"><span class="muted" id="replyStatus"></span><span class="counter" id="replyCount">0/280</span><button class="send" id="replyBtn" disabled>Balas</button></div>
+     <div class="composeTools"><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'replyText')">😊</button><span class="muted" id="replyStatus"></span><span class="counter" id="replyCount">0/280</span><button class="send" id="replyBtn" disabled>Balas</button></div>
     </div></div>
     <div class="feed" id="postReplies"></div>
    </section>
@@ -151,7 +157,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
    <section id="chatView" class="appView hidden">
     <div class="top"><button class="back" onclick="history.back()">←</button><div class="avatar" id="chatAvatar" style="width:34px;height:34px"></div><div><span id="chatName"></span><small id="chatUser"></small></div></div>
     <div id="chatBody"></div>
-    <div class="chatBar"><textarea id="chatText" maxlength="500" rows="1" placeholder="Tulis pesan… (Enter untuk kirim)"></textarea><button class="send" id="chatSend" disabled>Kirim</button></div>
+    <div class="chatBar"><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'chatText')">😊</button><textarea id="chatText" maxlength="500" rows="1" placeholder="Tulis pesan… (Enter untuk kirim)"></textarea><button class="send" id="chatSend" disabled>Kirim</button></div>
    </section>
 
    <section id="profileView" class="appView hidden">
@@ -205,6 +211,8 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
  </div>
 </section>
 
+<div id="lightbox" class="hidden" onclick="closeLightbox()"><img id="lightboxImg" alt=""><button class="lbClose" onclick="closeLightbox()">✕</button></div>
+<div id="emojiPop" class="hidden"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -230,6 +238,7 @@ const $=id=>document.getElementById(id);
 
 let registering=false, selectedFile=null, me=null, users={}, posts=[], myPriv={};
 let unsubPosts=null, unsubUsers=null, unsubMe=null, unsubNotif=null, notifs=[], markingRead=false, unsubMsg=null, msgs=[];
+let listLimits={};
 let curView='home', curArg=null, homeTab='all', profTab='posts';
 
 /* ---------- Auth ---------- */
@@ -341,7 +350,7 @@ function route(){
  document.querySelectorAll('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.view===(curView==='chat'?'messages':curView)&&(curView!=='profile'||!curArg||curArg===me.uid)));
  if(curView==='notif')markRead();
  if(curView==='profile'){closeProfileEditor();profTab='posts'}
- window.scrollTo(0,0);renderAll();
+ window.scrollTo(0,0);listLimits={};renderAll();
 }
 function focusCompose(){showView('home');setTimeout(()=>$('postText').focus(),50)}
 function setHomeTab(t){homeTab=t;renderAll()}
@@ -416,7 +425,7 @@ function postCard(p,opts={}){
  head.append(name,un,time);body.appendChild(head);
  if(p.parentId&&opts.showReply){const pa=byId(p.parentId),r=document.createElement('div');r.className='replyTo';r.textContent='Membalas '+(pa?'@'+author(pa).username:'postingan');body.appendChild(r)}
  const c=document.createElement('div');c.className='postText';richText(c,p.text||'');body.appendChild(c);
- if(p.media?.url){let m;if(p.media.resourceType==='video'){m=document.createElement('video');m.controls=true;m.playsInline=true}else{m=document.createElement('img');m.alt='Media postingan'}m.src=p.media.url;m.className='postMedia';m.onclick=e=>e.stopPropagation();body.appendChild(m)}
+ if(p.media?.url){let m;if(p.media.resourceType==='video'){m=document.createElement('video');m.controls=true;m.playsInline=true}else{m=document.createElement('img');m.alt='Media postingan'}m.src=p.media.url;m.className='postMedia';m.onclick=e=>{e.stopPropagation();if(m.tagName==='IMG')openLightbox(m.src)};body.appendChild(m)}
  const likes=p.likes||[],rts=p.reposts||[],rc=posts.filter(x=>x.parentId===p.id).length,saved=(myData().bookmarks||[]).includes(p.id);
  const act=document.createElement('div');act.className='postActions';
  act.append(
@@ -435,7 +444,9 @@ function postCard(p,opts={}){
 function renderList(id,list,emptyMsg,opts){
  const t=$(id);if(!t)return;t.innerHTML='';
  if(!list.length){t.innerHTML='<div class="empty">'+(emptyMsg||'Belum ada postingan.')+'</div>';return}
- list.forEach(p=>{const o={...(opts||{})};if(o.repLabel){const r=o.repLabel(p);if(r)o.label=r}t.appendChild(postCard(p,o))});
+ const lim=listLimits[id]||20;
+ list.slice(0,lim).forEach(p=>{const o={...(opts||{})};if(o.repLabel){const r=o.repLabel(p);if(r)o.label=r}t.appendChild(postCard(p,o))});
+ if(list.length>lim){const m=document.createElement('button');m.className='tab';m.style.width='100%';m.textContent='Muat lebih banyak ('+(list.length-lim)+')';m.onclick=()=>{listLimits[id]=lim+20;renderAll()};t.appendChild(m)}
 }
 function followBtn(uid){
  const on=(myData().following||[]).includes(uid),b=document.createElement('button');
@@ -599,6 +610,27 @@ function renderRight(){
 }
 $('searchInput').addEventListener('input',e=>{$('exploreSearch').value=e.target.value;if(curView!=='explore')showView('explore');else renderExplore()});
 $('exploreSearch').addEventListener('input',renderExplore);
+
+/* ---------- Lightbox & emoji ---------- */
+function openLightbox(src){$('lightboxImg').src=src;$('lightbox').classList.remove('hidden')}
+function closeLightbox(){$('lightbox').classList.add('hidden');$('lightboxImg').src=''}
+const EMOJIS='😀 😁 😂 🤣 😊 😍 😘 😎 🤩 🥳 😇 🙂 😉 😋 🤔 😅 😭 😢 😡 😴 🤗 🙏 👍 👎 👏 🙌 💪 🤝 👋 ✌️ 👀 🔥 ✨ 🎉 💯 ❤️ 💙 💔 🌟 ☀️ 🌙 🌧️ ☕ 🍜 🍕 🎵 📷 💻 🚀 🇮🇩'.split(' ');
+function openEmoji(btn,tid){
+ const pop=$('emojiPop');
+ if(!pop.classList.contains('hidden')&&pop.dataset.t===tid){pop.classList.add('hidden');return}
+ pop.innerHTML='';pop.dataset.t=tid;
+ EMOJIS.forEach(em=>{const b=document.createElement('button');b.type='button';b.textContent=em;b.onclick=()=>{
+  const ta=$(tid),s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??ta.value.length;
+  if(ta.value.length+em.length>(ta.maxLength>0?ta.maxLength:1e9))return;
+  ta.value=ta.value.slice(0,s)+em+ta.value.slice(e);ta.focus();ta.selectionStart=ta.selectionEnd=s+em.length;ta.dispatchEvent(new Event('input'));
+ };pop.appendChild(b)});
+ const r=btn.getBoundingClientRect();
+ pop.style.left=Math.max(8,Math.min(r.left,innerWidth-276))+'px';
+ pop.style.top=(r.top>230?r.top-218:r.bottom+6)+'px';
+ pop.classList.remove('hidden');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#emojiPop')&&!e.target.closest('.emojiBtn'))$('emojiPop').classList.add('hidden')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();$('emojiPop').classList.add('hidden')}});
 
 /* ---------- Pesan langsung ---------- */
 const cidOf=(a,b)=>[a,b].sort().join('_');
