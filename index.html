@@ -58,6 +58,13 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 .followBtn{background:var(--txt);color:var(--bg);border:1px solid var(--txt);border-radius:30px;padding:7px 16px;font-weight:800}.followBtn.on{background:transparent;color:var(--txt);border-color:var(--line)}
 .status{font-size:12px;color:var(--muted);margin-top:8px}.mobileNav{display:none}
 .toast{position:fixed;top:16px;right:16px;z-index:50;background:var(--txt);color:var(--bg);padding:12px 16px;border-radius:14px;max-width:340px;cursor:pointer;box-shadow:0 6px 24px #0004;animation:tin .25s}@keyframes tin{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+.chatBody,#chatBody{}
+#chatBody{height:calc(100vh - 130px);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:75%;padding:9px 13px;border-radius:18px;background:var(--chip);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
+.bubble.mine{background:var(--blue);color:#fff;align-self:flex-end}.bubble .bt{font-size:11px;opacity:.7;margin-top:3px;text-align:right}
+.chatBar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--bg)}
+.chatBar textarea{flex:1;resize:none;border-radius:22px;border:1px solid var(--line);background:var(--input);color:var(--txt);padding:10px 14px;outline:none;max-height:100px}
+.convo .last{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -87,6 +94,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
    <button class="nav navBtn" data-view="home" onclick="showView('home')">🏠 <span>Beranda</span></button>
    <button class="nav navBtn" data-view="explore" onclick="showView('explore')">🔍 <span>Jelajahi</span></button>
    <button class="nav navBtn" data-view="notif" onclick="showView('notif')">🔔 <span>Notifikasi</span><b class="badge hidden" id="notifBadge"></b></button>
+   <button class="nav navBtn" data-view="messages" onclick="showView('messages')">✉️ <span>Pesan</span><b class="badge hidden" id="msgBadge"></b></button>
    <button class="nav navBtn" data-view="bookmarks" onclick="showView('bookmarks')">🔖 <span>Markah</span></button>
    <button class="nav navBtn" data-view="profile" onclick="showView('profile')">👤 <span>Profil</span></button>
    <button class="postNav" onclick="focusCompose()">＋ <span>Posting</span></button>
@@ -134,6 +142,18 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
     <div class="feed" id="postReplies"></div>
    </section>
 
+   <section id="messagesView" class="appView hidden">
+    <div class="top">Pesan</div>
+    <div id="convoList"></div>
+    <div id="newChat"></div>
+   </section>
+
+   <section id="chatView" class="appView hidden">
+    <div class="top"><button class="back" onclick="history.back()">←</button><div class="avatar" id="chatAvatar" style="width:34px;height:34px"></div><div><span id="chatName"></span><small id="chatUser"></small></div></div>
+    <div id="chatBody"></div>
+    <div class="chatBar"><textarea id="chatText" maxlength="500" rows="1" placeholder="Tulis pesan… (Enter untuk kirim)"></textarea><button class="send" id="chatSend" disabled>Kirim</button></div>
+   </section>
+
    <section id="profileView" class="appView hidden">
     <div class="top"><button class="back" onclick="history.back()">←</button><div><span id="profileTopName">Profil</span><small id="profileTopCount"></small></div></div>
     <div style="height:110px;background:linear-gradient(135deg,#0879bd,#5741ad)"></div>
@@ -178,6 +198,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
   <button onclick="showView('explore')" title="Jelajahi">⌕</button>
   <button onclick="focusCompose()" title="Posting">＋</button>
   <button onclick="showView('notif')" title="Notifikasi">🔔<b class="badge hidden" id="mNotifBadge"></b></button>
+  <button onclick="showView('messages')" title="Pesan">✉️<b class="badge hidden" id="mMsgBadge"></b></button>
   <button onclick="showView('profile')" title="Profil">♙</button>
   <button onclick="toggleTheme()" title="Ganti tema" data-themebtn-icon>🌙</button>
   <button onclick="logout()" title="Keluar">⏻</button>
@@ -208,7 +229,7 @@ const auth=firebase.auth(), db=firebase.firestore(), FV=firebase.firestore.Field
 const $=id=>document.getElementById(id);
 
 let registering=false, selectedFile=null, me=null, users={}, posts=[], myPriv={};
-let unsubPosts=null, unsubUsers=null, unsubMe=null, unsubNotif=null, notifs=[], markingRead=false;
+let unsubPosts=null, unsubUsers=null, unsubMe=null, unsubNotif=null, notifs=[], markingRead=false, unsubMsg=null, msgs=[];
 let curView='home', curArg=null, homeTab='all', profTab='posts';
 
 /* ---------- Auth ---------- */
@@ -258,7 +279,7 @@ auth.onAuthStateChanged(async user=>{
 async function logout(){stopListeners();await auth.signOut();location.hash=''}
 
 /* ---------- Data ---------- */
-function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=null;users={};posts=[];notifs=[]}
+function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=null;users={};posts=[];notifs=[];msgs=[]}
 function startListeners(){
  stopListeners();
  unsubPosts=db.collection('sohib_posts').orderBy('createdAt','desc').limit(300).onSnapshot(snap=>{
@@ -267,6 +288,11 @@ function startListeners(){
  unsubUsers=db.collection('sohib_users').limit(300).onSnapshot(snap=>{
   snap.docs.forEach(d=>users[d.id]=d.data());renderAll();
  },e=>console.warn('Daftar anggota tidak dapat dibaca',e));
+ let firstMsg=true;
+ unsubMsg=db.collection('sohib_messages').where('participants','array-contains',me.uid).limit(500).onSnapshot(snap=>{
+  if(!firstMsg)snap.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const m=c.doc.data();if(m.from!==me.uid&&!(curView==='chat'&&curArg===m.from))toast({type:'dm',from:m.from,text:m.text})}});
+  firstMsg=false;msgs=snap.docs.map(d=>({id:d.id,...d.data()}));renderAll();
+ },e=>console.warn('Pesan tidak dapat dibaca',e));
  let firstNotif=true;
  unsubNotif=db.collection('sohib_notifs').where('to','==',me.uid).limit(100).onSnapshot(snap=>{
   if(!firstNotif)snap.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const n=c.doc.data();if(n.from!==me.uid)toast(n)}});
@@ -308,11 +334,11 @@ window.addEventListener('hashchange',()=>{if(me)route()});
 function route(){
  if(!me)return;
  const parts=(location.hash.replace(/^#\/?/,'')||'home').split('/');
- curView=['home','explore','notif','bookmarks','profile','post'].includes(parts[0])?parts[0]:'home';
+ curView=['home','explore','notif','bookmarks','profile','post','messages','chat'].includes(parts[0])?parts[0]:'home';
  curArg=parts[1]||null;
  document.querySelectorAll('.appView').forEach(e=>e.classList.add('hidden'));
  $(curView+'View').classList.remove('hidden');
- document.querySelectorAll('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.view===curView&&(curView!=='profile'||!curArg||curArg===me.uid)));
+ document.querySelectorAll('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.view===(curView==='chat'?'messages':curView)&&(curView!=='profile'||!curArg||curArg===me.uid)));
  if(curView==='notif')markRead();
  if(curView==='profile'){closeProfileEditor();profTab='posts'}
  window.scrollTo(0,0);renderAll();
@@ -451,10 +477,10 @@ async function markRead(){
 }
 function toast(n){
  const nm=(users[n.from]&&users[n.from].name)||'Seseorang';
- const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda'}[n.type]||'mengirim notifikasi';
+ const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',dm:'mengirim pesan'}[n.type]||'mengirim notifikasi';
  const d=document.createElement('div');d.className='toast';d.innerHTML='<b></b> <span></span>';
  d.querySelector('b').textContent=nm;d.querySelector('span').textContent=msg+(n.text?': '+short(n.text):'');
- d.onclick=()=>{d.remove();showView('post',n.postId)};document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
+ d.onclick=()=>{d.remove();if(n.type==='dm')showView('chat',n.from);else showView('post',n.postId)};document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
  if('Notification' in window&&Notification.permission==='granted'&&document.hidden){try{new Notification('Sohib',{body:nm+' '+msg})}catch(e){}}
 }
 function renderNotif(){
@@ -488,6 +514,10 @@ function renderAll(){
  if(curView==='bookmarks')renderBookmarks();
  if(curView==='post')renderPostView();
  if(curView==='profile')renderProfile();
+ if(curView==='messages')renderMessages();
+ if(curView==='chat')renderChat();
+ const du=convos().reduce((s,c)=>s+c.unread,0);
+ ['msgBadge','mMsgBadge'].forEach(id=>{const b=$(id);b.textContent=du>9?'9+':du;b.classList.toggle('hidden',!du)});
  renderRight();
 }
 function repLabelFor(p){
@@ -550,7 +580,7 @@ function renderProfile(){
  $('profileAvatar').style.cursor=isMe?'pointer':'default';$('profileAvatar').title=isMe?'Ganti foto profil':'';$('profileAvatar').onclick=isMe?()=>$('profilePhotoFile').click():null;
  const act=$('profileActions');act.innerHTML='';
  if(isMe){const b=document.createElement('button');b.className='profileAction';b.textContent='✎ Edit profil';b.onclick=openProfileEditor;act.appendChild(b)}
- else act.appendChild(followBtn(uid));
+ else{act.appendChild(followBtn(uid));const dm=document.createElement('button');dm.className='profileSecondary';dm.style.marginLeft='6px';dm.textContent='✉️';dm.title='Kirim pesan';dm.onclick=()=>showView('chat',uid);act.appendChild(dm)}
  {const l=document.createElement('button');l.className='profileSecondary';l.style.marginLeft='6px';l.textContent='🔗';l.title='Salin tautan profil';l.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#/profile/'+uid);l.textContent='✓'}catch(e){l.textContent='✕'}setTimeout(()=>l.textContent='🔗',1500)};act.appendChild(l)}
  document.querySelectorAll('[data-ptab]').forEach(b=>b.classList.toggle('active',b.dataset.ptab===profTab));
  let list,msg;
@@ -569,6 +599,60 @@ function renderRight(){
 }
 $('searchInput').addEventListener('input',e=>{$('exploreSearch').value=e.target.value;if(curView!=='explore')showView('explore');else renderExplore()});
 $('exploreSearch').addEventListener('input',renderExplore);
+
+/* ---------- Pesan langsung ---------- */
+const cidOf=(a,b)=>[a,b].sort().join('_');
+const dmSeen=()=>{try{return JSON.parse(localStorage.getItem('sohib_dmseen_'+me.uid)||'{}')}catch(e){return{}}};
+function markDm(peer){
+ const mx=Math.max(0,...msgs.filter(x=>x.from===peer&&x.to===me.uid).map(x=>ms(x.createdAt))),s=dmSeen();
+ if((s[peer]||0)<mx){s[peer]=mx;localStorage.setItem('sohib_dmseen_'+me.uid,JSON.stringify(s))}
+}
+function convos(){
+ const m={},seen=dmSeen();
+ msgs.forEach(x=>{const peer=x.from===me.uid?x.to:x.from;const c=m[peer]||(m[peer]={peer,last:x,unread:0});if(ms(x.createdAt)>ms(c.last.createdAt))c.last=x;if(x.from===peer&&ms(x.createdAt)>(seen[peer]||0))c.unread++});
+ return Object.values(m).sort((a,b)=>ms(b.last.createdAt)-ms(a.last.createdAt));
+}
+function renderMessages(){
+ const l=$('convoList');l.innerHTML='';const cs=convos();
+ if(!cs.length)l.innerHTML='<div class="empty">Belum ada percakapan. Pilih anggota di bawah untuk mulai berkirim pesan.</div>';
+ cs.forEach(c=>{
+  const u=users[c.peer]||{},row=document.createElement('div');row.className='userRow convo';row.onclick=()=>showView('chat',c.peer);
+  const av=document.createElement('div');av.className='avatar';setAvatar(av,u.photoURL,u.name);
+  const info=document.createElement('div');info.className='info';
+  const b=document.createElement('b');b.textContent=(u.name||'Anggota Sohib')+' ';const tm=document.createElement('span');tm.className='muted';tm.textContent='· '+rel(c.last.createdAt);b.appendChild(tm);
+  const last=document.createElement('div');last.className='muted last';last.textContent=(c.last.from===me.uid?'Anda: ':'')+c.last.text;
+  info.append(b,last);row.append(av,info);
+  if(c.unread){const bd=document.createElement('b');bd.className='badge';bd.textContent=c.unread;row.appendChild(bd)}
+  l.appendChild(row);
+ });
+ const n=$('newChat');n.innerHTML='<div style="padding:14px 16px;font-size:17px;font-weight:800;border-top:1px solid var(--line)">Mulai percakapan baru</div>';
+ const have=new Set(cs.map(c=>c.peer));
+ Object.entries(users).filter(([id])=>id!==me.uid&&!have.has(id)).slice(0,10).forEach(([id,u])=>{const row=userRow(id,u);row.onclick=()=>showView('chat',id);n.appendChild(row)});
+}
+function renderChat(){
+ const peer=curArg,u=users[peer]||{},body=$('chatBody');
+ $('chatName').textContent=u.name||'Percakapan';$('chatUser').textContent=u.username?'@'+u.username:'';setAvatar($('chatAvatar'),u.photoURL,u.name);
+ const cid=cidOf(me.uid,peer),list=msgs.filter(x=>x.cid===cid).sort((a,b)=>ms(a.createdAt)-ms(b.createdAt));
+ body.innerHTML='';
+ if(!list.length)body.innerHTML='<div class="empty">Belum ada pesan. Sapa dulu 👋</div>';
+ list.forEach(x=>{
+  const d=document.createElement('div');d.className='bubble'+(x.from===me.uid?' mine':'');
+  const t=document.createElement('div');t.textContent=x.text;
+  const tm=document.createElement('div');tm.className='bt';tm.textContent=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'…';
+  d.append(t,tm);body.appendChild(d);
+ });
+ markDm(peer);body.scrollTop=body.scrollHeight;
+}
+async function sendDm(){
+ const text=$('chatText').value.trim(),peer=curArg;if(!text||!peer||peer===me.uid)return;
+ $('chatSend').disabled=true;
+ try{await db.collection('sohib_messages').add({cid:cidOf(me.uid,peer),participants:[me.uid,peer],from:me.uid,to:peer,text,createdAt:FV.serverTimestamp()});$('chatText').value=''}
+ catch(e){alert('Gagal mengirim: '+friendlyError(e))}
+ finally{$('chatSend').disabled=!$('chatText').value.trim()}
+}
+$('chatSend').onclick=sendDm;
+$('chatText').addEventListener('input',()=>{$('chatSend').disabled=!$('chatText').value.trim()});
+$('chatText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendDm()}});
 
 /* ---------- Profil ---------- */
 $('profilePhotoFile').addEventListener('change',async e=>{
