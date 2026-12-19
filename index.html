@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sohib — Media Sosial</title>
 <meta name="theme-color" content="#ffffff">
-<script>document.documentElement.setAttribute("data-theme",localStorage.getItem("sohib_theme")||"light");</script>
+<script>(function(){var p=localStorage.getItem("sohib_themepref")||localStorage.getItem("sohib_theme")||"light";var t=p==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",t)})();</script>
 <style>
 :root{--bg:#ffffff;--card:#f7f9f9;--line:#eff3f4;--txt:#0f1419;--muted:#536471;--blue:#1d9bf0;--pink:#f91880;--green:#00ba7c;--hover:#eef1f3;--input:#ffffff;--chip:#eff3f4;--topbg:#ffffffee;--navbg:#ffffff;--actHover:#e8f5fd;--errbg:#fde8ee;--errtxt:#c0153f}
 html[data-theme="dark"]{--bg:#000;--card:#16181c;--line:#2f3336;--txt:#e7e9ea;--muted:#71767b;--hover:#181818;--input:#000;--chip:#25282b;--topbg:#000e;--navbg:#090909;--actHover:#102333;--errbg:#451526;--errtxt:#ff6b91}
@@ -85,6 +85,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 .nAct{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.nAct .profileSecondary,.nAct .followBtn{padding:6px 12px;font-size:13px}.nReply{display:flex;gap:6px;width:100%;margin-top:6px}.nReply input{flex:1;padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:var(--input);color:var(--txt);outline:none}
 #reportModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
 #reportModal textarea{width:100%;resize:vertical;background:var(--input);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;outline:none}
+.setSec{padding:18px;border-bottom:1px solid var(--line)}.setSec h3{margin:0 0 12px}.setRow{display:flex;gap:8px;flex-wrap:wrap}.setRow .active{background:var(--blue);color:#fff;border-color:var(--blue)}.setCheck{display:flex;gap:10px;align-items:center;margin-bottom:12px}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -117,6 +118,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
    <button class="nav navBtn" data-view="messages" onclick="showView('messages')">✉️ <span>Pesan</span><b class="badge hidden" id="msgBadge"></b></button>
    <button class="nav navBtn" data-view="bookmarks" onclick="showView('bookmarks')">🔖 <span>Markah</span></button>
    <button class="nav navBtn" data-view="profile" onclick="showView('profile')">👤 <span>Profil</span></button>
+   <button class="nav navBtn" data-view="settings" onclick="showView('settings')">⚙️ <span>Pengaturan</span></button>
    <button class="postNav" onclick="focusCompose()">＋ <span>Posting</span></button>
    <button class="themeBtn" onclick="toggleTheme()" data-themebtn>🌙 <span>Gelap</span></button>
    <div class="me"><div class="avatar" id="sideAvatar" onclick="showView('profile')">S</div><div class="meText" onclick="showView('profile')"><b id="sideName">Sohib</b><div class="muted" id="sideEmail"></div></div><button class="logout" onclick="logout()" title="Keluar">⏻</button></div>
@@ -163,6 +165,15 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
      <div class="composeTools"><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'replyText')">😊</button><span class="muted" id="replyStatus"></span><span class="counter" id="replyCount">0/280</span><button class="send" id="replyBtn" disabled>Balas</button></div>
     </div></div>
     <div class="feed" id="postReplies"></div>
+   </section>
+
+   <section id="settingsView" class="appView hidden">
+    <div class="top">Pengaturan</div>
+    <div class="setSec"><h3>Tampilan</h3><div class="setRow"><button class="profileSecondary" data-tp="light" onclick="setThemePref('light')">☀️ Terang</button><button class="profileSecondary" data-tp="dark" onclick="setThemePref('dark')">🌙 Gelap</button><button class="profileSecondary" data-tp="system" onclick="setThemePref('system')">💻 Ikuti sistem</button></div></div>
+    <div class="setSec"><h3>Notifikasi</h3><label class="setCheck"><input type="checkbox" id="prefToast"> Tampilkan pop-up saat ada notifikasi atau pesan baru</label><button class="profileSecondary" id="setBrowserNotif">🔔 Aktifkan notifikasi browser</button><div class="muted" id="setNotifStatus" style="margin-top:8px"></div></div>
+    <div class="setSec"><h3>Akun</h3><div class="muted" id="setEmail" style="margin-bottom:10px"></div><button class="profileSecondary" id="setResetPw">Kirim email ubah kata sandi</button><div class="muted" id="setAccStatus" style="margin-top:8px"></div></div>
+    <div class="setSec"><h3>Dibisukan dan diblokir</h3><div id="setBlocked"></div></div>
+    <div class="setSec"><h3 style="color:var(--errtxt)">Zona berbahaya</h3><p class="muted">Menghapus akun akan menghapus profil dan semua postingan Anda secara permanen. Tindakan ini tidak bisa dibatalkan.</p><button class="profileAction" style="background:#e0245e" id="setDelete">Hapus akun saya</button><div class="muted" id="setDelStatus" style="margin-top:8px"></div></div>
    </section>
 
    <section id="messagesView" class="appView hidden">
@@ -223,6 +234,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
   <button onclick="showView('notif')" title="Notifikasi">🔔<b class="badge hidden" id="mNotifBadge"></b></button>
   <button onclick="showView('messages')" title="Pesan">✉️<b class="badge hidden" id="mMsgBadge"></b></button>
   <button onclick="showView('profile')" title="Profil">♙</button>
+  <button onclick="showView('settings')" title="Pengaturan">⚙️</button>
   <button onclick="toggleTheme()" title="Ganti tema" data-themebtn-icon>🌙</button>
   <button onclick="logout()" title="Keluar">⏻</button>
  </div>
@@ -238,8 +250,11 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 function applyTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('sohib_theme',t);const d=t==='dark';document.querySelectorAll('[data-themebtn]').forEach(b=>b.innerHTML=d?'☀️ <span>Terang</span>':'🌙 <span>Gelap</span>');document.querySelectorAll('[data-themebtn-icon]').forEach(b=>b.textContent=d?'☀️':'🌙');const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#000000':'#ffffff'}
-function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')}
-applyTheme(localStorage.getItem('sohib_theme')||'light');
+function toggleTheme(){const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';localStorage.setItem('sohib_themepref',n);applyTheme(n);if(typeof renderSettings==='function'&&typeof curView!=='undefined'&&curView==='settings')renderSettings()}
+function getThemePref(){return localStorage.getItem('sohib_themepref')||localStorage.getItem('sohib_theme')||'light'}
+function setThemePref(p){localStorage.setItem('sohib_themepref',p);applyTheme(p==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p);renderSettings()}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(getThemePref()==='system')applyTheme(e.matches?'dark':'light')});
+applyTheme(document.documentElement.getAttribute('data-theme')||'light');
 
 const firebaseConfig={
  apiKey:"AIzaSyAr7ncsfAnF_PKe0y7UH6U6dnMlNfQt0RM",
@@ -365,7 +380,7 @@ function route(){
  if(!me)return;
  if(curView==='notif')markRead();
  const parts=(location.hash.replace(/^#\/?/,'')||'home').split('/');
- curView=['home','explore','notif','bookmarks','profile','post','messages','chat'].includes(parts[0])?parts[0]:'home';
+ curView=['home','explore','notif','bookmarks','profile','post','messages','chat','settings'].includes(parts[0])?parts[0]:'home';
  curArg=parts[1]||null;
  document.querySelectorAll('.appView').forEach(e=>e.classList.add('hidden'));
  $(curView+'View').classList.remove('hidden');
@@ -614,6 +629,7 @@ async function markRead(){
  try{await b.commit()}catch(e){console.warn(e)}finally{markingRead=false}
 }
 function toast(n){
+ if(localStorage.getItem('sohib_pref_toast')==='off')return;
  const nm=(users[n.from]&&users[n.from].name)||'Seseorang';
  const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',dm:'mengirim pesan',quote:'mengutip postingan Anda',follow:'mulai mengikuti Anda'}[n.type]||'mengirim notifikasi';
  const d=document.createElement('div');d.className='toast';d.innerHTML='<b></b> <span></span>';
@@ -692,6 +708,7 @@ function renderAll(){
  if(curView==='profile')renderProfile();
  if(curView==='messages')renderMessages();
  if(curView==='chat')renderChat();
+ if(curView==='settings')renderSettings();
  const du=convos().reduce((s,c)=>s+c.unread,0);
  ['msgBadge','mMsgBadge'].forEach(id=>{const b=$(id);b.textContent=du>9?'9+':du;b.classList.toggle('hidden',!du)});
  renderRight();
@@ -820,6 +837,46 @@ function openEmoji(btn,tid){
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#emojiPop')&&!e.target.closest('.emojiBtn'))$('emojiPop').classList.add('hidden')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();$('emojiPop').classList.add('hidden')}});
+
+/* ---------- Pengaturan ---------- */
+function renderSettings(){
+ document.querySelectorAll('[data-tp]').forEach(b=>b.classList.toggle('active',b.dataset.tp===getThemePref()));
+ $('prefToast').checked=localStorage.getItem('sohib_pref_toast')!=='off';
+ const sup='Notification' in window;
+ $('setBrowserNotif').classList.toggle('hidden',!sup||Notification.permission!=='default');
+ $('setNotifStatus').textContent=!sup?'Browser ini tidak mendukung notifikasi sistem.':Notification.permission==='granted'?'Notifikasi browser aktif.':Notification.permission==='denied'?'Notifikasi diblokir di pengaturan browser Anda.':'';
+ $('setEmail').textContent='Masuk sebagai '+(me.email||'');
+ const l=$('setBlocked');l.innerHTML='';const u=myData();
+ const sec=(arr,title,undo)=>{
+  const hd=document.createElement('div');hd.className='muted';hd.style.margin='6px 0';hd.textContent=title+' ('+(arr||[]).length+')';l.appendChild(hd);
+  (arr||[]).forEach(id=>{
+   const row=userRow(id,users[id]||{name:'Anggota Sohib'});const f=row.querySelector('.followBtn');if(f)f.remove();
+   const b=document.createElement('button');b.className='profileSecondary';b.textContent='Batalkan';b.onclick=e=>{e.stopPropagation();undo(id)};row.appendChild(b);l.appendChild(row);
+  });
+ };
+ sec(u.muted,'Dibisukan',id=>toggleMy('muted',id));
+ sec(u.blocked,'Diblokir',id=>blockToggle(id,true));
+}
+$('prefToast').onchange=e=>localStorage.setItem('sohib_pref_toast',e.target.checked?'on':'off');
+$('setBrowserNotif').onclick=async()=>{await Notification.requestPermission();renderSettings()};
+$('setResetPw').onclick=async()=>{
+ const st=$('setAccStatus');
+ if(!me.providerData.some(p=>p.providerId==='password')){st.textContent='Akun ini masuk lewat Google. Kelola kata sandi di akun Google Anda.';return}
+ try{await auth.sendPasswordResetEmail(me.email);st.textContent='Email pengaturan ulang kata sandi dikirim ke '+me.email+'.'}catch(e){st.textContent='Gagal: '+friendlyError(e)}
+};
+$('setDelete').onclick=async()=>{
+ const st=$('setDelStatus');
+ if(prompt('Akun, profil, dan semua postingan Anda akan dihapus permanen. Ketik HAPUS untuk melanjutkan.')!=='HAPUS')return;
+ if(Date.now()-new Date(me.metadata.lastSignInTime).getTime()>5*60*1000){st.textContent='Demi keamanan, keluar lalu masuk kembali, kemudian ulangi dalam 5 menit.';return}
+ st.textContent='Menghapus data…';
+ try{
+  const uid=me.uid,snap=await db.collection('sohib_posts').where('uid','==',uid).get();
+  for(let i=0;i<snap.docs.length;i+=400){const b=db.batch();snap.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
+  await db.collection('sohib_private').doc(uid).delete();
+  await db.collection('sohib_users').doc(uid).delete();
+  await me.delete();
+ }catch(e){st.textContent='Gagal menghapus akun: '+friendlyError(e)}
+};
 
 /* ---------- Pesan langsung ---------- */
 const cidOf=(a,b)=>[a,b].sort().join('_');
