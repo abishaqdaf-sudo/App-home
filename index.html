@@ -108,6 +108,8 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 #svReply{position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:6px;z-index:5;align-items:center}
 #svReply input{flex:1;min-width:0;padding:10px 14px;border-radius:22px;border:1px solid #fff6;background:#0008;color:#fff;outline:none}
 #svReply button{background:#0007;border:0;border-radius:50%;width:36px;height:36px;font-size:18px;color:#fff;flex:none}
+#listPickModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
+.pickRow{display:flex;gap:10px;align-items:center;padding:9px 4px;cursor:pointer}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -138,6 +140,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
    <button class="nav navBtn" data-view="explore" onclick="showView('explore')">🔍 <span>Jelajahi</span></button>
    <button class="nav navBtn" data-view="notif" onclick="showView('notif')">🔔 <span>Notifikasi</span><b class="badge hidden" id="notifBadge"></b></button>
    <button class="nav navBtn" data-view="messages" onclick="showView('messages')">✉️ <span>Pesan</span><b class="badge hidden" id="msgBadge"></b></button>
+   <button class="nav navBtn" data-view="lists" onclick="showView('lists')">📋 <span>Daftar</span></button>
    <button class="nav navBtn" data-view="bookmarks" onclick="showView('bookmarks')">🔖 <span>Markah</span></button>
    <button class="nav navBtn" data-view="profile" onclick="showView('profile')">👤 <span>Profil</span></button>
    <button class="nav navBtn" data-view="settings" onclick="showView('settings')">⚙️ <span>Pengaturan</span></button>
@@ -190,6 +193,19 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
      <div class="composeTools"><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'replyText')">😊</button><span class="muted" id="replyStatus"></span><span class="counter" id="replyCount">0/280</span><button class="send" id="replyBtn" disabled>Balas</button></div>
     </div></div>
     <div class="feed" id="postReplies"></div>
+   </section>
+
+   <section id="listsView" class="appView hidden">
+    <div class="top">Daftar<button class="profileAction" style="margin-left:auto;font-size:14px;padding:8px 14px" onclick="newList()">＋ Daftar baru</button></div>
+    <div id="listsBody"></div>
+   </section>
+
+   <section id="listView" class="appView hidden">
+    <div class="top"><button class="back" onclick="showView('lists')">←</button><div><span id="listTitle">Daftar</span><small id="listCount"></small></div><button class="profileSecondary" style="margin-left:auto;font-size:13px;padding:7px 12px" id="listRename" title="Ganti nama">✎</button><button class="profileSecondary" style="font-size:13px;padding:7px 12px" id="listDelete" title="Hapus daftar">🗑</button></div>
+    <div class="tabs"><button class="tab active" data-ltab="posts" onclick="setListTab('posts')">Postingan</button><button class="tab" data-ltab="members" onclick="setListTab('members')">Anggota</button></div>
+    <div id="listAdd" class="hidden"><div style="padding:10px 16px"><div class="search" style="padding:9px 14px">🔍 <input id="listAddSearch" placeholder="Cari anggota untuk ditambahkan"></div></div><div id="listAddRes"></div></div>
+    <div id="listMembers"></div>
+    <div class="feed" id="listFeed"></div>
    </section>
 
    <section id="settingsView" class="appView hidden">
@@ -273,6 +289,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 <div id="mentionPop" class="hidden"></div>
 <div id="storyModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Tambah cerita</h3><label class="profilePhotoBtn">📷 Pilih foto / video<input id="storyFile" type="file" accept="image/*,video/*"></label><div id="storyPrev" style="margin:10px 0"></div><input id="storyCap" maxlength="120" placeholder="Tambahkan teks (opsional)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt);outline:none"><div class="muted" style="margin-top:8px">Cerita hilang otomatis setelah 24 jam dan dapat dilihat oleh pengikut Anda.</div><div class="composeTools" style="margin-top:10px"><span class="muted" id="storyStatus"></span><button class="profileSecondary" onclick="closeStoryModal()">Batal</button><button class="send" id="storySend" disabled>Bagikan</button></div></div></div>
 <div id="storyViewer" class="hidden"><div class="svBox"><div id="svBars"></div><div class="svHead"><div class="avatar" id="svAvatar" style="width:36px;height:36px;cursor:default"></div><div style="flex:1;min-width:0"><b id="svName"></b><div id="svTime" style="font-size:12px;color:#ddd"></div></div><button id="svDel" class="hidden" title="Hapus cerita">🗑</button><button id="svClose" title="Tutup">✕</button></div><div id="svMedia"></div><div class="svZone svPrev" id="svPrev"></div><div class="svZone svNext" id="svNext"></div><div id="svCap"></div><div id="svViews"></div><div id="svReply" class="hidden"><button data-rx="❤️">❤️</button><button data-rx="😂">😂</button><button data-rx="😮">😮</button><button data-rx="👏">👏</button><input id="svReplyIn" maxlength="300" placeholder="Balas cerita…"><button id="svReplySend" title="Kirim">➤</button></div></div></div>
+<div id="listPickModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Tambahkan ke daftar</h3><div id="listPickBody"></div><div class="composeTools" style="margin-top:10px"><button class="profileSecondary" onclick="newListFor()">＋ Daftar baru</button><button class="send" onclick="closeListPick()">Selesai</button></div></div></div>
 <div id="followModal" class="hidden"><div class="editBox" style="padding:0"><div class="tabs" style="align-items:center"><button class="tab" data-ftab="followers" onclick="setFollowTab('followers')">Pengikut</button><button class="tab" data-ftab="following" onclick="setFollowTab('following')">Mengikuti</button><button class="back" style="margin:0 8px;flex:none" onclick="closeFollow()">✕</button></div><div id="followList" style="max-height:60vh;overflow:auto"></div></div></div>
 <div id="reportModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Laporkan postingan</h3><select id="reportReason" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)"><option>Spam atau iklan</option><option>Pelecehan atau perundungan</option><option>Ujaran kebencian</option><option>Konten tidak pantas</option><option>Informasi palsu</option><option>Lainnya</option></select><textarea id="reportDetail" maxlength="300" placeholder="Detail tambahan (opsional)" style="margin-top:10px;min-height:80px"></textarea><div class="composeTools" style="margin-top:10px"><button class="profileSecondary" onclick="closeReport()">Batal</button><button class="send" id="reportSend">Kirim laporan</button></div></div></div>
 <div id="quoteModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Kutip postingan</h3><textarea id="quoteText" maxlength="280" placeholder="Tambahkan komentar Anda"></textarea><div id="quotePreview"></div><div class="composeTools" style="margin-top:10px"><button type="button" class="emojiBtn" onclick="openEmoji(this,'quoteText')">😊</button><span class="counter" id="quoteCount">0/280</span><button class="profileSecondary" onclick="closeQuote()">Batal</button><button class="send" id="quoteSend">Kirim</button></div></div></div>
@@ -429,11 +446,11 @@ function route(){
  if(!me)return;
  if(curView==='notif')markRead();
  const parts=(location.hash.replace(/^#\/?/,'')||'home').split('/');
- curView=['home','explore','notif','bookmarks','profile','post','messages','chat','settings'].includes(parts[0])?parts[0]:'home';
+ curView=['home','explore','notif','bookmarks','profile','post','messages','chat','settings','lists','list'].includes(parts[0])?parts[0]:'home';
  curArg=parts[1]||null;
  document.querySelectorAll('.appView').forEach(e=>e.classList.add('hidden'));
  $(curView+'View').classList.remove('hidden');
- document.querySelectorAll('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.view===(curView==='chat'?'messages':curView)&&(curView!=='profile'||!curArg||curArg===me.uid)));
+ document.querySelectorAll('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.view===(curView==='chat'?'messages':curView==='list'?'lists':curView)&&(curView!=='profile'||!curArg||curArg===me.uid)));
  if(curView==='profile'){closeProfileEditor();profTab='posts'}
  window.scrollTo(0,0);listLimits={};renderAll();
 }
@@ -760,6 +777,9 @@ function renderAll(){
  if(curView==='chat')renderChat();
  if(curView==='settings')renderSettings();
  if(followUid)renderFollowList();
+ if(curView==='lists')renderLists();
+ if(curView==='list')renderListDetail();
+ if(pickUid)renderListPick();
  renderStories();
  $('olderWrap').classList.toggle('hidden',!(['home','explore','profile','bookmarks'].includes(curView)&&livePosts.length>=300&&hasMorePosts));
  const du=convos().reduce((s,c)=>s+c.unread,0);
@@ -891,7 +911,8 @@ function renderProfile(){
   mu.className='profileSecondary';mu.style.marginLeft='6px';mu.textContent=muted?'🔊':'🔇';mu.title=muted?'Berhenti membisukan':'Bisukan akun';
   mu.onclick=()=>{if(muted||confirm('Bisukan akun ini? Postingannya tidak akan muncul di Beranda dan Jelajahi.'))toggleMy('muted',uid)};act.appendChild(mu);
   const blk=isBlocked(uid),bl=document.createElement('button');bl.className='profileSecondary';bl.style.marginLeft='6px';
-  bl.textContent=blk?'✅':'🚫';bl.title=blk?'Buka blokir':'Blokir akun';bl.onclick=()=>blockToggle(uid,blk);act.appendChild(bl)}
+  bl.textContent=blk?'✅':'🚫';bl.title=blk?'Buka blokir':'Blokir akun';bl.onclick=()=>blockToggle(uid,blk);act.appendChild(bl);
+  const ls=document.createElement('button');ls.className='profileSecondary';ls.style.marginLeft='6px';ls.textContent='📋';ls.title='Tambah ke daftar';ls.onclick=()=>openListPicker(uid);act.appendChild(ls)}
  {const l=document.createElement('button');l.className='profileSecondary';l.style.marginLeft='6px';l.textContent='🔗';l.title='Salin tautan profil';l.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#/profile/'+uid);l.textContent='✓'}catch(e){l.textContent='✕'}setTimeout(()=>l.textContent='🔗',1500)};act.appendChild(l)}
  document.querySelectorAll('[data-ptab]').forEach(b=>b.classList.toggle('active',b.dataset.ptab===profTab));
  let list,msg;
@@ -931,7 +952,7 @@ function openEmoji(btn,tid){
  pop.classList.remove('hidden');
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#emojiPop')&&!e.target.closest('.emojiBtn'))$('emojiPop').classList.add('hidden')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();closeFollow();closeStoryModal();$('emojiPop').classList.add('hidden')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();closeFollow();closeStoryModal();closeListPick();$('emojiPop').classList.add('hidden')}});
 
 $('olderBtn').onclick=loadOlder;
 /* ---------- Autocomplete @mention ---------- */
@@ -1095,6 +1116,66 @@ $('storySend').onclick=async()=>{
   closeStoryModal();
  }catch(e){$('storyStatus').textContent='Gagal: '+friendlyError(e);$('storySend').disabled=false}
 };
+
+/* ---------- Daftar (Lists) ---------- */
+let listTab='posts',pickUid=null;
+const myLists=()=>myData().lists||[];
+async function saveLists(arr){try{await db.collection('sohib_users').doc(me.uid).set({lists:arr},{merge:true})}catch(e){alert(friendlyError(e))}}
+function updateList(id,fn){saveLists(myLists().map(l=>l.id===id?fn({...l,members:[...l.members]}):l))}
+function newList(init){
+ const n=(prompt('Nama daftar (maks. 40 karakter)')||'').trim().slice(0,40);if(!n)return null;
+ if(myLists().length>=10){alert('Maksimal 10 daftar.');return null}
+ const l={id:'l'+Date.now().toString(36),name:n,members:Array.isArray(init)?init:[]};saveLists([...myLists(),l]);return l;
+}
+function renderLists(){
+ const b=$('listsBody');b.innerHTML='';
+ if(!myLists().length){b.innerHTML='<div class="empty">Belum ada daftar. Buat daftar untuk mengelompokkan akun, lalu lihat postingannya di satu tempat.</div>';return}
+ myLists().forEach(l=>{
+  const row=document.createElement('div');row.className='userRow';row.onclick=()=>showView('list',l.id);
+  const ic=document.createElement('div');ic.className='notifIcon';ic.textContent='📋';
+  const info=document.createElement('div');info.className='info';info.innerHTML='<b></b><div class="muted"></div>';
+  info.querySelector('b').textContent=l.name;info.querySelector('.muted').textContent=l.members.length+' anggota';
+  row.append(ic,info);b.appendChild(row);
+ });
+}
+function setListTab(t){listTab=t;renderAll()}
+function renderListDetail(){
+ const l=myLists().find(x=>x.id===curArg),fe=$('listFeed'),mb=$('listMembers'),ad=$('listAdd');
+ document.querySelectorAll('[data-ltab]').forEach(b=>b.classList.toggle('active',b.dataset.ltab===listTab));
+ if(!l){fe.innerHTML='<div class="empty">Daftar tidak ditemukan.</div>';mb.innerHTML='';ad.classList.add('hidden');$('listTitle').textContent='Daftar';$('listCount').textContent='';return}
+ $('listTitle').textContent=l.name;$('listCount').textContent=l.members.length+' anggota';
+ const isP=listTab==='posts';fe.classList.toggle('hidden',!isP);mb.classList.toggle('hidden',isP);ad.classList.toggle('hidden',isP);
+ if(isP){renderList('listFeed',posts.filter(p=>!p.parentId&&l.members.includes(p.uid)&&!isBlocked(p.uid)),l.members.length?'Belum ada postingan dari anggota daftar ini.':'Daftar masih kosong. Tambahkan anggota di tab Anggota.');return}
+ mb.innerHTML='';
+ if(!l.members.length)mb.innerHTML='<div class="empty">Belum ada anggota.</div>';
+ l.members.forEach(id=>{
+  const row=userRow(id,users[id]||{name:'Anggota Sohib'});const f=row.querySelector('.followBtn');if(f)f.remove();
+  const b=document.createElement('button');b.className='profileSecondary';b.textContent='Hapus';b.onclick=e=>{e.stopPropagation();updateList(l.id,x=>({...x,members:x.members.filter(m=>m!==id)}))};row.appendChild(b);mb.appendChild(row);
+ });
+ const q=$('listAddSearch').value.trim().toLowerCase().replace(/^@/,''),res=$('listAddRes');res.innerHTML='';
+ if(q)Object.entries(users).filter(([id,u])=>id!==me.uid&&!l.members.includes(id)&&!isBlocked(id)&&((u.name||'').toLowerCase().includes(q)||(u.username||'').includes(q))).slice(0,6).forEach(([id,u])=>{
+  const row=userRow(id,u);const f=row.querySelector('.followBtn');if(f)f.remove();
+  const b=document.createElement('button');b.className='followBtn';b.textContent='＋ Tambah';
+  b.onclick=e=>{e.stopPropagation();if(l.members.length>=100){alert('Maksimal 100 anggota per daftar.');return}updateList(l.id,x=>({...x,members:[...x.members,id]}))};row.appendChild(b);res.appendChild(row);
+ });
+}
+$('listAddSearch').addEventListener('input',renderListDetail);
+$('listRename').onclick=()=>{const l=myLists().find(x=>x.id===curArg);if(!l)return;const n=(prompt('Nama baru daftar',l.name)||'').trim().slice(0,40);if(n)updateList(l.id,x=>({...x,name:n}))};
+$('listDelete').onclick=async()=>{const l=myLists().find(x=>x.id===curArg);if(!l||!confirm('Hapus daftar "'+l.name+'"?'))return;await saveLists(myLists().filter(x=>x.id!==l.id));showView('lists')};
+function openListPicker(uid){pickUid=uid;$('listPickModal').classList.remove('hidden');renderListPick()}
+function closeListPick(){pickUid=null;$('listPickModal').classList.add('hidden')}
+$('listPickModal').addEventListener('click',e=>{if(e.target.id==='listPickModal')closeListPick()});
+function newListFor(){newList(pickUid?[pickUid]:[])}
+function renderListPick(){
+ const b=$('listPickBody');b.innerHTML='';
+ if(!myLists().length){b.innerHTML='<div class="muted">Belum ada daftar. Klik "＋ Daftar baru" untuk membuat satu.</div>';return}
+ myLists().forEach(l=>{
+  const row=document.createElement('label');row.className='pickRow';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=l.members.includes(pickUid);
+  cb.onchange=()=>{if(cb.checked&&l.members.length>=100){alert('Maksimal 100 anggota per daftar.');cb.checked=false;return}updateList(l.id,x=>({...x,members:cb.checked?[...x.members,pickUid]:x.members.filter(m=>m!==pickUid)}))};
+  const s=document.createElement('span');s.textContent=l.name+' ('+l.members.length+')';row.append(cb,s);b.appendChild(row);
+ });
+}
 
 /* ---------- Pengaturan ---------- */
 function renderSettings(){
