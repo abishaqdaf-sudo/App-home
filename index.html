@@ -135,6 +135,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 
    <section id="profileView" class="appView hidden">
     <div class="top"><button class="back" onclick="history.back()">←</button><div><span id="profileTopName">Profil</span><small id="profileTopCount"></small></div></div>
+    <div style="height:110px;background:linear-gradient(135deg,#0879bd,#5741ad)"></div>
     <div style="padding:22px;border-bottom:1px solid var(--line)">
      <div style="display:flex;align-items:center;gap:14px"><div class="avatar" id="profileAvatar" style="width:76px;height:76px;font-size:28px;cursor:default">S</div><div style="flex:1;min-width:0"><h2 id="profileName" style="margin:0 0 3px">Profil Saya</h2><div class="muted" id="profileUser"></div><div class="muted" id="profileEmail"></div></div><div id="profileActions"></div></div>
      <div class="profilePhotoTools" id="photoTools"><label class="profilePhotoBtn">📷 Ganti foto profil<input id="profilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp"></label><span class="profilePhotoStatus" id="profilePhotoStatus">JPG, PNG, atau WebP · maks. 8 MB</span></div>
@@ -160,7 +161,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px"><button class="profileAction" id="saveProfileBtn">Simpan perubahan</button><button class="profileSecondary" onclick="closeProfileEditor()">Batal</button></div>
      <div class="profilePhotoStatus" id="profileSaveStatus" style="margin-top:10px"></div>
     </div>
-    <div class="tabs"><button class="tab active" data-ptab="posts" onclick="setProfTab('posts')">Postingan</button><button class="tab" data-ptab="replies" onclick="setProfTab('replies')">Balasan</button><button class="tab" data-ptab="likes" onclick="setProfTab('likes')">Suka</button></div>
+    <div class="tabs"><button class="tab active" data-ptab="posts" onclick="setProfTab('posts')">Postingan</button><button class="tab" data-ptab="replies" onclick="setProfTab('replies')">Balasan</button><button class="tab" data-ptab="media" onclick="setProfTab('media')">Media</button><button class="tab" data-ptab="likes" onclick="setProfTab('likes')">Suka</button></div>
     <div class="feed" id="profileFeed"></div>
    </section>
   </main>
@@ -522,10 +523,12 @@ function renderProfile(){
  const act=$('profileActions');act.innerHTML='';
  if(isMe){const b=document.createElement('button');b.className='profileAction';b.textContent='✎ Edit profil';b.onclick=openProfileEditor;act.appendChild(b)}
  else act.appendChild(followBtn(uid));
+ {const l=document.createElement('button');l.className='profileSecondary';l.style.marginLeft='6px';l.textContent='🔗';l.title='Salin tautan profil';l.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#/profile/'+uid);l.textContent='✓'}catch(e){l.textContent='✕'}setTimeout(()=>l.textContent='🔗',1500)};act.appendChild(l)}
  document.querySelectorAll('[data-ptab]').forEach(b=>b.classList.toggle('active',b.dataset.ptab===profTab));
  let list,msg;
  if(profTab==='posts'){list=posts.filter(p=>!p.parentId&&(p.uid===uid||(p.reposts||[]).includes(uid)));msg='Belum ada postingan.'}
  else if(profTab==='replies'){list=posts.filter(p=>p.parentId&&p.uid===uid);msg='Belum ada balasan.'}
+ else if(profTab==='media'){list=posts.filter(p=>p.uid===uid&&p.media&&p.media.url);msg='Belum ada foto atau video.'}
  else{list=posts.filter(p=>(p.likes||[]).includes(uid));msg='Belum ada postingan yang disukai.'}
  renderList('profileFeed',list,msg,{showReply:profTab==='replies',repLabel:p=>(profTab==='posts'&&p.uid!==uid)?'🔁 '+(isMe?'Anda':name)+' memposting ulang':null});
 }
