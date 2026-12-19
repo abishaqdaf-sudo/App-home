@@ -137,6 +137,12 @@ body.menuOpen .sidebar .meText{display:block!important}
 body.menuOpen .sidebar .brand{font-size:inherit!important}
 body.menuOpen .sidebar .brand:after{content:none!important}
 }
+#callUI{position:fixed;inset:0;background:#10151c;color:#fff;z-index:120}
+#callRemote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#10151c}
+#callLocal{position:absolute;right:14px;bottom:110px;width:110px;height:150px;object-fit:cover;border-radius:14px;border:2px solid #fff6;background:#000;transform:scaleX(-1);z-index:2}
+#callInfo{position:absolute;top:8%;left:0;right:0;text-align:center;z-index:2;text-shadow:0 1px 6px #000}
+#callBtns{position:absolute;bottom:30px;left:0;right:0;display:flex;justify-content:center;gap:12px;z-index:3;flex-wrap:wrap;padding:0 12px}
+.callBtn{border:0;border-radius:999px;padding:14px 20px;font-size:16px;font-weight:700;background:#ffffff26;color:#fff;cursor:pointer}.callBtn.ok{background:#17a34a}.callBtn.end{background:#e0245e}.callBtn.off{background:#fff;color:#111}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -258,7 +264,7 @@ body.menuOpen .sidebar .brand:after{content:none!important}
    </section>
 
    <section id="chatView" class="appView hidden">
-    <div class="top"><button class="back" onclick="history.back()">←</button><div class="avatar" id="chatAvatar" style="width:34px;height:34px"></div><div><span id="chatName"></span><small id="chatUser"></small></div></div>
+    <div class="top"><button class="back" onclick="history.back()">←</button><div class="avatar" id="chatAvatar" style="width:34px;height:34px"></div><div><span id="chatName"></span><small id="chatUser"></small></div><button class="back" style="margin-left:auto;font-size:18px" onclick="startCall(false)" title="Panggilan suara">📞</button><button class="back" style="font-size:18px" onclick="startCall(true)" title="Panggilan video">🎥</button></div>
     <div id="chatBody"></div>
     <div id="chatReplyBar" style="display:none;padding:6px 14px;border-top:1px solid var(--line);gap:8px;align-items:center"><div id="chatReplyTxt" class="muted" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:3px solid var(--blue);padding-left:8px"></div><button class="back" style="flex:none" onclick="setReply(null)" title="Batal">✕</button></div>
     <div id="chatFileInfo" class="hidden muted" style="padding:6px 14px"></div>
@@ -325,6 +331,7 @@ body.menuOpen .sidebar .brand:after{content:none!important}
 <div id="listPickModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Tambahkan ke daftar</h3><div id="listPickBody"></div><div class="composeTools" style="margin-top:10px"><button class="profileSecondary" onclick="newListFor()">＋ Daftar baru</button><button class="send" onclick="closeListPick()">Selesai</button></div></div></div>
 <div id="engModal" class="hidden"><div class="editBox" style="padding:0"><div class="tabs" style="align-items:center"><button class="tab" data-etb="likes" onclick="setEngTab('likes')">Suka</button><button class="tab" data-etb="reposts" onclick="setEngTab('reposts')">Repost</button><button class="back" style="margin:0 8px;flex:none" onclick="closeEng()">✕</button></div><div id="engList" style="max-height:60vh;overflow:auto"></div></div></div>
 <div id="shareModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Kirim lewat pesan</h3><div class="muted" id="shareInfo" style="margin-bottom:8px;overflow-wrap:anywhere"></div><div class="search" style="padding:9px 14px">🔍 <input id="shareSearch" placeholder="Cari nama atau @username"></div><div id="shareList" style="max-height:40vh;overflow:auto;margin-top:6px"></div><div class="composeTools" style="margin-top:10px"><span class="muted" id="shareStatus"></span><button class="profileSecondary" onclick="closeShare()">Tutup</button></div></div></div>
+<div id="callUI" class="hidden"><video id="callRemote" autoplay playsinline></video><video id="callLocal" class="hidden" autoplay playsinline muted></video><div id="callInfo"><div class="avatar" id="callAvatar" style="width:84px;height:84px;font-size:30px;cursor:default;margin:0 auto 10px"></div><b id="callName" style="font-size:22px"></b><div id="callStatus" style="margin-top:6px;opacity:.85"></div></div><div id="callBtns"><button id="callAccept" class="callBtn ok hidden">📞 Terima</button><button id="callMute" class="callBtn hidden" title="Bisukan mikrofon">🎤</button><button id="callCam" class="callBtn hidden" title="Matikan kamera">📷</button><button id="callEnd" class="callBtn end">🔴 Akhiri</button></div></div>
 <div id="followModal" class="hidden"><div class="editBox" style="padding:0"><div class="tabs" style="align-items:center"><button class="tab" data-ftab="followers" onclick="setFollowTab('followers')">Pengikut</button><button class="tab" data-ftab="following" onclick="setFollowTab('following')">Mengikuti</button><button class="back" style="margin:0 8px;flex:none" onclick="closeFollow()">✕</button></div><div id="followList" style="max-height:60vh;overflow:auto"></div></div></div>
 <div id="reportModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Laporkan postingan</h3><select id="reportReason" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)"><option>Spam atau iklan</option><option>Pelecehan atau perundungan</option><option>Ujaran kebencian</option><option>Konten tidak pantas</option><option>Informasi palsu</option><option>Lainnya</option></select><textarea id="reportDetail" maxlength="300" placeholder="Detail tambahan (opsional)" style="margin-top:10px;min-height:80px"></textarea><div class="composeTools" style="margin-top:10px"><button class="profileSecondary" onclick="closeReport()">Batal</button><button class="send" id="reportSend">Kirim laporan</button></div></div></div>
 <div id="quoteModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Kutip postingan</h3><textarea id="quoteText" maxlength="280" placeholder="Tambahkan komentar Anda"></textarea><div id="quotePreview"></div><div class="composeTools" style="margin-top:10px"><button type="button" class="emojiBtn" onclick="openEmoji(this,'quoteText')">😊</button><span class="counter" id="quoteCount">0/280</span><button class="profileSecondary" onclick="closeQuote()">Batal</button><button class="send" id="quoteSend">Kirim</button></div></div></div>
@@ -412,7 +419,7 @@ async function confirmLogout(switchAcc){
 async function logout(){stopListeners();await auth.signOut();location.hash=''}
 
 /* ---------- Data ---------- */
-var hbTimer=null;
+var hbTimer=null,unsubCalls=null,ringing=null;
 function seenText(u){
  if(!u||u.hideSeen||!u.lastSeen||!u.lastSeen.toMillis)return '';
  if(Date.now()-u.lastSeen.toMillis()<360000)return '🟢 Online';
@@ -423,7 +430,7 @@ function beat(){
  db.collection('sohib_users').doc(me.uid).set({lastSeen:FV.serverTimestamp()},{merge:true}).catch(()=>{});
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(beat,500)});
-function stopListeners(){clearInterval(hbTimer);hbTimer=null;[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg,unsubDm,unsubStories].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=unsubDm=unsubStories=null;dmState={};stories=[];if(typeof endThread==='function')endThread();users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
+function stopListeners(){clearInterval(hbTimer);hbTimer=null;[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg,unsubDm,unsubStories,unsubCalls].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=unsubDm=unsubStories=unsubCalls=null;if(typeof finishCall==='function')finishCall('ended');ringing=null;dmState={};stories=[];if(typeof endThread==='function')endThread();users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
 function startListeners(){
  stopListeners();
  setTimeout(beat,4000);hbTimer=setInterval(beat,180000);
@@ -439,6 +446,7 @@ function startListeners(){
   snap.docs.forEach(d=>users[d.id]=d.data());renderAll();
  },e=>console.warn('Daftar anggota tidak dapat dibaca',e));
  unsubStories=db.collection('sohib_stories').where('expiresAt','>',firebase.firestore.Timestamp.now()).onSnapshot(snap=>{stories=snap.docs.map(d=>({id:d.id,...d.data()}));renderStories()},e=>console.warn('Cerita tidak dapat dibaca',e));
+ unsubCalls=db.collection('sohib_calls').where('callee','==',me.uid).where('status','==','ringing').onSnapshot(onIncoming,e=>console.warn('Panggilan tidak dapat dibaca',e));
  unsubDm=db.collection('sohib_dmstate').where('participants','array-contains',me.uid).onSnapshot(snap=>{snap.docs.forEach(d=>dmState[d.id]=d.data());if(curView==='chat')renderChat()},e=>console.warn('Status pesan tidak dapat dibaca',e));
  let firstMsg=true;
  unsubMsg=db.collection('sohib_messages').where('participants','array-contains',me.uid).limit(500).onSnapshot(snap=>{
@@ -1090,6 +1098,125 @@ function pickMention(i){
   else if(e.key==='Escape'){closeMention()}
  });
 });
+
+/* ---------- Panggilan suara / video (WebRTC) ---------- */
+const ICE_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+let call=null;
+const showCallUI=show=>$('callUI').classList.toggle('hidden',!show);
+const setCallStatus=t=>$('callStatus').textContent=t;
+const fmtDur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+async function getMedia(video){
+ if(!navigator.mediaDevices||!window.RTCPeerConnection){alert('Browser ini tidak mendukung panggilan.');return null}
+ try{return await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user'}:false})}
+ catch(e){alert('Izin '+(video?'kamera dan ':'')+'mikrofon ditolak atau tidak tersedia.');return null}
+}
+function openCallUI(peer,video,status,incoming){
+ const u=users[peer]||{};setAvatar($('callAvatar'),u.photoURL,u.name);$('callName').textContent=u.name||'Anggota Sohib';setCallStatus(status);
+ $('callAvatar').style.display=video&&!incoming?'none':'block';
+ $('callAccept').classList.toggle('hidden',!incoming);$('callEnd').textContent=incoming?'✕ Tolak':'🔴 Akhiri';
+ $('callMute').classList.toggle('hidden',!!incoming);$('callCam').classList.toggle('hidden',!!incoming||!video);
+ $('callMute').textContent='🎤';$('callMute').classList.remove('off');$('callCam').textContent='📷';$('callCam').classList.remove('off');
+ $('callLocal').classList.toggle('hidden',!video||!!incoming);showCallUI(true);
+}
+function sendIce(c){
+ if(!call)return;
+ if(!call.docReady){call.iceBuf.push(c);return}
+ db.collection('sohib_calls').doc(call.id).collection('ice').add({from:me.uid,c:JSON.stringify(c),expiresAt:firebase.firestore.Timestamp.fromMillis(Date.now()+864e5)}).catch(()=>{});
+}
+function newPc(){
+ const pc=new RTCPeerConnection(ICE_CFG);
+ pc.ontrack=e=>{$('callRemote').srcObject=e.streams[0]};
+ pc.onicecandidate=e=>{if(e.candidate)sendIce(e.candidate.toJSON?e.candidate.toJSON():e.candidate)};
+ pc.onconnectionstatechange=()=>{
+  if(!call||call.pc!==pc)return;
+  if(pc.connectionState==='connected'&&!call.connectedAt){
+   call.connectedAt=Date.now();clearTimeout(call.ringTO);
+   if(call.video)$('callAvatar').style.display='none';
+   call.timer=setInterval(()=>setCallStatus('Terhubung · '+fmtDur(Math.floor((Date.now()-call.connectedAt)/1000))),1000);
+  }else if(pc.connectionState==='failed'){setCallStatus('Koneksi gagal');endCall('failed')}
+ };
+ return pc;
+}
+function addIce(c){
+ if(!call)return;
+ if(call.pc.remoteDescription)call.pc.addIceCandidate(c).catch(()=>{});else call.pending.push(c);
+}
+function flushPending(){if(!call)return;call.pending.splice(0).forEach(c=>call.pc.addIceCandidate(c).catch(()=>{}))}
+function watchCall(ref){
+ const c=call;
+ c.unsubDoc=ref.onSnapshot(async s=>{
+  if(call!==c)return;const d=s.data();if(!d)return;
+  if(c.role==='caller'&&d.answer&&!c.gotAnswer){c.gotAnswer=true;setCallStatus('Menghubungkan…');try{await c.pc.setRemoteDescription(d.answer);flushPending()}catch(e){endCall('failed')}}
+  if(['ended','declined','missed','failed'].includes(d.status))finishCall(d.status);
+ });
+ c.unsubIce=ref.collection('ice').onSnapshot(snap=>{snap.docChanges().forEach(ch=>{if(ch.type!=='added'||call!==c)return;const x=ch.doc.data();if(x.from===me.uid)return;try{addIce(JSON.parse(x.c))}catch(e){}})});
+}
+async function startCall(video){
+ const peer=curArg;if(!peer||peer===me.uid||call||ringing)return;
+ if(isBlocked(peer)){alert('Anda memblokir akun ini.');return}
+ const stream=await getMedia(video);if(!stream)return;
+ const ref=db.collection('sohib_calls').doc();
+ call={id:ref.id,peer,video,role:'caller',stream,pending:[],iceBuf:[],docReady:false,connectedAt:0};
+ const c=call,pc=c.pc=newPc();stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+ $('callLocal').srcObject=stream;openCallUI(peer,video,'Memanggil…',false);
+ try{
+  const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  await ref.set({caller:me.uid,callee:peer,participants:[me.uid,peer],video,status:'ringing',offer:{type:offer.type,sdp:offer.sdp},createdAt:FV.serverTimestamp(),expiresAt:firebase.firestore.Timestamp.fromMillis(Date.now()+864e5)});
+ }catch(e){alert('Gagal memulai panggilan: '+friendlyError(e));if(call===c){c.role='none';finishCall('failed')}return}
+ if(call!==c)return;
+ c.docReady=true;c.iceBuf.splice(0).forEach(sendIce);watchCall(ref);
+ c.ringTO=setTimeout(()=>{if(call===c&&!c.connectedAt)endCall('missed')},45000);
+}
+function onIncoming(snap){
+ snap.docChanges().forEach(ch=>{
+  const id=ch.doc.id,d=ch.doc.data();
+  if(ch.type==='removed'){if(ringing&&ringing.id===id&&!call){ringing=null;showCallUI(false)}return}
+  if(isBlocked(d.caller))return;
+  const t=d.createdAt&&d.createdAt.toMillis?d.createdAt.toMillis():Date.now();
+  if(Date.now()-t>50000)return;
+  if(ringing&&ringing.id===id)return;
+  if(call||ringing){db.collection('sohib_calls').doc(id).update({status:'declined'}).catch(()=>{});return}
+  ringing={id,d};openCallUI(d.caller,d.video,(d.video?'Panggilan video masuk…':'Panggilan suara masuk…'),true);
+  if('Notification' in window&&Notification.permission==='granted'&&document.hidden)try{new Notification((users[d.caller]&&users[d.caller].name||'Seseorang')+' menelepon')}catch(e){}
+ });
+}
+async function acceptCall(){
+ const r=ringing;if(!r||call)return;
+ const stream=await getMedia(r.d.video);
+ if(!stream){db.collection('sohib_calls').doc(r.id).update({status:'declined'}).catch(()=>{});ringing=null;showCallUI(false);return}
+ ringing=null;
+ call={id:r.id,peer:r.d.caller,video:r.d.video,role:'callee',stream,pending:[],iceBuf:[],docReady:true,connectedAt:0};
+ const c=call,pc=c.pc=newPc();stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+ $('callLocal').srcObject=stream;openCallUI(c.peer,c.video,'Menghubungkan…',false);
+ try{
+  const ref=db.collection('sohib_calls').doc(r.id);
+  await pc.setRemoteDescription(r.d.offer);
+  const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+  await ref.update({answer:{type:ans.type,sdp:ans.sdp},status:'accepted'});
+  watchCall(ref);
+ }catch(e){alert('Gagal menerima panggilan: '+friendlyError(e));if(call===c)endCall('failed')}
+}
+async function endCall(status){
+ if(ringing&&!call){const id=ringing.id;ringing=null;showCallUI(false);db.collection('sohib_calls').doc(id).update({status:'declined'}).catch(()=>{});return}
+ if(!call)return;const c=call;
+ try{await db.collection('sohib_calls').doc(c.id).update({status})}catch(e){}
+ finishCall(status);
+}
+function finishCall(status){
+ if(!call)return;const c=call;call=null;
+ clearTimeout(c.ringTO);clearInterval(c.timer);c.unsubDoc&&c.unsubDoc();c.unsubIce&&c.unsubIce();
+ try{c.pc.close()}catch(e){}c.stream&&c.stream.getTracks().forEach(t=>t.stop());
+ $('callRemote').srcObject=null;$('callLocal').srcObject=null;showCallUI(false);
+ if(c.role!=='caller')return;
+ const kind=c.video?'video':'suara',dur=c.connectedAt?Math.round((Date.now()-c.connectedAt)/1000):0;
+ const text=dur?'📞 Panggilan '+kind+' · '+fmtDur(dur):status==='declined'?'📞 Panggilan '+kind+' ditolak':status==='ended'?'📞 Panggilan '+kind+' dibatalkan':status==='failed'?'📞 Panggilan '+kind+' gagal tersambung':'📞 Panggilan '+kind+' tidak terjawab';
+ db.collection('sohib_messages').add({cid:cidOf(me.uid,c.peer),participants:[me.uid,c.peer],from:me.uid,to:c.peer,text,createdAt:FV.serverTimestamp()}).catch(()=>{});
+}
+$('callAccept').onclick=acceptCall;
+$('callEnd').onclick=()=>endCall('ended');
+$('callMute').onclick=()=>{if(!call)return;const t=call.stream.getAudioTracks();const on=t.some(x=>x.enabled);t.forEach(x=>x.enabled=!on);$('callMute').textContent=on?'🔇':'🎤';$('callMute').classList.toggle('off',on)};
+$('callCam').onclick=()=>{if(!call)return;const t=call.stream.getVideoTracks();const on=t.some(x=>x.enabled);t.forEach(x=>x.enabled=!on);$('callCam').textContent=on?'🚫':'📷';$('callCam').classList.toggle('off',on)};
+addEventListener('beforeunload',()=>{if(call)db.collection('sohib_calls').doc(call.id).update({status:'ended'}).catch(()=>{})});
 
 /* ---------- Kirim postingan lewat DM ---------- */
 let sharePost=null;
