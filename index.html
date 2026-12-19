@@ -217,6 +217,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
     <div class="top">Pengaturan</div>
     <div class="setSec"><h3>Tampilan</h3><div class="setRow"><button class="profileSecondary" data-tp="light" onclick="setThemePref('light')">☀️ Terang</button><button class="profileSecondary" data-tp="dark" onclick="setThemePref('dark')">🌙 Gelap</button><button class="profileSecondary" data-tp="system" onclick="setThemePref('system')">💻 Ikuti sistem</button></div></div>
     <div class="setSec"><h3>Notifikasi</h3><label class="setCheck"><input type="checkbox" id="prefToast"> Tampilkan pop-up saat ada notifikasi atau pesan baru</label><button class="profileSecondary" id="setBrowserNotif">🔔 Aktifkan notifikasi browser</button><div class="muted" id="setNotifStatus" style="margin-top:8px"></div></div>
+    <div class="setSec"><h3>Kata yang dibisukan</h3><p class="muted" style="margin-top:0">Postingan orang lain yang memuat kata atau tagar ini disembunyikan dari daftar postingan. Postingan Anda sendiri tidak terpengaruh.</p><div style="display:flex;gap:8px"><input id="mwInput" maxlength="30" placeholder="Contoh: spoiler atau #politik" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt);outline:none"><button class="profileAction" id="mwAdd" style="padding:8px 16px">Tambah</button></div><div id="mwList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div></div>
     <div class="setSec"><h3>Akun</h3><div class="muted" id="setEmail" style="margin-bottom:10px"></div><button class="profileSecondary" id="setResetPw">Kirim email ubah kata sandi</button><div class="muted" id="setAccStatus" style="margin-top:8px"></div></div>
     <div class="setSec"><h3>Dibisukan dan diblokir</h3><div id="setBlocked"></div></div>
     <div class="setSec"><h3>Data Anda</h3><p class="muted" style="margin-top:0">Unduh salinan data Anda dalam satu file JSON: profil, semua postingan dan balasan Anda, markah, daftar, akun yang diikuti, dibisukan atau diblokir, serta pesan langsung yang termuat di aplikasi.</p><button class="profileSecondary" id="setExport">⬇ Unduh data saya</button><div class="muted" id="setExportStatus" style="margin-top:8px"></div></div>
@@ -670,6 +671,7 @@ function postCard(p,opts={}){
 }
 function renderList(id,list,emptyMsg,opts){
  const t=$(id);if(!t)return;t.innerHTML='';
+ const mw=(myData().mutedWords||[]);if(mw.length)list=list.filter(p=>p.uid===me.uid||!mw.some(w=>(p.text||'').toLowerCase().includes(w)));
  if(!list.length){t.innerHTML='<div class="empty">'+(emptyMsg||'Belum ada postingan.')+'</div>';return}
  const lim=listLimits[id]||20;
  list.slice(0,lim).forEach(p=>{const o={...(opts||{})};if(o.repLabel){const r=o.repLabel(p);if(r)o.label=r}t.appendChild(postCard(p,o))});
@@ -1307,7 +1309,17 @@ function renderSettings(){
  };
  sec(u.muted,'Dibisukan',id=>toggleMy('muted',id));
  sec(u.blocked,'Diblokir',id=>blockToggle(id,true));
+ const mwl=$('mwList');mwl.innerHTML='';
+ (u.mutedWords||[]).forEach(w=>{const c=document.createElement('span');c.style.cssText='background:var(--chip);border-radius:999px;padding:5px 12px;font-size:14px';c.textContent=w+' ';const x=document.createElement('a');x.className='lnk';x.textContent='✕';x.onclick=()=>toggleMy('mutedWords',w);c.appendChild(x);mwl.appendChild(c)});
 }
+function addMutedWord(){
+ const w=$('mwInput').value.trim().toLowerCase().slice(0,30);if(!w)return;
+ const cur=myData().mutedWords||[];if(cur.includes(w)){$('mwInput').value='';return}
+ if(cur.length>=50){alert('Maksimal 50 kata.');return}
+ $('mwInput').value='';toggleMy('mutedWords',w);
+}
+$('mwAdd').onclick=addMutedWord;
+$('mwInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMutedWord()}});
 $('prefToast').onchange=e=>localStorage.setItem('sohib_pref_toast',e.target.checked?'on':'off');
 $('setBrowserNotif').onclick=async()=>{await Notification.requestPermission();renderSettings()};
 $('setResetPw').onclick=async()=>{
