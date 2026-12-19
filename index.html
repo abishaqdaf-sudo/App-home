@@ -121,7 +121,8 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
    </section>
 
    <section id="exploreView" class="appView hidden">
-    <div class="top" style="display:block"><div class="search" style="font-weight:400;font-size:15px">🔍 <input id="exploreSearch" placeholder="Cari anggota, postingan, atau #tagar"></div></div>
+    <div class="top" style="display:block"><div class="search" style="font-weight:400;font-size:15px">🔍 <input id="exploreSearch" placeholder="Cari orang, @username, postingan, atau #tagar"></div></div>
+    <div class="tabs"><button class="tab active" data-etab="all" onclick="setExploreTab('all')">Semua</button><button class="tab" data-etab="people" onclick="setExploreTab('people')">Orang</button><button class="tab" data-etab="posts" onclick="setExploreTab('posts')">Postingan</button></div>
     <div id="trendBox"></div>
     <div id="exploreUsers"></div>
     <div class="feed" id="exploreFeed"></div>
@@ -238,7 +239,7 @@ const $=id=>document.getElementById(id);
 
 let registering=false, selectedFile=null, me=null, users={}, posts=[], myPriv={};
 let unsubPosts=null, unsubUsers=null, unsubMe=null, unsubNotif=null, notifs=[], markingRead=false, unsubMsg=null, msgs=[];
-let listLimits={};
+let listLimits={}, exploreTab='all';
 let curView='home', curArg=null, homeTab='all', profTab='posts';
 
 /* ---------- Auth ---------- */
@@ -541,19 +542,37 @@ function renderHome(){
  if(homeTab==='following'){const f=myData().following||[];list=list.filter(p=>p.uid===me.uid||f.includes(p.uid)||(p.reposts||[]).some(r=>f.includes(r)))}
  renderList('feed',list,homeTab==='following'?'Ikuti anggota lain untuk melihat postingan mereka di sini.':'Belum ada postingan. Jadilah yang pertama berbagi cerita di Sohib. ✨',{repLabel:repLabelFor});
 }
+function setExploreTab(t){exploreTab=t;listLimits={};renderAll()}
 function renderExplore(){
  const raw=$('exploreSearch').value.trim().toLowerCase(),q=raw.replace(/^@/,'');
+ document.querySelectorAll('[data-etab]').forEach(b=>b.classList.toggle('active',b.dataset.etab===exploreTab));
  const tb=$('trendBox'),ub=$('exploreUsers');ub.innerHTML='';
- let list=posts.filter(p=>!p.parentId);
- if(!raw){
-  tb.classList.remove('hidden');tb.innerHTML='<div style="padding:14px 16px;font-size:20px;font-weight:800">Sedang tren</div><div id="trendList"></div><div style="padding:14px 16px;font-size:20px;font-weight:800;border-top:1px solid var(--line)">Postingan terbaru</div>';
-  trendEls($('trendList'),'12px 16px');
- }else{
-  tb.classList.add('hidden');
-  Object.entries(users).filter(([id,u])=>(u.name||'').toLowerCase().includes(q)||(u.username||'').includes(q)).slice(0,5).forEach(([id,u])=>ub.appendChild(userRow(id,u)));
-  list=list.filter(p=>(p.text||'').toLowerCase().includes(raw)||author(p).name.toLowerCase().includes(q));
+ const showPeople=exploreTab!=='posts',showPosts=exploreTab!=='people';
+ if(showPeople&&(q||exploreTab==='people')){
+  const us=Object.entries(users).filter(([id])=>id!==me.uid).map(([id,u])=>{
+   const n=(u.name||'').toLowerCase(),un=(u.username||'').toLowerCase();let s=9;
+   if(!q)s=5;else if(un===q)s=0;else if(un.startsWith(q)||n.startsWith(q))s=1;else if(un.includes(q)||n.includes(q))s=2;else if(((u.bio||'')+' '+(u.city||'')).toLowerCase().includes(q))s=3;
+   return{id,u,s,n};
+  }).filter(x=>x.s<9).sort((a,b)=>a.s-b.s||a.n.localeCompare(b.n));
+  const lim=exploreTab==='all'?3:(listLimits.people||20);
+  if(exploreTab==='all'&&us.length)ub.innerHTML='<div style="padding:12px 16px;font-size:17px;font-weight:800">Orang</div>';
+  if(!us.length&&exploreTab==='people')ub.innerHTML='<div class="empty">Tidak ada anggota yang cocok.</div>';
+  us.slice(0,lim).forEach(x=>ub.appendChild(userRow(x.id,x.u)));
+  if(us.length>lim){
+   const m=document.createElement('button');m.className='tab';m.style.width='100%';
+   if(exploreTab==='all'){m.textContent='Lihat semua orang ('+us.length+')';m.onclick=()=>setExploreTab('people')}
+   else{m.textContent='Muat lebih banyak ('+(us.length-lim)+')';m.onclick=()=>{listLimits.people=lim+20;renderAll()}}
+   ub.appendChild(m);
+  }
  }
- renderList('exploreFeed',list,raw?'Tidak ada hasil untuk pencarian ini.':'Belum ada postingan.');
+ const showTrend=!raw&&exploreTab==='all';
+ tb.classList.toggle('hidden',!showTrend);
+ if(showTrend){tb.innerHTML='<div style="padding:14px 16px;font-size:20px;font-weight:800">Sedang tren</div><div id="trendList"></div><div style="padding:14px 16px;font-size:20px;font-weight:800;border-top:1px solid var(--line)">Postingan terbaru</div>';trendEls($('trendList'),'12px 16px')}
+ if(showPosts){
+  let list=posts.filter(p=>!p.parentId);
+  if(raw)list=list.filter(p=>(p.text||'').toLowerCase().includes(raw)||author(p).name.toLowerCase().includes(q)||author(p).username.toLowerCase().includes(q));
+  renderList('exploreFeed',list,raw?'Tidak ada postingan untuk pencarian ini.':'Belum ada postingan.');
+ }else $('exploreFeed').innerHTML='';
 }
 function renderBookmarks(){
  const ids=(myData().bookmarks||[]).slice().reverse();
