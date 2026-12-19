@@ -117,6 +117,16 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 #engModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
 .engStats{padding:10px 0;border-top:1px solid var(--line);margin-top:8px;display:flex;gap:16px;color:var(--muted)}
 #shareModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
+.menuToggle{border:0;background:transparent;color:var(--txt);font-size:22px;cursor:pointer;align-self:flex-start;padding:6px 14px;border-radius:30px}.menuToggle:hover{background:var(--hover)}
+@media(min-width:701px){
+body.wide .right{display:none}
+body.wide .sidebar{width:82px}
+body.wide .sidebar .nav span,body.wide .sidebar .meText,body.wide .sidebar .logout,body.wide .postNav span,body.wide .sidebar .themeBtn span{display:none}
+body.wide .sidebar .postNav{font-size:20px}
+body.wide .sidebar .brand{font-size:0}
+body.wide .sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}
+body.wide main{width:auto;flex:1;max-width:none}
+}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -142,6 +152,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 <section id="appPage" class="hidden">
  <div class="layout">
   <aside class="sidebar">
+   <button class="menuToggle" id="menuToggle" onclick="toggleWide()" title="Ciutkan menu dan perluas halaman">☰</button>
    <div class="brand">✦ <span>Sohib</span></div>
    <button class="nav navBtn" data-view="home" onclick="showView('home')">🏠 <span>Beranda</span></button>
    <button class="nav navBtn" data-view="explore" onclick="showView('explore')">🔍 <span>Jelajahi</span></button>
@@ -151,9 +162,11 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
    <button class="nav navBtn" data-view="bookmarks" onclick="showView('bookmarks')">🔖 <span>Markah</span></button>
    <button class="nav navBtn" data-view="profile" onclick="showView('profile')">👤 <span>Profil</span></button>
    <button class="nav navBtn" data-view="settings" onclick="showView('settings')">⚙️ <span>Pengaturan</span></button>
+   <button class="nav navBtn" onclick="confirmLogout(true)">🔄 <span>Ganti akun</span></button>
+   <button class="nav navBtn" style="color:#e0245e" onclick="confirmLogout()">🚪 <span>Keluar</span></button>
    <button class="postNav" onclick="focusCompose()">＋ <span>Posting</span></button>
    <button class="themeBtn" onclick="toggleTheme()" data-themebtn>🌙 <span>Gelap</span></button>
-   <div class="me"><div class="avatar" id="sideAvatar" onclick="showView('profile')">S</div><div class="meText" onclick="showView('profile')"><b id="sideName">Sohib</b><div class="muted" id="sideEmail"></div></div><button class="logout" onclick="logout()" title="Keluar">⏻</button></div>
+   <div class="me"><div class="avatar" id="sideAvatar" onclick="showView('profile')">S</div><div class="meText" onclick="showView('profile')"><b id="sideName">Sohib</b><div class="muted" id="sideEmail"></div></div><button class="logout" onclick="confirmLogout()" title="Keluar">⏻</button></div>
   </aside>
 
   <main>
@@ -291,7 +304,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
   <button onclick="showView('profile')" title="Profil">♙</button>
   <button onclick="showView('settings')" title="Pengaturan">⚙️</button>
   <button onclick="toggleTheme()" title="Ganti tema" data-themebtn-icon>🌙</button>
-  <button onclick="logout()" title="Keluar">⏻</button>
+  <button onclick="confirmLogout()" title="Keluar">⏻</button>
  </div>
 </section>
 
@@ -382,6 +395,11 @@ auth.onAuthStateChanged(async user=>{
   me=null;stopListeners();$('appPage').classList.add('hidden');$('authPage').classList.remove('hidden');
  }
 });
+async function confirmLogout(switchAcc){
+ if(!confirm(switchAcc?'Keluar dari akun ini untuk masuk dengan akun lain?':'Keluar dari akun Sohib?'))return;
+ await logout();
+ if(switchAcc)setTimeout(()=>{const e=$('email');if(e){e.value='';e.focus()}},100);
+}
 async function logout(){stopListeners();await auth.signOut();location.hash=''}
 
 /* ---------- Data ---------- */
@@ -1268,6 +1286,11 @@ function updNewPill(){
 }
 newPill.onclick=()=>{newPostCount=0;updNewPill();scrollTo({top:0,behavior:'smooth'})};
 addEventListener('scroll',()=>{if(newPostCount&&scrollY<200)updNewPill()},{passive:true});
+
+/* ---------- Menu ciut / halaman luas ---------- */
+function applyWide(){const w=localStorage.getItem('sohib_wide')==='1';document.body.classList.toggle('wide',w);const b=$('menuToggle');if(b)b.title=w?'Tampilkan menu lengkap':'Ciutkan menu dan perluas halaman'}
+function toggleWide(){localStorage.setItem('sohib_wide',localStorage.getItem('sohib_wide')==='1'?'0':'1');applyWide()}
+applyWide();
 
 /* ---------- Ekspor data ---------- */
 $('setExport').onclick=async()=>{
