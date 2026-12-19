@@ -480,6 +480,18 @@ async function createPost(text,file,parentId,quoteOf,poll){
  const ref=await db.collection('sohib_posts').add({uid:me.uid,name:me.displayName||(me.email||'').split('@')[0],email:me.email,photoURL:me.photoURL||'',text,media,likes:[],reposts:[],parentId:parentId||null,quoteOf:quoteOf||null,...(poll?{poll,votes:{}}:{}),createdAt:FV.serverTimestamp()});
  if(parentId){const pa=byId(parentId);if(pa)notifyUser(pa.uid,'reply',ref.id,text)}
  if(quoteOf){const qa=byId(quoteOf);if(qa)notifyUser(qa.uid,'quote',ref.id,text||qa.text)}
+ notifyMentions(text,ref.id,parentId,quoteOf);
+}
+function notifyMentions(text,postId,parentId,quoteOf){
+ const names=new Set(((text||'').toLowerCase().match(/(?:^|[^a-z0-9_.])@([a-z0-9_.]{3,24})/g)||[]).map(s=>s.slice(s.indexOf('@')+1)));
+ if(!names.size)return;
+ const skip=new Set([me.uid]);
+ [parentId,quoteOf].forEach(pid=>{const p=pid&&byId(pid);if(p)skip.add(p.uid)});
+ let n=0;
+ Object.entries(users).forEach(([id,u])=>{
+  if(n>=10||skip.has(id)||!u.username||!names.has(u.username.toLowerCase()))return;
+  n++;notifyUser(id,'mention',postId,text,'mention_'+postId+'_'+id);
+ });
 }
 async function toggleArr(p,field){
  const ref=db.collection('sohib_posts').doc(p.id),uid=me.uid;let added=false;
@@ -702,7 +714,7 @@ async function markRead(){
 function toast(n){
  if(localStorage.getItem('sohib_pref_toast')==='off')return;
  const nm=(users[n.from]&&users[n.from].name)||'Seseorang';
- const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',dm:'mengirim pesan',quote:'mengutip postingan Anda',follow:'mulai mengikuti Anda'}[n.type]||'mengirim notifikasi';
+ const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',dm:'mengirim pesan',quote:'mengutip postingan Anda',follow:'mulai mengikuti Anda',mention:'menyebut Anda di postingan'}[n.type]||'mengirim notifikasi';
  const d=document.createElement('div');d.className='toast';d.innerHTML='<b></b> <span></span>';
  d.querySelector('b').textContent=nm;d.querySelector('span').textContent=msg+(n.text?': '+short(n.text):'');
  d.onclick=()=>{d.remove();if(n.type==='dm')showView('chat',n.from);else if(n.type==='follow')showView('profile',n.from);else showView('post',n.postId)};document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
