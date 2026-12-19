@@ -78,6 +78,9 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 #quoteModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
 #quoteModal textarea{width:100%;min-height:90px;resize:vertical;background:var(--input);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;outline:none}
 .quoteEmbed{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;cursor:pointer;overflow:hidden}.quoteEmbed:hover{background:var(--hover)}.quoteEmbed img{max-width:100%;max-height:150px;border-radius:10px;margin-top:6px;display:block}
+.pollBox{margin:8px 0}.pollBox input{width:100%;margin:3px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt);outline:none}.pollBox select{padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)}
+.pollOpt{width:100%;margin:3px 0;border:1px solid var(--blue);color:var(--blue);background:transparent;border-radius:22px;padding:9px;font-weight:700}.pollOpt:hover{background:var(--actHover)}
+.pollRes{position:relative;margin:4px 0;padding:9px 12px;border-radius:8px;background:var(--chip);overflow:hidden;display:flex;justify-content:space-between;gap:10px}.pollBar{position:absolute;left:0;top:0;bottom:0;background:#1d9bf055}.pollRes .pl,.pollRes .pp{position:relative}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -122,7 +125,8 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
     <div class="composer"><div class="avatar" id="myAvatar">S</div><div class="composeBody">
      <textarea id="postText" maxlength="280" placeholder="Apa yang sedang terjadi?"></textarea>
      <div id="mediaPreview"></div>
-     <div class="composeTools"><label class="mediaLabel">📷 Foto / Video <input id="mediaFile" type="file" accept="image/*,video/*"></label><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'postText')">😊</button><span class="muted" id="uploadStatus"></span><span class="counter" id="charCount">0/280</span><button class="send" id="sendPost" disabled>Posting</button></div>
+     <div id="pollBox" class="hidden pollBox"><input class="pollIn" maxlength="40" placeholder="Pilihan 1"><input class="pollIn" maxlength="40" placeholder="Pilihan 2"><input class="pollIn" maxlength="40" placeholder="Pilihan 3 (opsional)"><input class="pollIn" maxlength="40" placeholder="Pilihan 4 (opsional)"><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><select id="pollDur"><option value="3600000">1 jam</option><option value="86400000" selected>1 hari</option><option value="259200000">3 hari</option><option value="604800000">7 hari</option></select><button type="button" class="profileSecondary" style="padding:7px 12px" onclick="togglePoll(false)">Hapus polling</button></div></div>
+     <div class="composeTools"><label class="mediaLabel">📷 Foto / Video <input id="mediaFile" type="file" accept="image/*,video/*"></label><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'postText')">😊</button><button type="button" class="emojiBtn" id="pollToggle" title="Polling" onclick="togglePoll()">📊</button><span class="muted" id="uploadStatus"></span><span class="counter" id="charCount">0/280</span><button class="send" id="sendPost" disabled>Posting</button></div>
     </div></div>
     <div class="feed" id="feed"><div class="empty">Memuat postingan…</div></div>
    </section>
@@ -380,9 +384,9 @@ async function notifyUser(to,type,postId,text,id){
  const data={to,from:me.uid,type,postId,text:(text||'').slice(0,80),read:false,createdAt:FV.serverTimestamp()};
  try{if(id)await db.collection('sohib_notifs').doc(id).set(data);else await db.collection('sohib_notifs').add(data)}catch(e){console.warn('notif',e)}
 }
-async function createPost(text,file,parentId,quoteOf){
+async function createPost(text,file,parentId,quoteOf,poll){
  let media=null;if(file)media=await uploadCloudinary(file);
- const ref=await db.collection('sohib_posts').add({uid:me.uid,name:me.displayName||(me.email||'').split('@')[0],email:me.email,photoURL:me.photoURL||'',text,media,likes:[],reposts:[],parentId:parentId||null,quoteOf:quoteOf||null,createdAt:FV.serverTimestamp()});
+ const ref=await db.collection('sohib_posts').add({uid:me.uid,name:me.displayName||(me.email||'').split('@')[0],email:me.email,photoURL:me.photoURL||'',text,media,likes:[],reposts:[],parentId:parentId||null,quoteOf:quoteOf||null,...(poll?{poll,votes:{}}:{}),createdAt:FV.serverTimestamp()});
  if(parentId){const pa=byId(parentId);if(pa)notifyUser(pa.uid,'reply',ref.id,text)}
  if(quoteOf){const qa=byId(quoteOf);if(qa)notifyUser(qa.uid,'quote',ref.id,text||qa.text)}
 }
@@ -400,6 +404,28 @@ const toggleBookmark=id=>toggleMy('bookmarks',id);
 async function togglePin(id){
  const cur=myData().pinned===id;
  try{await db.collection('sohib_users').doc(me.uid).set({pinned:cur?FV.delete():id},{merge:true})}catch(e){alert(friendlyError(e))}
+}
+let pollOn=false;
+function togglePoll(on){
+ pollOn=on===undefined?!pollOn:on;$('pollBox').classList.toggle('hidden',!pollOn);$('pollToggle').style.background=pollOn?'var(--actHover)':'';
+ if(!pollOn)document.querySelectorAll('.pollIn').forEach(i=>i.value='');
+}
+function remain(t){const s=(t-Date.now())/1000;if(s<3600)return Math.max(1,Math.ceil(s/60))+' mnt lagi';if(s<86400)return Math.ceil(s/3600)+' jam lagi';return Math.ceil(s/86400)+' hari lagi'}
+function pollEl(p){
+ const votes=p.votes||{},counts=p.poll.options.map(()=>0);Object.values(votes).forEach(i=>{if(counts[i]!==undefined)counts[i]++});
+ const total=counts.reduce((a,b)=>a+b,0),mine=votes[me.uid],ended=Date.now()>p.poll.endsAt,showRes=mine!==undefined||ended||p.uid===me.uid;
+ const w=document.createElement('div');w.style.marginTop='8px';w.onclick=e=>e.stopPropagation();
+ p.poll.options.forEach((o,i)=>{
+  const row=document.createElement('div');
+  if(!showRes){const b=document.createElement('button');b.className='pollOpt';b.textContent=o;b.onclick=()=>votePoll(p,i);row.appendChild(b)}
+  else{const pct=total?Math.round(counts[i]*100/total):0;row.className='pollRes';row.innerHTML='<div class="pollBar"></div><span class="pl"></span><b class="pp"></b>';row.querySelector('.pollBar').style.width=pct+'%';row.querySelector('.pl').textContent=o+(mine===i?' ✓':'');row.querySelector('.pp').textContent=pct+'%'}
+  w.appendChild(row);
+ });
+ const f=document.createElement('div');f.className='muted';f.textContent=total+' suara · '+(ended?'Polling selesai':'Berakhir '+remain(p.poll.endsAt));w.appendChild(f);return w;
+}
+async function votePoll(p,i){
+ if(Date.now()>p.poll.endsAt)return;
+ try{await db.collection('sohib_posts').doc(p.id).update({['votes.'+me.uid]:i})}catch(e){alert('Gagal memilih: '+friendlyError(e))}
 }
 let quotingId=null;
 function quoteEmbed(q){
@@ -449,10 +475,12 @@ $('mediaFile').addEventListener('change',e=>{
 });
 $('sendPost').onclick=async()=>{
  const text=$('postText').value.trim();if(!text&&!selectedFile)return;
+ let pollData=null;
+ if(pollOn){const o=[...document.querySelectorAll('.pollIn')].map(i=>i.value.trim()).filter(Boolean);if(!text||o.length<2){alert('Polling butuh pertanyaan dan minimal 2 pilihan.');return}pollData={options:o,endsAt:Date.now()+(+$('pollDur').value)}}
  $('sendPost').disabled=true;$('uploadStatus').textContent=selectedFile?'Mengunggah media…':'Mengirim…';
  try{
-  await createPost(text,selectedFile,null);
-  $('postText').value='';localStorage.removeItem('sohib_draft_'+me.uid);$('mediaFile').value='';$('mediaPreview').innerHTML='';selectedFile=null;$('uploadStatus').textContent='Posting berhasil';updCounter($('postText'),$('charCount'),$('sendPost'),false);
+  await createPost(text,selectedFile,null,null,pollData);
+  togglePoll(false);$('postText').value='';localStorage.removeItem('sohib_draft_'+me.uid);$('mediaFile').value='';$('mediaPreview').innerHTML='';selectedFile=null;$('uploadStatus').textContent='Posting berhasil';updCounter($('postText'),$('charCount'),$('sendPost'),false);
  }catch(e){$('uploadStatus').textContent='';alert('Gagal posting: '+friendlyError(e));$('sendPost').disabled=false}
 };
 $('replyBtn').onclick=async()=>{
@@ -478,6 +506,7 @@ function postCard(p,opts={}){
  const c=document.createElement('div');c.className='postText';richText(c,p.text||'');body.appendChild(c);
  if(p.media?.url){let m;if(p.media.resourceType==='video'){m=document.createElement('video');m.controls=true;m.playsInline=true}else{m=document.createElement('img');m.alt='Media postingan'}m.src=p.media.url;m.className='postMedia';m.onclick=e=>{e.stopPropagation();if(m.tagName==='IMG')openLightbox(m.src)};body.appendChild(m)}
  if(p.quoteOf)body.appendChild(quoteEmbed(byId(p.quoteOf)));
+ if(p.poll&&p.poll.options)body.appendChild(pollEl(p));
  const likes=p.likes||[],rts=p.reposts||[],rc=posts.filter(x=>x.parentId===p.id).length,saved=(myData().bookmarks||[]).includes(p.id);
  const act=document.createElement('div');act.className='postActions';
  act.append(
