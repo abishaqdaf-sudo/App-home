@@ -127,6 +127,16 @@ body.wide .sidebar .brand{font-size:0}
 body.wide .sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}
 body.wide main{width:auto;flex:1;max-width:none}
 }
+#menuBackdrop{display:none}
+@media(max-width:700px){
+body.menuOpen{overflow:hidden}
+body.menuOpen #menuBackdrop{display:block;position:fixed;inset:0;background:#0008;z-index:79}
+body.menuOpen .sidebar{display:flex!important;position:fixed;left:0;top:0;bottom:0;width:min(290px,82vw);height:auto;z-index:80;background:var(--bg);overflow-y:auto;border-right:1px solid var(--line);box-shadow:0 0 30px #0006}
+body.menuOpen .sidebar .nav span,body.menuOpen .sidebar .meText,body.menuOpen .sidebar .logout,body.menuOpen .sidebar .postNav span,body.menuOpen .sidebar .themeBtn span{display:inline!important}
+body.menuOpen .sidebar .meText{display:block!important}
+body.menuOpen .sidebar .brand{font-size:inherit!important}
+body.menuOpen .sidebar .brand:after{content:none!important}
+}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -296,16 +306,15 @@ body.wide main{width:auto;flex:1;max-width:none}
   </aside>
  </div>
  <div class="mobileNav">
+  <button onclick="openMenu()" title="Menu">☰</button>
   <button onclick="showView('home')" title="Beranda">⌂</button>
   <button onclick="showView('explore')" title="Jelajahi">⌕</button>
   <button onclick="focusCompose()" title="Posting">＋</button>
   <button onclick="showView('notif')" title="Notifikasi">🔔<b class="badge hidden" id="mNotifBadge"></b></button>
   <button onclick="showView('messages')" title="Pesan">✉️<b class="badge hidden" id="mMsgBadge"></b></button>
   <button onclick="showView('profile')" title="Profil">♙</button>
-  <button onclick="showView('settings')" title="Pengaturan">⚙️</button>
-  <button onclick="toggleTheme()" title="Ganti tema" data-themebtn-icon>🌙</button>
-  <button onclick="confirmLogout()" title="Keluar">⏻</button>
  </div>
+ <div id="menuBackdrop" onclick="closeMenu()"></div>
 </section>
 
 <div id="lightbox" class="hidden" onclick="closeLightbox()"><img id="lightboxImg" alt=""><button class="lbClose" onclick="closeLightbox()">✕</button></div>
@@ -1289,8 +1298,13 @@ addEventListener('scroll',()=>{if(newPostCount&&scrollY<200)updNewPill()},{passi
 
 /* ---------- Menu ciut / halaman luas ---------- */
 function applyWide(){const w=localStorage.getItem('sohib_wide')==='1';document.body.classList.toggle('wide',w);const b=$('menuToggle');if(b)b.title=w?'Tampilkan menu lengkap':'Ciutkan menu dan perluas halaman'}
-function toggleWide(){localStorage.setItem('sohib_wide',localStorage.getItem('sohib_wide')==='1'?'0':'1');applyWide()}
+function openMenu(){document.body.classList.add('menuOpen')}
+function closeMenu(){document.body.classList.remove('menuOpen')}
+document.querySelector('.sidebar').addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#menuToggle'))closeMenu()});
+function toggleWide(){
+ if(innerWidth<=700){closeMenu();return}localStorage.setItem('sohib_wide',localStorage.getItem('sohib_wide')==='1'?'0':'1');applyWide()}
 applyWide();
+addEventListener('resize',()=>{if(innerWidth>700)closeMenu()});
 
 /* ---------- Ekspor data ---------- */
 $('setExport').onclick=async()=>{
