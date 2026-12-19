@@ -156,7 +156,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
    <section id="homeView" class="appView hidden">
     <div class="top">Beranda</div>
     <div id="storiesBar" class="storiesBar"></div>
-    <div class="tabs"><button class="tab active" id="tabAll" onclick="setHomeTab('all')">Untuk Anda</button><button class="tab" id="tabFollowing" onclick="setHomeTab('following')">Mengikuti</button></div>
+    <div class="tabs"><button class="tab active" id="tabAll" onclick="setHomeTab('all')">Untuk Anda</button><button class="tab" id="tabFollowing" onclick="setHomeTab('following')">Mengikuti</button><button class="tab" id="tabTop" onclick="setHomeTab('top')">Terpopuler</button></div>
     <div class="composer"><div class="avatar" id="myAvatar">S</div><div class="composeBody">
      <textarea id="postText" maxlength="280" placeholder="Apa yang sedang terjadi?"></textarea>
      <div id="threadBar" class="muted hidden" style="padding:4px 0">🧵 Melanjutkan utas · <a class="lnk" onclick="endThread()">selesai</a></div>
@@ -818,10 +818,15 @@ function repLabelFor(p){
  if(r&&p.uid!==r)return '🔁 '+(r===me.uid?'Anda':(users[r]?.name||'Seseorang'))+' memposting ulang';return null;
 }
 function renderHome(){
- $('tabAll').classList.toggle('active',homeTab==='all');$('tabFollowing').classList.toggle('active',homeTab==='following');
+ $('tabAll').classList.toggle('active',homeTab==='all');$('tabFollowing').classList.toggle('active',homeTab==='following');$('tabTop').classList.toggle('active',homeTab==='top');
  let list=posts.filter(p=>!p.parentId&&!hiddenSet().has(p.uid));
  if(homeTab==='following'){const f=myData().following||[];list=list.filter(p=>p.uid===me.uid||f.includes(p.uid)||(p.reposts||[]).some(r=>f.includes(r)))}
- renderList('feed',list,homeTab==='following'?'Ikuti anggota lain untuk melihat postingan mereka di sini.':'Belum ada postingan. Jadilah yang pertama berbagi cerita di Sohib. ✨',{repLabel:repLabelFor});
+ if(homeTab==='top'){
+  const cut=Date.now()-7*86400000,rc={};posts.forEach(p=>{if(p.parentId)rc[p.parentId]=(rc[p.parentId]||0)+1});
+  const sc=p=>(p.likes||[]).length+2*(p.reposts||[]).length+(rc[p.id]||0);
+  list=list.filter(p=>ms(p.createdAt)>=cut&&sc(p)>0).sort((a,b)=>sc(b)-sc(a)||ms(b.createdAt)-ms(a.createdAt));
+ }
+ renderList('feed',list,homeTab==='top'?'Belum ada postingan populer dalam 7 hari terakhir.':homeTab==='following'?'Ikuti anggota lain untuk melihat postingan mereka di sini.':'Belum ada postingan. Jadilah yang pertama berbagi cerita di Sohib. ✨',{repLabel:repLabelFor});
 }
 function setExploreTab(t){exploreTab=t;listLimits={};renderAll()}
 function renderExplore(){
