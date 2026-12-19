@@ -86,6 +86,8 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 #reportModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
 #reportModal textarea{width:100%;resize:vertical;background:var(--input);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;outline:none}
 .setSec{padding:18px;border-bottom:1px solid var(--line)}.setSec h3{margin:0 0 12px}.setRow{display:flex;gap:8px;flex-wrap:wrap}.setRow .active{background:var(--blue);color:#fff;border-color:var(--blue)}.setCheck{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+#mentionPop{position:fixed;z-index:75;width:min(300px,92vw);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 28px #0004}
+.mItem{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer}.mItem.on,.mItem:hover{background:var(--hover)}.mItem .avatar{width:30px;height:30px;font-size:13px;cursor:pointer}.mItem div{min-width:0}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -243,6 +245,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 
 <div id="lightbox" class="hidden" onclick="closeLightbox()"><img id="lightboxImg" alt=""><button class="lbClose" onclick="closeLightbox()">✕</button></div>
 <div id="emojiPop" class="hidden"></div>
+<div id="mentionPop" class="hidden"></div>
 <div id="reportModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Laporkan postingan</h3><select id="reportReason" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)"><option>Spam atau iklan</option><option>Pelecehan atau perundungan</option><option>Ujaran kebencian</option><option>Konten tidak pantas</option><option>Informasi palsu</option><option>Lainnya</option></select><textarea id="reportDetail" maxlength="300" placeholder="Detail tambahan (opsional)" style="margin-top:10px;min-height:80px"></textarea><div class="composeTools" style="margin-top:10px"><button class="profileSecondary" onclick="closeReport()">Batal</button><button class="send" id="reportSend">Kirim laporan</button></div></div></div>
 <div id="quoteModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Kutip postingan</h3><textarea id="quoteText" maxlength="280" placeholder="Tambahkan komentar Anda"></textarea><div id="quotePreview"></div><div class="composeTools" style="margin-top:10px"><button type="button" class="emojiBtn" onclick="openEmoji(this,'quoteText')">😊</button><span class="counter" id="quoteCount">0/280</span><button class="profileSecondary" onclick="closeQuote()">Batal</button><button class="send" id="quoteSend">Kirim</button></div></div></div>
 <div id="editModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Edit postingan</h3><textarea id="editPostText" maxlength="280"></textarea><div class="composeTools" style="margin-top:10px"><span class="counter" id="editCount">0/280</span><button class="profileSecondary" onclick="closeEdit()">Batal</button><button class="send" id="editSave">Simpan</button></div></div></div>
@@ -847,6 +850,54 @@ function openEmoji(btn,tid){
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#emojiPop')&&!e.target.closest('.emojiBtn'))$('emojiPop').classList.add('hidden')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();$('emojiPop').classList.add('hidden')}});
+
+/* ---------- Autocomplete @mention ---------- */
+let mSel=0,mList=[],mTa=null;
+function mentionToken(ta){
+ const v=ta.value.slice(0,ta.selectionStart),m=v.match(/(^|\s)@([a-zA-Z0-9_.]{0,24})$/);
+ return m?{q:m[2].toLowerCase(),start:ta.selectionStart-m[2].length-1}:null;
+}
+function closeMention(){$('mentionPop').classList.add('hidden');mList=[];mTa=null}
+function drawMention(){
+ const pop=$('mentionPop');pop.innerHTML='';
+ mList.forEach(([id,u],i)=>{
+  const d=document.createElement('div');d.className='mItem'+(i===mSel?' on':'');
+  const av=document.createElement('div');av.className='avatar';setAvatar(av,u.photoURL,u.name);
+  const t=document.createElement('div');t.innerHTML='<b></b><div class="muted"></div>';t.querySelector('b').textContent=u.name||'Anggota Sohib';t.querySelector('.muted').textContent='@'+u.username;
+  d.append(av,t);d.onmousedown=e=>{e.preventDefault();pickMention(i)};pop.appendChild(d);
+ });
+}
+function updateMention(ta){
+ const t=mentionToken(ta);if(!t){closeMention();return}
+ const f=myData().following||[],q=t.q;
+ mList=Object.entries(users).filter(([id,u])=>id!==me.uid&&u.username&&!isBlocked(id)&&(u.username.startsWith(q)||(u.name||'').toLowerCase().startsWith(q)||(q.length>1&&u.username.includes(q))))
+  .sort((a,b)=>(f.includes(b[0])-f.includes(a[0]))||a[1].username.localeCompare(b[1].username)).slice(0,5);
+ if(!mList.length){closeMention();return}
+ mTa=ta;mSel=0;drawMention();
+ const pop=$('mentionPop'),r=ta.getBoundingClientRect();pop.classList.remove('hidden');
+ pop.style.left=Math.max(8,Math.min(r.left,innerWidth-312))+'px';
+ const h=pop.offsetHeight;pop.style.top=(r.bottom+h+8>innerHeight&&r.top>h+8?r.top-h-4:r.bottom+4)+'px';
+}
+function pickMention(i){
+ const u=mList[i]&&mList[i][1],ta=mTa;if(!u||!ta)return;
+ const t=mentionToken(ta);if(!t)return closeMention();
+ const before=ta.value.slice(0,t.start),after=ta.value.slice(ta.selectionStart),ins='@'+u.username+' ';
+ if(ta.maxLength>0&&(before+ins+after).length>ta.maxLength)return closeMention();
+ ta.value=before+ins+after;const pos=(before+ins).length;ta.focus();ta.selectionStart=ta.selectionEnd=pos;
+ closeMention();ta.dispatchEvent(new Event('input'));
+}
+['postText','replyText','quoteText'].forEach(id=>{
+ const ta=$(id);
+ ta.addEventListener('input',()=>updateMention(ta));
+ ta.addEventListener('blur',()=>setTimeout(closeMention,120));
+ ta.addEventListener('keydown',e=>{
+  if($('mentionPop').classList.contains('hidden')||mTa!==ta)return;
+  if(e.key==='ArrowDown'){e.preventDefault();mSel=(mSel+1)%mList.length;drawMention()}
+  else if(e.key==='ArrowUp'){e.preventDefault();mSel=(mSel-1+mList.length)%mList.length;drawMention()}
+  else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();pickMention(mSel)}
+  else if(e.key==='Escape'){closeMention()}
+ });
+});
 
 /* ---------- Pengaturan ---------- */
 function renderSettings(){
