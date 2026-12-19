@@ -218,7 +218,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
     <div class="setSec"><h3>Tampilan</h3><div class="setRow"><button class="profileSecondary" data-tp="light" onclick="setThemePref('light')">☀️ Terang</button><button class="profileSecondary" data-tp="dark" onclick="setThemePref('dark')">🌙 Gelap</button><button class="profileSecondary" data-tp="system" onclick="setThemePref('system')">💻 Ikuti sistem</button></div></div>
     <div class="setSec"><h3>Notifikasi</h3><label class="setCheck"><input type="checkbox" id="prefToast"> Tampilkan pop-up saat ada notifikasi atau pesan baru</label><button class="profileSecondary" id="setBrowserNotif">🔔 Aktifkan notifikasi browser</button><div class="muted" id="setNotifStatus" style="margin-top:8px"></div></div>
     <div class="setSec"><h3>Kata yang dibisukan</h3><p class="muted" style="margin-top:0">Postingan orang lain yang memuat kata atau tagar ini disembunyikan dari daftar postingan. Postingan Anda sendiri tidak terpengaruh.</p><div style="display:flex;gap:8px"><input id="mwInput" maxlength="30" placeholder="Contoh: spoiler atau #politik" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt);outline:none"><button class="profileAction" id="mwAdd" style="padding:8px 16px">Tambah</button></div><div id="mwList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div></div>
-    <div class="setSec"><h3>Akun</h3><div class="muted" id="setEmail" style="margin-bottom:10px"></div><button class="profileSecondary" id="setResetPw">Kirim email ubah kata sandi</button><div class="muted" id="setAccStatus" style="margin-top:8px"></div></div>
+    <div class="setSec"><h3>Akun</h3><div class="muted" id="setEmail" style="margin-bottom:10px"></div><label class="setCheck"><input type="checkbox" id="prefSeen"> Tampilkan status online dan terakhir dilihat saya</label><button class="profileSecondary" id="setResetPw">Kirim email ubah kata sandi</button><div class="muted" id="setAccStatus" style="margin-top:8px"></div></div>
     <div class="setSec"><h3>Dibisukan dan diblokir</h3><div id="setBlocked"></div></div>
     <div class="setSec"><h3>Data Anda</h3><p class="muted" style="margin-top:0">Unduh salinan data Anda dalam satu file JSON: profil, semua postingan dan balasan Anda, markah, daftar, akun yang diikuti, dibisukan atau diblokir, serta pesan langsung yang termuat di aplikasi.</p><button class="profileSecondary" id="setExport">⬇ Unduh data saya</button><div class="muted" id="setExportStatus" style="margin-top:8px"></div></div>
     <div class="setSec"><h3 style="color:var(--errtxt)">Zona berbahaya</h3><p class="muted">Menghapus akun akan menghapus profil dan semua postingan Anda secara permanen. Tindakan ini tidak bisa dibatalkan.</p><button class="profileAction" style="background:#e0245e" id="setDelete">Hapus akun saya</button><div class="muted" id="setDelStatus" style="margin-top:8px"></div></div>
@@ -380,9 +380,21 @@ auth.onAuthStateChanged(async user=>{
 async function logout(){stopListeners();await auth.signOut();location.hash=''}
 
 /* ---------- Data ---------- */
-function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg,unsubDm,unsubStories].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=unsubDm=unsubStories=null;dmState={};stories=[];if(typeof endThread==='function')endThread();users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
+var hbTimer=null;
+function seenText(u){
+ if(!u||u.hideSeen||!u.lastSeen||!u.lastSeen.toMillis)return '';
+ if(Date.now()-u.lastSeen.toMillis()<360000)return '🟢 Online';
+ const r=rel(u.lastSeen);return 'Terakhir dilihat '+r+(/(mnt|j|h)$/.test(r)?' lalu':'');
+}
+function beat(){
+ if(!me||document.hidden||myData().hideSeen)return;
+ db.collection('sohib_users').doc(me.uid).set({lastSeen:FV.serverTimestamp()},{merge:true}).catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(beat,500)});
+function stopListeners(){clearInterval(hbTimer);hbTimer=null;[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg,unsubDm,unsubStories].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=unsubDm=unsubStories=null;dmState={};stories=[];if(typeof endThread==='function')endThread();users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
 function startListeners(){
  stopListeners();
+ setTimeout(beat,4000);hbTimer=setInterval(beat,180000);
  const dr=localStorage.getItem('sohib_draft_'+me.uid);if(dr&&!$('postText').value){$('postText').value=dr;updCounter($('postText'),$('charCount'),$('sendPost'),false)}
  let firstPosts=true;
  unsubPosts=db.collection('sohib_posts').orderBy('createdAt','desc').limit(300).onSnapshot(snap=>{
@@ -927,7 +939,7 @@ function renderProfile(){
  const name=u.name||'Anggota Sohib';
  $('profileName').textContent=name;$('profileTopName').textContent=name;
  setAvatar($('profileAvatar'),u.photoURL,name);
- $('profileUser').textContent='@'+(u.username||(u.email||'anggota').split('@')[0]);
+ $('profileUser').textContent='@'+(u.username||(u.email||'anggota').split('@')[0])+(!isMe&&seenText(u)?' · '+seenText(u):'');
  $('profileEmail').textContent=isMe?(me.email||''):'';
  $('profileBio').textContent=u.bio||'Anggota komunitas Sohib';
  const meta=$('profilePublicMeta');meta.innerHTML='';
@@ -1298,7 +1310,7 @@ function renderSettings(){
  const sup='Notification' in window;
  $('setBrowserNotif').classList.toggle('hidden',!sup||Notification.permission!=='default');
  $('setNotifStatus').textContent=!sup?'Browser ini tidak mendukung notifikasi sistem.':Notification.permission==='granted'?'Notifikasi browser aktif.':Notification.permission==='denied'?'Notifikasi diblokir di pengaturan browser Anda.':'';
- $('setEmail').textContent='Masuk sebagai '+(me.email||'');
+ $('setEmail').textContent='Masuk sebagai '+(me.email||'');$('prefSeen').checked=!myData().hideSeen;
  const l=$('setBlocked');l.innerHTML='';const u=myData();
  const sec=(arr,title,undo)=>{
   const hd=document.createElement('div');hd.className='muted';hd.style.margin='6px 0';hd.textContent=title+' ('+(arr||[]).length+')';l.appendChild(hd);
@@ -1320,6 +1332,7 @@ function addMutedWord(){
 }
 $('mwAdd').onclick=addMutedWord;
 $('mwInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMutedWord()}});
+$('prefSeen').onchange=e=>db.collection('sohib_users').doc(me.uid).set({hideSeen:!e.target.checked},{merge:true}).catch(x=>alert(friendlyError(x)));
 $('prefToast').onchange=e=>localStorage.setItem('sohib_pref_toast',e.target.checked?'on':'off');
 $('setBrowserNotif').onclick=async()=>{await Notification.requestPermission();renderSettings()};
 $('setResetPw').onclick=async()=>{
@@ -1382,7 +1395,7 @@ function setReply(v){chatReply=v;chatReplyPeer=v?curArg:null;const b=$('chatRepl
 function renderChat(){
  if(chatReply&&chatReplyPeer!==curArg)setReply(null);
  const peer=curArg,u=users[peer]||{},body=$('chatBody');
- $('chatName').textContent=u.name||'Percakapan';$('chatUser').textContent=u.username?'@'+u.username:'';setAvatar($('chatAvatar'),u.photoURL,u.name);
+ $('chatName').textContent=u.name||'Percakapan';$('chatUser').textContent=(u.username?'@'+u.username:'')+(seenText(u)?' · '+seenText(u):'');setAvatar($('chatAvatar'),u.photoURL,u.name);
  const cid=cidOf(me.uid,peer),list=msgs.filter(x=>x.cid===cid).sort((a,b)=>ms(a.createdAt)-ms(b.createdAt));
  body.innerHTML='';
  if(!list.length)body.innerHTML='<div class="empty">Belum ada pesan. Sapa dulu 👋</div>';
