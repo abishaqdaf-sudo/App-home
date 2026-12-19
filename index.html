@@ -386,6 +386,7 @@ function startListeners(){
  let firstPosts=true;
  unsubPosts=db.collection('sohib_posts').orderBy('createdAt','desc').limit(300).onSnapshot(snap=>{
   if(!firstPosts&&curView==='home'&&scrollY>400)snap.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if(!d.parentId&&d.uid!==me.uid&&!hiddenSet().has(d.uid))newPostCount++}});
+  if(!firstPosts)snap.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if(!d.parentId&&d.uid!==me.uid&&(myData().bell||[]).includes(d.uid)&&!isBlocked(d.uid))toast({type:'newpost',from:d.uid,postId:c.doc.id,text:d.text})}});
   firstPosts=false;updNewPill();
   livePosts=snap.docs.map(d=>({id:d.id,...d.data()}));mergePosts();renderAll();
  },e=>{console.error(e);$('feed').innerHTML='<div class="empty">Tidak dapat memuat postingan. Periksa Firestore Rules dan indeks.</div>'});
@@ -729,7 +730,7 @@ async function markRead(){
 function toast(n){
  if(localStorage.getItem('sohib_pref_toast')==='off')return;
  const nm=(users[n.from]&&users[n.from].name)||'Seseorang';
- const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',dm:'mengirim pesan',quote:'mengutip postingan Anda',follow:'mulai mengikuti Anda',mention:'menyebut Anda di postingan'}[n.type]||'mengirim notifikasi';
+ const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',dm:'mengirim pesan',quote:'mengutip postingan Anda',follow:'mulai mengikuti Anda',mention:'menyebut Anda di postingan',newpost:'baru saja memposting'}[n.type]||'mengirim notifikasi';
  const d=document.createElement('div');d.className='toast';d.innerHTML='<b></b> <span></span>';
  d.querySelector('b').textContent=nm;d.querySelector('span').textContent=msg+(n.text?': '+short(n.text):'');
  d.onclick=()=>{d.remove();if(n.type==='dm')showView('chat',n.from);else if(n.type==='follow')showView('profile',n.from);else showView('post',n.postId)};document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
@@ -948,7 +949,8 @@ function renderProfile(){
   mu.onclick=()=>{if(muted||confirm('Bisukan akun ini? Postingannya tidak akan muncul di Beranda dan Jelajahi.'))toggleMy('muted',uid)};act.appendChild(mu);
   const blk=isBlocked(uid),bl=document.createElement('button');bl.className='profileSecondary';bl.style.marginLeft='6px';
   bl.textContent=blk?'✅':'🚫';bl.title=blk?'Buka blokir':'Blokir akun';bl.onclick=()=>blockToggle(uid,blk);act.appendChild(bl);
-  const ls=document.createElement('button');ls.className='profileSecondary';ls.style.marginLeft='6px';ls.textContent='📋';ls.title='Tambah ke daftar';ls.onclick=()=>openListPicker(uid);act.appendChild(ls)}
+  const ls=document.createElement('button');ls.className='profileSecondary';ls.style.marginLeft='6px';ls.textContent='📋';ls.title='Tambah ke daftar';ls.onclick=()=>openListPicker(uid);act.appendChild(ls);
+  const bellOn=(myData().bell||[]).includes(uid),bb=document.createElement('button');bb.className='profileSecondary';bb.style.marginLeft='6px';bb.textContent=bellOn?'🔔':'🔕';bb.title=bellOn?'Matikan pemberitahuan postingan akun ini':'Beritahu saya saat akun ini memposting';bb.onclick=()=>toggleMy('bell',uid);act.appendChild(bb)}
  {const l=document.createElement('button');l.className='profileSecondary';l.style.marginLeft='6px';l.textContent='🔗';l.title='Salin tautan profil';l.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#/profile/'+uid);l.textContent='✓'}catch(e){l.textContent='✕'}setTimeout(()=>l.textContent='🔗',1500)};act.appendChild(l)}
  document.querySelectorAll('[data-ptab]').forEach(b=>b.classList.toggle('active',b.dataset.ptab===profTab));
  let list,msg;
