@@ -152,7 +152,8 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
    </section>
 
    <section id="bookmarksView" class="appView hidden">
-    <div class="top">Markah</div>
+    <div class="top">Markah<small id="bmCount" style="margin-left:4px"></small><button class="profileSecondary" id="bmClear" style="margin-left:auto;font-size:13px;padding:7px 12px">🗑 Hapus semua</button></div>
+    <div style="padding:10px 16px;border-bottom:1px solid var(--line)"><div class="search" style="padding:9px 14px">🔍 <input id="bmSearch" placeholder="Cari di markah"></div></div>
     <div class="feed" id="bookmarkFeed"></div>
    </section>
 
@@ -556,7 +557,7 @@ function postCard(p,opts={}){
   actBtn('🔁 '+rts.length,rts.includes(me.uid)?'rted':'',()=>toggleArr(p,'reposts')),
   actBtn('❝','',()=>openQuote(p)),
   actBtn((likes.includes(me.uid)?'♥':'♡')+' '+likes.length,likes.includes(me.uid)?'liked':'',()=>toggleArr(p,'likes')),
-  actBtn(saved?'🔖 Tersimpan':'🔖','saved' ,()=>toggleBookmark(p.id)),
+  actBtn(saved?'🔖 Tersimpan':'🔖','saved',()=>toggleBookmark(p.id)),
   actBtn('↗','',async(e,b)=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#/post/'+p.id);b.textContent='✓'}catch(x){b.textContent='✕'}setTimeout(()=>b.textContent='↗',1500)})
  );
  if(!saved)act.children[4].classList.remove('saved');
@@ -756,9 +757,18 @@ function renderExplore(){
  }else $('exploreFeed').innerHTML='';
 }
 function renderBookmarks(){
- const ids=(myData().bookmarks||[]).slice().reverse();
- renderList('bookmarkFeed',ids.map(byId).filter(Boolean),'Belum ada markah. Ketuk 🔖 pada postingan untuk menyimpannya.');
+ const q=$('bmSearch').value.trim().toLowerCase(),ids=(myData().bookmarks||[]).slice().reverse();
+ let list=ids.map(byId).filter(Boolean);
+ $('bmCount').textContent=ids.length?ids.length+' tersimpan':'';
+ $('bmClear').classList.toggle('hidden',!ids.length);
+ if(q)list=list.filter(p=>(p.text||'').toLowerCase().includes(q)||author(p).name.toLowerCase().includes(q)||author(p).username.toLowerCase().includes(q));
+ renderList('bookmarkFeed',list,q?'Tidak ada markah yang cocok.':'Belum ada markah. Ketuk 🔖 pada postingan untuk menyimpannya.');
 }
+$('bmSearch').addEventListener('input',renderBookmarks);
+$('bmClear').onclick=async()=>{
+ if(!confirm('Hapus semua markah?'))return;
+ try{await db.collection('sohib_users').doc(me.uid).set({bookmarks:[]},{merge:true})}catch(e){alert(friendlyError(e))}
+};
 function renderPostView(){
  const p=byId(curArg),box=$('postMain');box.innerHTML='';
  if(!p){$('replyBox').classList.add('hidden');$('postReplies').innerHTML='';box.innerHTML='<div class="empty">Postingan tidak ditemukan atau sudah dihapus.</div>';return}
