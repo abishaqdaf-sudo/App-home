@@ -90,6 +90,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 .mItem{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer}.mItem.on,.mItem:hover{background:var(--hover)}.mItem .avatar{width:30px;height:30px;font-size:13px;cursor:pointer}.mItem div{min-width:0}
 .exFilters{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px}.exFilters label{display:flex;gap:5px;align-items:center;cursor:pointer}.exFilters select{padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)}.exFilters code{background:var(--chip);padding:1px 5px;border-radius:5px}
 mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
+#followModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -252,6 +253,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 <div id="lightbox" class="hidden" onclick="closeLightbox()"><img id="lightboxImg" alt=""><button class="lbClose" onclick="closeLightbox()">✕</button></div>
 <div id="emojiPop" class="hidden"></div>
 <div id="mentionPop" class="hidden"></div>
+<div id="followModal" class="hidden"><div class="editBox" style="padding:0"><div class="tabs" style="align-items:center"><button class="tab" data-ftab="followers" onclick="setFollowTab('followers')">Pengikut</button><button class="tab" data-ftab="following" onclick="setFollowTab('following')">Mengikuti</button><button class="back" style="margin:0 8px;flex:none" onclick="closeFollow()">✕</button></div><div id="followList" style="max-height:60vh;overflow:auto"></div></div></div>
 <div id="reportModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Laporkan postingan</h3><select id="reportReason" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)"><option>Spam atau iklan</option><option>Pelecehan atau perundungan</option><option>Ujaran kebencian</option><option>Konten tidak pantas</option><option>Informasi palsu</option><option>Lainnya</option></select><textarea id="reportDetail" maxlength="300" placeholder="Detail tambahan (opsional)" style="margin-top:10px;min-height:80px"></textarea><div class="composeTools" style="margin-top:10px"><button class="profileSecondary" onclick="closeReport()">Batal</button><button class="send" id="reportSend">Kirim laporan</button></div></div></div>
 <div id="quoteModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Kutip postingan</h3><textarea id="quoteText" maxlength="280" placeholder="Tambahkan komentar Anda"></textarea><div id="quotePreview"></div><div class="composeTools" style="margin-top:10px"><button type="button" class="emojiBtn" onclick="openEmoji(this,'quoteText')">😊</button><span class="counter" id="quoteCount">0/280</span><button class="profileSecondary" onclick="closeQuote()">Batal</button><button class="send" id="quoteSend">Kirim</button></div></div></div>
 <div id="editModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Edit postingan</h3><textarea id="editPostText" maxlength="280"></textarea><div class="composeTools" style="margin-top:10px"><span class="counter" id="editCount">0/280</span><button class="profileSecondary" onclick="closeEdit()">Batal</button><button class="send" id="editSave">Simpan</button></div></div></div>
@@ -736,6 +738,7 @@ function renderAll(){
  if(curView==='messages')renderMessages();
  if(curView==='chat')renderChat();
  if(curView==='settings')renderSettings();
+ if(followUid)renderFollowList();
  $('olderWrap').classList.toggle('hidden',!(['home','explore','profile','bookmarks'].includes(curView)&&livePosts.length>=300&&hasMorePosts));
  const du=convos().reduce((s,c)=>s+c.unread,0);
  ['msgBadge','mMsgBadge'].forEach(id=>{const b=$(id);b.textContent=du>9?'9+':du;b.classList.toggle('hidden',!du)});
@@ -852,7 +855,9 @@ function renderProfile(){
  if(u.createdAt?.toDate)add('📅 Bergabung '+u.createdAt.toDate().toLocaleDateString('id-ID',{month:'long',year:'numeric'}));
  const following=(u.following||[]).length,followers=Object.values(users).filter(x=>(x.following||[]).includes(uid)).length;
  const np=posts.filter(p=>p.uid===uid&&!p.parentId).length;
- $('profileCount').innerHTML='<b style="color:var(--txt)">'+following+'</b> Mengikuti &nbsp; <b style="color:var(--txt)">'+followers+'</b> Pengikut &nbsp; <b style="color:var(--txt)">'+np+'</b> Postingan';
+ const pc=$('profileCount');pc.innerHTML='';
+ [['following',following,'Mengikuti'],['followers',followers,'Pengikut']].forEach(([k,n,l])=>{const a=document.createElement('a');a.className='lnk';a.style.cssText='color:var(--muted);margin-right:14px';a.innerHTML='<b style="color:var(--txt)"></b> '+l;a.querySelector('b').textContent=n;a.onclick=()=>openFollowList(uid,k);pc.appendChild(a)});
+ const sp=document.createElement('span');sp.innerHTML='<b style="color:var(--txt)"></b> Postingan';sp.querySelector('b').textContent=np;pc.appendChild(sp);
  $('profileTopCount').textContent=np+' postingan';
  $('photoTools').classList.toggle('hidden',!isMe);
  $('profileBanner').style.cssText=u.bannerURL?'height:140px;background:url("'+String(u.bannerURL).replace(/"/g,'%22')+'") center/cover no-repeat':'height:140px;background:linear-gradient(135deg,#0879bd,#5741ad)';
@@ -904,7 +909,7 @@ function openEmoji(btn,tid){
  pop.classList.remove('hidden');
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#emojiPop')&&!e.target.closest('.emojiBtn'))$('emojiPop').classList.add('hidden')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();$('emojiPop').classList.add('hidden')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();closeReport();closeFollow();$('emojiPop').classList.add('hidden')}});
 
 $('olderBtn').onclick=loadOlder;
 /* ---------- Autocomplete @mention ---------- */
@@ -954,6 +959,22 @@ function pickMention(i){
   else if(e.key==='Escape'){closeMention()}
  });
 });
+
+/* ---------- Daftar pengikut ---------- */
+let followUid=null,followTab='followers';
+function openFollowList(uid,tab){followUid=uid;followTab=tab;$('followModal').classList.remove('hidden');renderFollowList()}
+function closeFollow(){followUid=null;$('followModal').classList.add('hidden')}
+function setFollowTab(t){followTab=t;renderFollowList()}
+$('followModal').addEventListener('click',e=>{if(e.target.id==='followModal')closeFollow()});
+function renderFollowList(){
+ if(!followUid)return;
+ document.querySelectorAll('[data-ftab]').forEach(b=>b.classList.toggle('active',b.dataset.ftab===followTab));
+ const l=$('followList');l.innerHTML='';
+ const ids=followTab==='following'?((users[followUid]||{}).following||[]):Object.keys(users).filter(id=>((users[id]||{}).following||[]).includes(followUid));
+ const shown=ids.filter(id=>!isBlocked(id));
+ if(!shown.length){l.innerHTML='<div class="empty">'+(followTab==='following'?'Belum mengikuti siapa pun.':'Belum ada pengikut.')+'</div>';return}
+ shown.forEach(id=>{const row=userRow(id,users[id]||{name:'Anggota Sohib'});row.onclick=()=>{closeFollow();showView('profile',id)};l.appendChild(row)});
+}
 
 /* ---------- Pengaturan ---------- */
 function renderSettings(){
