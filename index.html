@@ -75,6 +75,9 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 #editModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
 .editBox{width:min(520px,92vw);background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:18px}
 .editBox textarea{width:100%;min-height:130px;resize:vertical;background:var(--input);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;outline:none}
+#quoteModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
+#quoteModal textarea{width:100%;min-height:90px;resize:vertical;background:var(--input);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;outline:none}
+.quoteEmbed{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;cursor:pointer;overflow:hidden}.quoteEmbed:hover{background:var(--hover)}.quoteEmbed img{max-width:100%;max-height:150px;border-radius:10px;margin-top:6px;display:block}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -218,6 +221,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 
 <div id="lightbox" class="hidden" onclick="closeLightbox()"><img id="lightboxImg" alt=""><button class="lbClose" onclick="closeLightbox()">✕</button></div>
 <div id="emojiPop" class="hidden"></div>
+<div id="quoteModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Kutip postingan</h3><textarea id="quoteText" maxlength="280" placeholder="Tambahkan komentar Anda"></textarea><div id="quotePreview"></div><div class="composeTools" style="margin-top:10px"><button type="button" class="emojiBtn" onclick="openEmoji(this,'quoteText')">😊</button><span class="counter" id="quoteCount">0/280</span><button class="profileSecondary" onclick="closeQuote()">Batal</button><button class="send" id="quoteSend">Kirim</button></div></div></div>
 <div id="editModal" class="hidden"><div class="editBox"><h3 style="margin:0 0 10px">Edit postingan</h3><textarea id="editPostText" maxlength="280"></textarea><div class="composeTools" style="margin-top:10px"><span class="counter" id="editCount">0/280</span><button class="profileSecondary" onclick="closeEdit()">Batal</button><button class="send" id="editSave">Simpan</button></div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -297,6 +301,7 @@ async function logout(){stopListeners();await auth.signOut();location.hash=''}
 function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=null;users={};posts=[];notifs=[];msgs=[]}
 function startListeners(){
  stopListeners();
+ const dr=localStorage.getItem('sohib_draft_'+me.uid);if(dr&&!$('postText').value){$('postText').value=dr;updCounter($('postText'),$('charCount'),$('sendPost'),false)}
  unsubPosts=db.collection('sohib_posts').orderBy('createdAt','desc').limit(300).onSnapshot(snap=>{
   posts=snap.docs.map(d=>({id:d.id,...d.data()}));renderAll();
  },e=>{console.error(e);$('feed').innerHTML='<div class="empty">Tidak dapat memuat postingan. Periksa Firestore Rules dan indeks.</div>'});
@@ -375,10 +380,11 @@ async function notifyUser(to,type,postId,text,id){
  const data={to,from:me.uid,type,postId,text:(text||'').slice(0,80),read:false,createdAt:FV.serverTimestamp()};
  try{if(id)await db.collection('sohib_notifs').doc(id).set(data);else await db.collection('sohib_notifs').add(data)}catch(e){console.warn('notif',e)}
 }
-async function createPost(text,file,parentId){
+async function createPost(text,file,parentId,quoteOf){
  let media=null;if(file)media=await uploadCloudinary(file);
- const ref=await db.collection('sohib_posts').add({uid:me.uid,name:me.displayName||(me.email||'').split('@')[0],email:me.email,photoURL:me.photoURL||'',text,media,likes:[],reposts:[],parentId:parentId||null,createdAt:FV.serverTimestamp()});
+ const ref=await db.collection('sohib_posts').add({uid:me.uid,name:me.displayName||(me.email||'').split('@')[0],email:me.email,photoURL:me.photoURL||'',text,media,likes:[],reposts:[],parentId:parentId||null,quoteOf:quoteOf||null,createdAt:FV.serverTimestamp()});
  if(parentId){const pa=byId(parentId);if(pa)notifyUser(pa.uid,'reply',ref.id,text)}
+ if(quoteOf){const qa=byId(quoteOf);if(qa)notifyUser(qa.uid,'quote',ref.id,text||qa.text)}
 }
 async function toggleArr(p,field){
  const ref=db.collection('sohib_posts').doc(p.id),uid=me.uid;let added=false;
@@ -395,6 +401,27 @@ async function togglePin(id){
  const cur=myData().pinned===id;
  try{await db.collection('sohib_users').doc(me.uid).set({pinned:cur?FV.delete():id},{merge:true})}catch(e){alert(friendlyError(e))}
 }
+let quotingId=null;
+function quoteEmbed(q){
+ const d=document.createElement('div');d.className='quoteEmbed';
+ if(!q){d.textContent='Postingan ini tidak tersedia.';d.style.color='var(--muted)';return d}
+ const a=author(q),hd=document.createElement('div');hd.innerHTML='<b></b> <span class="muted"></span>';
+ hd.querySelector('b').textContent=a.name;hd.querySelector('span').textContent='@'+a.username+' · '+rel(q.createdAt);
+ const t=document.createElement('div');t.style.whiteSpace='pre-wrap';t.style.overflowWrap='anywhere';t.textContent=(q.text||'').slice(0,200)+((q.text||'').length>200?'…':'');
+ d.append(hd,t);
+ if(q.media&&q.media.url&&q.media.resourceType!=='video'){const im=document.createElement('img');im.src=q.media.url;d.appendChild(im)}
+ d.onclick=e=>{e.stopPropagation();closeQuote();showView('post',q.id)};return d;
+}
+function openQuote(p){quotingId=p.id;$('quoteText').value='';$('quoteCount').textContent='0/280';const pv=$('quotePreview');pv.innerHTML='';pv.appendChild(quoteEmbed(p));pv.firstChild.onclick=null;pv.firstChild.style.cursor='default';$('quoteModal').classList.remove('hidden');$('quoteText').focus()}
+function closeQuote(){quotingId=null;$('quoteModal').classList.add('hidden')}
+$('quoteText').addEventListener('input',()=>{$('quoteCount').textContent=$('quoteText').value.length+'/280'});
+$('quoteModal').addEventListener('click',e=>{if(e.target.id==='quoteModal')closeQuote()});
+$('quoteSend').onclick=async()=>{
+ if(!quotingId)return;$('quoteSend').disabled=true;
+ try{await createPost($('quoteText').value.trim(),null,null,quotingId);closeQuote()}
+ catch(e){alert('Gagal mengutip: '+friendlyError(e))}
+ finally{$('quoteSend').disabled=false}
+};
 let editingId=null;
 function openEdit(p){editingId=p.id;const t=$('editPostText');t.value=p.text||'';$('editCount').textContent=t.value.length+'/280';$('editModal').classList.remove('hidden');t.focus()}
 function closeEdit(){editingId=null;$('editModal').classList.add('hidden')}
@@ -413,6 +440,7 @@ async function deletePost(id){if(!confirm('Hapus postingan ini?'))return;try{awa
 /* ---------- Komposer ---------- */
 function updCounter(inp,cnt,btn,hasFile){const n=inp.value.length;cnt.textContent=n+'/280';cnt.classList.toggle('warn',n>260);btn.disabled=!inp.value.trim()&&!hasFile}
 $('postText').addEventListener('input',()=>updCounter($('postText'),$('charCount'),$('sendPost'),!!selectedFile));
+$('postText').addEventListener('input',()=>{if(me)localStorage.setItem('sohib_draft_'+me.uid,$('postText').value)});
 $('replyText').addEventListener('input',()=>updCounter($('replyText'),$('replyCount'),$('replyBtn'),false));
 $('mediaFile').addEventListener('change',e=>{
  selectedFile=e.target.files[0]||null;$('mediaPreview').innerHTML='';
@@ -424,7 +452,7 @@ $('sendPost').onclick=async()=>{
  $('sendPost').disabled=true;$('uploadStatus').textContent=selectedFile?'Mengunggah media…':'Mengirim…';
  try{
   await createPost(text,selectedFile,null);
-  $('postText').value='';$('mediaFile').value='';$('mediaPreview').innerHTML='';selectedFile=null;$('uploadStatus').textContent='Posting berhasil';updCounter($('postText'),$('charCount'),$('sendPost'),false);
+  $('postText').value='';localStorage.removeItem('sohib_draft_'+me.uid);$('mediaFile').value='';$('mediaPreview').innerHTML='';selectedFile=null;$('uploadStatus').textContent='Posting berhasil';updCounter($('postText'),$('charCount'),$('sendPost'),false);
  }catch(e){$('uploadStatus').textContent='';alert('Gagal posting: '+friendlyError(e));$('sendPost').disabled=false}
 };
 $('replyBtn').onclick=async()=>{
@@ -449,16 +477,18 @@ function postCard(p,opts={}){
  if(p.parentId&&opts.showReply){const pa=byId(p.parentId),r=document.createElement('div');r.className='replyTo';r.textContent='Membalas '+(pa?'@'+author(pa).username:'postingan');body.appendChild(r)}
  const c=document.createElement('div');c.className='postText';richText(c,p.text||'');body.appendChild(c);
  if(p.media?.url){let m;if(p.media.resourceType==='video'){m=document.createElement('video');m.controls=true;m.playsInline=true}else{m=document.createElement('img');m.alt='Media postingan'}m.src=p.media.url;m.className='postMedia';m.onclick=e=>{e.stopPropagation();if(m.tagName==='IMG')openLightbox(m.src)};body.appendChild(m)}
+ if(p.quoteOf)body.appendChild(quoteEmbed(byId(p.quoteOf)));
  const likes=p.likes||[],rts=p.reposts||[],rc=posts.filter(x=>x.parentId===p.id).length,saved=(myData().bookmarks||[]).includes(p.id);
  const act=document.createElement('div');act.className='postActions';
  act.append(
   actBtn('💬 '+rc,'',()=>showView('post',p.id)),
   actBtn('🔁 '+rts.length,rts.includes(me.uid)?'rted':'',()=>toggleArr(p,'reposts')),
+  actBtn('❝','',()=>openQuote(p)),
   actBtn((likes.includes(me.uid)?'♥':'♡')+' '+likes.length,likes.includes(me.uid)?'liked':'',()=>toggleArr(p,'likes')),
   actBtn(saved?'🔖 Tersimpan':'🔖','saved' ,()=>toggleBookmark(p.id)),
   actBtn('↗','',async(e,b)=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#/post/'+p.id);b.textContent='✓'}catch(x){b.textContent='✕'}setTimeout(()=>b.textContent='↗',1500)})
  );
- if(!saved)act.children[3].classList.remove('saved');
+ if(!saved)act.children[4].classList.remove('saved');
  if(p.uid===me.uid){
   act.appendChild(actBtn('✎ Edit','',()=>openEdit(p)));
   if(!p.parentId){const pin=myData().pinned===p.id;act.appendChild(actBtn(pin?'📌 Lepas':'📌 Sematkan',pin?'saved':'',()=>togglePin(p.id)))}
@@ -500,7 +530,7 @@ function trendEls(target,pad){
 
 /* ---------- Notifikasi ---------- */
 function notifItems(){
- const seen=+localStorage.getItem('sohib_seen')||0,ico={reply:'💬',like:'♥',repost:'🔁'},txt={reply:'membalas postingan Anda: ',like:'menyukai postingan Anda: ',repost:'memposting ulang: '};
+ const seen=+localStorage.getItem('sohib_seen')||0,ico={reply:'💬',like:'♥',repost:'🔁',quote:'❝'},txt={reply:'membalas postingan Anda: ',like:'menyukai postingan Anda: ',repost:'memposting ulang: ',quote:'mengutip postingan Anda: '};
  const items=notifs.map(n=>({t:ms(n.createdAt),unread:!n.read,icon:ico[n.type]||'🔔',uid:n.from,text:(txt[n.type]||'')+short(n.text),go:()=>showView('post',n.postId)}));
  const uname=myData().username,ids=new Set(posts.filter(p=>p.uid===me.uid).map(p=>p.id));
  if(uname)posts.filter(p=>p.uid!==me.uid&&!(p.parentId&&ids.has(p.parentId))&&(p.text||'').toLowerCase().includes('@'+uname)).forEach(p=>items.push({t:ms(p.createdAt),unread:ms(p.createdAt)>seen,icon:'＠',uid:p.uid,text:'menyebut Anda: '+short(p.text),go:()=>showView('post',p.id)}));
@@ -515,7 +545,7 @@ async function markRead(){
 }
 function toast(n){
  const nm=(users[n.from]&&users[n.from].name)||'Seseorang';
- const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',dm:'mengirim pesan'}[n.type]||'mengirim notifikasi';
+ const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',dm:'mengirim pesan',quote:'mengutip postingan Anda'}[n.type]||'mengirim notifikasi';
  const d=document.createElement('div');d.className='toast';d.innerHTML='<b></b> <span></span>';
  d.querySelector('b').textContent=nm;d.querySelector('span').textContent=msg+(n.text?': '+short(n.text):'');
  d.onclick=()=>{d.remove();if(n.type==='dm')showView('chat',n.from);else showView('post',n.postId)};document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
@@ -678,7 +708,7 @@ function openEmoji(btn,tid){
  pop.classList.remove('hidden');
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#emojiPop')&&!e.target.closest('.emojiBtn'))$('emojiPop').classList.add('hidden')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();$('emojiPop').classList.add('hidden')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeEdit();closeQuote();$('emojiPop').classList.add('hidden')}});
 
 /* ---------- Pesan langsung ---------- */
 const cidOf=(a,b)=>[a,b].sort().join('_');
