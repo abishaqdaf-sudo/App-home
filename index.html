@@ -81,6 +81,8 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 .pollBox{margin:8px 0}.pollBox input{width:100%;margin:3px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt);outline:none}.pollBox select{padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)}
 .pollOpt{width:100%;margin:3px 0;border:1px solid var(--blue);color:var(--blue);background:transparent;border-radius:22px;padding:9px;font-weight:700}.pollOpt:hover{background:var(--actHover)}
 .pollRes{position:relative;margin:4px 0;padding:9px 12px;border-radius:8px;background:var(--chip);overflow:hidden;display:flex;justify-content:space-between;gap:10px}.pollBar{position:absolute;left:0;top:0;bottom:0;background:#1d9bf055}.pollRes .pl,.pollRes .pp{position:relative}
+.notifItem.unread{background:var(--actHover);box-shadow:inset 3px 0 0 var(--blue)}.nAv{display:flex;margin:4px 0}.nAv .avatar{width:30px;height:30px;font-size:13px;margin-right:-6px;border:2px solid var(--bg);cursor:pointer}
+.nAct{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.nAct .profileSecondary,.nAct .followBtn{padding:6px 12px;font-size:13px}.nReply{display:flex;gap:6px;width:100%;margin-top:6px}.nReply input{flex:1;padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:var(--input);color:var(--txt);outline:none}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -140,7 +142,8 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
    </section>
 
    <section id="notifView" class="appView hidden">
-    <div class="top">Notifikasi<button class="profileSecondary" id="notifPerm" style="margin-left:auto;font-size:13px;padding:7px 12px">🔔 Aktifkan notifikasi browser</button></div>
+    <div class="top" style="flex-wrap:wrap">Notifikasi<button class="profileSecondary" id="notifPerm" style="margin-left:auto;font-size:13px;padding:7px 12px">🔔 Aktifkan</button><button class="profileSecondary" id="notifReadAll" style="font-size:13px;padding:7px 12px">✓ Tandai dibaca</button><button class="profileSecondary" id="notifClear" style="font-size:13px;padding:7px 12px">🗑 Hapus semua</button></div>
+    <div class="tabs"><button class="tab active" data-ntab="all" onclick="setNotifTab('all')">Semua</button><button class="tab" data-ntab="reply" onclick="setNotifTab('reply')">Balasan</button><button class="tab" data-ntab="like" onclick="setNotifTab('like')">Suka</button><button class="tab" data-ntab="mention" onclick="setNotifTab('mention')">Sebutan</button><button class="tab" data-ntab="follow" onclick="setNotifTab('follow')">Pengikut</button></div>
     <div class="feed" id="notifFeed"></div>
    </section>
 
@@ -357,13 +360,13 @@ function showView(v,arg){const h='#/'+v+(arg?'/'+arg:'');if(location.hash===h)ro
 window.addEventListener('hashchange',()=>{if(me)route()});
 function route(){
  if(!me)return;
+ if(curView==='notif')markRead();
  const parts=(location.hash.replace(/^#\/?/,'')||'home').split('/');
  curView=['home','explore','notif','bookmarks','profile','post','messages','chat'].includes(parts[0])?parts[0]:'home';
  curArg=parts[1]||null;
  document.querySelectorAll('.appView').forEach(e=>e.classList.add('hidden'));
  $(curView+'View').classList.remove('hidden');
  document.querySelectorAll('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.view===(curView==='chat'?'messages':curView)&&(curView!=='profile'||!curArg||curArg===me.uid)));
- if(curView==='notif')markRead();
  if(curView==='profile'){closeProfileEditor();profTab='posts'}
  window.scrollTo(0,0);listLimits={};renderAll();
 }
@@ -399,7 +402,10 @@ async function toggleMy(field,val){
  const has=(myData()[field]||[]).includes(val);
  try{await db.collection('sohib_users').doc(me.uid).set({[field]:has?FV.arrayRemove(val):FV.arrayUnion(val)},{merge:true})}catch(e){alert(friendlyError(e))}
 }
-const toggleFollow=uid=>toggleMy('following',uid);
+async function toggleFollow(uid){
+ const on=(myData().following||[]).includes(uid);await toggleMy('following',uid);
+ if(!on)notifyUser(uid,'follow',null,'','follow_'+me.uid+'_'+uid);
+}
 const toggleBookmark=id=>toggleMy('bookmarks',id);
 async function togglePin(id){
  const cur=myData().pinned===id;
@@ -558,12 +564,25 @@ function trendEls(target,pad){
 }
 
 /* ---------- Notifikasi ---------- */
+const NVERB={reply:'membalas postingan Anda',quote:'mengutip postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',follow:'mulai mengikuti Anda',mention:'menyebut Anda'};
+const NICON={reply:'💬',quote:'❝',like:'♥',repost:'🔁',follow:'👤',mention:'＠'};
+const NCAT={reply:'reply',quote:'reply',like:'like',repost:'like',follow:'follow',mention:'mention'};
 function notifItems(){
- const seen=+localStorage.getItem('sohib_seen')||0,ico={reply:'💬',like:'♥',repost:'🔁',quote:'❝'},txt={reply:'membalas postingan Anda: ',like:'menyukai postingan Anda: ',repost:'memposting ulang: ',quote:'mengutip postingan Anda: '};
- const items=notifs.map(n=>({t:ms(n.createdAt),unread:!n.read,icon:ico[n.type]||'🔔',uid:n.from,text:(txt[n.type]||'')+short(n.text),go:()=>showView('post',n.postId)}));
+ const seen=+localStorage.getItem('sohib_seen')||0,items=[],groups={},fromFollow=new Set();
+ notifs.forEach(n=>{
+  const t=ms(n.createdAt);
+  if(n.type==='like'||n.type==='repost'){
+   const k=n.type+n.postId,g=groups[k]||(groups[k]={type:n.type,uids:[],ids:[],t:0,unread:false,text:n.text,postId:n.postId});
+   if(!g.uids.includes(n.from))g.uids.push(n.from);g.ids.push(n.id);g.t=Math.max(g.t,t);g.unread=g.unread||!n.read;return;
+  }
+  if(n.type==='follow')fromFollow.add(n.from);
+  items.push({type:n.type,uids:[n.from],ids:[n.id],t,unread:!n.read,text:n.text,postId:n.postId});
+ });
+ items.push(...Object.values(groups));
  const uname=myData().username,ids=new Set(posts.filter(p=>p.uid===me.uid).map(p=>p.id));
- if(uname)posts.filter(p=>p.uid!==me.uid&&!(p.parentId&&ids.has(p.parentId))&&(p.text||'').toLowerCase().includes('@'+uname)).forEach(p=>items.push({t:ms(p.createdAt),unread:ms(p.createdAt)>seen,icon:'＠',uid:p.uid,text:'menyebut Anda: '+short(p.text),go:()=>showView('post',p.id)}));
- Object.entries(users).forEach(([id,u])=>{if(id!==me.uid&&(u.following||[]).includes(me.uid))items.push({t:0,unread:false,icon:'👤',uid:id,text:'mulai mengikuti Anda',go:()=>showView('profile',id)})});
+ if(uname)posts.filter(p=>p.uid!==me.uid&&!(p.parentId&&ids.has(p.parentId))&&(p.text||'').toLowerCase().includes('@'+uname)).forEach(p=>items.push({type:'mention',uids:[p.uid],ids:[],t:ms(p.createdAt),unread:ms(p.createdAt)>seen,text:p.text,postId:p.id}));
+ Object.entries(users).forEach(([id,u])=>{if(id!==me.uid&&!fromFollow.has(id)&&(u.following||[]).includes(me.uid))items.push({type:'follow',uids:[id],ids:[],t:0,unread:false,text:'',postId:null})});
+ items.forEach(i=>{i.cat=NCAT[i.type]||'all';i.go=()=>i.type==='follow'?showView('profile',i.uids[0]):showView('post',i.postId)});
  return items.sort((a,b)=>b.t-a.t);
 }
 async function markRead(){
@@ -574,23 +593,61 @@ async function markRead(){
 }
 function toast(n){
  const nm=(users[n.from]&&users[n.from].name)||'Seseorang';
- const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',dm:'mengirim pesan',quote:'mengutip postingan Anda'}[n.type]||'mengirim notifikasi';
+ const msg={reply:'membalas postingan Anda',like:'menyukai postingan Anda',repost:'memposting ulang postingan Anda',dm:'mengirim pesan',quote:'mengutip postingan Anda',follow:'mulai mengikuti Anda'}[n.type]||'mengirim notifikasi';
  const d=document.createElement('div');d.className='toast';d.innerHTML='<b></b> <span></span>';
  d.querySelector('b').textContent=nm;d.querySelector('span').textContent=msg+(n.text?': '+short(n.text):'');
- d.onclick=()=>{d.remove();if(n.type==='dm')showView('chat',n.from);else showView('post',n.postId)};document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
+ d.onclick=()=>{d.remove();if(n.type==='dm')showView('chat',n.from);else if(n.type==='follow')showView('profile',n.from);else showView('post',n.postId)};document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
  if('Notification' in window&&Notification.permission==='granted'&&document.hidden){try{new Notification('Sohib',{body:nm+' '+msg})}catch(e){}}
 }
+let notifTab='all';
+function setNotifTab(t){notifTab=t;renderAll()}
+$('notifReadAll').onclick=async()=>{await markRead();renderAll()};
+$('notifClear').onclick=async()=>{
+ if(!notifs.length||!confirm('Hapus semua notifikasi?'))return;
+ const b=db.batch();notifs.forEach(n=>b.delete(db.collection('sohib_notifs').doc(n.id)));
+ try{await b.commit()}catch(e){alert('Gagal menghapus: '+friendlyError(e))}
+};
 function renderNotif(){
  const pb=$('notifPerm');pb.classList.toggle('hidden',!('Notification' in window)||Notification.permission!=='default');
  pb.onclick=async()=>{await Notification.requestPermission();renderNotif()};
- markRead();
- const t=$('notifFeed');t.innerHTML='';const items=notifItems();
- if(!items.length){t.innerHTML='<div class="empty">Belum ada notifikasi.</div>';return}
+ document.querySelectorAll('[data-ntab]').forEach(b=>b.classList.toggle('active',b.dataset.ntab===notifTab));
+ const a=document.activeElement;if(a&&a.classList&&a.classList.contains('nReplyIn'))return;
+ const t=$('notifFeed');t.innerHTML='';
+ const items=notifItems().filter(i=>notifTab==='all'||i.cat===notifTab);
+ if(!items.length){t.innerHTML='<div class="empty">Belum ada notifikasi di kategori ini.</div>';return}
  items.forEach(i=>{
-  const u=users[i.uid]||{},d=document.createElement('div');d.className='notifItem';d.onclick=i.go;
-  const ic=document.createElement('div');ic.className='notifIcon';ic.textContent=i.icon;
-  const b=document.createElement('div');const nm=document.createElement('b');nm.textContent=u.name||'Seseorang';b.append(nm,' '+i.text);
-  d.append(ic,b);t.appendChild(d);
+  const d=document.createElement('div');d.className='notifItem'+(i.unread?' unread':'');d.onclick=i.go;
+  const ic=document.createElement('div');ic.className='notifIcon';ic.textContent=NICON[i.type]||'🔔';
+  const body=document.createElement('div');body.style.cssText='flex:1;min-width:0';
+  const av=document.createElement('div');av.className='nAv';
+  i.uids.slice(0,4).forEach(uid=>{const u=users[uid]||{},x=document.createElement('div');x.className='avatar';setAvatar(x,u.photoURL,u.name);x.onclick=e=>{e.stopPropagation();showView('profile',uid)};av.appendChild(x)});
+  const names=i.uids.map(uid=>(users[uid]&&users[uid].name)||'Seseorang');
+  const lab=names.length>2?names[0]+', '+names[1]+' dan '+(names.length-2)+' lainnya':names.join(' dan ');
+  const line=document.createElement('div');const nb=document.createElement('b');nb.textContent=lab;
+  line.append(nb,' '+NVERB[i.type]+(i.t?' · '+rel({toDate:()=>new Date(i.t)}):''));
+  body.append(av,line);
+  if(i.text&&i.type!=='follow'){const ex=document.createElement('div');ex.className='muted';ex.textContent=short(i.text);body.appendChild(ex)}
+  const act=document.createElement('div');act.className='nAct';act.onclick=e=>e.stopPropagation();
+  if(i.type==='reply'&&i.postId&&byId(i.postId)){
+   const rb=document.createElement('button');rb.className='profileSecondary';rb.textContent='↩ Balas';
+   rb.onclick=()=>{
+    rb.disabled=true;const f=document.createElement('div');f.className='nReply';
+    const inp=document.createElement('input');inp.className='nReplyIn';inp.maxLength=280;inp.placeholder='Tulis balasan…';
+    const sb=document.createElement('button');sb.className='send';sb.textContent='Kirim';
+    sb.onclick=async()=>{const v=inp.value.trim();if(!v)return;sb.disabled=true;try{await createPost(v,null,i.postId);f.remove();rb.disabled=false;rb.textContent='✓ Terkirim'}catch(e){alert('Gagal membalas: '+friendlyError(e));sb.disabled=false}};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')sb.click()});
+    f.append(inp,sb);body.appendChild(f);inp.focus();
+   };
+   act.appendChild(rb);
+  }
+  if(i.type==='follow'&&i.uids[0]!==me.uid)act.appendChild(followBtn(i.uids[0]));
+  if(i.ids.length){
+   const x=document.createElement('button');x.className='profileSecondary';x.textContent='✕ Hapus';
+   x.onclick=async()=>{try{const b=db.batch();i.ids.forEach(id=>b.delete(db.collection('sohib_notifs').doc(id)));await b.commit()}catch(e){alert('Gagal menghapus: '+friendlyError(e))}};
+   act.appendChild(x);
+  }
+  if(act.children.length)body.appendChild(act);
+  d.append(ic,body);t.appendChild(d);
  });
 }
 
