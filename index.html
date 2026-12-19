@@ -110,6 +110,9 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 #svReply button{background:#0007;border:0;border-radius:50%;width:36px;height:36px;font-size:18px;color:#fff;flex:none}
 #listPickModal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center}
 .pickRow{display:flex;gap:10px;align-items:center;padding:9px 4px;cursor:pointer}
+#mentionPop{position:fixed;z-index:95;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px #0004;min-width:240px;max-width:320px;overflow:hidden}
+#mentionPop .mItem{display:flex;align-items:center;gap:9px;padding:8px 12px;cursor:pointer}#mentionPop .mItem.on,#mentionPop .mItem:hover{background:var(--chip)}
+#mentionPop .avatar{width:30px;height:30px;font-size:12px;cursor:pointer}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -1117,6 +1120,49 @@ $('storySend').onclick=async()=>{
   closeStoryModal();
  }catch(e){$('storyStatus').textContent='Gagal: '+friendlyError(e);$('storySend').disabled=false}
 };
+
+/* ---------- Autocomplete @mention ---------- */
+const mnIds=['postText','replyText','quoteText','chatText','editPostText'];
+const mnPop=document.createElement('div');mnPop.id='mentionPop';mnPop.className='hidden';document.body.appendChild(mnPop);
+let mnEl=null,mnStart=0,mnItems=[],mnSel=0;
+function mnClose(){mnPop.classList.add('hidden');mnItems=[];mnEl=null}
+function mnPick(i){
+ const it=mnItems[i];if(!it||!mnEl)return;
+ const el=mnEl,v=el.value,end=el.selectionStart,ins='@'+it.username+' ';
+ el.value=v.slice(0,mnStart)+ins+v.slice(end);const pos=mnStart+ins.length;el.setSelectionRange(pos,pos);
+ mnClose();el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();
+}
+function mnRender(){
+ mnPop.innerHTML='';
+ mnItems.forEach((it,i)=>{
+  const d=document.createElement('div');d.className='mItem'+(i===mnSel?' on':'');
+  const av=document.createElement('div');av.className='avatar';setAvatar(av,it.photoURL,it.name);
+  const t=document.createElement('div');t.style.minWidth='0';t.innerHTML='<b></b><div class="muted"></div>';
+  t.querySelector('b').textContent=it.name||'Anggota';t.querySelector('.muted').textContent='@'+it.username;
+  d.append(av,t);d.addEventListener('mousedown',e=>{e.preventDefault();mnPick(i)});mnPop.appendChild(d);
+ });
+ const r=mnEl.getBoundingClientRect();mnPop.classList.remove('hidden');
+ const h2=mnPop.offsetHeight;let top=r.top-h2-6;if(top<8)top=r.bottom+6;
+ mnPop.style.left=Math.max(8,Math.min(r.left,innerWidth-mnPop.offsetWidth-8))+'px';mnPop.style.top=top+'px';
+}
+function mnUpdate(el){
+ const before=el.value.slice(0,el.selectionStart),m=before.match(/(^|\s)@([a-z0-9_.]{0,24})$/i);
+ if(!m){mnClose();return}
+ const q=m[2].toLowerCase(),f=myData().following||[];mnStart=el.selectionStart-q.length-1;
+ const list=Object.entries(users).filter(([id,u])=>id!==me.uid&&u.username&&!isBlocked(id)&&(!q||u.username.startsWith(q)||(u.name||'').toLowerCase().includes(q)))
+  .sort((a,b)=>(f.includes(b[0])-f.includes(a[0]))||(b[1].username.startsWith(q)-a[1].username.startsWith(q))).slice(0,5).map(([id,u])=>({id,...u}));
+ if(!list.length){mnClose();return}
+ mnEl=el;mnItems=list;mnSel=0;mnRender();
+}
+mnIds.forEach(id=>{const el=$(id);if(!el)return;
+ el.addEventListener('input',()=>mnUpdate(el));el.addEventListener('click',()=>mnUpdate(el));el.addEventListener('blur',()=>setTimeout(()=>{if(mnEl===el)mnClose()},120));
+});
+document.addEventListener('keydown',e=>{
+ if(!mnItems.length||mnPop.classList.contains('hidden'))return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();mnSel=(mnSel+(e.key==='ArrowDown'?1:mnItems.length-1))%mnItems.length;mnRender()}
+ else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();mnPick(mnSel)}
+ else if(e.key==='Escape'){e.stopImmediatePropagation();mnClose()}
+},true);
 
 /* ---------- Daftar (Lists) ---------- */
 let listTab='posts',pickUid=null;
