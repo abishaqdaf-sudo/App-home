@@ -23,7 +23,7 @@ body,.auth,.sidebar,main,.panel,.search,.post,.composer,.top,.mobileNav{transiti
 @media(max-width:480px){.profileGrid{grid-template-columns:1fr}.profileGrid .full{grid-column:auto}}
 #authPage{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}.hero{background:linear-gradient(135deg,#0879bd,#5741ad);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;color:#fff}.hero strong{font-size:64px}.hero h1{font-size:48px;margin:8px}
 .authWrap{display:grid;place-items:center;padding:22px}.auth{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px}
-.brand{font-size:30px;font-weight:900;margin-bottom:18px}.brand span{color:var(--blue)}.auth h2{margin:0 0 20px}
+.brand{font-size:22px;font-weight:900;margin-bottom:18px}.brand span{color:var(--blue)}.auth h2{margin:0 0 20px}
 .field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}.field input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt);outline:none}.field input:focus,textarea:focus{border-color:var(--blue)}
 .btn{border:0;border-radius:999px;padding:13px 18px;font-weight:700}.primary{background:var(--blue);color:#fff;width:100%;margin-top:8px}.google{background:#fff;color:#202124;width:100%;margin-top:10px;border:1px solid var(--line)}
 .switch{text-align:center;color:var(--muted);margin-top:18px}.switch a{color:var(--blue);cursor:pointer}.error{color:var(--errtxt);background:var(--errbg);padding:10px;border-radius:9px;margin:10px 0;display:none}.error.show{display:block}
@@ -151,9 +151,9 @@ body.menuOpen .sidebar .brand:after{content:none!important}
 <body>
 <button class="themeBtn authTheme" onclick="toggleTheme()" data-themebtn>🌙 <span>Gelap</span></button>
 <section id="authPage">
- <div class="hero"><strong>✦</strong><h1>Sohib</h1><p>Terhubung • Berbagi • Bersahabat</p></div>
+ <div class="hero"><strong>✦</strong><h1>Sohib Darul Hikam</h1><p>Terhubung • Berbagi • Bersahabat</p></div>
  <div class="authWrap"><div class="auth">
-  <div class="brand">✦ <span>Sohib</span></div><h2 id="authTitle">Masuk ke Sohib</h2>
+  <div class="brand">✦ <span>Sohib</span></div><h2 id="authTitle">Masuk ke Sohib Darul Hikam</h2>
   <div id="authError" class="error"></div>
   <div class="field hidden" id="nameField"><label>Nama tampilan</label><input id="displayName" maxlength="40" placeholder="Nama Anda"></div>
   <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="nama@email.com"></div>
@@ -169,7 +169,7 @@ body.menuOpen .sidebar .brand:after{content:none!important}
  <div class="layout">
   <aside class="sidebar">
    <button class="menuToggle" id="menuToggle" onclick="toggleWide()" title="Ciutkan menu dan perluas halaman">☰</button>
-   <div class="brand">✦ <span>Sohib</span></div>
+   <div class="brand">✦ <span>Sohib Darul Hikam</span></div>
    <button class="nav navBtn" data-view="home" onclick="showView('home')">🏠 <span>Beranda</span></button>
    <button class="nav navBtn" data-view="explore" onclick="showView('explore')">🔍 <span>Jelajahi</span></button>
    <button class="nav navBtn" data-view="notif" onclick="showView('notif')">🔔 <span>Notifikasi</span><b class="badge hidden" id="notifBadge"></b></button>
