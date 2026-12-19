@@ -227,6 +227,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
    <section id="chatView" class="appView hidden">
     <div class="top"><button class="back" onclick="history.back()">←</button><div class="avatar" id="chatAvatar" style="width:34px;height:34px"></div><div><span id="chatName"></span><small id="chatUser"></small></div></div>
     <div id="chatBody"></div>
+    <div id="chatReplyBar" style="display:none;padding:6px 14px;border-top:1px solid var(--line);gap:8px;align-items:center"><div id="chatReplyTxt" class="muted" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:3px solid var(--blue);padding-left:8px"></div><button class="back" style="flex:none" onclick="setReply(null)" title="Batal">✕</button></div>
     <div id="chatFileInfo" class="hidden muted" style="padding:6px 14px"></div>
     <div class="chatBar"><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'chatText')">😊</button><label class="emojiBtn" style="display:grid;place-items:center;cursor:pointer" title="Kirim foto">📷<input id="chatFile" type="file" accept="image/*" hidden></label><textarea id="chatText" maxlength="500" rows="1" placeholder="Tulis pesan… (Enter untuk kirim)"></textarea><button class="send" id="chatSend" disabled>Kirim</button></div>
    </section>
@@ -1253,7 +1254,10 @@ function renderMessages(){
  const have=new Set(cs.map(c=>c.peer));
  Object.entries(users).filter(([id,u])=>id!==me.uid&&!have.has(id)&&!isBlocked(id)&&(!q||(u.name||'').toLowerCase().includes(q)||(u.username||'').includes(q))).slice(0,10).forEach(([id,u])=>{const row=userRow(id,u);row.onclick=()=>showView('chat',id);n.appendChild(row)});
 }
+let chatReply=null,chatReplyPeer=null;
+function setReply(v){chatReply=v;chatReplyPeer=v?curArg:null;const b=$('chatReplyBar');b.style.display=v?'flex':'none';if(v){$('chatReplyTxt').textContent='Membalas '+(v.from===me.uid?'diri sendiri':((users[curArg]||{}).name||'lawan bicara'))+': '+v.text;$('chatText').focus()}}
 function renderChat(){
+ if(chatReply&&chatReplyPeer!==curArg)setReply(null);
  const peer=curArg,u=users[peer]||{},body=$('chatBody');
  $('chatName').textContent=u.name||'Percakapan';$('chatUser').textContent=u.username?'@'+u.username:'';setAvatar($('chatAvatar'),u.photoURL,u.name);
  const cid=cidOf(me.uid,peer),list=msgs.filter(x=>x.cid===cid).sort((a,b)=>ms(a.createdAt)-ms(b.createdAt));
@@ -1265,7 +1269,9 @@ function renderChat(){
   const tm=document.createElement('div');tm.className='bt';tm.textContent=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'…';
   if(x.media&&x.media.url){const im=document.createElement('img');im.src=x.media.url;im.style.cssText='max-width:100%;max-height:260px;border-radius:12px;display:block;margin-bottom:4px;cursor:zoom-in';im.onclick=()=>openLightbox(x.media.url);im.onload=()=>{body.scrollTop=body.scrollHeight};d.appendChild(im)}
   if(x.from===me.uid){const sn=((dmState[cid]||{}).seen||{})[peer]||0;tm.textContent+=' '+(x.createdAt&&x.createdAt.toMillis&&sn>=x.createdAt.toMillis()?'✓✓':'✓')}
+  if(x.replyTo){const q=document.createElement('div');q.style.cssText='border-left:3px solid currentColor;opacity:.75;padding:2px 8px;margin-bottom:4px;font-size:13px;overflow-wrap:anywhere';q.textContent=(x.replyTo.from===me.uid?'Anda':(u.name||'Lawan bicara'))+': '+x.replyTo.text;d.appendChild(q)}
   if(!(x.media&&x.text==='📷 Foto'))d.appendChild(t);
+  {const rp=document.createElement('button');rp.textContent='↩';rp.title='Balas pesan';rp.style.cssText='background:none;border:0;color:inherit;opacity:.7;cursor:pointer;font-size:13px;padding:0 4px';rp.onclick=()=>setReply({text:(x.text==='📷 Foto'&&x.media?'📷 Foto':x.text).slice(0,80),from:x.from});tm.prepend(rp)}
   if(x.from===me.uid){const del=document.createElement('button');del.textContent='🗑';del.title='Hapus pesan';del.style.cssText='background:none;border:0;color:inherit;opacity:.7;cursor:pointer;font-size:12px;padding:0 4px';del.onclick=async()=>{if(confirm('Hapus pesan ini?'))try{await db.collection('sohib_messages').doc(x.id).delete()}catch(e){alert(friendlyError(e))}};tm.prepend(del)}
   d.appendChild(tm);body.appendChild(d);
  });
@@ -1288,8 +1294,8 @@ async function sendDm(){
  $('chatSend').disabled=true;
  try{
   let media=null;if(chatFile){$('chatFileInfo').textContent='Mengunggah foto…';media=await uploadCloudinary(chatFile)}
-  await db.collection('sohib_messages').add({cid:cidOf(me.uid,peer),participants:[me.uid,peer],from:me.uid,to:peer,text:raw||'📷 Foto',...(media?{media}:{}),createdAt:FV.serverTimestamp()});
-  $('chatText').value='';clearChatFile();
+  await db.collection('sohib_messages').add({cid:cidOf(me.uid,peer),participants:[me.uid,peer],from:me.uid,to:peer,text:raw||'📷 Foto',...(media?{media}:{}),...(chatReply?{replyTo:chatReply}:{}),createdAt:FV.serverTimestamp()});
+  $('chatText').value='';clearChatFile();setReply(null);
  }catch(e){alert('Gagal mengirim: '+friendlyError(e))}
  finally{updChatSend()}
 }
