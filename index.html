@@ -218,6 +218,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
     <div class="setSec"><h3>Notifikasi</h3><label class="setCheck"><input type="checkbox" id="prefToast"> Tampilkan pop-up saat ada notifikasi atau pesan baru</label><button class="profileSecondary" id="setBrowserNotif">🔔 Aktifkan notifikasi browser</button><div class="muted" id="setNotifStatus" style="margin-top:8px"></div></div>
     <div class="setSec"><h3>Akun</h3><div class="muted" id="setEmail" style="margin-bottom:10px"></div><button class="profileSecondary" id="setResetPw">Kirim email ubah kata sandi</button><div class="muted" id="setAccStatus" style="margin-top:8px"></div></div>
     <div class="setSec"><h3>Dibisukan dan diblokir</h3><div id="setBlocked"></div></div>
+    <div class="setSec"><h3>Data Anda</h3><p class="muted" style="margin-top:0">Unduh salinan data Anda dalam satu file JSON: profil, semua postingan dan balasan Anda, markah, daftar, akun yang diikuti, dibisukan atau diblokir, serta pesan langsung yang termuat di aplikasi.</p><button class="profileSecondary" id="setExport">⬇ Unduh data saya</button><div class="muted" id="setExportStatus" style="margin-top:8px"></div></div>
     <div class="setSec"><h3 style="color:var(--errtxt)">Zona berbahaya</h3><p class="muted">Menghapus akun akan menghapus profil dan semua postingan Anda secara permanen. Tindakan ini tidak bisa dibatalkan.</p><button class="profileAction" style="background:#e0245e" id="setDelete">Hapus akun saya</button><div class="muted" id="setDelStatus" style="margin-top:8px"></div></div>
    </section>
 
@@ -1185,6 +1186,26 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();mnPick(mnSel)}
  else if(e.key==='Escape'){e.stopImmediatePropagation();mnClose()}
 },true);
+
+/* ---------- Ekspor data ---------- */
+$('setExport').onclick=async()=>{
+ const st=$('setExportStatus'),btn=$('setExport');btn.disabled=true;st.textContent='Menyiapkan data…';
+ const ser=v=>{if(v&&typeof v.toDate==='function')return v.toDate().toISOString();if(Array.isArray(v))return v.map(ser);if(v&&typeof v==='object'){const o={};Object.keys(v).forEach(k=>o[k]=ser(v[k]));return o}return v};
+ try{
+  const [ps,pv]=await Promise.all([db.collection('sohib_posts').where('uid','==',me.uid).get(),db.collection('sohib_private').doc(me.uid).get().catch(()=>null)]);
+  const md=myData(),nm=id=>(users[id]&&(users[id].username?'@'+users[id].username:users[id].name))||id;
+  const out={diekspor:new Date().toISOString(),akun:{uid:me.uid,email:me.email},
+   profil:ser(md),dataPribadi:pv&&pv.exists?ser(pv.data()):null,
+   postingan:ps.docs.map(d=>ser({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt||'')<(b.createdAt||'')?1:-1),
+   pesanLangsung:msgs.slice().sort((a,b)=>ms(a.createdAt)-ms(b.createdAt)).map(m=>({dengan:nm(m.from===me.uid?m.to:m.from),dari:m.from===me.uid?'saya':nm(m.from),teks:m.text,foto:m.media?m.media.url:null,waktu:ser(m.createdAt)})),
+   ikuti:(md.following||[]).map(nm),dibisukan:(md.muted||[]).map(nm),diblokir:(md.blocked||[]).map(nm),markah:md.bookmarks||[],
+   daftar:(md.lists||[]).map(l=>({nama:l.name,anggota:l.members.map(nm)}))};
+  const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='data-sohib-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);st.textContent='✓ Selesai: '+out.postingan.length+' postingan dan '+out.pesanLangsung.length+' pesan diekspor.';
+ }catch(e){st.textContent='Gagal: '+friendlyError(e)}
+ finally{btn.disabled=false}
+};
 
 /* ---------- Daftar (Lists) ---------- */
 let listTab='posts',pickUid=null;
