@@ -138,7 +138,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
     <div style="height:110px;background:linear-gradient(135deg,#0879bd,#5741ad)"></div>
     <div style="padding:22px;border-bottom:1px solid var(--line)">
      <div style="display:flex;align-items:center;gap:14px"><div class="avatar" id="profileAvatar" style="width:76px;height:76px;font-size:28px;cursor:default">S</div><div style="flex:1;min-width:0"><h2 id="profileName" style="margin:0 0 3px">Profil Saya</h2><div class="muted" id="profileUser"></div><div class="muted" id="profileEmail"></div></div><div id="profileActions"></div></div>
-     <div class="profilePhotoTools" id="photoTools"><label class="profilePhotoBtn">📷 Ganti foto profil<input id="profilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp"></label><span class="profilePhotoStatus" id="profilePhotoStatus">JPG, PNG, atau WebP · maks. 8 MB</span></div>
+     <div class="profilePhotoTools" id="photoTools"><label class="profilePhotoBtn">📷 Ganti foto profil<input id="profilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="profileSecondary" id="removePhotoBtn" style="padding:8px 12px;font-size:13px">Hapus foto</button><span class="profilePhotoStatus" id="profilePhotoStatus">JPG, PNG, atau WebP · maks. 8 MB</span></div>
      <p id="profileBio" style="margin-top:16px;white-space:pre-wrap">Anggota komunitas Sohib</p>
      <div class="profileMeta" id="profilePublicMeta"></div>
      <div class="muted" id="profileCount" style="margin-top:12px"></div>
@@ -149,7 +149,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
      <div class="profileGrid">
       <div class="field"><label>Nama lengkap / nama tampilan</label><input id="editName" maxlength="60" placeholder="Nama Anda"></div>
       <div class="field"><label>Username</label><input id="editUsername" maxlength="24" placeholder="contoh: sohib_anda"></div>
-      <div class="field full"><label>Bio / tentang saya</label><textarea id="editBio" maxlength="280" placeholder="Ceritakan sedikit tentang diri Anda (maks. 280 karakter)"></textarea></div>
+      <div class="field full"><label>Bio / tentang saya</label><textarea id="editBio" maxlength="280" placeholder="Ceritakan sedikit tentang diri Anda (maks. 280 karakter)"></textarea><div class="muted" id="bioCount" style="text-align:right">0/280</div></div>
       <div class="field"><label>Website / tautan</label><input id="editWebsite" type="url" maxlength="200" placeholder="https://..."></div>
       <div class="field"><label>Kota / kabupaten (publik)</label><input id="editCity" maxlength="80" placeholder="Kota atau kabupaten"></div>
       <div class="field"><label>Nomor telepon (pribadi)</label><input id="editPhone" type="tel" maxlength="30" placeholder="+62..."></div>
@@ -271,7 +271,7 @@ function startListeners(){
 async function loadPrivate(){try{const s=await db.collection('sohib_private').doc(me.uid).get();myPriv=s.exists?s.data():{}}catch(e){console.warn(e)}}
 const myData=()=>users[me.uid]||{};
 const byId=id=>posts.find(p=>p.id===id);
-function author(p){const u=users[p.uid]||{};return{uid:p.uid,name:u.name||p.name||'Anggota Sohib',photoURL:u.photoURL||p.photoURL||'',username:u.username||(p.email||u.email||'anggota').split('@')[0]}}
+function author(p){const u=users[p.uid]||{};return{uid:p.uid,name:u.name||p.name||'Anggota Sohib',photoURL:users[p.uid]?(u.photoURL||''):(p.photoURL||''),username:u.username||(p.email||u.email||'anggota').split('@')[0]}}
 function setAvatar(el,photo,name){el.innerHTML='';if(photo){const im=document.createElement('img');im.src=photo;el.appendChild(im)}else el.textContent=(name||'S').trim().charAt(0).toUpperCase()}
 function ms(ts){return ts&&ts.toMillis?ts.toMillis():Date.now()}
 function rel(ts){
@@ -520,6 +520,7 @@ function renderProfile(){
  $('profileCount').innerHTML='<b style="color:var(--txt)">'+following+'</b> Mengikuti &nbsp; <b style="color:var(--txt)">'+followers+'</b> Pengikut &nbsp; <b style="color:var(--txt)">'+np+'</b> Postingan';
  $('profileTopCount').textContent=np+' postingan';
  $('photoTools').classList.toggle('hidden',!isMe);
+ $('profileAvatar').style.cursor=isMe?'pointer':'default';$('profileAvatar').title=isMe?'Ganti foto profil':'';$('profileAvatar').onclick=isMe?()=>$('profilePhotoFile').click():null;
  const act=$('profileActions');act.innerHTML='';
  if(isMe){const b=document.createElement('button');b.className='profileAction';b.textContent='✎ Edit profil';b.onclick=openProfileEditor;act.appendChild(b)}
  else act.appendChild(followBtn(uid));
@@ -562,8 +563,14 @@ function openProfileEditor(){
  $('editWebsite').value=u.website||'';$('editCity').value=u.city||'';
  $('editPhone').value=pr.phone||'';$('editBirthDate').value=pr.birthDate||'';$('editAddress').value=pr.address||'';
  $('editDistrict').value=pr.district||'';$('editProvince').value=pr.province||'';
- $('profileSaveStatus').textContent='';$('profileEditor').classList.remove('hidden');
+ $('profileSaveStatus').textContent='';$('bioCount').textContent=$('editBio').value.length+'/280';$('profileEditor').classList.remove('hidden');
 }
+$('editBio').addEventListener('input',()=>{$('bioCount').textContent=$('editBio').value.length+'/280'});
+$('removePhotoBtn').onclick=async()=>{
+ if(!confirm('Hapus foto profil?'))return;const st=$('profilePhotoStatus');
+ try{await me.updateProfile({photoURL:''});await db.collection('sohib_users').doc(me.uid).set({photoURL:'',updatedAt:FV.serverTimestamp()},{merge:true});st.textContent='Foto profil dihapus.'}
+ catch(e){st.textContent='Gagal menghapus: '+friendlyError(e)}
+};
 function closeProfileEditor(){$('profileEditor').classList.add('hidden')}
 $('saveProfileBtn').onclick=async()=>{
  const st=$('profileSaveStatus'),name=$('editName').value.trim(),username=$('editUsername').value.trim().replace(/^@/,'').toLowerCase();
