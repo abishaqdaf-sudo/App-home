@@ -113,6 +113,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 #mentionPop{position:fixed;z-index:95;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px #0004;min-width:240px;max-width:320px;overflow:hidden}
 #mentionPop .mItem{display:flex;align-items:center;gap:9px;padding:8px 12px;cursor:pointer}#mentionPop .mItem.on,#mentionPop .mItem:hover{background:var(--chip)}
 #mentionPop .avatar{width:30px;height:30px;font-size:12px;cursor:pointer}
+#newPill{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:700;box-shadow:0 4px 18px #0005;cursor:pointer}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -382,7 +383,10 @@ function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg,unsu
 function startListeners(){
  stopListeners();
  const dr=localStorage.getItem('sohib_draft_'+me.uid);if(dr&&!$('postText').value){$('postText').value=dr;updCounter($('postText'),$('charCount'),$('sendPost'),false)}
+ let firstPosts=true;
  unsubPosts=db.collection('sohib_posts').orderBy('createdAt','desc').limit(300).onSnapshot(snap=>{
+  if(!firstPosts&&curView==='home'&&scrollY>400)snap.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if(!d.parentId&&d.uid!==me.uid&&!hiddenSet().has(d.uid))newPostCount++}});
+  firstPosts=false;updNewPill();
   livePosts=snap.docs.map(d=>({id:d.id,...d.data()}));mergePosts();renderAll();
  },e=>{console.error(e);$('feed').innerHTML='<div class="empty">Tidak dapat memuat postingan. Periksa Firestore Rules dan indeks.</div>'});
  unsubUsers=db.collection('sohib_users').limit(300).onSnapshot(snap=>{
@@ -807,7 +811,7 @@ function renderAll(){
  if(curView==='lists')renderLists();
  if(curView==='list')renderListDetail();
  if(pickUid)renderListPick();
- renderStories();
+ renderStories();updNewPill();
  $('olderWrap').classList.toggle('hidden',!(['home','explore','profile','bookmarks'].includes(curView)&&livePosts.length>=300&&hasMorePosts));
  const du=convos().reduce((s,c)=>s+c.unread,0);
  ['msgBadge','mMsgBadge'].forEach(id=>{const b=$(id);b.textContent=du>9?'9+':du;b.classList.toggle('hidden',!du)});
@@ -1191,6 +1195,17 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();mnPick(mnSel)}
  else if(e.key==='Escape'){e.stopImmediatePropagation();mnClose()}
 },true);
+
+/* ---------- Pil postingan baru ---------- */
+let newPostCount=0;
+const newPill=document.createElement('button');newPill.id='newPill';newPill.className='hidden';document.body.appendChild(newPill);
+function updNewPill(){
+ if(curView!=='home'||scrollY<200)newPostCount=0;
+ newPill.classList.toggle('hidden',!newPostCount);
+ if(newPostCount)newPill.textContent='↑ '+newPostCount+' postingan baru';
+}
+newPill.onclick=()=>{newPostCount=0;updNewPill();scrollTo({top:0,behavior:'smooth'})};
+addEventListener('scroll',()=>{if(newPostCount&&scrollY<200)updNewPill()},{passive:true});
 
 /* ---------- Ekspor data ---------- */
 $('setExport').onclick=async()=>{
