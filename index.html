@@ -88,6 +88,8 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
 .setSec{padding:18px;border-bottom:1px solid var(--line)}.setSec h3{margin:0 0 12px}.setRow{display:flex;gap:8px;flex-wrap:wrap}.setRow .active{background:var(--blue);color:#fff;border-color:var(--blue)}.setCheck{display:flex;gap:10px;align-items:center;margin-bottom:12px}
 #mentionPop{position:fixed;z-index:75;width:min(300px,92vw);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 28px #0004}
 .mItem{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer}.mItem.on,.mItem:hover{background:var(--hover)}.mItem .avatar{width:30px;height:30px;font-size:13px;cursor:pointer}.mItem div{min-width:0}
+.exFilters{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px}.exFilters label{display:flex;gap:5px;align-items:center;cursor:pointer}.exFilters select{padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--txt)}.exFilters code{background:var(--chip);padding:1px 5px;border-radius:5px}
+mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
 .notifItem{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notifItem:hover{background:var(--hover)}.notifIcon{font-size:22px;width:34px;text-align:center;flex:none}
 @media(max-width:1000px){.right{display:none}.sidebar{width:82px}.sidebar .nav span,.sidebar .meText,.sidebar .logout,.postNav span,.sidebar .themeBtn span{display:none}.sidebar .postNav{font-size:20px}.sidebar .brand{font-size:0}.sidebar .brand:after{content:"S";font-size:30px;color:var(--blue)}}
 @media(max-width:700px){#authPage{grid-template-columns:1fr}.hero{display:none}.authWrap{min-height:100vh}.sidebar{display:none}main{width:100%;border:0;padding-bottom:62px}.mobileNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navbg);border-top:1px solid var(--line);justify-content:space-around;padding:10px;z-index:5}.mobileNav button{background:none;border:0;color:var(--txt);font-size:21px;position:relative}.top{padding:13px}.composer{padding:12px}.post{padding:13px}}
@@ -142,6 +144,7 @@ main{width:600px;max-width:100%;border-right:1px solid var(--line);min-height:10
    <section id="exploreView" class="appView hidden">
     <div class="top" style="display:block"><div class="search" style="font-weight:400;font-size:15px">🔍 <input id="exploreSearch" placeholder="Cari orang, @username, postingan, atau #tagar"></div></div>
     <div class="tabs"><button class="tab active" data-etab="all" onclick="setExploreTab('all')">Semua</button><button class="tab" data-etab="people" onclick="setExploreTab('people')">Orang</button><button class="tab" data-etab="posts" onclick="setExploreTab('posts')">Postingan</button></div>
+    <div id="exFilters" class="exFilters"><select id="exSort"><option value="new">Terbaru</option><option value="top">Terpopuler</option></select><label><input type="checkbox" id="exFollowing"> Yang saya ikuti</label><label><input type="checkbox" id="exMedia"> Ada media</label><label><input type="checkbox" id="exReplies"> Termasuk balasan</label><div class="muted" style="width:100%;font-size:12px">Tips: <code>from:username</code>, <code>has:media</code>, atau "frasa tepat"</div></div>
     <div id="trendBox"></div>
     <div id="exploreUsers"></div>
     <div class="feed" id="exploreFeed"></div>
@@ -753,12 +756,42 @@ function renderExplore(){
  const showTrend=!raw&&exploreTab==='all';
  tb.classList.toggle('hidden',!showTrend);
  if(showTrend){tb.innerHTML='<div style="padding:14px 16px;font-size:20px;font-weight:800">Sedang tren</div><div id="trendList"></div><div style="padding:14px 16px;font-size:20px;font-weight:800;border-top:1px solid var(--line)">Postingan terbaru</div>';trendEls($('trendList'),'12px 16px')}
+ $('exFilters').classList.toggle('hidden',!showPosts);
  if(showPosts){
-  let list=posts.filter(p=>!p.parentId&&!hiddenSet().has(p.uid));
-  if(raw)list=list.filter(p=>(p.text||'').toLowerCase().includes(raw)||author(p).name.toLowerCase().includes(q)||author(p).username.toLowerCase().includes(q));
-  renderList('exploreFeed',list,raw?'Tidak ada postingan untuk pencarian ini.':'Belum ada postingan.');
+  const fx=parseQuery(raw),fl=myData().following||[];
+  const media=$('exMedia').checked||fx.media,sort=$('exSort').value;
+  let list=posts.filter(p=>($('exReplies').checked||!p.parentId)&&!hiddenSet().has(p.uid));
+  if($('exFollowing').checked)list=list.filter(p=>fl.includes(p.uid)||p.uid===me.uid);
+  if(media)list=list.filter(p=>p.media&&p.media.url);
+  if(fx.from)list=list.filter(p=>{const a=author(p);return a.username.toLowerCase()===fx.from||a.name.toLowerCase().includes(fx.from)});
+  fx.terms.forEach(t=>{const s=t.replace(/^@/,'');list=list.filter(p=>{const a=author(p);return (p.text||'').toLowerCase().includes(t)||a.name.toLowerCase().includes(s)||a.username.toLowerCase().includes(s)})});
+  if(sort==='top'){const sc=p=>(p.likes||[]).length*2+(p.reposts||[]).length*3+posts.filter(x=>x.parentId===p.id).length;list=list.slice().sort((a,b)=>sc(b)-sc(a))}
+  renderList('exploreFeed',list,(raw||media||$('exFollowing').checked)?'Tidak ada postingan yang cocok.':'Belum ada postingan.');
+  highlightTerms($('exploreFeed'),fx.terms);
  }else $('exploreFeed').innerHTML='';
 }
+function parseQuery(raw){
+ const o={terms:[],from:'',media:false},re=/"([^"]+)"|(\S+)/g;let m;
+ while((m=re.exec(raw))){const w=(m[1]||m[2]).toLowerCase();
+  if(!m[1]&&w.startsWith('from:'))o.from=w.slice(5).replace(/^@/,'');
+  else if(!m[1]&&w==='has:media')o.media=true;
+  else o.terms.push(w)}
+ return o;
+}
+function highlightTerms(root,terms){
+ const ts=terms.map(t=>t.replace(/^[#@]/,'')).filter(t=>t.length>1);if(!ts.length)return;
+ const src='('+ts.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')',reT=new RegExp(src,'i'),reS=new RegExp(src,'gi');
+ root.querySelectorAll('.postText').forEach(el=>{
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+   if(!reT.test(n.nodeValue))return;
+   const f=document.createDocumentFragment();
+   n.nodeValue.split(reS).forEach((s,k)=>{if(k%2){const mk=document.createElement('mark');mk.textContent=s;f.appendChild(mk)}else if(s)f.append(s)});
+   n.replaceWith(f);
+  });
+ });
+}
+['exSort','exFollowing','exMedia','exReplies'].forEach(id=>$(id).addEventListener('change',()=>{listLimits={};renderExplore()}));
 function renderBookmarks(){
  const q=$('bmSearch').value.trim().toLowerCase(),ids=(myData().bookmarks||[]).slice().reverse();
  let list=ids.map(byId).filter(Boolean);
