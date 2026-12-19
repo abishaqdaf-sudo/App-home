@@ -159,6 +159,7 @@ mark{background:#ffd54f88;color:inherit;border-radius:3px;padding:0 1px}
     <div class="tabs"><button class="tab active" id="tabAll" onclick="setHomeTab('all')">Untuk Anda</button><button class="tab" id="tabFollowing" onclick="setHomeTab('following')">Mengikuti</button></div>
     <div class="composer"><div class="avatar" id="myAvatar">S</div><div class="composeBody">
      <textarea id="postText" maxlength="280" placeholder="Apa yang sedang terjadi?"></textarea>
+     <div id="threadBar" class="muted hidden" style="padding:4px 0">🧵 Melanjutkan utas · <a class="lnk" onclick="endThread()">selesai</a></div>
      <div id="mediaPreview"></div>
      <div id="pollBox" class="hidden pollBox"><input class="pollIn" maxlength="40" placeholder="Pilihan 1"><input class="pollIn" maxlength="40" placeholder="Pilihan 2"><input class="pollIn" maxlength="40" placeholder="Pilihan 3 (opsional)"><input class="pollIn" maxlength="40" placeholder="Pilihan 4 (opsional)"><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><select id="pollDur"><option value="3600000">1 jam</option><option value="86400000" selected>1 hari</option><option value="259200000">3 hari</option><option value="604800000">7 hari</option></select><button type="button" class="profileSecondary" style="padding:7px 12px" onclick="togglePoll(false)">Hapus polling</button></div></div>
      <div class="composeTools"><label class="mediaLabel">📷 Foto / Video <input id="mediaFile" type="file" accept="image/*,video/*"></label><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'postText')">😊</button><button type="button" class="emojiBtn" id="pollToggle" title="Polling" onclick="togglePoll()">📊</button><span class="muted" id="uploadStatus"></span><span class="counter" id="charCount">0/280</span><button class="send" id="sendPost" disabled>Posting</button></div>
@@ -376,7 +377,7 @@ auth.onAuthStateChanged(async user=>{
 async function logout(){stopListeners();await auth.signOut();location.hash=''}
 
 /* ---------- Data ---------- */
-function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg,unsubDm,unsubStories].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=unsubDm=unsubStories=null;dmState={};stories=[];users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
+function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg,unsubDm,unsubStories].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=unsubDm=unsubStories=null;dmState={};stories=[];if(typeof endThread==='function')endThread();users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
 function startListeners(){
  stopListeners();
  const dr=localStorage.getItem('sohib_draft_'+me.uid);if(dr&&!$('postText').value){$('postText').value=dr;updCounter($('postText'),$('charCount'),$('sendPost'),false)}
@@ -481,6 +482,7 @@ async function createPost(text,file,parentId,quoteOf,poll){
  if(parentId){const pa=byId(parentId);if(pa)notifyUser(pa.uid,'reply',ref.id,text)}
  if(quoteOf){const qa=byId(quoteOf);if(qa)notifyUser(qa.uid,'quote',ref.id,text||qa.text)}
  notifyMentions(text,ref.id,parentId,quoteOf);
+ return ref.id;
 }
 function notifyMentions(text,postId,parentId,quoteOf){
  const names=new Set(((text||'').toLowerCase().match(/(?:^|[^a-z0-9_.])@([a-z0-9_.]{3,24})/g)||[]).map(s=>s.slice(s.indexOf('@')+1)));
@@ -604,10 +606,18 @@ $('sendPost').onclick=async()=>{
  if(pollOn){const o=[...document.querySelectorAll('.pollIn')].map(i=>i.value.trim()).filter(Boolean);if(!text||o.length<2){alert('Polling butuh pertanyaan dan minimal 2 pilihan.');return}pollData={options:o,endsAt:Date.now()+(+$('pollDur').value)}}
  $('sendPost').disabled=true;$('uploadStatus').textContent=selectedFile?'Mengunggah media…':'Mengirim…';
  try{
-  await createPost(text,selectedFile,null,null,pollData);
+  const wasT=!!threadParent;const nid=await createPost(text,selectedFile,threadParent,null,pollData);if(wasT)threadParent=nid;
   togglePoll(false);$('postText').value='';localStorage.removeItem('sohib_draft_'+me.uid);$('mediaFile').value='';$('mediaPreview').innerHTML='';selectedFile=null;$('uploadStatus').textContent='Posting berhasil';updCounter($('postText'),$('charCount'),$('sendPost'),false);
+  if(wasT)$('uploadStatus').textContent='Ditambahkan ke utas';else offerThread(nid);
  }catch(e){$('uploadStatus').textContent='';alert('Gagal posting: '+friendlyError(e));$('sendPost').disabled=false}
 };
+let threadParent=null;
+function offerThread(id){
+ const s=$('uploadStatus');s.textContent='Posting berhasil · ';
+ const a=document.createElement('a');a.className='lnk';a.textContent='🧵 Lanjutkan utas';a.onclick=()=>{threadParent=id;$('threadBar').classList.remove('hidden');$('postText').placeholder='Tambahkan postingan berikutnya di utas…';s.textContent='';$('postText').focus()};
+ s.appendChild(a);
+}
+function endThread(){threadParent=null;$('threadBar').classList.add('hidden');$('postText').placeholder='Apa yang sedang terjadi?';$('uploadStatus').textContent=''}
 $('replyBtn').onclick=async()=>{
  const text=$('replyText').value.trim();if(!text||!curArg)return;
  $('replyBtn').disabled=true;$('replyStatus').textContent='Mengirim…';
