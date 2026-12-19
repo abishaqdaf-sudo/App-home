@@ -262,7 +262,7 @@ body.menuOpen .sidebar .brand:after{content:none!important}
     <div id="chatBody"></div>
     <div id="chatReplyBar" style="display:none;padding:6px 14px;border-top:1px solid var(--line);gap:8px;align-items:center"><div id="chatReplyTxt" class="muted" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:3px solid var(--blue);padding-left:8px"></div><button class="back" style="flex:none" onclick="setReply(null)" title="Batal">✕</button></div>
     <div id="chatFileInfo" class="hidden muted" style="padding:6px 14px"></div>
-    <div class="chatBar"><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'chatText')">😊</button><label class="emojiBtn" style="display:grid;place-items:center;cursor:pointer" title="Kirim foto">📷<input id="chatFile" type="file" accept="image/*" hidden></label><textarea id="chatText" maxlength="500" rows="1" placeholder="Tulis pesan… (Enter untuk kirim)"></textarea><button class="send" id="chatSend" disabled>Kirim</button></div>
+    <div class="chatBar"><button type="button" class="emojiBtn" title="Emoji" onclick="openEmoji(this,'chatText')">😊</button><label class="emojiBtn" style="display:grid;place-items:center;cursor:pointer" title="Kirim foto">📷<input id="chatFile" type="file" accept="image/*" hidden></label><button class="emojiBtn" id="recBtn" type="button" title="Rekam pesan suara" style="cursor:pointer">🎤</button><textarea id="chatText" maxlength="500" rows="1" placeholder="Tulis pesan… (Enter untuk kirim)"></textarea><button class="send" id="chatSend" disabled>Kirim</button></div>
    </section>
 
    <section id="profileView" class="appView hidden">
@@ -496,7 +496,7 @@ function richText(el,text){
 function searchTag(t){$('exploreSearch').value=t;showView('explore')}
 
 /* ---------- Routing ---------- */
-function showView(v,arg){const h='#/'+v+(arg?'/'+arg:'');if(location.hash===h)route();else location.hash=h}
+function showView(v,arg){if(typeof rec!=='undefined'&&rec)stopRec(true);const h='#/'+v+(arg?'/'+arg:'');if(location.hash===h)route();else location.hash=h}
 window.addEventListener('hashchange',()=>{if(me)route()});
 function route(){
  if(!me)return;
@@ -516,7 +516,7 @@ function setProfTab(t){profTab=t;renderAll()}
 
 /* ---------- Aksi ---------- */
 async function uploadCloudinary(file){
- const endpoint=`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${file.type.startsWith('video/')?'video':'image'}/upload`;
+ const endpoint=`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${(file.type.startsWith('video/')||file.type.startsWith('audio/'))?'video':'image'}/upload`;
  const form=new FormData();form.append('file',file);form.append('upload_preset',CLOUDINARY_UPLOAD_PRESET);
  const r=await fetch(endpoint,{method:'POST',body:form});const d=await r.json();
  if(!r.ok)throw new Error(d.error?.message||'Upload Cloudinary gagal.');
@@ -1486,10 +1486,11 @@ function renderChat(){
   const d=document.createElement('div');d.className='bubble'+(x.from===me.uid?' mine':'');
   const t=document.createElement('div');t.textContent=x.text;
   const tm=document.createElement('div');tm.className='bt';tm.textContent=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'…';
-  if(x.media&&x.media.url){const im=document.createElement('img');im.src=x.media.url;im.style.cssText='max-width:100%;max-height:260px;border-radius:12px;display:block;margin-bottom:4px;cursor:zoom-in';im.onclick=()=>openLightbox(x.media.url);im.onload=()=>{body.scrollTop=body.scrollHeight};d.appendChild(im)}
+  if(x.media&&x.media.url&&x.media.kind==='audio'){const au=document.createElement('audio');au.controls=true;au.preload='none';au.src=x.media.url;au.style.cssText='width:230px;max-width:100%;display:block;margin-bottom:4px';d.appendChild(au)}
+  else if(x.media&&x.media.url){const im=document.createElement('img');im.src=x.media.url;im.style.cssText='max-width:100%;max-height:260px;border-radius:12px;display:block;margin-bottom:4px;cursor:zoom-in';im.onclick=()=>openLightbox(x.media.url);im.onload=()=>{body.scrollTop=body.scrollHeight};d.appendChild(im)}
   if(x.from===me.uid){const sn=((dmState[cid]||{}).seen||{})[peer]||0;tm.textContent+=' '+(x.createdAt&&x.createdAt.toMillis&&sn>=x.createdAt.toMillis()?'✓✓':'✓')}
   if(x.replyTo){const q=document.createElement('div');q.style.cssText='border-left:3px solid currentColor;opacity:.75;padding:2px 8px;margin-bottom:4px;font-size:13px;overflow-wrap:anywhere';q.textContent=(x.replyTo.from===me.uid?'Anda':(u.name||'Lawan bicara'))+': '+x.replyTo.text;d.appendChild(q)}
-  if(!(x.media&&x.text==='📷 Foto'))d.appendChild(t);
+  if(!(x.media&&(x.text==='📷 Foto'||x.text==='🎤 Pesan suara')))d.appendChild(t);
   {const rp=document.createElement('button');rp.textContent='↩';rp.title='Balas pesan';rp.style.cssText='background:none;border:0;color:inherit;opacity:.7;cursor:pointer;font-size:13px;padding:0 4px';rp.onclick=()=>setReply({text:(x.text==='📷 Foto'&&x.media?'📷 Foto':x.text).slice(0,80),from:x.from});tm.prepend(rp)}
   if(x.from===me.uid){const del=document.createElement('button');del.textContent='🗑';del.title='Hapus pesan';del.style.cssText='background:none;border:0;color:inherit;opacity:.7;cursor:pointer;font-size:12px;padding:0 4px';del.onclick=async()=>{if(confirm('Hapus pesan ini?'))try{await db.collection('sohib_messages').doc(x.id).delete()}catch(e){alert(friendlyError(e))}};tm.prepend(del)}
   d.appendChild(tm);body.appendChild(d);
@@ -1507,6 +1508,41 @@ $('chatFile').addEventListener('change',e=>{
  chatFile=f;const info=$('chatFileInfo');info.textContent='📷 '+f.name+'  ';
  const x=document.createElement('a');x.className='lnk';x.textContent='✕ batalkan';x.onclick=()=>{clearChatFile();updChatSend()};info.appendChild(x);info.classList.remove('hidden');updChatSend();
 });
+let rec=null,recChunks=[],recTimer=null,recStart=0,recCancel=false,recPeer=null;
+function recInfo(txt){const i=$('chatFileInfo');if(txt===null){if(!chatFile){i.classList.add('hidden');i.textContent=''}return}i.textContent=txt;i.classList.remove('hidden')}
+async function toggleRec(){
+ if(rec){stopRec(false);return}
+ if(!curArg||curArg===me.uid)return;
+ if(isBlocked(curArg)){alert('Anda memblokir akun ini.');return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){alert('Browser ini tidak mendukung perekaman suara.');return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('Izin mikrofon ditolak atau tidak tersedia.');return}
+ const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+ recPeer=curArg;recChunks=[];recCancel=false;recStart=Date.now();
+ const r=new MediaRecorder(stream,mt?{mimeType:mt}:{});rec=r;
+ r.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+ r.onstop=async()=>{
+  stream.getTracks().forEach(t=>t.stop());clearInterval(recTimer);rec=null;$('recBtn').textContent='🎤';
+  const type=r.mimeType||mt||'audio/webm';
+  if(recCancel||!recChunks.length){recInfo(null);return}
+  await sendVoice(new Blob(recChunks,{type}),type);
+ };
+ r.start();$('recBtn').textContent='⏹';
+ const tick=()=>{const s=Math.floor((Date.now()-recStart)/1000);recInfo('');const i=$('chatFileInfo');i.textContent='🔴 Merekam '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'  ';const a=document.createElement('a');a.className='lnk';a.textContent='✕ batal';a.onclick=()=>stopRec(true);i.appendChild(a);if(s>=120)stopRec(false)};
+ tick();recTimer=setInterval(tick,1000);
+}
+function stopRec(cancel){recCancel=cancel;if(rec&&rec.state!=='inactive')rec.stop()}
+async function sendVoice(blob,type){
+ const peer=recPeer;if(!peer||isBlocked(peer)){recInfo(null);return}
+ const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+ const file=new File([blob],'suara.'+ext,{type:type.split(';')[0]});
+ recInfo('Mengirim pesan suara…');
+ try{
+  const up=await uploadCloudinary(file);
+  await db.collection('sohib_messages').add({cid:cidOf(me.uid,peer),participants:[me.uid,peer],from:me.uid,to:peer,text:'🎤 Pesan suara',media:{url:up.url,publicId:up.publicId,resourceType:up.resourceType,kind:'audio'},createdAt:FV.serverTimestamp()});
+ }catch(e){alert('Gagal mengirim pesan suara: '+friendlyError(e))}
+ finally{recInfo(null)}
+}
+$('recBtn').onclick=toggleRec;
 async function sendDm(){
  const raw=$('chatText').value.trim(),peer=curArg;if((!raw&&!chatFile)||!peer||peer===me.uid)return;
  if(isBlocked(peer)){alert('Anda memblokir akun ini. Buka blokir di profilnya untuk mengirim pesan.');return}
