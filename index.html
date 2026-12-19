@@ -282,7 +282,7 @@ const auth=firebase.auth(), db=firebase.firestore(), FV=firebase.firestore.Field
 const $=id=>document.getElementById(id);
 
 let registering=false, selectedFile=null, me=null, users={}, posts=[], myPriv={};
-let unsubPosts=null, unsubUsers=null, unsubMe=null, unsubNotif=null, notifs=[], markingRead=false, unsubMsg=null, msgs=[], livePosts=[], olderPosts=[], hasMorePosts=true;
+let unsubPosts=null, unsubUsers=null, unsubMe=null, unsubNotif=null, notifs=[], markingRead=false, unsubMsg=null, msgs=[], livePosts=[], olderPosts=[], hasMorePosts=true, unsubDm=null, dmState={};
 let listLimits={}, exploreTab='all';
 let curView='home', curArg=null, homeTab='all', profTab='posts';
 
@@ -333,7 +333,7 @@ auth.onAuthStateChanged(async user=>{
 async function logout(){stopListeners();await auth.signOut();location.hash=''}
 
 /* ---------- Data ---------- */
-function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=null;users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
+function stopListeners(){[unsubPosts,unsubUsers,unsubMe,unsubNotif,unsubMsg,unsubDm].forEach(f=>f&&f());unsubPosts=unsubUsers=unsubMe=unsubNotif=unsubMsg=unsubDm=null;dmState={};users={};posts=[];notifs=[];msgs=[];livePosts=[];olderPosts=[];hasMorePosts=true}
 function startListeners(){
  stopListeners();
  const dr=localStorage.getItem('sohib_draft_'+me.uid);if(dr&&!$('postText').value){$('postText').value=dr;updCounter($('postText'),$('charCount'),$('sendPost'),false)}
@@ -343,6 +343,7 @@ function startListeners(){
  unsubUsers=db.collection('sohib_users').limit(300).onSnapshot(snap=>{
   snap.docs.forEach(d=>users[d.id]=d.data());renderAll();
  },e=>console.warn('Daftar anggota tidak dapat dibaca',e));
+ unsubDm=db.collection('sohib_dmstate').where('participants','array-contains',me.uid).onSnapshot(snap=>{snap.docs.forEach(d=>dmState[d.id]=d.data());if(curView==='chat')renderChat()},e=>console.warn('Status pesan tidak dapat dibaca',e));
  let firstMsg=true;
  unsubMsg=db.collection('sohib_messages').where('participants','array-contains',me.uid).limit(500).onSnapshot(snap=>{
   if(!firstMsg)snap.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const m=c.doc.data();if(m.from!==me.uid&&!isBlocked(m.from)&&!(curView==='chat'&&curArg===m.from))toast({type:'dm',from:m.from,text:m.text})}});
@@ -996,7 +997,13 @@ $('setDelete').onclick=async()=>{
 /* ---------- Pesan langsung ---------- */
 const cidOf=(a,b)=>[a,b].sort().join('_');
 const dmSeen=()=>{try{return JSON.parse(localStorage.getItem('sohib_dmseen_'+me.uid)||'{}')}catch(e){return{}}};
-function markDm(peer){
+let lastSeenPush={};
+function pushSeen(peer){
+ const cid=cidOf(me.uid,peer),mx=Math.max(0,...msgs.filter(x=>x.cid===cid&&x.from===peer).map(x=>ms(x.createdAt)));
+ const cur=((dmState[cid]||{}).seen||{})[me.uid]||0;
+ if(mx>cur&&(lastSeenPush[cid]||0)<mx){lastSeenPush[cid]=mx;db.collection('sohib_dmstate').doc(cid).set({participants:[me.uid,peer],seen:{[me.uid]:Math.max(Date.now(),mx)}},{merge:true}).catch(e=>console.warn(e))}
+}
+function markDm(peer){pushSeen(peer);
  const mx=Math.max(0,...msgs.filter(x=>x.from===peer&&x.to===me.uid).map(x=>ms(x.createdAt))),s=dmSeen();
  if((s[peer]||0)<mx){s[peer]=mx;localStorage.setItem('sohib_dmseen_'+me.uid,JSON.stringify(s))}
 }
@@ -1034,10 +1041,13 @@ function renderChat(){
   const t=document.createElement('div');t.textContent=x.text;
   const tm=document.createElement('div');tm.className='bt';tm.textContent=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'…';
   if(x.media&&x.media.url){const im=document.createElement('img');im.src=x.media.url;im.style.cssText='max-width:100%;max-height:260px;border-radius:12px;display:block;margin-bottom:4px;cursor:zoom-in';im.onclick=()=>openLightbox(x.media.url);im.onload=()=>{body.scrollTop=body.scrollHeight};d.appendChild(im)}
+  if(x.from===me.uid){const sn=((dmState[cid]||{}).seen||{})[peer]||0;tm.textContent+=' '+(x.createdAt&&x.createdAt.toMillis&&sn>=x.createdAt.toMillis()?'✓✓':'✓')}
   if(!(x.media&&x.text==='📷 Foto'))d.appendChild(t);
   if(x.from===me.uid){const del=document.createElement('button');del.textContent='🗑';del.title='Hapus pesan';del.style.cssText='background:none;border:0;color:inherit;opacity:.7;cursor:pointer;font-size:12px;padding:0 4px';del.onclick=async()=>{if(confirm('Hapus pesan ini?'))try{await db.collection('sohib_messages').doc(x.id).delete()}catch(e){alert(friendlyError(e))}};tm.prepend(del)}
   d.appendChild(tm);body.appendChild(d);
  });
+ const ty=((dmState[cid]||{}).typing||{})[peer]||0;
+ if(Date.now()-ty<6000){const t2=document.createElement('div');t2.className='muted';t2.textContent=(u.name||'Lawan bicara')+' sedang mengetik…';body.appendChild(t2);setTimeout(()=>{if(curView==='chat')renderChat()},6200)}
  markDm(peer);body.scrollTop=body.scrollHeight;
 }
 let chatFile=null;
@@ -1063,6 +1073,12 @@ async function sendDm(){
 $('chatSend').onclick=sendDm;
 $('dmSearch').addEventListener('input',renderMessages);
 $('chatText').addEventListener('input',updChatSend);
+let lastTyping=0;
+$('chatText').addEventListener('input',()=>{
+ if(!curArg||curView!=='chat'||!$('chatText').value.trim())return;
+ const now=Date.now();if(now-lastTyping<3000)return;lastTyping=now;
+ db.collection('sohib_dmstate').doc(cidOf(me.uid,curArg)).set({participants:[me.uid,curArg],typing:{[me.uid]:now}},{merge:true}).catch(()=>{});
+});
 $('chatText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendDm()}});
 
 /* ---------- Profil ---------- */
