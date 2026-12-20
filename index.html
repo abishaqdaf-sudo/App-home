@@ -1236,11 +1236,13 @@ html[data-theme="dark"] .duplicate-alert { background: rgba(213,174,91,.1); bord
     const site = siteById(id);
     if (!site) return;
 
-    // Login Google/Firebase pada Sohib Deha perlu berjalan di halaman utama,
+    // Login Google/Firebase perlu berjalan di halaman utama,
     // bukan di iframe direktori, agar jendela OAuth dan penyimpanan browser didukung.
-    if (id === 'sohib') {
+    // Berlaku untuk Sohib Deha, WhatsDeha, dan DehaBook.
+    const externalLoginApps = ['sohib', 'whatsdeha', 'deha'];
+    if (externalLoginApps.includes(id)) {
       window.open(site.url, '_blank', 'noopener,noreferrer');
-      toast('Sohib Deha dibuka di tab baru agar login Gmail dapat berjalan.', 'info');
+      toast(`${site.name} dibuka di tab baru agar login Gmail dapat berjalan.`, 'info');
       closeDrawer();
       return;
     }
