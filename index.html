@@ -11,22 +11,26 @@
 <body>
   <div class="app-shell">
     <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+    <button class="icon-btn sidebar-reopen" id="sidebar-reopen" type="button" aria-label="Buka sidebar" aria-controls="app-sidebar" aria-expanded="false">☰</button>
     <aside class="sidebar" id="app-sidebar" aria-label="Menu utama">
       <div class="sidebar-top">
         <a class="brand" href="#"><span class="brand-mark">   <img src="https://www.image2url.com/r2/default/files/1797470856604-844c2725-d83a-45dd-8fe9-450352b4b33b.png" alt="Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم" style="max-width: 100%; height: auto;" />   </span><span>dehagram</span></a>
+        <button class="icon-btn sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Tutup sidebar" aria-controls="app-sidebar" aria-expanded="true">☰</button>
         <button class="icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Tutup menu">×</button>
       </div>
-      <nav>
-        <button class="nav-item active" data-view="home"><span>⌂</span> Beranda</button>
-        <button class="nav-item" data-view="explore"><span>⌕</span> Jelajahi</button>
-        <button class="nav-item" data-view="reels"><span>▶</span> Reels</button>
-        <button class="nav-item" data-view="live"><span>🔴</span> Live Streaming</button>
-        <button class="nav-item" data-view="friends"><span>♧</span> Teman</button>
-        <button class="nav-item" data-view="messages"><span>✉</span> Pesan <b class="notification-badge hidden" data-message-badge></b></button>
-        <button class="nav-item notification-nav" data-view="notifications"><span>♡</span> Notifikasi <b class="notification-badge hidden" data-notification-badge></b></button>
-        <button class="nav-item" data-view="profile"><span>◉</span> Profil</button>
-      </nav>
-      <button class="nav-item create-btn" id="open-create"><span>＋</span> Buat postingan</button>
+      <div class="sidebar-scroll">
+        <nav>
+          <button class="nav-item active" data-view="home"><span>⌂</span> Beranda</button>
+          <button class="nav-item" data-view="explore"><span>⌕</span> Jelajahi</button>
+          <button class="nav-item" data-view="reels"><span>▶</span> Reels</button>
+          <button class="nav-item" data-view="live"><span>🔴</span> Live Streaming</button>
+          <button class="nav-item" data-view="friends"><span>♧</span> Teman</button>
+          <button class="nav-item" data-view="messages"><span>✉</span> Pesan <b class="notification-badge hidden" data-message-badge></b></button>
+          <button class="nav-item notification-nav" data-view="notifications"><span>♡</span> Notifikasi <b class="notification-badge hidden" data-notification-badge></b></button>
+          <button class="nav-item" data-view="profile"><span>◉</span> Profil</button>
+        </nav>
+        <button class="nav-item create-btn" id="open-create"><span>＋</span> Buat postingan</button>
+      </div>
       <div class="sidebar-bottom">
         <button class="nav-item" id="admin-link"><span>⚙</span> Admin</button>
         <button class="nav-item" id="logout-btn"><span>↪</span> Keluar</button>

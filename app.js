@@ -937,9 +937,25 @@ $("#auth-form").onsubmit=async e=>{
   if(signUpMode&&!result.data.session){$("#auth-message").textContent="Pendaftaran berhasil. Periksa email untuk verifikasi, lalu masuk.";return}
   currentUser=result.data.user;await startApp();
 };
+function setSidebarCollapsed(collapsed){
+  const isCollapsed=Boolean(collapsed&&currentUser);
+  document.body.classList.toggle("sidebar-collapsed",isCollapsed);
+  $("#sidebar-toggle")?.setAttribute("aria-expanded",String(!isCollapsed));
+  $("#sidebar-reopen")?.setAttribute("aria-expanded",String(!isCollapsed));
+  if(currentUser){
+    localStorage.setItem("dehagram_sidebar_collapsed",isCollapsed?"1":"0");
+  }
+}
 async function startApp(){
   if(!currentUser)return showAuth();
-  try{await loadProfile();showApp();subscribeNotifications();subscribePresence();await refresh()}catch(e){toast(e.message);showAuth()}
+  try{
+    await loadProfile();
+    showApp();
+    setSidebarCollapsed(localStorage.getItem("dehagram_sidebar_collapsed")==="1");
+    subscribeNotifications();
+    subscribePresence();
+    await refresh();
+  }catch(e){toast(e.message);showAuth()}
 }
 $("#logout-btn").onclick=async()=>{closeLiveResources();closeMobileMenu();if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){supabase.removeChannel(presenceChannel);presenceChannel=null;}closeTypingChannel();onlineUserIds=new Set();await supabase.auth.signOut();currentUser=null;showAuth()};
 $("#story-form").onsubmit=async e=>{
@@ -978,6 +994,8 @@ $("#story-delete").onclick=async()=>{
 };
 $("#open-create").onclick=openCreate;$("#mobile-create").onclick=openCreate;$("#mobile-create-bottom").onclick=openCreate;$("#mobile-notifications").onclick=()=>setView("notifications");
 $("#mobile-menu-toggle").onclick=()=>document.body.classList.contains("menu-open")?closeMobileMenu():openMobileMenu();
+$("#sidebar-toggle")?.addEventListener("click",()=>setSidebarCollapsed(!document.body.classList.contains("sidebar-collapsed")));
+$("#sidebar-reopen")?.addEventListener("click",()=>setSidebarCollapsed(false));
 $("#sidebar-close").onclick=closeMobileMenu;$("#sidebar-backdrop").onclick=closeMobileMenu;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 $("#refresh-feed").onclick=refresh;$("#find-people").onclick=()=>setView("explore");

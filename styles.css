@@ -180,3 +180,73 @@ body:not(.is-authenticated) .sidebar{display:none}
 .live-cohost-tile video{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
 .live-cohost-tile span{position:absolute;left:6px;bottom:6px;padding:3px 7px;border-radius:20px;background:#07130edb;color:white;font-size:10px;font-weight:800}
 @media(max-width:600px){.live-head-actions{gap:5px}.live-head-actions .text-btn{font-size:10px;padding:6px}.live-cohost-tile{width:31%;min-width:90px}}
+
+/* Sidebar scroll + tombol garis tiga keluar-masuk (desktop & mobile) */
+.sidebar {
+  overflow: hidden;
+  transition: transform 0.25s ease;
+}
+
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #c8d8cf;
+  border-radius: 999px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-size: 19px;
+}
+
+.sidebar-reopen {
+  display: none;
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 25;
+  width: 42px;
+  height: 42px;
+  font-size: 20px;
+  box-shadow: var(--shadow);
+}
+
+.main-content {
+  transition: margin-left 0.25s ease;
+}
+
+body.is-authenticated.sidebar-collapsed .sidebar {
+  transform: translateX(-100%);
+}
+
+body.is-authenticated.sidebar-collapsed .main-content {
+  margin-left: 0;
+}
+
+body.is-authenticated.sidebar-collapsed .sidebar-reopen {
+  display: inline-grid;
+  place-items: center;
+}
+
+@media (max-width: 720px) {
+  .sidebar-toggle,
+  .sidebar-reopen {
+    display: none !important;
+  }
+}
