@@ -112,11 +112,15 @@
             <div class="flex justify-between items-center h-20">
                 <!-- Logo Pesantren -->
                 <a href="#beranda" class="flex items-center gap-3 group">
-                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-800 to-emerald-950 flex items-center justify-center text-amber-400 shadow-md border border-amber-500/30 group-hover:scale-105 transition-transform">
-                        <i data-lucide="landmark" class="w-6 h-6"></i>
+                    <div class="rounded-xl bg-gradient- flex items-center justify-center text-amber-400 shadow-md border border-amber-500/30 group-hover:scale-105 transition-transform">
+                 <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 50%; height: auto;'/>
                     </div>
                     <div>
-                        <span class="font-arabic text-sm text-amber-600 block leading-none">المعهد الاسلامي السلفى دارالحكم</span>
+                 <span>
+                          
+                          <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/files/1797162035202-2fa4bd4c-f38d-4b63-ba9b-13c05eb1bf7c.png' style='max-width: 65%; height: auto;'/>
+                          
+                      </span>
                         <h1 class="text-lg sm:text-xl font-extrabold text-emerald-950 tracking-tight leading-tight">
                             PP <span class="text-emerald-700">DARUL HIKAM</span>
                         </h1>
@@ -1615,6 +1619,184 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
             URL.revokeObjectURL(url);
         });
     </script>
+<!-- === FLOATING PILL RADIO PLAYER DARUL HIKAM === -->
+<style type='text/css'>
+  #dh-pill-wrapper {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 9999;
+    font-family: 'Roboto', sans-serif;
+  }
 
+  /* Bentuk Lonjong (Pill) di Pojok Kiri Bawah */
+  .dh-pill-player {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px 7px 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
+    border: 2px solid #d4af37;
+    color: #fffdf5;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .dh-pill-player:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
+  }
+
+  /* Tombol Logo Play/Pause Bulat di Kiri Lonjong */
+  .dh-pill-btn {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #d4af37;
+    color: #022c22;
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    position: relative;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .dh-pill-btn:hover {
+    background: #f3d266;
+    transform: scale(1.05);
+  }
+
+  /* Efek denyut saat siaran aktif */
+  .dh-pill-btn.is-playing::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid #f3d266;
+    animation: dhPillPulse 1.6s infinite;
+    pointer-events: none;
+  }
+  @keyframes dhPillPulse {
+    0% { transform: scale(0.95); opacity: 0.85; }
+    100% { transform: scale(1.25); opacity: 0; }
+  }
+
+  /* Teks Sebelah Logo Player */
+  .dh-pill-label {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    padding-right: 4px;
+  }
+  .dh-pill-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f3d266;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  #dh-radio-status {
+    font-size: 10.5px;
+    color: #d1fae5;
+    line-height: 1.25;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  /* Pengatur Volume Ringkas */
+  .dh-pill-vol {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 8px;
+    border-left: 1px solid rgba(212, 175, 55, 0.35);
+    font-size: 11px;
+    color: #e6d293;
+  }
+  #dh-radio-vol {
+    width: 64px;
+    accent-color: #d4af37;
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    #dh-pill-wrapper {
+      bottom: 14px;
+      left: 14px;
+    }
+    .dh-pill-vol {
+      display: none;
+    }
+    .dh-pill-player {
+      padding: 6px 12px 6px 7px;
+      gap: 8px;
+    }
+    .dh-pill-btn {
+      width: 36px;
+      height: 36px;
+      font-size: 14px;
+    }
+    .dh-pill-title {
+      font-size: 12px;
+    }
+  }
+</style>
+
+<div id='dh-pill-wrapper'>
+  <div class='dh-pill-player'>
+    <button class='dh-pill-btn' id='dh-play-btn' onclick='toggleDhRadio()' title='Putar / Jeda Radio'>&#9654;</button>
+    <div class='dh-pill-label' onclick='toggleDhRadio()' title='Klik untuk memutar atau menjeda'>
+      <span class='dh-pill-title'>Radio Darul Hikam</span>
+      <span id='dh-radio-status'>Siaran Kajian &amp; Murottal</span>
+    </div>
+    <div class='dh-pill-vol'>
+      <span>Vol</span>
+      <input id='dh-radio-vol' max='1' min='0' onchange='setDhVolume(this.value)' step='0.1' type='range' value='0.8'/>
+    </div>
+  </div>
+
+  <!-- GANTI URL STREAMING DI BAWAH INI DENGAN LINK STREAMING RADIO ANDA -->
+  <audio id='dh-audio-stream' preload='none'>
+    <source src='https://stream.zeno.fm/aqthwogyblxvv' type='audio/mpeg'/>
+  </audio>
+</div>
+
+<script type='text/javascript'>
+//<![CDATA[
+  var dhAudio = document.getElementById("dh-audio-stream");
+  var dhBtn = document.getElementById("dh-play-btn");
+  var dhStatus = document.getElementById("dh-radio-status");
+
+  function toggleDhRadio() {
+    if (dhAudio.paused) {
+      dhStatus.innerText = "Menghubungkan...";
+      dhAudio.play().then(function() {
+        dhBtn.innerHTML = "&#10074;&#10074;";
+        dhBtn.classList.add("is-playing");
+        dhStatus.innerText = "Sedang Mengudara (LIVE)";
+      }).catch(function(err) {
+        dhBtn.innerHTML = "&#9654;";
+        dhBtn.classList.remove("is-playing");
+        dhStatus.innerText = "Gagal memuat siaran";
+      });
+    } else {
+      dhAudio.pause();
+      dhBtn.innerHTML = "&#9654;";
+      dhBtn.classList.remove("is-playing");
+      dhStatus.innerText = "Siaran Dijeda";
+    }
+  }
+
+  function setDhVolume(val) {
+    dhAudio.volume = val;
+  }
+//]]>
+</script>
+<!-- === END FLOATING PILL RADIO PLAYER === -->
+  
 </body>
 </html>
