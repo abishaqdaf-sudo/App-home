@@ -240,7 +240,24 @@
       </div>
     </div>
 
+    <!-- TOMBOL MENGAMBANG KEMBALI KE MUKA -->
+    <div class="apk-floating-home">
+      <button onclick="closeApkPage()">🏠 Unduh Apk</button>
+    </div>
+  </div>
+
+  <script>
+    function closeApkPage() {
+      const overlay = document.getElementById('apkPageOverlay');
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        overlay.style.display = 'none';
+      }
+    }
+  </script>
 
 
+  
 </body>
 </html>
