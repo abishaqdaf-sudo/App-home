@@ -1192,7 +1192,13 @@ html[data-theme="dark"] .duplicate-alert { background: rgba(213,174,91,.1); bord
     frame.title = `${site.name} — tampilan di dalam Darul Hikam Hub`;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.allow = 'autoplay; clipboard-read; clipboard-write; camera; microphone; geolocation; fullscreen; encrypted-media';
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-orientation-lock');
+    // Halaman Unduh Aplikasi perlu membuka tautan Google Drive di tab baru.
+    // Izin popup hanya diberikan untuk layanan apk; iframe layanan lain tetap dibatasi.
+    if (site.id === 'apk') {
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-orientation-lock allow-popups allow-popups-to-escape-sandbox');
+    } else {
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-orientation-lock');
+    }
     frame.addEventListener('load', () => {
       frame.dataset.loaded = '1';
       const timer = state.loadTimers.get(site.id);
