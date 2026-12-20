@@ -1235,6 +1235,16 @@ html[data-theme="dark"] .duplicate-alert { background: rgba(213,174,91,.1); bord
   function openSite(id, { historyMode = 'push' } = {}) {
     const site = siteById(id);
     if (!site) return;
+
+    // Login Google/Firebase pada Sohib Deha perlu berjalan di halaman utama,
+    // bukan di iframe direktori, agar jendela OAuth dan penyimpanan browser didukung.
+    if (id === 'sohib') {
+      window.open(site.url, '_blank', 'noopener,noreferrer');
+      toast('Sohib Deha dibuka di tab baru agar login Gmail dapat berjalan.', 'info');
+      closeDrawer();
+      return;
+    }
+
     closeDrawer();
 
     if (!state.openTabs.includes(id)) state.openTabs.push(id);
