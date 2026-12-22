@@ -31,6 +31,18 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
 .notification-item small{font-size:11px;color:#8793a0}
 .notification-item button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 9px;font-size:11px}
 @media(max-width:650px){.notification-bell{min-width:36px;padding:6px 8px}.topbar{gap:6px}.user-pill{gap:5px}}
+
+/* Profil pengguna dan unggah foto */
+.profile-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.profile-photo-card{text-align:center}.profile-photo{width:116px;height:116px;border-radius:50%;object-fit:cover;background:#e8eef2;border:4px solid #fff;box-shadow:0 4px 18px #102a4320}
+.profile-photo-placeholder{display:grid;place-items:center;font-size:38px;font-weight:750;color:#16856b}
+.photo-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.photo-actions button,.profile-form button{width:auto}
+.profile-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.profile-form-grid .wide{grid-column:1/-1}
+.profile-preview{display:flex;align-items:center;gap:12px;margin-top:10px}
+.announcement-item{padding:14px 0;border-bottom:1px solid #e5eaf0}
+@media(max-width:700px){.profile-layout{grid-template-columns:1fr}.profile-form-grid{grid-template-columns:1fr}.profile-form-grid .wide{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -50,12 +62,12 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
   <div class="side-head"><div class="logo">DH</div><div><strong>SIDH</strong><small>Sistem Informasi Darul Hikam</small></div></div>
   <nav class="nav">
    <div class="nav-label">MENU UTAMA</div>
-   <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button><button data-page="profil"><span class="ico">⌂</span>Profil Lembaga</button>
+   <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button><button data-page="akun"><span class="ico">◉</span>Profil Saya</button><button data-page="profil"><span class="ico">⌂</span>Profil Lembaga</button>
    <div class="nav-label">MANAJEMEN AKADEMIK</div>
    <button data-page="siswa"><span class="ico">♙</span>Data Siswa</button><button data-page="kelas"><span class="ico">▤</span>Kelas & Rombel</button><button data-page="akademik"><span class="ico">◫</span>Tahun Akademik</button><button data-page="absensi"><span class="ico">✓</span>Absensi</button><button data-page="nilai"><span class="ico">▧</span>Nilai & Rapor</button><button data-page="rapor"><span class="ico">▤</span>Cetak Rapor</button>
    <div class="nav-label">KELEMBAGAAN</div>
    <button data-page="anggota"><span class="ico">♧</span>Data Anggota</button><button data-page="pegawai"><span class="ico">♙</span>Data Pengajar & Pegawai</button><button data-page="keuangan"><span class="ico">Rp</span>Keuangan</button><button data-page="laporan"><span class="ico">▥</span>Laporan</button>
-   <div class="nav-label">PENGATURAN</div><button data-page="pengguna"><span class="ico">⚙</span>Pengguna & Hak Akses</button><button data-page="pengaturan"><span class="ico">☷</span>Pengaturan Sistem</button>
+   <div class="nav-label">PENGATURAN</div><button data-page="pengumuman"><span class="ico">✉</span>Pengumuman</button><button data-page="pengguna"><span class="ico">⚙</span>Pengguna & Hak Akses</button><button data-page="pengaturan"><span class="ico">☷</span>Pengaturan Sistem</button>
   </nav><div class="side-foot">SIDH • Darul Hikam</div>
  </aside>
  <div id="sidebarBackdrop" aria-hidden="true"></div>
@@ -83,7 +95,7 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
 </div><div id="toast" class="toast hidden"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, collection, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, where, arrayUnion, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -100,10 +112,10 @@ const ADMIN_UTAMA_UID="5O2EbwqqNZdhkCrpO01pIfbkEhl1";
 let currentUser=null,currentRole="Viewer";
 const ROLE_PAGES={
  "Admin Utama":["*"],
- "Operator Akademik":["dashboard","siswa","kelas","akademik","absensi","nilai","rapor"],
- "Bendahara":["dashboard","keuangan","laporan"],
- "Wali Kelas":["dashboard","siswa","absensi","nilai","rapor"],
- "Viewer":["dashboard","profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
+ "Operator Akademik":["dashboard","akun","siswa","kelas","akademik","absensi","nilai","rapor"],
+ "Bendahara":["dashboard","akun","keuangan","laporan"],
+ "Wali Kelas":["dashboard","akun","siswa","absensi","nilai","rapor"],
+ "Viewer":["dashboard","akun","profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
 };
 const ROLE_WRITES={
  "Admin Utama":["*"],
@@ -155,14 +167,14 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginSt
 $("googleBtn").addEventListener("click",async()=>{ $("loginStatus").textContent="Membuka login Google…";try{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await signInWithPopup(auth,provider)}catch(err){$("loginStatus").textContent=errorText(err)}});
 onAuthStateChanged(auth,async user=>{currentUser=user||null;if(user){try{const userRef=doc(db,"users",user.uid),snap=await getDoc(userRef);if(!snap.exists()){await setDoc(userRef,{uid:user.uid,email:user.email||"",displayName:user.displayName||"",status:"pending",createdAt:new Date().toISOString()});if(user.uid!==ADMIN_UTAMA_UID){await signOut(auth);$("loginStatus").textContent="Akun baru tercatat dan menunggu persetujuan Admin Utama.";return;}}else if(user.uid!==ADMIN_UTAMA_UID&&snap.data().status!=="active"){await signOut(auth);$("loginStatus").textContent=snap.data().status==="disabled"?"Akun dinonaktifkan. Hubungi Admin Utama.":"Akun menunggu persetujuan Admin Utama.";return;}
 currentRole=user.uid===ADMIN_UTAMA_UID?"Admin Utama":(snap.data().role||"Viewer");
-$("login").classList.add("hidden");$("app").classList.remove("hidden");$("userEmail").textContent=user.displayName||user.email||"Pengguna";$("avatar").textContent=(user.displayName||user.email||"A").slice(0,1).toUpperCase();applyRoleUI();await loadCounts();await loadNotifications(false);}catch(err){const msg="Login berhasil, tetapi profil belum dapat dibaca: "+errorText(err);$("loginStatus").textContent=msg;toast(msg);}}else{currentRole="Viewer";$("app").classList.add("hidden");$("login").classList.remove("hidden");}});
+$("login").classList.add("hidden");$("app").classList.remove("hidden");$("userEmail").textContent=user.displayName||user.email||"Pengguna";setTopAvatar(user.photoURL,user.displayName||user.email||"Pengguna");applyRoleUI();await loadCounts();await loadNotifications(false);}catch(err){const msg="Login berhasil, tetapi profil belum dapat dibaca: "+errorText(err);$("loginStatus").textContent=msg;toast(msg);}}else{currentRole="Viewer";$("app").classList.add("hidden");$("login").classList.remove("hidden");}});
 $("logout").addEventListener("click",()=>signOut(auth));
 function toggleSidebar(){const app=$("app"),side=$("sidebar"),backdrop=$("sidebarBackdrop");if(window.matchMedia("(max-width: 650px)").matches){side.classList.toggle("open");const opened=side.classList.contains("open");backdrop.classList.toggle("show",opened);$("mobileMenuToggle").setAttribute("aria-expanded",String(opened));$("mobileMenuToggle").innerHTML=opened?"✕ <span>Tutup</span>":"☰ <span>Menu</span>";}else{app.classList.toggle("sidebar-collapsed");}}
 $("menuToggle").addEventListener("click",toggleSidebar);
 $("mobileMenuToggle").addEventListener("click",toggleSidebar);
 $("sidebarBackdrop").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");$("mobileMenuToggle").setAttribute("aria-expanded","false");$("mobileMenuToggle").innerHTML="☰ <span>Menu</span>";});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("sidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");}});
-const labels={dashboard:"Dashboard",profil:"Profil Lembaga",siswa:"Data Siswa",kelas:"Kelas & Rombel",akademik:"Tahun Akademik",absensi:"Absensi",nilai:"Nilai & Rapor",rapor:"Cetak Rapor",anggota:"Data Anggota",pegawai:"Data Pengajar & Pegawai",keuangan:"Keuangan",laporan:"Laporan",pengguna:"Pengguna & Hak Akses",pengaturan:"Pengaturan Sistem"};
+const labels={dashboard:"Dashboard",akun:"Profil Saya",pengumuman:"Pengumuman",profil:"Profil Lembaga",siswa:"Data Siswa",kelas:"Kelas & Rombel",akademik:"Tahun Akademik",absensi:"Absensi",nilai:"Nilai & Rapor",rapor:"Cetak Rapor",anggota:"Data Anggota",pegawai:"Data Pengajar & Pegawai",keuangan:"Keuangan",laporan:"Laporan",pengguna:"Pengguna & Hak Akses",pengaturan:"Pengaturan Sistem"};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\'":"&#39;"}[c]));}
 function page(key){
  if(!canViewModule(key)){toast("Akun Anda tidak memiliki akses ke menu ini.");return;}
@@ -170,6 +182,8 @@ function page(key){
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===key));
  $("sidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");$("mobileMenuToggle").setAttribute("aria-expanded","false");$("mobileMenuToggle").innerHTML="☰ <span>Menu</span>";
  if(key==="dashboard"){renderRoleDashboard();loadDashboard();return;}
+  if(key==="akun"){renderProfilAkun();return;}
+  if(key==="pengumuman"){renderPengumuman();return;}
  if(key==="siswa"){renderSiswa();return;}
  if(key==="kelas"){renderKelas();return;}
  if(key==="akademik"){renderAkademik();return;}
@@ -189,7 +203,7 @@ function page(key){
 function isAdmin(){return !!currentUser&&currentUser.uid===ADMIN_UTAMA_UID;}
 
 // Notifikasi berbasis jabatan. Setiap jabatan menerima dokumen sendiri agar status baca terpisah.
-const NOTIF_ROLES=["Admin Utama","Operator Akademik","Bendahara","Wali Kelas"];
+const NOTIF_ROLES=["Admin Utama","Operator Akademik","Bendahara","Wali Kelas","Viewer"];
 async function sendRoleNotifications(title,message,roles){
  if(!currentUser)return;
  const unique=[...new Set(roles||[])].filter(r=>NOTIF_ROLES.includes(r));
@@ -569,6 +583,120 @@ async function loadDashboard(){
   const box=$("dashActivity");if(box)box.innerHTML=`<div style="padding:14px;color:#a33;font-size:13px">Dashboard belum dapat memuat sebagian data. Periksa koneksi dan aturan akses Firestore. <small>${esc(errorText(e))}</small></div>`;
   if(canViewModule("akademik"))await loadActiveAcademic();
  }
+}
+
+
+// Profil pribadi pengguna SIDH. Foto disimpan di Cloudinary, metadata di users/{uid}.
+function setTopAvatar(photoURL,name){
+ const a=$("avatar");if(!a)return;
+ if(photoURL){a.innerHTML=`<img src="${esc(photoURL)}" alt="Foto profil" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;}
+ else{a.textContent=(name||"A").trim().slice(0,1).toUpperCase();}
+}
+async function renderProfilAkun(){
+ $("topTitle").textContent="Profil Saya";
+ $("content").innerHTML=`<div class="eyebrow">AKUN PENGGUNA</div><h1 class="page-title">Profil Saya</h1><p class="intro">Perbarui identitas dan foto profil akun SIDH Anda.</p>
+ <div class="profile-layout">
+  <section class="panel profile-photo-card"><h2>Foto Profil</h2><div id="profilePhoto" class="profile-photo profile-photo-placeholder" style="margin:12px auto">A</div>
+   <div class="photo-actions"><label class="primary" for="profilePhotoFile" style="display:inline-block;padding:10px 14px;border-radius:9px;cursor:pointer">Pilih Foto</label><input id="profilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
+   <p class="muted" style="font-size:12px;line-height:1.5">JPG, PNG, atau WebP. Maksimal 5 MB.</p><div id="photoStatus" class="status" aria-live="polite"></div>
+  </section>
+  <section class="panel"><h2>Informasi Akun</h2><form id="accountProfileForm" class="profile-form"><div class="profile-form-grid">
+   <label class="field"><span>Nama lengkap *</span><input id="accountName" required maxlength="120"></label>
+   <label class="field"><span>Email akun</span><input id="accountEmail" type="email" disabled></label>
+   <label class="field"><span>Nomor telepon</span><input id="accountPhone" type="tel" maxlength="30" placeholder="08xxxxxxxxxx"></label>
+   <label class="field"><span>Jabatan</span><input id="accountRole" disabled></label>
+   <label class="field wide"><span>Alamat</span><textarea id="accountAddress" rows="2" maxlength="400" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px"></textarea></label>
+   <label class="field wide"><span>Bio / keterangan singkat</span><textarea id="accountBio" rows="3" maxlength="500" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px"></textarea></label>
+  </div><button class="primary" id="saveAccountProfile" type="submit" style="width:auto;padding:10px 18px">Simpan Profil</button><span id="accountProfileStatus" class="status" aria-live="polite"></span></form></section>
+ </div>`;
+ const ref=doc(db,"users",currentUser.uid);
+ try{
+  const snap=await getDoc(ref),d=snap.exists()?snap.data():{};
+  $("accountName").value=d.displayName||currentUser.displayName||"";
+  $("accountEmail").value=currentUser.email||"";
+  $("accountPhone").value=d.phone||"";
+  $("accountRole").value=currentUser.uid===ADMIN_UTAMA_UID?"Admin Utama":(d.role||currentRole);
+  $("accountAddress").value=d.address||"";
+  $("accountBio").value=d.bio||"";
+  const photo=d.photoURL||currentUser.photoURL||"";
+  showProfilePhoto(photo,d.displayName||currentUser.displayName||currentUser.email);
+  $("accountProfileStatus").textContent="Profil berhasil dimuat.";
+ }catch(e){$("accountProfileStatus").textContent="Gagal memuat profil: "+errorText(e);}
+ $("profilePhotoFile").addEventListener("change",uploadProfilePhoto);
+ $("accountProfileForm").addEventListener("submit",saveAccountProfile);
+}
+function showProfilePhoto(url,name){
+ const el=$("profilePhoto");if(!el)return;
+ if(url){el.classList.remove("profile-photo-placeholder");el.innerHTML=`<img src="${esc(url)}" alt="Foto profil" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;}
+ else{el.classList.add("profile-photo-placeholder");el.textContent=(name||"A").trim().slice(0,1).toUpperCase();}
+}
+async function uploadProfilePhoto(e){
+ const file=e.target.files?.[0];if(!file)return;
+ const status=$("photoStatus");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Pilih foto JPG, PNG, atau WebP.";e.target.value="";return;}
+ if(file.size>5*1024*1024){status.textContent="Ukuran foto maksimal 5 MB.";e.target.value="";return;}
+ status.textContent="Mengunggah foto…";
+ try{
+  const body=new FormData();body.append("file",file);body.append("upload_preset",cloudinaryConfig.uploadPreset);body.append("folder","sidh/profil");
+  const response=await fetch(`https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/image/upload`,{method:"POST",body});
+  const result=await response.json();
+  if(!response.ok||!result.secure_url)throw new Error(result.error?.message||"Unggah foto gagal.");
+  await updateDoc(doc(db,"users",currentUser.uid),{photoURL:result.secure_url,photoUpdatedAt:serverTimestamp()});
+  try{await updateProfile(currentUser,{photoURL:result.secure_url});}catch(_){}
+  showProfilePhoto(result.secure_url,$("accountName")?.value||currentUser.email);setTopAvatar(result.secure_url,$("accountName")?.value);
+  status.textContent="Foto profil berhasil diunggah.";
+  toast("Foto profil berhasil diperbarui.");
+ }catch(err){status.textContent="Gagal mengunggah foto: "+(err.message||errorText(err));}
+ finally{e.target.value="";}
+}
+async function saveAccountProfile(e){
+ e.preventDefault();const name=$("accountName").value.trim();if(!name){$("accountName").focus();return;}
+ const btn=$("saveAccountProfile"),status=$("accountProfileStatus");btn.disabled=true;status.textContent="Menyimpan…";
+ const data={displayName:name,phone:$("accountPhone").value.trim(),address:$("accountAddress").value.trim(),bio:$("accountBio").value.trim(),updatedAt:serverTimestamp()};
+ try{
+  await updateDoc(doc(db,"users",currentUser.uid),data);
+  try{await updateProfile(currentUser,{displayName:name});}catch(_){}
+  $("userEmail").textContent=name+" · "+(isAdmin()?"Admin Utama":currentRole);
+  if(!$("profilePhoto")?.querySelector("img"))showProfilePhoto("",name);
+  status.textContent="Profil berhasil disimpan.";toast("Profil akun berhasil diperbarui.");
+ }catch(err){status.textContent="Gagal menyimpan: "+errorText(err);}
+ finally{btn.disabled=false;}
+}
+
+// Pengumuman lembaga: Admin Utama membuat pengumuman dan mengirim notifikasi ke seluruh jabatan.
+async function renderPengumuman(){
+ $("topTitle").textContent="Pengumuman";
+ if(!isAdmin()){$("content").innerHTML='<div class="eyebrow">INFORMASI</div><h1 class="page-title">Pengumuman</h1><section class="panel"><div class="empty"><div><b>Akses terbatas</b>Hanya Admin Utama yang dapat membuat pengumuman.</div></div></section>';return;}
+ $("content").innerHTML=`<div class="eyebrow">PUSAT INFORMASI</div><h1 class="page-title">Pengumuman Lembaga</h1><p class="intro">Buat pengumuman untuk seluruh pengguna SIDH. Notifikasi akan dikirim ke setiap jabatan.</p>
+ <section class="panel"><h2>Buat Pengumuman</h2><form id="announcementForm">
+ <label class="field"><span>Judul pengumuman *</span><input id="announcementTitle" required maxlength="160" placeholder="Contoh: Jadwal kegiatan pondok"></label>
+ <label class="field"><span>Isi pengumuman *</span><textarea id="announcementBody" required rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px" placeholder="Tuliskan informasi pengumuman…"></textarea></label>
+ <button class="primary" id="publishAnnouncement" type="submit" style="width:auto">Terbitkan & Kirim Notifikasi</button><span id="announcementStatus" class="status" aria-live="polite"></span></form></section>
+ <section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Riwayat Pengumuman</h2><button type="button" class="toggle" id="reloadAnnouncements">↻ Perbarui</button></div><div id="announcementList" class="muted">Memuat pengumuman…</div></section>`;
+ $("announcementForm").addEventListener("submit",publishAnnouncement);
+ $("reloadAnnouncements").addEventListener("click",loadAnnouncements);
+ await loadAnnouncements();
+}
+async function loadAnnouncements(){
+ const box=$("announcementList");if(!box)return;box.textContent="Memuat pengumuman…";
+ try{
+  const snap=await getDocs(collection(db,"pengumuman"));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>dashDate(b.createdAt)-dashDate(a.createdAt));
+  box.innerHTML=rows.length?rows.map(a=>`<article class="announcement-item"><b>${esc(a.title||"Pengumuman")}</b><p style="white-space:pre-wrap;margin:7px 0;font-size:13px">${esc(a.body||"")}</p><small class="muted">${esc(formatNotifDate(a.createdAt))}</small></article>`).join(""):'<div class="empty"><div>Belum ada pengumuman.</div></div>';
+ }catch(e){box.textContent="Gagal memuat pengumuman: "+errorText(e);}
+}
+async function publishAnnouncement(e){
+ e.preventDefault();if(!isAdmin())return;
+ const title=$("announcementTitle").value.trim(),body=$("announcementBody").value.trim();
+ if(!title||!body)return;
+ const btn=$("publishAnnouncement");btn.disabled=true;$("announcementStatus").textContent="Menerbitkan…";
+ try{
+  await addDoc(collection(db,"pengumuman"),{title,body,createdBy:currentUser.uid,createdAt:serverTimestamp(),createdAtClient:new Date().toISOString()});
+  await sendRoleNotifications("Pengumuman Lembaga: "+title,body,NOTIF_ROLES);
+  $("announcementForm").reset();$("announcementStatus").textContent="Pengumuman berhasil diterbitkan dan notifikasi dikirim.";
+  toast("Pengumuman berhasil diterbitkan.");await loadAnnouncements();
+ }catch(err){$("announcementStatus").textContent="Gagal menerbitkan: "+errorText(err);}
+ finally{btn.disabled=false;}
 }
 
 window.SIDH_CLOUDINARY=cloudinaryConfig;
