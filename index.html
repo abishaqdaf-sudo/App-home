@@ -205,12 +205,17 @@ function isAdmin(){return !!currentUser&&currentUser.uid===ADMIN_UTAMA_UID;}
 // Notifikasi berbasis jabatan. Setiap jabatan menerima dokumen sendiri agar status baca terpisah.
 const NOTIF_ROLES=["Admin Utama","Operator Akademik","Bendahara","Wali Kelas","Viewer"];
 async function sendRoleNotifications(title,message,roles){
- if(!currentUser)return;
+ if(!currentUser)throw new Error("Sesi login tidak ditemukan.");
  const unique=[...new Set(roles||[])].filter(r=>NOTIF_ROLES.includes(r));
- await Promise.all(unique.map(async role=>{
-  try{await addDoc(collection(db,"notifikasi"),{title,message,targetRole:role,readBy:[],createdBy:currentUser.uid,createdAt:serverTimestamp(),createdAtClient:new Date().toISOString()});}catch(e){console.warn("Notifikasi tidak terkirim:",e);}
- }));
+ const results=await Promise.allSettled(unique.map(role=>
+  addDoc(collection(db,"notifikasi"),{title,message,targetRole:role,readBy:[],createdBy:currentUser.uid,createdAt:serverTimestamp(),createdAtClient:new Date().toISOString()})
+ ));
+ const failed=results.filter(r=>r.status==="rejected");
  await loadNotifications(false);
+ if(failed.length){
+  console.error("Sebagian notifikasi gagal dikirim:",failed.map(r=>r.reason));
+  throw new Error(`Pengumuman tersimpan, tetapi ${failed.length} dari ${unique.length} notifikasi gagal dikirim. Periksa Firestore Rules.`);
+ }
 }
 let notificationCache=[];
 function formatNotifDate(v){
