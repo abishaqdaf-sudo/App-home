@@ -1,0 +1,11 @@
+{
+  "name": "sidh-firebase-functions",
+  "description": "Firebase Cloud Functions untuk pengaturan Admin Utama SIDH",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "deploy": "firebase deploy --only functions"
+  }
+}
