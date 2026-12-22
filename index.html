@@ -680,6 +680,7 @@ async function renderPengumuman(){
  await loadAnnouncements();
 }
 async function loadAnnouncements(){
+ const admin=isAdmin();
  const box=$("announcementList");if(!box)return;box.textContent="Memuat pengumuman…";
  try{
   const snap=await getDocs(collection(db,"pengumuman"));
