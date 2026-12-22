@@ -513,6 +513,26 @@
     .scroll-btn.show { display: flex; }
     .scroll-btn svg { width: 18px; height: 18px; }
     @media (max-width: 599px) { .welcome h1 { font-size: 24px; } }
+    
+    /* Menu alamat situs */
+.site-menu { margin-bottom: 4px; }
+.site-menu summary {
+  list-style: none; display: flex; align-items: center; gap: 10px;
+  padding: 0 12px; height: 38px; border-radius: 10px;
+  font-size: 14px; color: var(--text); cursor: pointer; user-select: none;
+}
+.site-menu summary::-webkit-details-marker { display: none; }
+.site-menu summary:hover { background: var(--hover); }
+.site-menu summary svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--muted); }
+.site-menu summary .chev { margin-left: auto; width: 16px; height: 16px; transition: transform .2s; }
+.site-menu[open] summary .chev { transform: rotate(180deg); }
+.site-links { max-height: 240px; overflow-y: auto; padding: 2px 0 6px; }
+.site-links a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px 8px 40px; border-radius: 10px;
+  font-size: 14px; color: var(--text); text-decoration: none;
+}
+.site-links a:hover { background: var(--hover); }
   </style>
 </head>
 <body>
@@ -531,6 +551,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input id="searchInput" type="search" placeholder="Cari chat" autocomplete="off">
       </label>
+      <details class="site-menu">
+  <summary>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
+    Alamat Situs
+    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </summary>
+  <nav class="site-links" id="siteLinks"></nav>
+</details>
       <div class="history-label">Riwayat</div>
       <div class="history-list" id="historyList"></div>
       <button class="clear-all" id="clearAllBtn" onclick="openClearModal()">
@@ -1694,7 +1722,31 @@
     scrollBtn.onclick = () => messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
     document.getElementById('searchInput').addEventListener('input', renderHistory);
     updateSend();
-
+/* ---------- Menu alamat situs ---------- */
+const SITES = [
+  { n: 'Situs Resmi',  u: 'https://ponpes.darul-hikam.pages.dev/' },
+  { n: 'Pendaftaran',  u: 'https://daftar.darul-hikam.pages.dev/' },
+  { n: 'PKBM',         u: 'https://pkbm.darul-hikam.pages.dev/' },
+  { n: 'Warta',        u: 'https://warta.darul-hikam.pages.dev/' },
+  { n: 'Sohib DeHa',   u: 'https://sohib.darul-hikam.pages.dev/' },
+  { n: 'Dehagram',     u: 'https://dehagram.darul-hikam.pages.dev/' },
+  { n: 'DehaBook',     u: 'https://dehabook.darul-hikam.pages.dev/' },
+  { n: 'Whatsdeha',    u: 'https://whatsdeha.darul-hikam.pages.dev/' },
+  { n: 'Playlist',     u: 'https://playlist.darul-hikam.pages.dev/' },
+  { n: 'Radio',        u: 'https://radio.darul-hikam.pages.dev/' }
+];
+(function buildSiteMenu() {
+  const box = document.getElementById('siteLinks');
+  SITES.forEach(s => {
+    const a = document.createElement('a');
+    a.href = s.u;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = s.n;
+    box.appendChild(a);
+  });
+})();
+    
     /* ---------- Init ---------- */
     load();
     chats = chats.filter(c => c.messages.length);
