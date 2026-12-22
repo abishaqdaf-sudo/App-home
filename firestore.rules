@@ -5,22 +5,34 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Admin Utama ditentukan oleh UID tetap pada server-side Firestore Rules.
+    // Mengubah field role dari browser tidak akan memberikan hak administrator.
     function isAdminUtama() {
-      return signedIn() && request.auth.token.role == "admin_utama";
+      return signedIn()
+        && request.auth.uid == "5O2EbwqqNZdhkCrpO01pIfbkEhl1";
     }
 
-    // Profil pengguna: pengguna dapat membaca/memperbarui profilnya sendiri.
-    // Hanya Admin Utama yang dapat mengubah data role.
-    match /users/{uid} {
+    match /rapor_users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdminUtama());
-      allow create: if signedIn() && request.auth.uid == uid;
-      allow update: if isAdminUtama() ||
-        (signedIn() && request.auth.uid == uid &&
-         !("role" in request.resource.data));
+
+      // Pengguna hanya boleh membuat profil miliknya sendiri dengan role biasa.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && !("role" in request.resource.data);
+
+      // Pengguna tidak boleh mengubah role/status; Admin Utama dapat mengelola semuanya.
+      allow update: if isAdminUtama()
+        || (signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.status == resource.data.status);
+
       allow delete: if isAdminUtama();
     }
 
-    // Koleksi operasional SIDH hanya dapat dikelola Admin Utama pada tahap awal.
+    // Koleksi operasional: tahap awal hanya Admin Utama yang boleh mengakses.
     match /{collection}/{document=**} {
       allow read, write: if isAdminUtama();
     }
