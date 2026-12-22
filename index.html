@@ -45,15 +45,23 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
  </aside>
  <main class="main"><header class="topbar"><div class="top-left"><button class="toggle" id="menuToggle">☰</button><span id="topTitle" style="font-weight:700;font-size:14px">Dashboard</span></div><div class="user-pill"><div class="avatar" id="avatar">A</div><span class="user-email" id="userEmail">Pengguna</span><button class="toggle" id="logout">Keluar</button></div></header>
  <div class="content" id="content">
-  <div class="eyebrow">RINGKASAN SISTEM</div><h1 class="page-title">Dashboard</h1><p class="intro">Selamat datang di Sistem Informasi Darul Hikam.</p>
+  <div class="eyebrow">RINGKASAN SISTEM</div><h1 class="page-title">Dashboard</h1><p class="intro">Ringkasan data Sistem Informasi Darul Hikam yang diperbarui langsung dari Firestore.</p>
   <section class="stats">
-   <div class="stat"><div class="stat-top">Total Siswa <span class="stat-icon">♙</span></div><strong id="countSiswa">—</strong><small>Data dari Firestore</small></div>
-   <div class="stat"><div class="stat-top">Total Anggota <span class="stat-icon">♧</span></div><strong id="countAnggota">—</strong><small>Data dari Firestore</small></div>
-   <div class="stat"><div class="stat-top">Pengajar & Pegawai <span class="stat-icon">▣</span></div><strong id="countPegawai">—</strong><small>Data dari Firestore</small></div>
+   <div class="stat"><div class="stat-top">Total Siswa <span class="stat-icon">♙</span></div><strong id="countSiswa">—</strong><small>Terdaftar</small></div>
+   <div class="stat"><div class="stat-top">Total Anggota <span class="stat-icon">♧</span></div><strong id="countAnggota">—</strong><small>Terdaftar</small></div>
+   <div class="stat"><div class="stat-top">Pengajar & Pegawai <span class="stat-icon">▣</span></div><strong id="countPegawai">—</strong><small>Terdaftar</small></div>
+   <div class="stat"><div class="stat-top">Kelas / Rombel <span class="stat-icon">▤</span></div><strong id="countKelas">—</strong><small>Data kelas</small></div>
+  </section>
+  <section class="stats" style="margin-top:14px">
+   <div class="stat"><div class="stat-top">Hadir Hari Ini <span class="stat-icon">✓</span></div><strong id="dashHadir">—</strong><small id="dashAbsensiInfo">Data absensi hari ini</small></div>
+   <div class="stat"><div class="stat-top">Total Tagihan <span class="stat-icon">▤</span></div><strong id="dashTagihan">—</strong><small>Akumulasi tagihan</small></div>
+   <div class="stat"><div class="stat-top">Pembayaran Masuk <span class="stat-icon">Rp</span></div><strong id="dashPembayaran">—</strong><small>Akumulasi pembayaran</small></div>
    <div class="stat"><div class="stat-top">Tahun Akademik <span class="stat-icon">◷</span></div><strong id="activeAcademic">—</strong><small id="activeAcademicInfo">Belum diatur</small></div>
   </section>
-  <div class="grid2"><section class="panel"><h2>Aktivitas Terbaru</h2><div class="empty"><div><b>Belum ada aktivitas</b>Aktivitas akan tampil setelah sistem digunakan.</div></div></section>
-  <section class="panel"><h2>Akses Cepat</h2><p class="muted" style="font-size:12px">Pilih bagian yang ingin dikelola.</p><div class="quick"><button data-go="siswa">Data Siswa</button><button data-go="anggota">Data Anggota</button><button data-go="pegawai">Data Pegawai</button><button data-go="laporan">Laporan</button></div></section></div>
+  <div class="grid2">
+   <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Aktivitas Terbaru</h2><button type="button" id="dashRefresh" style="width:auto;padding:7px 10px">↻ Perbarui</button></div><div id="dashActivity" class="empty"><div><b>Memuat aktivitas…</b></div></div></section>
+   <section class="panel"><h2>Akses Cepat</h2><p class="muted" style="font-size:12px">Pilih bagian yang ingin dikelola.</p><div class="quick"><button data-go="siswa">Data Siswa</button><button data-go="anggota">Data Anggota</button><button data-go="pegawai">Data Pegawai</button><button data-go="absensi">Absensi</button><button data-go="keuangan">Keuangan</button><button data-go="laporan">Laporan</button></div></section>
+  </div>
  </div></main>
 </div><div id="toast" class="toast hidden"></div>
 <script type="module">
@@ -347,7 +355,7 @@ async function loadLaporanKeuangan(){
 }
 function printLaporanKeuangan(){const paper=$("lrPaper");if(!paper)return;const w=window.open("","_blank","width=900,height=700");if(!w){$("lrStatus").textContent="Pop-up diblokir. Izinkan pop-up untuk situs SIDH.";return;}w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Keuangan SIDH</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#202b36}*{box-sizing:border-box}@page{size:A4;margin:15mm}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd5dc;padding:8px;text-align:left}h2{text-align:center;margin:18px 0}</style></head><body><h2>PONDOK PESANTREN DARUL HIKAM<br>LAPORAN KEUANGAN</h2>${paper.innerHTML}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();}
 
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.go)));
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.go)));$("dashRefresh")?.addEventListener("click",loadDashboard);
 
 let anggotaCache=[];
 function renderAnggota(){
@@ -412,7 +420,43 @@ async function savePengguna(uid){
   catch(e){$("usrStatus").textContent="Gagal menyimpan akun: "+errorText(e);}
 }
 
-async function loadCounts(){for(const [key,col] of [["countSiswa","siswa"],["countAnggota","anggota"],["countPegawai","pegawai"]]){try{const snap=await getDocs(collection(db,col));$(key).textContent=snap.size}catch{$(key).textContent="—"}}await loadActiveAcademic();}
+async function loadCounts(){await loadDashboard();}
+function dashDate(v){if(!v)return 0;if(typeof v.toDate==="function")return v.toDate().getTime();const n=Date.parse(v);return Number.isFinite(n)?n:0;}
+function dashMoney(v){return rupiah(Number(v)||0);}
+async function loadDashboard(){
+ const ids=["countSiswa","countAnggota","countPegawai","countKelas","dashHadir","dashTagihan","dashPembayaran"];
+ ids.forEach(id=>{if($(id))$(id).textContent="…";});
+ const today=todayLocal();
+ try{
+  const names=["siswa","anggota","pegawai","kelas","absensi","tagihan","pembayaran"];
+  const snaps=await Promise.all(names.map(name=>getDocs(collection(db,name))));
+  const data={};names.forEach((name,i)=>data[name]=snaps[i].docs.map(d=>({id:d.id,...d.data()})));
+  $("countSiswa").textContent=data.siswa.length;
+  $("countAnggota").textContent=data.anggota.length;
+  $("countPegawai").textContent=data.pegawai.length;
+  $("countKelas").textContent=data.kelas.length;
+  const todayAbs=data.absensi.filter(x=>String(x.tanggal||"")===today);
+  const hadir=todayAbs.filter(x=>String(x.status||"").toLowerCase()==="hadir").length;
+  $("dashHadir").textContent=`${hadir} / ${todayAbs.length}`;
+  $("dashAbsensiInfo").textContent=todayAbs.length?`${todayAbs.length} catatan absensi hari ini`:"Belum ada absensi hari ini";
+  $("dashTagihan").textContent=dashMoney(data.tagihan.reduce((a,x)=>a+Number(x.nominal||0),0));
+  $("dashPembayaran").textContent=dashMoney(data.pembayaran.reduce((a,x)=>a+Number(x.nominal||0),0));
+  const events=[];
+  data.pembayaran.forEach(x=>events.push({kind:"Pembayaran",title:`Pembayaran ${x.nama||"santri"}`,detail:`${x.jenis||"Tagihan"} · ${dashMoney(x.nominal)}`,time:dashDate(x.createdAt)||dashDate(x.tanggal),fallback:x.tanggal||""}));
+  data.absensi.forEach(x=>events.push({kind:"Absensi",title:`${x.nama||"Santri"} — ${x.status||"tercatat"}`,detail:`Kelas ${x.kelas||"—"} · ${x.tanggal||""}`,time:dashDate(x.updatedAt)||dashDate(x.tanggal),fallback:x.tanggal||""}));
+  data.siswa.forEach(x=>{if(x.createdAt)events.push({kind:"Data siswa",title:`Data siswa ${x.nama||"baru"}`,detail:`NIS ${x.nis||"—"}`,time:dashDate(x.createdAt)});});
+  events.sort((a,b)=>b.time-a.time);
+  const recent=events.slice(0,6);
+  $("dashActivity").className=recent.length?"":"empty";
+  $("dashActivity").innerHTML=recent.length?recent.map(e=>`<div style="display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #edf0f3"><span class="stat-icon" style="flex:0 0 34px">${e.kind==="Pembayaran"?"Rp":e.kind==="Absensi"?"✓":"♙"}</span><div style="min-width:0"><b style="display:block;font-size:13px">${esc(e.title)}</b><small class="muted">${esc(e.detail)}${e.fallback&&!e.time?" · "+esc(e.fallback):""}</small></div></div>`).join(""):'<div style="padding:16px 0;color:#718096;font-size:13px">Belum ada aktivitas yang tercatat.</div>';
+  await loadActiveAcademic();
+ }catch(e){
+  ids.forEach(id=>{if($(id)&&$(""+id).textContent==="…")$(id).textContent="—";});
+  const box=$("dashActivity");if(box)box.innerHTML=`<div style="padding:14px;color:#a33;font-size:13px">Dashboard belum dapat memuat sebagian data. Periksa koneksi dan aturan akses Firestore. <small>${esc(errorText(e))}</small></div>`;
+  await loadActiveAcademic();
+ }
+}
+
 window.SIDH_CLOUDINARY=cloudinaryConfig;
 </script>
 </body></html>
