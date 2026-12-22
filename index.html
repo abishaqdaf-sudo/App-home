@@ -51,7 +51,7 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
  <button type="button" class="mobile-sidebar-toggle" id="mobileMenuToggle" aria-label="Buka atau tutup menu sidebar" aria-expanded="false">☰ <span>Menu</span></button>
  <main class="main"><header class="topbar"><div class="top-left"><button class="toggle" id="menuToggle">☰</button><span id="topTitle" style="font-weight:700;font-size:14px">Dashboard</span></div><div class="user-pill"><div class="avatar" id="avatar">A</div><span class="user-email" id="userEmail">Pengguna</span><button class="toggle" id="logout">Keluar</button></div></header>
  <div class="content" id="content">
-  <div class="eyebrow">RINGKASAN SISTEM</div><h1 class="page-title">Dashboard</h1><p class="intro">Ringkasan data Sistem Informasi Darul Hikam yang diperbarui langsung dari Firestore.</p>
+  <div class="eyebrow" id="dashEyebrow">RINGKASAN SISTEM</div><h1 class="page-title" id="dashHeading">Dashboard</h1><p class="intro" id="dashIntro">Ringkasan data Sistem Informasi Darul Hikam yang diperbarui langsung dari Firestore.</p>
   <section class="stats">
    <div class="stat"><div class="stat-top">Total Siswa <span class="stat-icon">♙</span></div><strong id="countSiswa">—</strong><small>Terdaftar</small></div>
    <div class="stat"><div class="stat-top">Total Anggota <span class="stat-icon">♧</span></div><strong id="countAnggota">—</strong><small>Terdaftar</small></div>
@@ -65,8 +65,8 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
    <div class="stat"><div class="stat-top">Tahun Akademik <span class="stat-icon">◷</span></div><strong id="activeAcademic">—</strong><small id="activeAcademicInfo">Belum diatur</small></div>
   </section>
   <div class="grid2">
-   <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Aktivitas Terbaru</h2><button type="button" id="dashRefresh" style="width:auto;padding:7px 10px">↻ Perbarui</button></div><div id="dashActivity" class="empty"><div><b>Memuat aktivitas…</b></div></div></section>
-   <section class="panel"><h2>Akses Cepat</h2><p class="muted" style="font-size:12px">Pilih bagian yang ingin dikelola.</p><div class="quick"><button data-go="siswa">Data Siswa</button><button data-go="anggota">Data Anggota</button><button data-go="pegawai">Data Pegawai</button><button data-go="absensi">Absensi</button><button data-go="keuangan">Keuangan</button><button data-go="laporan">Laporan</button></div></section>
+   <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="dashActivityTitle">Aktivitas Terbaru</h2><button type="button" id="dashRefresh" style="width:auto;padding:7px 10px">↻ Perbarui</button></div><div id="dashActivity" class="empty"><div><b>Memuat aktivitas…</b></div></div></section>
+   <section class="panel"><h2 id="dashQuickTitle">Akses Cepat</h2><p class="muted" id="dashQuickIntro" style="font-size:12px">Pilih bagian yang tersedia untuk jabatan Anda.</p><div class="quick" id="dashQuickLinks"></div></section>
   </div>
  </div></main>
 </div><div id="toast" class="toast hidden"></div>
@@ -102,10 +102,38 @@ const ROLE_WRITES={
 };
 function canViewModule(key){return currentUser?.uid===ADMIN_UTAMA_UID||(ROLE_PAGES[currentRole]||ROLE_PAGES.Viewer).includes("*")||(ROLE_PAGES[currentRole]||[]).includes(key);}
 function canWriteModule(key){return currentUser?.uid===ADMIN_UTAMA_UID||(ROLE_WRITES[currentRole]||[]).includes("*")||(ROLE_WRITES[currentRole]||[]).includes(key);}
+function renderRoleDashboard(){
+ const role=currentUser?.uid===ADMIN_UTAMA_UID?"Admin Utama":currentRole;
+ const descriptions={
+  "Admin Utama":"Pantau seluruh kegiatan, data akademik, kelembagaan, dan keuangan Darul Hikam.",
+  "Operator Akademik":"Ringkasan pekerjaan akademik: siswa, kelas, tahun akademik, dan kehadiran.",
+  "Bendahara":"Ringkasan pengelolaan keuangan, tagihan, pembayaran, dan laporan.",
+  "Wali Kelas":"Ringkasan siswa, kehadiran, nilai, dan rapor kelas.",
+  "Viewer":"Ringkasan informasi lembaga dalam mode lihat saja."
+ };
+ $("dashHeading").textContent=role==="Admin Utama"?"Dashboard Utama":`Dashboard ${role}`;
+ $("dashIntro").textContent=descriptions[role]||descriptions.Viewer;
+ const statAccess={countSiswa:"siswa",countAnggota:"anggota",countPegawai:"pegawai",countKelas:"kelas",dashHadir:"absensi",dashTagihan:"keuangan",dashPembayaran:"keuangan",activeAcademic:"akademik"};
+ Object.entries(statAccess).forEach(([id,module])=>{const card=$(id)?.closest(".stat");if(card)card.style.display=canViewModule(module)?"":"none";});
+ const linksByRole={
+  "Admin Utama":["profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan","pengguna","pengaturan"],
+  "Operator Akademik":["siswa","kelas","akademik","absensi","nilai","rapor"],
+  "Bendahara":["keuangan","laporan"],
+  "Wali Kelas":["siswa","absensi","nilai","rapor"],
+  "Viewer":["profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
+ };
+ const quick=$("dashQuickLinks");
+ if(quick){quick.innerHTML=(linksByRole[role]||linksByRole.Viewer).filter(k=>canViewModule(k)).map(k=>`<button type="button" data-go="${k}">${labels[k]||k}</button>`).join("");quick.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.go)));}
+ $("dashQuickTitle").textContent=role==="Viewer"?"Menu Informasi":"Akses Cepat";
+ $("dashQuickIntro").textContent=role==="Viewer"?"Anda dapat membuka data yang tersedia tanpa mengubahnya.":"Pilih modul sesuai tanggung jawab akun Anda.";
+ $("dashActivityTitle").textContent=role==="Bendahara"?"Aktivitas Pembayaran":role==="Operator Akademik"||role==="Wali Kelas"?"Aktivitas Akademik":"Aktivitas Terbaru";
+}
+
 function applyRoleUI(){
  document.querySelectorAll(".nav button[data-page]").forEach(b=>{b.classList.toggle("hidden",!canViewModule(b.dataset.page));});
  const roleLabel=currentRole==="Admin Utama"?"Admin Utama":currentRole;
  $("userEmail").textContent=(currentUser?.displayName||currentUser?.email||"Pengguna")+" · "+roleLabel;
+ renderRoleDashboard();
 }
 
 const firebaseApp=initializeApp(firebaseConfig),auth=getAuth(firebaseApp),db=getFirestore(firebaseApp);
@@ -130,6 +158,7 @@ function page(key){
  const name=labels[key]||"Dashboard";$ ("topTitle").textContent=name;
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===key));
  $("sidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");$("mobileMenuToggle").setAttribute("aria-expanded","false");$("mobileMenuToggle").innerHTML="☰ <span>Menu</span>";
+ if(key==="dashboard"){renderRoleDashboard();loadDashboard();return;}
  if(key==="siswa"){renderSiswa();return;}
  if(key==="kelas"){renderKelas();return;}
  if(key==="akademik"){renderAkademik();return;}
@@ -484,11 +513,11 @@ async function loadDashboard(){
   const recent=events.slice(0,6);
   $("dashActivity").className=recent.length?"":"empty";
   $("dashActivity").innerHTML=recent.length?recent.map(e=>`<div style="display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #edf0f3"><span class="stat-icon" style="flex:0 0 34px">${e.kind==="Pembayaran"?"Rp":e.kind==="Absensi"?"✓":"♙"}</span><div style="min-width:0"><b style="display:block;font-size:13px">${esc(e.title)}</b><small class="muted">${esc(e.detail)}${e.fallback&&!e.time?" · "+esc(e.fallback):""}</small></div></div>`).join(""):'<div style="padding:16px 0;color:#718096;font-size:13px">Belum ada aktivitas yang tercatat.</div>';
-  await loadActiveAcademic();
+  if(canViewModule("akademik"))await loadActiveAcademic();else{$("activeAcademic").textContent="—";$ ("activeAcademicInfo").textContent="Tidak termasuk akses jabatan";}
  }catch(e){
   ids.forEach(id=>{if($(id)&&$(""+id).textContent==="…")$(id).textContent="—";});
   const box=$("dashActivity");if(box)box.innerHTML=`<div style="padding:14px;color:#a33;font-size:13px">Dashboard belum dapat memuat sebagian data. Periksa koneksi dan aturan akses Firestore. <small>${esc(errorText(e))}</small></div>`;
-  await loadActiveAcademic();
+  if(canViewModule("akademik"))await loadActiveAcademic();
  }
 }
 
