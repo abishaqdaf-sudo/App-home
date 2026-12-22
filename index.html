@@ -112,15 +112,15 @@ const ADMIN_UTAMA_UID="5O2EbwqqNZdhkCrpO01pIfbkEhl1";
 let currentUser=null,currentRole="Viewer";
 const ROLE_PAGES={
  "Admin Utama":["*"],
- "Operator Akademik":["dashboard","akun","siswa","kelas","akademik","absensi","nilai","rapor"],
- "Bendahara":["dashboard","akun","keuangan","laporan"],
- "Wali Kelas":["dashboard","akun","siswa","absensi","nilai","rapor"],
- "Viewer":["dashboard","akun","profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
+ "Operator Akademik":["dashboard","akun","pengumuman","siswa","kelas","akademik","absensi","nilai","rapor"],
+ "Bendahara":["dashboard","akun","pengumuman","keuangan","laporan"],
+ "Wali Kelas":["dashboard","akun","pengumuman","siswa","absensi","nilai","rapor"],
+ "Viewer":["dashboard","akun","pengumuman","profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
 };
 const ROLE_WRITES={
  "Admin Utama":["*"],
  "Operator Akademik":["siswa","kelas","akademik","absensi","nilai"],
- "Bendahara":["keuangan","laporan"],
+ "Bendahara":["pengumuman","keuangan","laporan"],
  "Wali Kelas":["absensi","nilai"]
 };
 function canViewModule(key){return currentUser?.uid===ADMIN_UTAMA_UID||(ROLE_PAGES[currentRole]||ROLE_PAGES.Viewer).includes("*")||(ROLE_PAGES[currentRole]||[]).includes(key);}
@@ -140,10 +140,10 @@ function renderRoleDashboard(){
  Object.entries(statAccess).forEach(([id,module])=>{const card=$(id)?.closest(".stat");if(card)card.style.display=canViewModule(module)?"":"none";});
  const linksByRole={
   "Admin Utama":["profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan","pengguna","pengaturan"],
-  "Operator Akademik":["siswa","kelas","akademik","absensi","nilai","rapor"],
-  "Bendahara":["keuangan","laporan"],
-  "Wali Kelas":["siswa","absensi","nilai","rapor"],
-  "Viewer":["profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
+  "Operator Akademik":["pengumuman","siswa","kelas","akademik","absensi","nilai","rapor"],
+  "Bendahara":["pengumuman","keuangan","laporan"],
+  "Wali Kelas":["pengumuman","siswa","absensi","nilai","rapor"],
+  "Viewer":["pengumuman","profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
  };
  const quick=$("dashQuickLinks");
  if(quick){quick.innerHTML=(linksByRole[role]||linksByRole.Viewer).filter(k=>canViewModule(k)).map(k=>`<button type="button" data-go="${k}">${labels[k]||k}</button>`).join("");quick.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.go)));}
@@ -668,17 +668,14 @@ async function saveAccountProfile(e){
  finally{btn.disabled=false;}
 }
 
-// Pengumuman lembaga: Admin Utama membuat pengumuman dan mengirim notifikasi ke seluruh jabatan.
+// Pengumuman dan diskusi: semua pengguna aktif dapat membaca serta memberi tanggapan.
 async function renderPengumuman(){
  $("topTitle").textContent="Pengumuman";
- if(!isAdmin()){$("content").innerHTML='<div class="eyebrow">INFORMASI</div><h1 class="page-title">Pengumuman</h1><section class="panel"><div class="empty"><div><b>Akses terbatas</b>Hanya Admin Utama yang dapat membuat pengumuman.</div></div></section>';return;}
- $("content").innerHTML=`<div class="eyebrow">PUSAT INFORMASI</div><h1 class="page-title">Pengumuman Lembaga</h1><p class="intro">Buat pengumuman untuk seluruh pengguna SIDH. Notifikasi akan dikirim ke setiap jabatan.</p>
- <section class="panel"><h2>Buat Pengumuman</h2><form id="announcementForm">
- <label class="field"><span>Judul pengumuman *</span><input id="announcementTitle" required maxlength="160" placeholder="Contoh: Jadwal kegiatan pondok"></label>
- <label class="field"><span>Isi pengumuman *</span><textarea id="announcementBody" required rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px" placeholder="Tuliskan informasi pengumuman…"></textarea></label>
- <button class="primary" id="publishAnnouncement" type="submit" style="width:auto">Terbitkan & Kirim Notifikasi</button><span id="announcementStatus" class="status" aria-live="polite"></span></form></section>
- <section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Riwayat Pengumuman</h2><button type="button" class="toggle" id="reloadAnnouncements">↻ Perbarui</button></div><div id="announcementList" class="muted">Memuat pengumuman…</div></section>`;
- $("announcementForm").addEventListener("submit",publishAnnouncement);
+ const admin=isAdmin();
+ $("content").innerHTML=`<div class="eyebrow">PUSAT INFORMASI</div><h1 class="page-title">Pengumuman Lembaga</h1><p class="intro">Baca pengumuman dan berikan komentar atau tanggapan.</p>
+ ${admin?`<section class="panel"><h2>Buat Pengumuman</h2><form id="announcementForm"><label class="field"><span>Judul pengumuman *</span><input id="announcementTitle" required maxlength="160" placeholder="Contoh: Jadwal kegiatan pondok"></label><label class="field"><span>Isi pengumuman *</span><textarea id="announcementBody" required rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px" placeholder="Tuliskan informasi pengumuman…"></textarea></label><button class="primary" id="publishAnnouncement" type="submit" style="width:auto">Terbitkan & Kirim Notifikasi</button><span id="announcementStatus" class="status" aria-live="polite"></span></form></section>`:""}
+ <section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Daftar Pengumuman</h2><button type="button" class="toggle" id="reloadAnnouncements">↻ Perbarui</button></div><div id="announcementList" class="muted">Memuat pengumuman…</div></section>`;
+ if(admin)$("announcementForm").addEventListener("submit",publishAnnouncement);
  $("reloadAnnouncements").addEventListener("click",loadAnnouncements);
  await loadAnnouncements();
 }
@@ -687,13 +684,39 @@ async function loadAnnouncements(){
  try{
   const snap=await getDocs(collection(db,"pengumuman"));
   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>dashDate(b.createdAt)-dashDate(a.createdAt));
-  box.innerHTML=rows.length?rows.map(a=>`<article class="announcement-item"><b>${esc(a.title||"Pengumuman")}</b><p style="white-space:pre-wrap;margin:7px 0;font-size:13px">${esc(a.body||"")}</p><small class="muted">${esc(formatNotifDate(a.createdAt))}</small></article>`).join(""):'<div class="empty"><div>Belum ada pengumuman.</div></div>';
+  if(!rows.length){box.innerHTML='<div class="empty"><div>Belum ada pengumuman.</div></div>';return;}
+  box.innerHTML=rows.map(a=>`<article class="announcement-item" style="padding:14px 0;border-bottom:1px solid #e7ebef"><b>${esc(a.title||"Pengumuman")}</b><p style="white-space:pre-wrap;margin:7px 0;font-size:13px">${esc(a.body||"")}</p><small class="muted">${esc(formatNotifDate(a.createdAt||a.createdAtClient))}</small><div id="announcement-comments-${esc(a.id)}" style="margin-top:12px">Memuat tanggapan…</div><form data-comment-form="${esc(a.id)}" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input name="commentText" required maxlength="1000" placeholder="Tulis komentar atau tanggapan…" style="flex:1;min-width:180px;padding:10px;border:1px solid #d7dee7;border-radius:9px"><button class="primary" type="submit" style="width:auto;padding:9px 13px">Kirim</button></form></article>`).join("");
+  for(const a of rows)await loadAnnouncementComments(a);
+  box.querySelectorAll("[data-comment-form]").forEach(form=>form.addEventListener("submit",e=>submitAnnouncementComment(e,form.dataset.commentForm)));
  }catch(e){box.textContent="Gagal memuat pengumuman: "+errorText(e);}
+}
+async function loadAnnouncementComments(a){
+ const box=$("announcement-comments-"+a.id);if(!box)return;
+ try{
+  const snap=await getDocs(collection(db,"pengumuman",a.id,"komentar"));
+  const comments=snap.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>dashDate(x.createdAt)-dashDate(y.createdAt));
+  box.innerHTML=comments.length?`<div style="font-size:12px;font-weight:700;margin-bottom:7px">Tanggapan (${comments.length})</div>`+comments.map(c=>`<div style="background:#f6f8fa;border-radius:9px;padding:9px 11px;margin:6px 0"><b style="font-size:12px">${esc(c.authorName||"Pengguna")}</b><small class="muted"> · ${esc(formatNotifDate(c.createdAt||c.createdAtClient))}</small><div style="font-size:13px;white-space:pre-wrap;margin-top:4px">${esc(c.text||"")}</div></div>`).join(""):'<small class="muted">Belum ada komentar. Jadilah yang pertama menanggapi.</small>';
+ }catch(e){box.innerHTML=`<small style="color:#a33">Komentar belum dapat dimuat: ${esc(errorText(e))}</small>`;}
+}
+async function submitAnnouncementComment(e,announcementId){
+ e.preventDefault();const form=e.currentTarget,textValue=form.commentText.value.trim();if(!textValue||!currentUser)return;
+ const btn=form.querySelector("button");btn.disabled=true;
+ try{
+  const userSnap=await getDoc(doc(db,"users",currentUser.uid));const profile=userSnap.exists()?userSnap.data():{};
+  const authorName=profile.displayName||currentUser.displayName||currentUser.email||"Pengguna";
+  await addDoc(collection(db,"pengumuman",announcementId,"komentar"),{text:textValue,authorUid:currentUser.uid,authorName,authorRole:isAdmin()?"Admin Utama":currentRole,createdAt:serverTimestamp(),createdAtClient:new Date().toISOString()});
+  if(!isAdmin()){
+   await addDoc(collection(db,"notifikasi"),{title:"Komentar Pengumuman Baru",message:authorName+" memberikan tanggapan pada pengumuman.",targetRole:"Admin Utama",readBy:[],createdBy:currentUser.uid,createdAt:serverTimestamp(),createdAtClient:new Date().toISOString()});
+  }else{
+   await sendRoleNotifications("Balasan Pengumuman Lembaga",authorName+" dari Admin Utama membalas diskusi pengumuman.",NOTIF_ROLES.filter(r=>r!=="Admin Utama"));
+  }
+  form.reset();await loadAnnouncementComments({id:announcementId});toast("Tanggapan berhasil dikirim.");
+ }catch(err){toast("Gagal mengirim tanggapan: "+errorText(err));}
+ finally{btn.disabled=false;}
 }
 async function publishAnnouncement(e){
  e.preventDefault();if(!isAdmin())return;
- const title=$("announcementTitle").value.trim(),body=$("announcementBody").value.trim();
- if(!title||!body)return;
+ const title=$("announcementTitle").value.trim(),body=$("announcementBody").value.trim();if(!title||!body)return;
  const btn=$("publishAnnouncement");btn.disabled=true;$("announcementStatus").textContent="Menerbitkan…";
  try{
   await addDoc(collection(db,"pengumuman"),{title,body,createdBy:currentUser.uid,createdAt:serverTimestamp(),createdAtClient:new Date().toISOString()});
