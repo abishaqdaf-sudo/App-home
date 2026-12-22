@@ -97,9 +97,47 @@ function page(key){
  if(key==="keuangan"){renderKeuangan();return;}
  if(key==="laporan"){renderLaporanKeuangan();return;}
  if(key==="pengguna"){renderPengguna();return;}
+ if(key==="profil"){renderProfilLembaga();return;}
  $("content").innerHTML=`<div class="eyebrow">MODUL SIDH</div><h1 class="page-title">${name}</h1><p class="intro">Kelola ${name.toLowerCase()} melalui Sistem Informasi Darul Hikam.</p><section class="panel"><h2>${name}</h2><div class="empty"><div><b>Modul siap dikembangkan</b>Data awal dikosongkan. Pengelolaan data akan diaktifkan bertahap dengan aturan akses Firebase.</div></div></section>`;
 }
 function isAdmin(){return !!currentUser&&currentUser.uid===ADMIN_UTAMA_UID;}
+
+// Modul Profil Lembaga: satu dokumen tetap agar data identitas tidak berduplikasi.
+function renderProfilLembaga(){
+  $("topTitle").textContent="Profil Lembaga";
+  if(!isAdmin()){
+    $("content").innerHTML='<div class="eyebrow">PENGATURAN</div><h1 class="page-title">Profil Lembaga</h1><section class="panel"><div class="empty"><div><b>Akses terbatas</b>Hanya Admin Utama yang dapat melihat dan mengubah profil lembaga.</div></div></section>';return;
+  }
+  $("content").innerHTML=`<div class="eyebrow">PENGATURAN LEMBAGA</div><h1 class="page-title">Profil Lembaga</h1><p class="intro">Atur identitas resmi lembaga. Informasi tersimpan di Firebase Firestore.</p>
+  <section class="panel"><h2>Identitas Lembaga</h2><form id="profilForm"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px">
+  <label class="field"><span>Nama lembaga *</span><input id="prNama" required maxlength="160" placeholder="Pondok Pesantren Darul Hikam"></label>
+  <label class="field"><span>NPSN / NSM</span><input id="prNomor" maxlength="40" placeholder="Nomor identitas lembaga"></label>
+  <label class="field"><span>Nama pimpinan</span><input id="prPimpinan" maxlength="120"></label>
+  <label class="field"><span>Nomor telepon</span><input id="prTelepon" type="tel" maxlength="30"></label>
+  <label class="field"><span>Email resmi</span><input id="prEmail" type="email" maxlength="160"></label>
+  <label class="field"><span>Website</span><input id="prWebsite" type="url" maxlength="240" placeholder="https://"></label>
+  <label class="field" style="grid-column:1/-1"><span>Alamat lengkap</span><textarea id="prAlamat" rows="3" maxlength="600" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px"></textarea></label>
+  <label class="field" style="grid-column:1/-1"><span>URL logo (opsional)</span><input id="prLogo" type="url" maxlength="500" placeholder="https://..."><small class="muted">Gunakan tautan gambar publik HTTPS. Pengunggahan logo dapat ditambahkan pada tahap berikutnya.</small></label>
+  <label class="field" style="grid-column:1/-1"><span>Deskripsi singkat</span><textarea id="prDeskripsi" rows="3" maxlength="1000" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px"></textarea></label>
+  </div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="primary" id="saveProfil" type="submit" style="width:auto;padding:10px 18px">Simpan Profil</button><span id="profilStatus" class="status" aria-live="polite"></span></div></form></section>`;
+  $("profilForm").addEventListener("submit",saveProfilLembaga);loadProfilLembaga();
+}
+async function loadProfilLembaga(){
+  const status=$("profilStatus");if(status)status.textContent="Memuat profil…";
+  try{const snap=await getDoc(doc(db,"profil_lembaga","utama"));const d=snap.exists()?snap.data():{};
+    const fields={prNama:"nama",prNomor:"nomorIdentitas",prPimpinan:"pimpinan",prTelepon:"telepon",prEmail:"email",prWebsite:"website",prAlamat:"alamat",prLogo:"logoUrl",prDeskripsi:"deskripsi"};
+    for(const [id,key] of Object.entries(fields))if($(id))$(id).value=d[key]||"";
+    if(status)status.textContent=snap.exists()?"Profil berhasil dimuat.":"Belum ada profil. Silakan isi data lembaga.";
+  }catch(e){if(status)status.textContent="Gagal memuat: "+errorText(e);}
+}
+async function saveProfilLembaga(e){
+  e.preventDefault();if(!isAdmin()){toast("Akses hanya untuk Admin Utama.");return;}
+  const data={nama:$("prNama").value.trim(),nomorIdentitas:$("prNomor").value.trim(),pimpinan:$("prPimpinan").value.trim(),telepon:$("prTelepon").value.trim(),email:$("prEmail").value.trim(),website:$("prWebsite").value.trim(),alamat:$("prAlamat").value.trim(),logoUrl:$("prLogo").value.trim(),deskripsi:$("prDeskripsi").value.trim(),updatedAt:serverTimestamp(),updatedBy:currentUser.uid};
+  if(!data.nama){$("prNama").focus();return;}const btn=$("saveProfil");btn.disabled=true;$("profilStatus").textContent="Menyimpan…";
+  try{await setDoc(doc(db,"profil_lembaga","utama"),data,{merge:true});$("profilStatus").textContent="Profil lembaga berhasil disimpan.";toast("Profil lembaga berhasil diperbarui.");}
+  catch(err){$("profilStatus").textContent="Gagal menyimpan: "+errorText(err);}finally{btn.disabled=false;}
+}
+
 let siswaCache=[];
 function renderSiswa(){
  $("topTitle").textContent="Data Siswa";
