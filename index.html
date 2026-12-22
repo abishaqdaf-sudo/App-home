@@ -533,11 +533,36 @@
   font-size: 14px; color: var(--text); text-decoration: none;
 }
 .site-links a:hover { background: var(--hover); }
+ 
+/* Merek sidebar */
+.sb-brand {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px 12px; margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.sb-brand img {
+  width: 40px; height: 40px; flex: 0 0 auto;
+  object-fit: contain; border-radius: 10px;
+  background: #fff; border: 1px solid var(--border); padding: 2px;
+}
+.sb-brand-text { min-width: 0; line-height: 1.25; }
+.sb-brand-name {
+  font-size: 15px; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sb-brand-sub { font-size: 12px; color: var(--muted); }  
   </style>
 </head>
 <body>
   <div class="layout" id="layout">
     <aside class="sidebar" id="sidebar">
+      <div class="sb-brand">
+  <img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="Logo Darul Hikam">
+  <div class="sb-brand-text">
+    <div class="sb-brand-name">Darul Hikam</div>
+    <div class="sb-brand-sub">Asisten AI</div>
+  </div>
+</div>
       <div class="sidebar-top">
         <button class="new-chat-btn" onclick="newChat()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
