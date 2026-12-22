@@ -64,7 +64,7 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
    <div class="nav-label">MENU UTAMA</div>
    <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button><button data-page="akun"><span class="ico">◉</span>Profil Saya</button><button data-page="profil"><span class="ico">⌂</span>Profil Lembaga</button>
    <div class="nav-label">MANAJEMEN AKADEMIK</div>
-   <button data-page="siswa"><span class="ico">♙</span>Data Siswa</button><button data-page="kelas"><span class="ico">▤</span>Kelas & Rombel</button><button data-page="akademik"><span class="ico">◫</span>Tahun Akademik</button><button data-page="absensi"><span class="ico">✓</span>Absensi</button><button data-page="nilai"><span class="ico">▧</span>Nilai & Rapor</button><button data-page="rapor"><span class="ico">▤</span>Cetak Rapor</button>
+   <button data-page="siswa"><span class="ico">♙</span>Data Siswa</button><button data-page="kelas"><span class="ico">▤</span>Kelas & Rombel</button><button data-page="akademik"><span class="ico">◫</span>Tahun Akademik</button><button data-page="jadwal"><span class="ico">▦</span>Jadwal Kegiatan</button><button data-page="absensi"><span class="ico">✓</span>Absensi</button><button data-page="nilai"><span class="ico">▧</span>Nilai & Rapor</button><button data-page="rapor"><span class="ico">▤</span>Cetak Rapor</button>
    <div class="nav-label">KELEMBAGAAN</div>
    <button data-page="anggota"><span class="ico">♧</span>Data Anggota</button><button data-page="pegawai"><span class="ico">♙</span>Data Pengajar & Pegawai</button><button data-page="keuangan"><span class="ico">Rp</span>Keuangan</button><button data-page="laporan"><span class="ico">▥</span>Laporan</button>
    <div class="nav-label">PENGATURAN</div><button data-page="pengumuman"><span class="ico">✉</span>Pengumuman</button><button data-page="pengguna"><span class="ico">⚙</span>Pengguna & Hak Akses</button><button data-page="pengaturan"><span class="ico">☷</span>Pengaturan Sistem</button>
@@ -112,15 +112,15 @@ const ADMIN_UTAMA_UID="5O2EbwqqNZdhkCrpO01pIfbkEhl1";
 let currentUser=null,currentRole="Viewer";
 const ROLE_PAGES={
  "Admin Utama":["*"],
- "Operator Akademik":["dashboard","akun","pengumuman","siswa","kelas","akademik","absensi","nilai","rapor"],
- "Bendahara":["dashboard","akun","pengumuman","keuangan","laporan"],
- "Wali Kelas":["dashboard","akun","pengumuman","siswa","absensi","nilai","rapor"],
- "Viewer":["dashboard","akun","pengumuman","profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
+ "Operator Akademik":["dashboard","akun","pengumuman","siswa","kelas","akademik","jadwal","absensi","nilai","rapor"],
+ "Bendahara":["dashboard","akun","pengumuman","jadwal","keuangan","laporan"],
+ "Wali Kelas":["dashboard","akun","pengumuman","siswa","jadwal","absensi","nilai","rapor"],
+ "Viewer":["dashboard","akun","pengumuman","profil","siswa","kelas","akademik","jadwal","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
 };
 const ROLE_WRITES={
  "Admin Utama":["*"],
  "Operator Akademik":["siswa","kelas","akademik","absensi","nilai"],
- "Bendahara":["pengumuman","keuangan","laporan"],
+ "Bendahara":["pengumuman","jadwal","keuangan","laporan"],
  "Wali Kelas":["absensi","nilai"]
 };
 function canViewModule(key){return currentUser?.uid===ADMIN_UTAMA_UID||(ROLE_PAGES[currentRole]||ROLE_PAGES.Viewer).includes("*")||(ROLE_PAGES[currentRole]||[]).includes(key);}
@@ -140,10 +140,10 @@ function renderRoleDashboard(){
  Object.entries(statAccess).forEach(([id,module])=>{const card=$(id)?.closest(".stat");if(card)card.style.display=canViewModule(module)?"":"none";});
  const linksByRole={
   "Admin Utama":["profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan","pengguna","pengaturan"],
-  "Operator Akademik":["pengumuman","siswa","kelas","akademik","absensi","nilai","rapor"],
-  "Bendahara":["pengumuman","keuangan","laporan"],
-  "Wali Kelas":["pengumuman","siswa","absensi","nilai","rapor"],
-  "Viewer":["pengumuman","profil","siswa","kelas","akademik","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
+  "Operator Akademik":["pengumuman","siswa","kelas","akademik","jadwal","absensi","nilai","rapor"],
+  "Bendahara":["pengumuman","jadwal","keuangan","laporan"],
+  "Wali Kelas":["pengumuman","siswa","jadwal","absensi","nilai","rapor"],
+  "Viewer":["pengumuman","profil","siswa","kelas","akademik","jadwal","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
  };
  const quick=$("dashQuickLinks");
  if(quick){quick.innerHTML=(linksByRole[role]||linksByRole.Viewer).filter(k=>canViewModule(k)).map(k=>`<button type="button" data-go="${k}">${labels[k]||k}</button>`).join("");quick.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.go)));}
@@ -174,7 +174,7 @@ $("menuToggle").addEventListener("click",toggleSidebar);
 $("mobileMenuToggle").addEventListener("click",toggleSidebar);
 $("sidebarBackdrop").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");$("mobileMenuToggle").setAttribute("aria-expanded","false");$("mobileMenuToggle").innerHTML="☰ <span>Menu</span>";});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("sidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");}});
-const labels={dashboard:"Dashboard",akun:"Profil Saya",pengumuman:"Pengumuman",profil:"Profil Lembaga",siswa:"Data Siswa",kelas:"Kelas & Rombel",akademik:"Tahun Akademik",absensi:"Absensi",nilai:"Nilai & Rapor",rapor:"Cetak Rapor",anggota:"Data Anggota",pegawai:"Data Pengajar & Pegawai",keuangan:"Keuangan",laporan:"Laporan",pengguna:"Pengguna & Hak Akses",pengaturan:"Pengaturan Sistem"};
+const labels={dashboard:"Dashboard",akun:"Profil Saya",pengumuman:"Pengumuman",jadwal:"Jadwal Kegiatan",profil:"Profil Lembaga",siswa:"Data Siswa",kelas:"Kelas & Rombel",akademik:"Tahun Akademik",absensi:"Absensi",nilai:"Nilai & Rapor",rapor:"Cetak Rapor",anggota:"Data Anggota",pegawai:"Data Pengajar & Pegawai",keuangan:"Keuangan",laporan:"Laporan",pengguna:"Pengguna & Hak Akses",pengaturan:"Pengaturan Sistem"};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\'":"&#39;"}[c]));}
 function page(key){
  if(!canViewModule(key)){toast("Akun Anda tidak memiliki akses ke menu ini.");return;}
@@ -187,6 +187,7 @@ function page(key){
  if(key==="siswa"){renderSiswa();return;}
  if(key==="kelas"){renderKelas();return;}
  if(key==="akademik"){renderAkademik();return;}
+ if(key==="jadwal"){renderJadwal();return;}
  if(key==="absensi"){renderAbsensi();return;}
  if(key==="nilai"){renderNilai();return;}
  if(key==="rapor"){renderRapor();return;}
@@ -762,6 +763,93 @@ async function publishAnnouncement(e){
   toast("Pengumuman berhasil diterbitkan.");await loadAnnouncements();
  }catch(err){$("announcementStatus").textContent="Gagal menerbitkan: "+errorText(err);}
  finally{btn.disabled=false;}
+}
+
+
+// ===================== MODUL JADWAL KEGIATAN LEMBAGA =====================
+let jadwalCache=[];
+let jadwalMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const JADWAL_ROLES=["Admin Utama","Operator Akademik","Bendahara","Wali Kelas","Viewer"];
+function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;}
+function formatJadwalDate(v){if(!v)return "Tanggal belum ditentukan";const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?v:d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+function renderJadwal(){
+ $("topTitle").textContent="Jadwal Kegiatan";
+ if(!canViewModule("jadwal")){$("content").innerHTML='<section class="panel">Akses jadwal tidak tersedia untuk akun ini.</section>';return;}
+ $("content").innerHTML=`<div class="eyebrow">KELEMBAGAAN</div><h1 class="page-title">Jadwal Kegiatan Lembaga</h1><p class="intro">Kelola agenda lembaga dan lihat kegiatan dalam kalender.</p>
+ <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Kalender Kegiatan</h2><small class="muted" id="jadwalMonthLabel"></small></div><div style="display:flex;gap:7px"><button class="toggle" id="jadwalPrev" type="button">‹</button><button class="toggle" id="jadwalToday" type="button">Hari ini</button><button class="toggle" id="jadwalNext" type="button">›</button></div></div>
+ <div id="jadwalCalendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px"></div></section>
+ <section class="panel" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Daftar Kegiatan</h2><small class="muted" id="jadwalTotal">Memuat…</small></div>${canWriteModule("jadwal")?'<button class="primary" id="addJadwal" type="button" style="width:auto;padding:10px 15px">+ Tambah Jadwal</button>':''}</div><div id="jadwalList" style="margin-top:12px">Memuat jadwal…</div></section>
+ <div id="jadwalModal" class="hidden" style="position:fixed;inset:0;background:#102a4388;z-index:20;display:grid;place-items:center;padding:14px"><form id="jadwalForm" class="panel" style="width:min(650px,100%);max-height:92vh;overflow:auto;margin:0"><h2 id="jadwalFormTitle">Tambah Jadwal</h2><input type="hidden" id="jadwalId">
+ <label class="field"><span>Judul kegiatan *</span><input id="jJudul" required maxlength="160" placeholder="Contoh: Rapat koordinasi lembaga"></label>
+ <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px"><label class="field"><span>Tanggal *</span><input id="jTanggal" type="date" required></label><label class="field"><span>Jam *</span><input id="jJam" type="time" required></label></div>
+ <label class="field"><span>Lokasi kegiatan</span><input id="jLokasi" maxlength="200" placeholder="Lokasi kegiatan"></label>
+ <label class="field"><span>Keterangan</span><textarea id="jKeterangan" rows="3" maxlength="1500" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px"></textarea></label>
+ <fieldset style="border:1px solid #e5eaf0;border-radius:10px;padding:12px"><legend style="font-weight:700;font-size:13px">Kirim notifikasi kepada</legend><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${JADWAL_ROLES.filter(r=>r!=="Admin Utama").map(r=>`<label style="font-size:13px"><input type="checkbox" name="jadwalTargetRole" value="${esc(r)}" ${r!=="Viewer"?"checked":""}> ${esc(r)}</label>`).join("")}</div><small class="muted">Pilih jabatan akun penerima. Admin Utama juga menerima notifikasi.</small></fieldset>
+ <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="toggle" id="cancelJadwal">Batal</button><button type="submit" class="primary" id="saveJadwal" style="width:auto">Simpan Jadwal</button></div><div id="jadwalFormStatus" class="status" aria-live="polite"></div></form></div>`;
+ $("jadwalPrev").onclick=()=>{jadwalMonth=new Date(jadwalMonth.getFullYear(),jadwalMonth.getMonth()-1,1);drawJadwalCalendar();};
+ $("jadwalNext").onclick=()=>{jadwalMonth=new Date(jadwalMonth.getFullYear(),jadwalMonth.getMonth()+1,1);drawJadwalCalendar();};
+ $("jadwalToday").onclick=()=>{jadwalMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);drawJadwalCalendar();};
+ $("addJadwal")?.addEventListener("click",()=>openJadwalForm());
+ $("cancelJadwal").onclick=closeJadwalForm;
+ $("jadwalForm").addEventListener("submit",saveJadwal);
+ loadJadwal();
+}
+function openJadwalForm(item=null){
+ if(!canWriteModule("jadwal")){toast("Hanya Admin Utama yang dapat mengelola jadwal.");return;}
+ $("jadwalForm").reset();$("jadwalId").value=item?.id||"";
+ $("jadwalFormTitle").textContent=item?"Edit Jadwal Kegiatan":"Tambah Jadwal Kegiatan";
+ $("jJudul").value=item?.judul||"";$("jTanggal").value=item?.tanggal||"";
+ $("jJam").value=item?.jam||"";$("jLokasi").value=item?.lokasi||"";$("jKeterangan").value=item?.keterangan||"";
+ $("jadwalForm").querySelectorAll('[name="jadwalTargetRole"]').forEach(c=>c.checked=item?.targetRoles?item.targetRoles.includes(c.value):c.value!=="Viewer");
+ $("jadwalFormStatus").textContent="";$("jadwalModal").classList.remove("hidden");
+}
+function closeJadwalForm(){$("jadwalModal")?.classList.add("hidden");}
+async function loadJadwal(){
+ const list=$("jadwalList");if(!list)return;list.textContent="Memuat jadwal…";
+ try{const snap=await getDocs(query(collection(db,"jadwal_kegiatan"),orderBy("tanggal","asc")));
+ jadwalCache=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.tanggal||"").localeCompare(b.tanggal||"")||(a.jam||"").localeCompare(b.jam||""));
+ drawJadwalCalendar();drawJadwalList();
+ }catch(e){list.innerHTML=`<p style="color:#a33">Jadwal gagal dimuat: ${esc(errorText(e))}. Periksa Firestore Rules.</p>`;}
+}
+function drawJadwalCalendar(){
+ const box=$("jadwalCalendar");if(!box)return;
+ const y=jadwalMonth.getFullYear(),m=jadwalMonth.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ $("jadwalMonthLabel").textContent=jadwalMonth.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+ const names=["Sen","Sel","Rab","Kam","Jum","Sab","Min"];
+ box.innerHTML=names.map(n=>`<div style="text-align:center;font-size:11px;font-weight:700;color:#718096;padding:6px 0">${n}</div>`).join("");
+ for(let i=0;i<start;i++)box.insertAdjacentHTML("beforeend",'<div style="min-height:65px;background:#f8fafc;border-radius:8px"></div>');
+ for(let d=1;d<=days;d++){const key=dateKey(y,m,d),events=jadwalCache.filter(x=>x.tanggal===key),today=key===dateKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+ box.insertAdjacentHTML("beforeend",`<div style="min-height:65px;border:1px solid ${today?"#16856b":"#e5eaf0"};border-radius:8px;padding:5px;background:${today?"#effaf6":"#fff"}"><div style="font-size:12px;font-weight:750">${d}</div>${events.slice(0,2).map(e=>`<div title="${esc(e.judul)}" style="font-size:10px;line-height:1.25;background:#e8f2ef;color:#17634f;border-radius:4px;padding:3px;margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(e.jam||"")} ${esc(e.judul)}</div>`).join("")}${events.length>2?`<small>+${events.length-2} lagi</small>`:""}</div>`);}
+}
+function drawJadwalList(){
+ const list=$("jadwalList");if(!list)return;
+ $("jadwalTotal").textContent=`${jadwalCache.length} kegiatan tersimpan`;
+ list.innerHTML=jadwalCache.length?jadwalCache.map(x=>`<article style="border:1px solid #e5eaf0;border-radius:11px;padding:13px;margin:9px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div style="min-width:0;flex:1"><b>${esc(x.judul||"Tanpa judul")}</b><div style="font-size:12px;color:#718096;margin-top:5px">${esc(formatJadwalDate(x.tanggal))} · ${esc(x.jam||"Jam belum ditentukan")}</div><div style="font-size:13px;margin-top:5px">📍 ${esc(x.lokasi||"Lokasi belum ditentukan")}</div>${x.keterangan?`<p style="font-size:13px;white-space:pre-wrap;margin:7px 0 0">${esc(x.keterangan)}</p>`:""}</div>${canWriteModule("jadwal")?`<div style="display:flex;gap:6px;align-items:flex-start"><button type="button" class="toggle" data-jedit="${esc(x.id)}">Edit</button><button type="button" class="toggle" data-jdel="${esc(x.id)}">Hapus</button></div>`:""}</div></article>`).join(""):'<div class="empty"><div><b>Belum ada jadwal kegiatan</b>Jadwal yang ditambahkan akan tampil di sini dan kalender.</div></div>';
+ list.querySelectorAll("[data-jedit]").forEach(b=>b.onclick=()=>openJadwalForm(jadwalCache.find(x=>x.id===b.dataset.jedit)));
+ list.querySelectorAll("[data-jdel]").forEach(b=>b.onclick=()=>deleteJadwal(b.dataset.jdel));
+}
+async function saveJadwal(e){
+ e.preventDefault();if(!canWriteModule("jadwal"))return;
+ const id=$("jadwalId").value,judul=$("jJudul").value.trim(),tanggal=$("jTanggal").value,jam=$("jJam").value;
+ if(!judul||!tanggal||!jam)return;
+ const targetRoles=[...$("jadwalForm").querySelectorAll('[name="jadwalTargetRole"]:checked')].map(c=>c.value);
+ if(!targetRoles.length){$("jadwalFormStatus").textContent="Pilih minimal satu jabatan penerima notifikasi.";return;}
+ const data={judul,tanggal,jam,lokasi:$("jLokasi").value.trim(),keterangan:$("jKeterangan").value.trim(),targetRoles,updatedAt:serverTimestamp(),updatedAtClient:new Date().toISOString()};
+ const btn=$("saveJadwal");btn.disabled=true;$("jadwalFormStatus").textContent="Menyimpan jadwal…";
+ try{
+  if(id)await updateDoc(doc(db,"jadwal_kegiatan",id),data);
+  else await addDoc(collection(db,"jadwal_kegiatan"),{...data,createdBy:currentUser.uid,createdAt:serverTimestamp(),createdAtClient:new Date().toISOString()});
+  const notifRoles=[...new Set(["Admin Utama",...targetRoles])];
+  await sendRoleNotifications(id?"Jadwal Kegiatan Diperbarui: "+judul:"Jadwal Kegiatan Baru: "+judul,`${formatJadwalDate(tanggal)} pukul ${jam}${data.lokasi?" · "+data.lokasi:""}. ${id?"Jadwal telah diperbarui.":"Jadwal baru telah ditambahkan."} Buka menu Jadwal Kegiatan untuk melihat detail.`,notifRoles);
+  closeJadwalForm();toast(id?"Jadwal berhasil diperbarui.":"Jadwal berhasil ditambahkan.");await loadJadwal();
+ }catch(err){$("jadwalFormStatus").textContent="Jadwal mungkin sudah tersimpan, tetapi notifikasi gagal: "+errorText(err);}
+ finally{btn.disabled=false;}
+}
+async function deleteJadwal(id){
+ if(!canWriteModule("jadwal")||!confirm("Hapus jadwal kegiatan ini?"))return;
+ const item=jadwalCache.find(x=>x.id===id);
+ try{await deleteDoc(doc(db,"jadwal_kegiatan",id));await sendRoleNotifications("Jadwal Kegiatan Dihapus: "+(item?.judul||""),`${item?.tanggal||""} ${item?.jam||""}. Jadwal kegiatan tersebut telah dihapus.`,[...new Set(["Admin Utama",...(item?.targetRoles||[])])]);toast("Jadwal berhasil dihapus.");await loadJadwal();}
+ catch(e){toast("Jadwal dihapus atau notifikasi gagal: "+errorText(e));}
 }
 
 window.SIDH_CLOUDINARY=cloudinaryConfig;
