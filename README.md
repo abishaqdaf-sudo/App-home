@@ -158,3 +158,29 @@ Sebelum penggunaan operasional, lakukan uji cetak dengan transaksi contoh dan pa
 - Fitur ini menggunakan koleksi `payments` yang sudah ada dan tidak memerlukan perubahan `firestore.rules`.
 
 Sebelum pembukuan resmi, cocokkan hasil rekap dengan bukti transaksi dan lakukan pengujian memakai data contoh.
+
+
+## Integrasi WhatsApp Fonnte
+
+Aplikasi menyediakan menu **WhatsApp Wali** khusus Admin dan Cloudflare Pages Function di `functions/api/fonnte-send.js`. Token Fonnte tidak disimpan di browser atau Firestore.
+
+### Memasang token Fonnte di Cloudflare
+
+1. Buka Cloudflare Dashboard → Workers & Pages → pilih project Pages administrasi.
+2. Buka Settings → Variables and Secrets → Add.
+3. Tambahkan **Secret** dengan nama `FONNTE_TOKEN` dan isi token perangkat Fonnte. Jangan menggunakan Variable biasa untuk token rahasia.
+4. Simpan lalu lakukan redeploy. Pastikan folder `functions/` ikut berada di root project yang dideploy, sejajar dengan `index.html`.
+5. Login sebagai Admin, buka menu **WhatsApp Wali**, pilih santri, isi pesan, lalu lakukan uji kirim ke nomor yang Anda kuasai.
+
+### Otomatisasi pembayaran
+
+Di menu WhatsApp Wali, Admin dapat mengaktifkan **notifikasi pembayaran lunas otomatis**. Setelah aktif, saat Admin mengubah transaksi menjadi `LUNAS`, aplikasi mencoba mengirim konfirmasi ke nomor `guardianPhone` santri terkait. Pesan hanya terkirim jika nomor wali tersedia dan Cloudflare Secret sudah terpasang. Pastikan wali telah menyetujui pemberitahuan WhatsApp.
+
+### Catatan operasional dan keamanan
+
+- Pengiriman melalui endpoint server-side memverifikasi Firebase ID token dan memastikan role `admin` sebelum memanggil Fonnte.
+- Jangan menaruh token Fonnte di `index.html`, Firestore, GitHub, atau pesan chat.
+- Menu dan pengiriman hanya tersedia untuk Admin. Pengurus tidak diberi akses mengirim dari menu ini.
+- Riwayat permintaan kirim dicatat ke koleksi `guardianMessages`; status `TERKIRIM` berarti Fonnte menerima permintaan, bukan bukti bahwa penerima sudah membaca pesan.
+- Otomatisasi saat pembayaran membutuhkan nomor `guardianPhone` yang benar dan persetujuan wali. Uji di nomor internal terlebih dahulu.
+- Pastikan project Cloudflare Pages mendukung Pages Functions dan folder `functions/` diunggah pada root project.

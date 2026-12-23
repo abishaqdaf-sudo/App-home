@@ -110,6 +110,15 @@
   const root = document.getElementById("app");
   const money = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n || 0);
   const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  async function sendFonnte(target,message){
+    if(!auth.currentUser)throw new Error("Sesi login berakhir. Silakan login kembali.");
+    const idToken=await auth.currentUser.getIdToken();
+    const response=await fetch("/api/fonnte-send",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({target,message})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.ok)throw new Error(data.error||"Pengiriman WhatsApp gagal.");
+    return data;
+  }
   const setHash = route => { location.hash = route; };
   function home() {
     root.innerHTML = `<div class="wrap">
@@ -244,7 +253,7 @@
       const now=new Date();const paid=p.docs.reduce((sum,d)=>{const x=d.data(),dt=x.paidAt?.toDate?.();return dt&&dt.getMonth()===now.getMonth()&&dt.getFullYear()===now.getFullYear()?sum+Number(x.amount||0):sum;},0);
       stats={students:s.size,applicants:a.size,paid,attendance:at.size};
     }catch(e){dataWarning="Ringkasan belum dapat dibaca. Pastikan koleksi dan Firestore Rules sudah disiapkan.";}
-    const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["⚙","Pengaturan","#/settings"]];
+    const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["⚙","Pengaturan","#/settings"],...(profile.role==="admin"?[["☏","WhatsApp Wali","#/whatsapp"]]:[])];
     root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>ADMINISTRASI PESANTREN</small></div></div><div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><b style="display:block;font-size:12px">${escapeHtml(profile.name||user.displayName||"Pengurus")}</b><small style="color:#718077">${escapeHtml(profile.role)} · ${escapeHtml(user.email||"")}</small></div><button class="btn" id="logout" style="width:auto;margin:0">Keluar</button></div></div>
     <main class="dash-main"><section class="welcome"><small>ASSALAMU'ALAIKUM</small><h2>Selamat datang, ${escapeHtml(profile.name||user.displayName||"Pengurus")}</h2><p>Panel administrasi Pondok Pesantren Darul Hikam · Kebumen</p></section>
     <section class="stats"><div class="stat"><small>Santri aktif</small><strong>${stats.students}</strong></div><div class="stat"><small>Pendaftar diproses</small><strong>${stats.applicants}</strong></div><div class="stat"><small>Pembayaran bulan ini</small><strong style="font-size:18px">${money(stats.paid)}</strong></div><div class="stat"><small>Hadir hari ini</small><strong>${stats.attendance}</strong></div></section>
@@ -347,7 +356,21 @@
       if(!rows.length){holder.innerHTML='<p class="muted">Belum ada transaksi yang cocok. Admin dapat menekan Catat pembayaran untuk membuat catatan baru.</p>';return;}
       holder.innerHTML=rows.map(x=>`<div class="request-row"><div style="min-width:230px;flex:1"><b>${escapeHtml(x.studentName||"Santri tidak diketahui")}</b><div class="muted">NIS: ${escapeHtml(x.nis||"—")} · ${escapeHtml(x.feeType||"Pembayaran")}</div><div class="muted">Periode: ${escapeHtml(x.month||"—")} ${escapeHtml(x.year||"")} · ${money(Number(x.amount||0))}</div><span class="status-pill ${x.status==="LUNAS"?"status-active":"status-inactive"}">${x.status==="LUNAS"?"LUNAS":"BELUM LUNAS"}</span>${x.note?`<div class="muted">Catatan: ${escapeHtml(x.note)}</div>`:""}</div><div class="request-actions">${x.status==="LUNAS"?`<button class="mini-btn active" data-print-receipt="${x.id}">Cetak kuitansi</button>`:""}${isAdmin?`<button class="mini-btn ${x.status==="LUNAS"?"wait":"active"}" data-toggle-payment="${x.id}">${x.status==="LUNAS"?"Batalkan lunas":"Tandai lunas"}</button><button class="mini-btn wait" data-edit-payment="${x.id}">Ubah</button><button class="mini-btn off" data-delete-payment="${x.id}">Hapus</button>`:""}</div></div>`).join("");
       holder.querySelectorAll("[data-print-receipt]").forEach(b=>b.onclick=()=>{const x=all.find(v=>v.id===b.dataset.printReceipt);if(x)printReceipt(x);});
-      if(isAdmin){holder.querySelectorAll("[data-toggle-payment]").forEach(b=>b.onclick=async()=>{const x=all.find(v=>v.id===b.dataset.togglePayment);if(!x)return;const next=x.status==="LUNAS"?"BELUM_LUNAS":"LUNAS";try{await updateDoc(doc(db,"payments",x.id),{status:next,paidAt:next==="LUNAS"?serverTimestamp():null,updatedAt:serverTimestamp(),updatedBy:user.uid});await load();}catch(e){alert("Gagal mengubah status: "+e.message);}});
+      if(isAdmin){holder.querySelectorAll("[data-toggle-payment]").forEach(b=>b.onclick=async()=>{const x=all.find(v=>v.id===b.dataset.togglePayment);if(!x)return;const next=x.status==="LUNAS"?"BELUM_LUNAS":"LUNAS";try{await updateDoc(doc(db,"payments",x.id),{status:next,paidAt:next==="LUNAS"?serverTimestamp():null,updatedAt:serverTimestamp(),updatedBy:user.uid});
+          if(next==="LUNAS"){
+            try{
+              const autoSnap=await getDoc(doc(db,"appSettings","fonnte"));
+              if(autoSnap.exists()&&autoSnap.data().autoPaymentEnabled===true){
+                const st=students.find(v=>v.id===x.studentId)||students.find(v=>String(v.nis||"")===String(x.nis||""))||students.find(v=>String(v.name||"")===String(x.studentName||""));
+                if(st?.guardianPhone){
+                  const msg=`Assalamu'alaikum ${st.guardianName||"Bapak/Ibu Wali"}, kami informasikan pembayaran santri ${x.studentName||st.name||""} telah kami terima.\nJenis: ${x.feeType||"Pembayaran"}\nPeriode: ${x.month||""} ${x.year||""}\nNominal: ${money(x.amount)}\nTerima kasih.\nAdministrasi Pondok Pesantren Darul Hikam`;
+                  await sendFonnte(st.guardianPhone,msg);
+                  await addDoc(collection(db,"guardianMessages"),{studentName:x.studentName||st.name||"",guardianName:st.guardianName||"",guardianPhone:st.guardianPhone,subject:"Konfirmasi pembayaran lunas",message:msg,channel:"WhatsApp",status:"TERKIRIM",sentAt:serverTimestamp(),note:"Otomatis dari transaksi pembayaran",updatedBy:user.uid});
+                }
+              }
+            }catch(waErr){console.warn("Notifikasi pembayaran WhatsApp tidak terkirim:",waErr);alert("Pembayaran tersimpan, tetapi notifikasi WhatsApp gagal: "+waErr.message);}
+          }
+          await load();}catch(e){alert("Gagal mengubah status: "+e.message);}});
         holder.querySelectorAll("[data-edit-payment]").forEach(b=>b.onclick=()=>paymentForm(all.find(v=>v.id===b.dataset.editPayment)));
         holder.querySelectorAll("[data-delete-payment]").forEach(b=>b.onclick=async()=>{const x=all.find(v=>v.id===b.dataset.deletePayment);if(!confirm(`Hapus catatan pembayaran ${x?.studentName||"ini"}?`))return;try{await deleteDoc(doc(db,"payments",x.id));await load();}catch(e){alert("Gagal menghapus: "+e.message);}});
       }
@@ -385,11 +408,57 @@
       if(!students.length){alert("Tambahkan data santri terlebih dahulu sebelum mencatat pembayaran.");return;}
       holder.innerHTML=`<div class="auth-card" style="max-width:760px;margin:12px auto"><h2>${editing?"Ubah catatan pembayaran":"Catat pembayaran"}</h2><p class="muted">Pilih santri dan masukkan rincian tagihan atau pembayaran.</p><form id="payment-form"><label>Santri *</label><select class="field" name="studentId" required><option value="">Pilih santri</option>${students.map(s=>`<option value="${escapeHtml(s.id)}" ${item.studentId===s.id?"selected":""}>${escapeHtml(s.name||"Tanpa nama")} — ${escapeHtml(s.nis||"Tanpa NIS")}</option>`).join("")}</select><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px"><div><label>Jenis pembayaran *</label><select class="field" name="feeType" required><option value="SPP" ${item.feeType==="SPP"?"selected":""}>SPP</option><option value="Uang makan" ${item.feeType==="Uang makan"?"selected":""}>Uang makan</option><option value="Pendaftaran" ${item.feeType==="Pendaftaran"?"selected":""}>Pendaftaran</option><option value="Kegiatan" ${item.feeType==="Kegiatan"?"selected":""}>Kegiatan</option><option value="Lainnya" ${item.feeType==="Lainnya"?"selected":""}>Lainnya</option></select></div><div><label>Nominal (Rp) *</label><input class="field" name="amount" type="number" min="0" step="1000" required value="${Number(item.amount||0)||""}" placeholder="Contoh: 250000"></div><div><label>Bulan / periode</label><select class="field" name="month">${["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"].map(m=>`<option ${item.month===m?"selected":""}>${m}</option>`).join("")}</select></div><div><label>Tahun</label><input class="field" name="year" type="number" min="2020" max="2100" value="${escapeHtml(item.year||new Date().getFullYear())}" required></div><div><label>Status</label><select class="field" name="status"><option value="BELUM_LUNAS" ${item.status!=="LUNAS"?"selected":""}>Belum lunas</option><option value="LUNAS" ${item.status==="LUNAS"?"selected":""}>Lunas</option></select></div></div><label>Catatan</label><textarea class="field" name="note" rows="3">${escapeHtml(item.note||"")}</textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="submit" style="margin:0">Simpan</button><button class="btn secondary" type="button" id="cancel-payment" style="margin:0">Batal</button></div></form><div id="payment-message" class="message"></div></div>`;
       document.getElementById("cancel-payment").onclick=renderRows;
-      document.getElementById("payment-form").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),data=Object.fromEntries(f.entries());const st=students.find(x=>x.id===data.studentId);if(!st){alert("Santri tidak ditemukan.");return;}data.studentName=st.name||"";data.nis=st.nis||"";data.amount=Number(data.amount);data.year=Number(data.year);data.note=String(data.note||"").trim();data.paidAt=data.status==="LUNAS"?(item.paidAt||serverTimestamp()):null;data.updatedAt=serverTimestamp();data.updatedBy=user.uid;if(!editing)data.createdAt=serverTimestamp();const msg=document.getElementById("payment-message");try{const duplicate=all.find(x=>x.id!==item.id&&x.studentId===data.studentId&&x.feeType===data.feeType&&x.month===data.month&&Number(x.year)===data.year);if(duplicate)throw new Error("Catatan untuk santri, jenis pembayaran, dan periode tersebut sudah ada.");if(editing)await updateDoc(doc(db,"payments",item.id),data);else await addDoc(collection(db,"payments"),data);await load();}catch(err){msg.textContent="Gagal menyimpan: "+err.message;msg.className="message error";}};
+      document.getElementById("payment-form").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),data=Object.fromEntries(f.entries());const st=students.find(x=>x.id===data.studentId);if(!st){alert("Santri tidak ditemukan.");return;}data.studentName=st.name||"";data.nis=st.nis||"";data.amount=Number(data.amount);data.year=Number(data.year);data.note=String(data.note||"").trim();data.paidAt=data.status==="LUNAS"?(item.paidAt||serverTimestamp()):null;data.updatedAt=serverTimestamp();data.updatedBy=user.uid;if(!editing)data.createdAt=serverTimestamp();const msg=document.getElementById("payment-message");try{const duplicate=all.find(x=>x.id!==item.id&&x.studentId===data.studentId&&x.feeType===data.feeType&&x.month===data.month&&Number(x.year)===data.year);if(duplicate)throw new Error("Catatan untuk santri, jenis pembayaran, dan periode tersebut sudah ada.");if(editing)await updateDoc(doc(db,"payments",item.id),data);else await addDoc(collection(db,"payments"),data);
+        const newlyPaid=data.status==="LUNAS"&&(!editing||item.status!=="LUNAS");
+        if(newlyPaid){try{const cfg=await getDoc(doc(db,"appSettings","fonnte"));if(cfg.exists()&&cfg.data().autoPaymentEnabled===true&&st.guardianPhone){const waMsg=`Assalamu'alaikum ${st.guardianName||"Bapak/Ibu Wali"}, pembayaran santri ${st.name||data.studentName} telah kami terima.\nJenis: ${data.feeType}\nPeriode: ${data.month||""} ${data.year||""}\nNominal: ${money(data.amount)}\nTerima kasih.\nAdministrasi Pondok Pesantren Darul Hikam`;await sendFonnte(st.guardianPhone,waMsg);await addDoc(collection(db,"guardianMessages"),{studentName:st.name||data.studentName,guardianName:st.guardianName||"",guardianPhone:st.guardianPhone,subject:"Konfirmasi pembayaran lunas",message:waMsg,channel:"WhatsApp",status:"TERKIRIM",sentAt:serverTimestamp(),note:"Otomatis dari formulir pembayaran",updatedBy:user.uid});}}catch(waErr){alert("Pembayaran tersimpan, tetapi notifikasi WhatsApp gagal: "+waErr.message);}}
+        await load();}catch(err){msg.textContent="Gagal menyimpan: "+err.message;msg.className="message error";}};
     }
     await load();
   }
 
+
+  async function whatsappPage(user){
+    const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
+    if(!profileSnap.exists()||profileSnap.data().role!=="admin"){
+      root.innerHTML='<div class="wrap"><div class="auth-card"><h2>Akses terbatas</h2><p class="muted">Pengaturan WhatsApp hanya dapat dikelola Admin.</p><button class="btn" id="back-dashboard">Kembali</button></div></div>';
+      document.getElementById("back-dashboard").onclick=()=>setHash("#/dashboard");return;
+    }
+    const profile=profileSnap.data();
+    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>NOTIFIKASI WHATSAPP WALI</small></div></div><div style="display:flex;align-items:center;gap:10px"><b style="font-size:12px">${escapeHtml(profile.name||user.email||"Admin")}</b><button class="mini-btn wait" id="back-dashboard">Dashboard</button></div></div><main class="dash-main"><section class="welcome"><small>INTEGRASI FONNTE</small><h2>WhatsApp Wali Santri</h2><p>Kirim informasi kepada wali santri melalui perangkat WhatsApp pesantren yang sudah aktif di Fonnte.</p></section>
+    <section class="request-panel" style="margin-bottom:18px"><div class="request-head"><div><b>1. Koneksi Fonnte</b><div class="muted">Token disimpan sebagai Secret di Cloudflare Pages, tidak di dalam aplikasi.</div></div><span class="tag">Token server-side</span></div><ol class="muted" style="padding-left:20px;line-height:1.8"><li>Buka Cloudflare Dashboard → Workers & Pages → project administrasi.</li><li>Settings → Variables and Secrets → Add.</li><li>Buat secret bernama <b>FONNTE_TOKEN</b>, isi token perangkat Fonnte, lalu Save.</li><li>Redeploy aplikasi agar secret tersedia pada Pages Functions.</li></ol><p class="muted">Jangan memasukkan token Fonnte pada kolom aplikasi atau membagikannya di chat.</p></section>
+    <section class="request-panel" style="margin-bottom:18px"><div class="request-head"><div><b>2. Kirim pesan WhatsApp</b><div class="muted">Pilih wali dari data santri, periksa nomor dan isi pesan sebelum mengirim.</div></div></div><label for="wa-student">Pilih santri / wali</label><select class="field" id="wa-student"><option value="">Memuat data santri…</option></select><label for="wa-target">Nomor WhatsApp tujuan</label><input class="field" id="wa-target" placeholder="Contoh: 628123456789" inputmode="tel"><label for="wa-message">Isi pesan</label><textarea class="field" id="wa-message" rows="5" placeholder="Tulis pesan untuk wali santri…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="mini-btn active" id="wa-send">Kirim WhatsApp</button><button class="mini-btn wait" id="wa-test">Isi pesan tes</button></div><div id="wa-status" class="message" style="margin-top:12px"></div></section>
+    <section class="request-panel" style="margin-bottom:18px"><div class="request-head"><div><b>3. Otomatisasi pembayaran</b><div class="muted">Jika diaktifkan, wali akan menerima pesan setelah Admin mengubah transaksi menjadi LUNAS.</div></div></div><label style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" id="wa-auto-payment"> Aktifkan notifikasi pembayaran lunas otomatis</label><p class="muted">Pastikan nomor WhatsApp wali benar dan wali telah menyetujui penerimaan pemberitahuan. Pengiriman otomatis hanya berlaku untuk transaksi yang ditandai lunas setelah fitur diaktifkan.</p><button class="mini-btn active" id="wa-save-auto">Simpan pengaturan</button><div id="wa-auto-status" class="message"></div></section>
+    <section class="request-panel"><div class="request-head"><div><b>4. Riwayat pesan WhatsApp</b><div class="muted">Riwayat yang dicatat aplikasi setelah permintaan pengiriman.</div></div><button class="mini-btn wait" id="wa-refresh">Muat ulang</button></div><div id="wa-history" class="request-list">Memuat riwayat…</div></section></main></div>`;
+    document.getElementById("back-dashboard").onclick=()=>setHash("#/dashboard");
+    const studentSelect=document.getElementById("wa-student"),target=document.getElementById("wa-target"),message=document.getElementById("wa-message"),status=document.getElementById("wa-status");
+    let students=[];
+    try{
+      const snap=await getDocs(query(collection(db,"students"),where("status","==","AKTIF")));
+      students=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));
+      studentSelect.innerHTML='<option value="">Pilih santri…</option>'+students.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.name||"Tanpa nama")} · ${escapeHtml(x.guardianName||"Wali belum diisi")}</option>`).join("");
+    }catch(e){studentSelect.innerHTML='<option value="">Data santri gagal dimuat</option>';}
+    studentSelect.onchange=()=>{const st=students.find(x=>x.id===studentSelect.value);if(!st)return;target.value=st.guardianPhone||"";message.value=`Assalamu'alaikum ${st.guardianName||"Bapak/Ibu Wali"},\n\nKami menyampaikan informasi mengenai santri ${st.name||""}.\n\n[Isi informasi di sini]\n\nTerima kasih.\nAdministrasi Pondok Pesantren Darul Hikam`;};
+    document.getElementById("wa-test").onclick=()=>{message.value="Assalamu'alaikum. Ini adalah pesan uji coba integrasi WhatsApp Pondok Pesantren Darul Hikam. Mohon abaikan pesan ini. Terima kasih.";};
+    document.getElementById("wa-send").onclick=async()=>{
+      const phone=target.value.trim(),msg=message.value.trim();
+      if(!phone||!msg){status.textContent="Nomor tujuan dan isi pesan wajib diisi.";status.className="message error";return;}
+      if(!confirm(`Kirim pesan WhatsApp ke ${phone}?`))return;
+      const btn=document.getElementById("wa-send");btn.disabled=true;btn.textContent="Mengirim…";status.textContent="Menghubungi Fonnte…";status.className="message";
+      try{
+        await sendFonnte(phone,msg);const st=students.find(x=>x.id===studentSelect.value)||{};
+        await addDoc(collection(db,"guardianMessages"),{studentName:st.name||"",guardianName:st.guardianName||"",guardianPhone:phone,subject:"Pesan WhatsApp",message:msg,channel:"WhatsApp",status:"TERKIRIM",sentAt:serverTimestamp(),note:"Dikirim melalui integrasi Fonnte",updatedBy:user.uid});
+        status.textContent="Permintaan pengiriman diterima Fonnte. Periksa WhatsApp tujuan untuk memastikan pesan diterima.";status.className="message success";await loadHistory();
+      }catch(e){
+        try{const st=students.find(x=>x.id===studentSelect.value)||{};await addDoc(collection(db,"guardianMessages"),{studentName:st.name||"",guardianName:st.guardianName||"",guardianPhone:phone,subject:"Pesan WhatsApp",message:msg,channel:"WhatsApp",status:"SIAP DIKIRIM",note:"Gagal dikirim: "+e.message,updatedBy:user.uid});}catch(_){}
+        status.textContent="Gagal mengirim: "+e.message;status.className="message error";await loadHistory();
+      }finally{btn.disabled=false;btn.textContent="Kirim WhatsApp";}
+    };
+    const autoBox=document.getElementById("wa-auto-payment"),autoStatus=document.getElementById("wa-auto-status");
+    try{const cfg=await getDoc(doc(db,"appSettings","fonnte"));autoBox.checked=cfg.exists()&&cfg.data().autoPaymentEnabled===true;}catch(e){autoStatus.textContent="Pengaturan otomatis tidak dapat dibaca: "+e.message;autoStatus.className="message error";}
+    document.getElementById("wa-save-auto").onclick=async()=>{try{await setDoc(doc(db,"appSettings","fonnte"),{autoPaymentEnabled:autoBox.checked,updatedAt:serverTimestamp(),updatedBy:user.uid},{merge:true});autoStatus.textContent="Pengaturan berhasil disimpan.";autoStatus.className="message success";}catch(e){autoStatus.textContent="Gagal menyimpan: "+e.message;autoStatus.className="message error";}};
+    async function loadHistory(){const box=document.getElementById("wa-history");try{const snap=await getDocs(collection(db,"guardianMessages"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.channel==="WhatsApp").sort((a,b)=>(b.sentAt?.seconds||0)-(a.sentAt?.seconds||0)).slice(0,20);box.innerHTML=rows.length?rows.map(x=>`<div class="request-row"><div><b>${escapeHtml(x.guardianName||x.studentName||x.guardianPhone||"Wali santri")}</b><div class="muted">${escapeHtml(x.subject||"WhatsApp")} · ${escapeHtml(x.guardianPhone||"")}</div><small>${escapeHtml(x.note||x.message||"")}</small></div><span class="tag">${escapeHtml(x.status||"-")}</span></div>`).join(""):'<p class="muted">Belum ada riwayat WhatsApp.</p>';}catch(e){box.textContent="Riwayat gagal dimuat: "+e.message;}}
+    document.getElementById("wa-refresh").onclick=loadHistory;await loadHistory();
+  }
 
   async function attendancePage(user){
     const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
@@ -556,6 +625,10 @@
     }else if(route.startsWith("#/permits")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat perizinan…</div>';await operationalPage(auth.currentUser,"permits");
     }else if(route.startsWith("#/guardian")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat informasi wali…</div>';await operationalPage(auth.currentUser,"guardian");
     }else if(route.startsWith("#/settings")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat pengaturan…</div>';await operationalPage(auth.currentUser,"settings");
+    }else if(route.startsWith("#/whatsapp")){
+      if(!auth.currentUser){login();return;}
+      root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat WhatsApp…</div>';
+      await whatsappPage(auth.currentUser);
     }else if(route.startsWith("#/finance")){
       if(!auth.currentUser){login();return;}
       root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat keuangan…</div>';
