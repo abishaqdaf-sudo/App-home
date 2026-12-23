@@ -56,6 +56,9 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
  </form>
  <div class="separator">ATAU</div><button class="google" id="googleBtn" type="button">G &nbsp; Masuk dengan Google</button>
  <div class="status" id="loginStatus" aria-live="polite"></div>
+ <div class="separator">BELUM MENJADI PENGURUS?</div>
+ <button class="google" id="requestAccessLoginBtn" type="button" style="border-color:#16856b;color:#16856b;font-weight:750">🔑 &nbsp; Minta Hak Akses</button>
+ <div class="notice" style="margin-top:9px">Klik tombol ini, lalu masuk menggunakan email atau Google. Setelah login, formulir pengajuan jabatan akan terbuka otomatis untuk akun yang belum aktif.</div>
  <div class="notice">Login menggunakan Firebase Authentication. Akses modul data akan mengikuti aturan keamanan Firestore yang dipasang pada proyek Firebase.</div>
 </div></section>
 <section id="accessRequest" class="hidden"><div class="login-card">
@@ -180,6 +183,7 @@ function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidd
 function errorText(e){const map={"auth/invalid-credential":"Email atau kata sandi salah.","auth/user-not-found":"Akun tidak ditemukan.","auth/wrong-password":"Kata sandi salah.","auth/too-many-requests":"Terlalu banyak percobaan. Coba lagi nanti.","auth/popup-closed-by-user":"Jendela login Google ditutup.","auth/popup-blocked":"Popup login Google diblokir browser. Izinkan popup untuk website SIDH lalu coba lagi.","auth/unauthorized-domain":"Domain website belum diizinkan di Firebase Authentication.","auth/operation-not-allowed":"Metode login ini belum diaktifkan di Firebase."};return map[e.code]||e.message||"Terjadi kesalahan."}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Memeriksa akun…";$("emailLogin").disabled=true;try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(err){$("loginStatus").textContent=errorText(err)}finally{$("emailLogin").disabled=false}});
 $("googleBtn").addEventListener("click",async()=>{ $("loginStatus").textContent="Membuka login Google…";try{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await signInWithPopup(auth,provider)}catch(err){$("loginStatus").textContent=errorText(err)}});
+$("requestAccessLoginBtn").addEventListener("click",()=>{ $("loginStatus").textContent="Untuk mengajukan hak akses, silakan masuk terlebih dahulu menggunakan email dan kata sandi atau tombol Masuk dengan Google. Setelah login, formulir Minta Hak Akses akan terbuka otomatis."; $("loginStatus").style.color="#16856b"; $("email").focus(); });
 onAuthStateChanged(auth,async user=>{
  currentUser=user||null;
  if(user){
