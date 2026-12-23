@@ -6,35 +6,77 @@ service cloud.firestore {
     }
 
     // Admin Utama ditentukan oleh UID tetap pada server-side Firestore Rules.
-    // Mengubah field role dari browser tidak akan memberikan hak administrator.
     function isAdminUtama() {
       return signedIn()
         && request.auth.uid == "5O2EbwqqNZdhkCrpO01pIfbkEhl1";
     }
 
+    // ===== Profil pengguna =====
     match /rapor_users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdminUtama());
-
-      // Pengguna hanya boleh membuat profil miliknya sendiri dengan role biasa.
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.uid == uid
         && !("role" in request.resource.data);
-
-      // Pengguna tidak boleh mengubah role/status; Admin Utama dapat mengelola semuanya.
       allow update: if isAdminUtama()
         || (signedIn()
           && request.auth.uid == uid
           && request.resource.data.uid == resource.data.uid
           && request.resource.data.role == resource.data.role
           && request.resource.data.status == resource.data.status);
-
       allow delete: if isAdminUtama();
     }
 
-    // Koleksi operasional: tahap awal hanya Admin Utama yang boleh mengakses.
+    // Koleksi "users" dipakai oleh index.html (profil akun, foto, komentar).
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdminUtama());
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid;
+      allow update: if isAdminUtama()
+        || (signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.uid == resource.data.uid);
+      allow delete: if isAdminUtama();
+    }
+
+    // ===== Pengumuman: semua pengguna login boleh MEMBACA =====
+    // (sebelumnya hanya Admin Utama -> "Gagal memuat pengumuman" di semua halaman)
+    match /pengumuman/{docId} {
+      allow read: if signedIn();
+
+      // Menerbitkan/mengedit/menghapus pengumuman hanya Admin Utama
+      // (form di aplikasi juga hanya tampil untuk Admin Utama).
+      allow create, update, delete: if isAdminUtama();
+
+      // Komentar/tanggapan: semua pengguna login boleh membaca & menulis;
+      // hanya penulis komentar atau Admin Utama yang boleh mengubah/menghapus.
+      match /komentar/{cid} {
+        allow read, create: if signedIn();
+        allow update, delete: if isAdminUtama()
+          || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+    // ===== Notifikasi: semua pengguna login boleh membaca =====
+    // (lonceng notifikasi memfilter targetRole miliknya sendiri)
+    match /notifikasi/{docId} {
+      allow read: if signedIn();
+      allow create: if isAdminUtama();
+      // Menandai notifikasi "dibaca" cukup menambah uid sendiri ke readBy.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(["readBy", "updatedAt"]);
+      allow delete: if isAdminUtama();
+    }
+
+    // ===== Koleksi operasional lain (siswa, kelas, absensi, dll.) =====
+    // Tahap awal: SEMUA pengguna login boleh membaca (sesuai ROLE_PAGES di
+    // aplikasi, termasuk Viewer), tetapi menulis hanya Admin Utama.
+    // Perketat per peran kemudian bila sudah siap.
     match /{collection}/{document=**} {
-      allow read, write: if isAdminUtama();
+      allow read: if signedIn();
+      allow write: if isAdminUtama();
     }
   }
 }
