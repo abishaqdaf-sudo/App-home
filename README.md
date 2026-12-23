@@ -1,6 +1,6 @@
 # Darul Hikam — Administrasi Cloudflare Pages
 
-Paket ini sengaja dibuat sebagai **static website satu halaman**. File `index.html` ada langsung di root repository, menggunakan URL hash (`#/`, `#/login`, `#/dashboard`) dan Firebase SDK modular dari CDN. Tidak perlu Next.js, npm, build command, atau folder `out`.
+Paket ini sengaja dibuat sebagai **static website satu halaman**. File `index.html` ada langsung di root repository, menggunakan URL hash (`#/`, `#/login`, `#/dashboard`, `#/students`) dan Firebase SDK modular dari CDN. Tidak perlu Next.js, npm, build command, atau folder `out`.
 
 ## Deploy dari GitHub ke Cloudflare Pages
 
@@ -29,9 +29,13 @@ Project: `administrasi-7beae`
    - Document ID: `UID_PENGGUNA` (harus persis sama dengan UID Authentication)
    - Field `name`: string, misalnya `Administrator`
    - Field `role`: string, isi `admin`
-7. Untuk pengurus lain, buat dokumen `userProfiles/{uid}` dengan `role` bernilai `pengurus`.
+7. Untuk pengurus lain, gunakan alur Ajukan Akun Operator. Admin menyetujui permohonan dari dashboard.
 
-Tidak ada pendaftaran publik. Jangan pernah memberikan role admin dari browser/client.
+Pendaftaran operator membuat permohonan berstatus `pending`; hanya Admin yang dapat mengubah persetujuan. Jangan pernah memberikan role admin dari browser/client.
+
+## Modul Data Santri
+
+Dashboard menyediakan modul `#/students`. Admin dapat menambah, mengubah, dan menghapus data; pengurus hanya dapat membaca. Koleksi `students` menggunakan field utama: `nis`, `name`, `gender`, `status`, `birthPlace`, `birthDate`, `className`, `room`, `guardianName`, `guardianPhone`, dan `address`. NIS diperiksa agar tidak duplikat pada aplikasi. Rules Firestore membatasi penulisan koleksi `students` hanya untuk Admin.
 
 ## Koleksi yang dipakai dashboard
 
