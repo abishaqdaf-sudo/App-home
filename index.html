@@ -337,6 +337,11 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 @media(hover:none){.tp-hitem button{opacity:1}}
 @media(max-width:700px){.tp-hdr-btn{font-size:0;padding:7px 9px;margin-left:6px}.tp-hdr-btn:before{content:"🗑";font-size:15px}}
 </style>
+<style id="tp-clear-style">
+.tp-clear{display:block;width:100%;text-align:left;margin:0 0 12px;background:rgba(255,99,99,.12);border:1px solid rgba(255,130,130,.35);color:#ffd2cd;border-radius:10px;padding:9px 10px;font:inherit;font-size:12px;cursor:pointer}
+.tp-clear:hover{background:rgba(255,99,99,.22)}.tp-clear:disabled{opacity:.6;cursor:wait}
+.tp-toggles .tp-clear{margin:6px 0 0;width:100%}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -989,7 +994,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     let convs=[];try{convs=JSON.parse(localStorage.getItem(KEY)||"[]");}catch(_){convs=[];}
     let current=null,busy=false;
     const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(convs.slice(0,30)));}catch(_){}};
-    root.innerHTML=`<div class="tp-app" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">🤖 Darul Hikam AI</div><button class="tp-newchat" id="ai-new" type="button">＋ Percakapan Baru</button><button class="tp-ghost" id="tp-back" type="button">← Kembali ke Dashboard</button><div class="tp-history-title">RIWAYAT PERCAKAPAN</div><div id="ai-history"></div><div class="tp-side-bottom"><hr>Administrasi Darul Hikam<br>Asisten AI</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><strong>Asisten AI</strong><span class="tp-status">● Siap membantu</span><button class="tp-hdr-btn" id="ai-clear" type="button" title="Hapus percakapan ini">🗑 Hapus percakapan</button></div><section class="tp-messages" id="ai-messages"><div class="tp-content" id="ai-content"></div></section><div class="tp-input-area"><div class="tp-input-box"><textarea id="ai-prompt" rows="1" placeholder="Tulis pertanyaan Anda..."></textarea><button class="tp-send" id="ai-send" type="button" aria-label="Kirim">➤</button></div><div class="tp-note">Asisten AI Darul Hikam • Periksa kembali informasi penting.</div></div></main></div>`;
+    root.innerHTML=`<div class="tp-app" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">🤖 Darul Hikam AI</div><button class="tp-newchat" id="ai-new" type="button">＋ Percakapan Baru</button><button class="tp-ghost" id="tp-back" type="button">← Kembali ke Dashboard</button><div class="tp-history-title">RIWAYAT PERCAKAPAN</div><div id="ai-history"></div><div class="tp-side-bottom"><button class="tp-clear" id="ai-clearall" type="button">🧹 Bersihkan semua riwayat</button><hr>Administrasi Darul Hikam<br>Asisten AI</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><strong>Asisten AI</strong><span class="tp-status">● Siap membantu</span><button class="tp-hdr-btn" id="ai-clear" type="button" title="Hapus percakapan ini">🗑 Hapus percakapan</button></div><section class="tp-messages" id="ai-messages"><div class="tp-content" id="ai-content"></div></section><div class="tp-input-area"><div class="tp-input-box"><textarea id="ai-prompt" rows="1" placeholder="Tulis pertanyaan Anda..."></textarea><button class="tp-send" id="ai-send" type="button" aria-label="Kirim">➤</button></div><div class="tp-note">Asisten AI Darul Hikam • Periksa kembali informasi penting.</div></div></main></div>`;
     const sidebarEl=document.getElementById("tp-sidebar"),overlayEl=document.getElementById("tp-overlay");
     const toggleSide=()=>{sidebarEl.classList.toggle("open");overlayEl.classList.toggle("show");};
     const closeSide=()=>{sidebarEl.classList.remove("open");overlayEl.classList.remove("show");};
@@ -1027,6 +1032,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     }
     function newChat(){if(busy)return;current=null;welcome();renderHistory();closeSide();prompt.focus();}
     document.getElementById("ai-new").onclick=newChat;
+    document.getElementById("ai-clearall").onclick=()=>{if(busy)return;if(!convs.length){alert("Belum ada riwayat percakapan.");return;}if(!confirm(`Hapus SEMUA riwayat percakapan (${convs.length} percakapan)? Tindakan ini tidak dapat dibatalkan.`))return;convs=[];current=null;try{localStorage.removeItem(KEY);}catch(_){}welcome();renderHistory();closeSide();};
     document.getElementById("ai-clear").onclick=()=>{if(busy)return;const c=convs.find(v=>v.id===current);if(!c){alert("Belum ada percakapan yang dipilih.");return;}if(!confirm("Hapus seluruh percakapan ini?"))return;convs=convs.filter(v=>v.id!==c.id);current=null;save();welcome();renderHistory();};
     const pick=j=>{
       if(j==null)return "";if(typeof j==="string")return j;
@@ -1099,7 +1105,21 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       add(soundOn()?"🔊 Suara: Aktif":"🔇 Suara: Mati",()=>{localStorage.setItem("dh_chat_sound",soundOn()?"off":"on");if(soundOn())playBeep();});
       if(navigator.vibrate)add(vibrateOn()?"📳 Getar: Aktif":"📴 Getar: Mati",()=>{localStorage.setItem("dh_chat_vibrate",vibrateOn()?"off":"on");if(vibrateOn())doVibrate();});
       if("Notification" in window&&Notification.permission==="default")add("🔔 Aktifkan notifikasi browser",async()=>{try{await Notification.requestPermission();}catch(_){}});
+      const cb=document.createElement("button");cb.type="button";cb.className="tp-clear";cb.id="tp-clear";cb.textContent=isAdmin?"🧹 Bersihkan semua chat":"🧹 Hapus semua pesan saya";cb.onclick=clearChat;settingsEl.appendChild(cb);
     };
+    async function clearChat(){
+      const what=isAdmin?"SEMUA pesan di ruang ini (hilang untuk seluruh anggota)":"semua pesan Anda";
+      if(!confirm(`Hapus ${what}? Tindakan ini tidak dapat dibatalkan.`))return;
+      if(isAdmin&&!confirm("Yakin ingin membersihkan seluruh riwayat chat?"))return;
+      showErr("");const btn=document.getElementById("tp-clear");if(btn){btn.disabled=true;btn.textContent="Membersihkan…";}
+      try{
+        const snap=await getDocs(isAdmin?collection(db,"chatMessages"):query(collection(db,"chatMessages"),where("uid","==",user.uid)));
+        const ids=snap.docs.map(d=>d.id);
+        for(let i=0;i<ids.length;i+=20)await Promise.all(ids.slice(i,i+20).map(id=>deleteDoc(doc(db,"chatMessages",id))));
+        if(!ids.length)showErr("Tidak ada pesan untuk dihapus.");
+      }catch(e){showErr("Gagal membersihkan chat: "+e.message);}
+      buildMenu();
+    }
     buildMenu();
     // helpers
     const palette=["#1f7a5a","#b45309","#7c3aed","#be185d","#0369a1","#a16207","#0f766e","#c2410c"];
