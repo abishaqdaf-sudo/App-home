@@ -55,3 +55,16 @@ Aplikasi memakai hash routes agar dapat berjalan sebagai satu file:
 - `https://administrasi.darul-hikam.pages.dev/#/` — halaman depan administrasi
 - `https://administrasi.darul-hikam.pages.dev/#/login` — login
 - `https://administrasi.darul-hikam.pages.dev/#/dashboard` — dashboard setelah login
+
+
+## Pendaftaran dan persetujuan akun operator
+
+- Halaman `#/login` memiliki tombol **Ajukan Akun Operator**.
+- Pendaftar membuat akun email/password. Aplikasi membuat dokumen `accessRequests/{uid}` dengan status `pending` (Menunggu).
+- Permohonan hanya dapat dibaca oleh pemilik akun dan Admin.
+- Admin melihat daftar permohonan pada dashboard, lalu memilih **Aktifkan** atau **Nonaktifkan**.
+- Saat diaktifkan, aplikasi membuat/memperbarui `userProfiles/{uid}` dengan `role: pengurus` dan `status: active`.
+- Saat dinonaktifkan, status permohonan dan profil diubah menjadi `inactive`. Akun tidak dapat membuka dashboard atau membaca koleksi operasional.
+- Admin tetap menggunakan profil `role: admin`. Jangan pernah memberikan role admin melalui pendaftaran publik.
+
+Catatan: penonaktifan di aplikasi membatasi akses Firestore dan dashboard, tetapi tidak menghapus atau menonaktifkan identitas di Firebase Authentication. Untuk benar-benar menonaktifkan akun pada lapisan Authentication diperlukan proses Admin SDK tepercaya (misalnya Cloud Functions/server), bukan secret admin di browser.

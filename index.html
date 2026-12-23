@@ -42,6 +42,17 @@
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat{background:white;border:1px solid #e1e8e1;border-radius:12px;padding:18px}.stat small{color:#66766b}.stat strong{display:block;font-size:25px;margin-top:12px}
     .module-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}.module{background:white;border:1px solid #e1e8e1;border-radius:11px;padding:16px;text-align:left;color:var(--ink)}.module b{display:block;font-size:12px;margin-top:10px}.module span{font-size:20px;color:var(--green)}
     .notice{margin-top:18px;background:#fff8e8;border:1px solid #ecdcae;border-radius:10px;padding:13px;color:#765b20;font-size:12px;line-height:1.5}
+
+    .request-panel{background:#fff;border:1px solid #e1e8e1;border-radius:12px;padding:18px;margin-top:20px}
+    .request-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .request-list{display:grid;gap:10px;margin-top:14px}
+    .request-row{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid #e5ebe5;border-radius:10px;padding:13px;flex-wrap:wrap}
+    .request-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .mini-btn{border:0;border-radius:7px;padding:8px 11px;font-size:11px;font-weight:750;cursor:pointer}
+    .mini-btn.active{background:#e4f3e8;color:#176337}.mini-btn.off{background:#fff0ed;color:#9c3028}.mini-btn.wait{background:#fff5dd;color:#795b18}
+    .status-pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:800}
+    .status-pending{background:#fff3d7;color:#805d12}.status-active{background:#e3f4e8;color:#176337}.status-inactive{background:#ffebe8;color:#a13b31}
+    .auth-switch{display:flex;gap:8px;margin-top:14px}.auth-switch button{flex:1}
     @media(max-width:760px){.hero{grid-template-columns:1fr;gap:32px;padding:48px 0 40px}.lower{grid-template-columns:1fr;gap:17px}.tag{display:none}h1{font-size:47px}.wrap{padding-left:20px;padding-right:20px}.stats{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}.dash-head{padding:15px}.dash-main{padding:20px 15px}}
   </style>
 </head>
@@ -50,8 +61,8 @@
 <div id="app"></div>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyATbCfy5VAvqgBLMUiaNbUW04Vqe9oiyBs",
@@ -84,23 +95,53 @@
     root.innerHTML = `<div class="wrap"><header><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>PORTAL ADMINISTRASI · KEBUMEN</small></div></div><div class="tag">Akses staf</div></header>
       <section class="screen"><div class="auth-card"><div class="eyebrow">Area khusus pengurus</div><h2>Selamat datang</h2><p class="muted">Masuk menggunakan akun resmi administrator atau pengurus Pondok Pesantren Darul Hikam.</p>
       <form id="email-form"><label for="email">Alamat email</label><input class="field" id="email" type="email" autocomplete="username" required placeholder="nama@email.com"><label for="password">Password</label><input class="field" id="password" type="password" autocomplete="current-password" required placeholder="Masukkan password"><button class="btn" type="submit">Masuk dengan Email</button></form>
-      <div class="divider">ATAU</div><button class="btn secondary" id="google">Masuk dengan Google</button><div id="message" class="message ${message?"error":""}">${escapeHtml(message)}</div><a class="back" href="#/">← Kembali ke halaman utama</a></div></section></div>`;
+      <div class="divider">ATAU</div><button class="btn secondary" id="google">Masuk dengan Google</button>
+      <button class="btn secondary" id="go-register">Ajukan Akun Operator</button><div id="message" class="message ${message?"error":""}">${escapeHtml(message)}</div><a class="back" href="#/">← Kembali ke halaman utama</a></div></section></div>`;
     document.getElementById("email-form").onsubmit=async e=>{
       e.preventDefault(); showMessage("Memeriksa akun…","info");
       try { const cred=await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value); await requireStaff(cred.user); }
       catch(err){ if(auth.currentUser) await signOut(auth); showMessage(friendlyError(err)); }
     };
+    document.getElementById("go-register").onclick=()=>setHash("#/register");
     document.getElementById("google").onclick=async()=>{
       showMessage("Menghubungkan akun Google…","info");
       try { const cred=await signInWithPopup(auth,provider); await requireStaff(cred.user); }
       catch(err){ if(auth.currentUser) await signOut(auth); showMessage(friendlyError(err)); }
     };
   }
+  function register(message="",type="error"){
+    root.innerHTML = `<div class="wrap"><header><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>PORTAL ADMINISTRASI · KEBUMEN</small></div></div><div class="tag">Permohonan akun operator</div></header>
+      <section class="screen"><div class="auth-card"><div class="eyebrow">Pendaftaran akses</div><h2>Ajukan akun operator</h2><p class="muted">Isi data berikut. Akun akan berstatus Menunggu sampai disetujui oleh Admin pesantren.</p>
+      <form id="register-form"><label for="reg-name">Nama lengkap</label><input class="field" id="reg-name" required maxlength="80" placeholder="Nama lengkap">
+      <label for="reg-email">Alamat email</label><input class="field" id="reg-email" type="email" autocomplete="email" required placeholder="nama@email.com">
+      <label for="reg-password">Password</label><input class="field" id="reg-password" type="password" minlength="6" autocomplete="new-password" required placeholder="Minimal 6 karakter">
+      <button class="btn" type="submit">Kirim permohonan akun</button></form>
+      <div id="message" class="message ${message?"info":""}">${escapeHtml(message)}</div><a class="back" href="#/login">← Kembali ke login</a></div></section></div>`;
+    document.getElementById("register-form").onsubmit=async e=>{
+      e.preventDefault();const name=document.getElementById("reg-name").value.trim();const email=document.getElementById("reg-email").value.trim();const password=document.getElementById("reg-password").value;
+      showMessage("Membuat permohonan…","info");
+      try{
+        const cred=await createUserWithEmailAndPassword(auth,email,password);
+        await setDoc(doc(db,"accessRequests",cred.user.uid),{uid:cred.user.uid,name,email:cred.user.email||email,status:"pending",createdAt:serverTimestamp()});
+        await signOut(auth);
+        register("Permohonan berhasil dikirim. Status akun: MENUNGGU persetujuan Admin. Silakan kembali ke halaman login setelah disetujui.","info");
+      }catch(err){showMessage(friendlyError(err));}
+    };
+  }
   function showMessage(msg,type="error"){const el=document.getElementById("message");if(el){el.textContent=msg;el.className="message "+type;}}
   function friendlyError(err){const code=err?.code||"";const map={"auth/invalid-credential":"Email atau password tidak benar.","auth/user-not-found":"Akun tidak ditemukan.","auth/wrong-password":"Password tidak benar.","auth/too-many-requests":"Terlalu banyak percobaan. Coba lagi nanti.","auth/unauthorized-domain":"Domain website belum diizinkan di Firebase Authentication.","auth/popup-blocked":"Popup Google diblokir browser. Izinkan popup lalu coba lagi.","auth/operation-not-allowed":"Metode login ini belum diaktifkan di Firebase Console."};return map[code]||err?.message||"Login gagal. Silakan coba lagi.";}
   async function requireStaff(user){
     const profile=await getDoc(doc(db,"userProfiles",user.uid));
-    if(!profile.exists()||!["admin","pengurus"].includes(profile.data().role)){await signOut(auth);throw new Error("Akun belum diberi peran admin/pengurus. Hubungi administrator pesantren.");}
+    if(!profile.exists()||!["admin","pengurus"].includes(profile.data().role)){
+      const request=await getDoc(doc(db,"accessRequests",user.uid));const status=request.exists()?request.data().status:"none";
+      await signOut(auth);
+      if(status==="pending") throw new Error("Permohonan akun Anda masih MENUNGGU persetujuan Admin pesantren.");
+      if(status==="inactive") throw new Error("Akun Anda NONAKTIF. Hubungi administrator pesantren.");
+      throw new Error("Akun belum diberi peran admin/pengurus. Silakan ajukan akun operator atau hubungi Admin.");
+    }
+    if(profile.data().role==="pengurus"&&profile.data().status!=="active"){
+      await signOut(auth);throw new Error("Akun Anda NONAKTIF. Hubungi administrator pesantren.");
+    }
     setHash("#/dashboard");
   }
   async function dashboard(user){
@@ -123,8 +164,31 @@
     <main class="dash-main"><section class="welcome"><small>ASSALAMU'ALAIKUM</small><h2>Selamat datang, ${escapeHtml(profile.name||user.displayName||"Pengurus")}</h2><p>Panel administrasi Pondok Pesantren Darul Hikam · Kebumen</p></section>
     <section class="stats"><div class="stat"><small>Santri aktif</small><strong>${stats.students}</strong></div><div class="stat"><small>Pendaftar diproses</small><strong>${stats.applicants}</strong></div><div class="stat"><small>Pembayaran bulan ini</small><strong style="font-size:18px">${money(stats.paid)}</strong></div><div class="stat"><small>Hadir hari ini</small><strong>${stats.attendance}</strong></div></section>
     <section class="module-grid">${modules.map(m=>`<div class="module"><span>${m[0]}</span><b>${m[1]}</b></div>`).join("")}</section>
+    ${profile.role==="admin"?`<section class="request-panel"><div class="request-head"><div><b>Persetujuan akun operator</b><div class="muted">Kelola permohonan akses staf pesantren.</div></div><button class="mini-btn wait" id="refresh-requests">Muat ulang</button></div><div id="request-list" class="request-list">Memuat daftar akun…</div></section>`:""}
     <div class="notice">${dataWarning||"Catatan: modul di atas masih berupa kerangka navigasi. Jangan gunakan untuk transaksi atau pencatatan operasional sebelum fitur, validasi, dan hak akses modul selesai dikembangkan."}</div></main></div>`;
     document.getElementById("logout").onclick=async()=>{await signOut(auth);setHash("#/");};
+    if(profile.role==="admin"){
+      const loadRequests=async()=>{
+        const holder=document.getElementById("request-list");if(!holder)return;holder.textContent="Memuat daftar akun…";
+        try{
+          const snap=await getDocs(collection(db,"accessRequests"));
+          if(snap.empty){holder.innerHTML='<p class="muted">Belum ada permohonan akun.</p>';return;}
+          const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.createdAt?.seconds||0).localeCompare(String(a.createdAt?.seconds||0)));
+          holder.innerHTML=rows.map(r=>`<div class="request-row"><div><b>${escapeHtml(r.name||"Tanpa nama")}</b><div class="muted">${escapeHtml(r.email||"")}</div><span class="status-pill status-${escapeHtml(r.status||"pending")}">${({pending:"MENUNGGU",active:"AKTIF",inactive:"NONAKTIF"}[r.status]||"MENUNGGU")}</span></div><div class="request-actions"><button class="mini-btn active" data-approve="${escapeHtml(r.uid||r.id)}">Aktifkan</button><button class="mini-btn off" data-disable="${escapeHtml(r.uid||r.id)}">Nonaktifkan</button></div></div>`).join("");
+          holder.querySelectorAll("[data-approve]").forEach(btn=>btn.onclick=async()=>{
+            const uid=btn.dataset.approve;const r=rows.find(x=>(x.uid||x.id)===uid);btn.disabled=true;
+            try{await setDoc(doc(db,"userProfiles",uid),{name:r?.name||"Pengurus",role:"pengurus",status:"active",email:r?.email||""},{merge:true});await updateDoc(doc(db,"accessRequests",uid),{status:"active",reviewedAt:serverTimestamp(),reviewedBy:user.uid});await loadRequests();}
+            catch(e){alert("Gagal mengaktifkan akun: "+e.message);btn.disabled=false;}
+          });
+          holder.querySelectorAll("[data-disable]").forEach(btn=>btn.onclick=async()=>{
+            const uid=btn.dataset.disable;btn.disabled=true;
+            try{await updateDoc(doc(db,"accessRequests",uid),{status:"inactive",reviewedAt:serverTimestamp(),reviewedBy:user.uid});const p=await getDoc(doc(db,"userProfiles",uid));if(p.exists())await updateDoc(doc(db,"userProfiles",uid),{status:"inactive"});await loadRequests();}
+            catch(e){alert("Gagal menonaktifkan akun: "+e.message);btn.disabled=false;}
+          });
+        }catch(e){holder.textContent="Daftar akun tidak dapat dimuat: "+e.message;}
+      };
+      document.getElementById("refresh-requests").onclick=loadRequests;loadRequests();
+    }
   }
   async function render(){
     const route=location.hash||"#/";
@@ -133,6 +197,7 @@
       root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat dashboard…</div>';
       try{await dashboard(auth.currentUser);}catch(e){login(friendlyError(e));}
     }else if(route.startsWith("#/login")){login();}
+    else if(route.startsWith("#/register")){register();}
     else{home();}
   }
   onAuthStateChanged(auth,user=>{
