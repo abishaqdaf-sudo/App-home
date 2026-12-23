@@ -44,7 +44,7 @@ Dashboard menyediakan modul `#/students`. Admin dapat menambah, mengubah, dan me
 - `payments`: `status` = `LUNAS`, `amount` number, `paidAt` Firestore Timestamp
 - `attendance`: `date` string `YYYY-MM-DD`, `status` = `HADIR`
 
-Jika koleksi belum ada, statistik bisa nol. Dashboard saat ini membaca ringkasan; menu modul lain masih placeholder, belum untuk transaksi operasional.
+Jika koleksi belum ada, statistik bisa nol. Dashboard membaca ringkasan dan menyediakan modul operasional sesuai bagian modul di bawah.
 
 ## Keamanan dan batasan
 
@@ -112,3 +112,16 @@ Setelah mengganti file di GitHub, pastikan memublikasikan `firestore.rules` terb
 - Admin dan pengurus aktif dapat menambah/mengubah nilai; hanya Admin dapat menghapus.
 - Koleksi Firestore baru: `academicGrades`.
 - Setelah deploy, publikasikan `firestore.rules` terbaru ke Firebase Console.
+
+
+## Modul operasional tambahan (versi lanjutan)
+
+Dashboard kini mengaktifkan seluruh menu yang sebelumnya placeholder:
+- **Pendaftaran Santri** (`registrations`): pencatatan calon santri, data wali, tahun masuk, dan status proses.
+- **Jadwal Pelajaran** (`schedules`): hari, jam, kelas, mata pelajaran/kegiatan, pengampu, dan ruang.
+- **Asrama** (`dormitories`): data kamar, kapasitas, jumlah penghuni, dan penanggung jawab. Validasi mencegah penghuni melebihi kapasitas.
+- **Perizinan** (`permits`): pencatatan izin santri, tujuan, alasan, waktu, persetujuan wali, dan status kembali.
+- **Informasi Wali** (`guardianMessages`): penyusunan serta pengarsipan pesan/informasi wali. Modul ini mencatat status komunikasi; belum mengirim WhatsApp/SMS otomatis.
+- **Pengaturan** (`appSettings`): penyimpanan pasangan nama pengaturan dan nilai; hanya Admin yang dapat membuka modul ini.
+
+Admin dapat menambah, mengubah, dan menghapus data. Pengurus aktif dapat menambah dan mengubah data operasional; penghapusan hanya Admin. Pengaturan hanya Admin. Untuk mengaktifkan akses modul-modul ini di Firebase, **publikasikan ulang seluruh `firestore.rules`**. Uji terlebih dahulu dengan data contoh. Modul Informasi Wali belum terhubung ke penyedia pesan eksternal.

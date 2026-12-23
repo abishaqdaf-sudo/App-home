@@ -40,7 +40,14 @@ service cloud.firestore {
     }
 
     match /students/{id} { allow read: if isStaff(); allow write: if isAdmin(); }
-    match /registrations/{id} { allow read: if isStaff(); allow write: if isAdmin(); }
+    match /registrations/{id} {
+      allow read: if isStaff();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasAll(['applicantName', 'status', 'updatedBy'])
+        && request.resource.data.status in ['BARU', 'DIVERIFIKASI', 'SELEKSI', 'DITERIMA', 'DITOLAK']
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
     match /payments/{id} { allow read: if isStaff(); allow write: if isAdmin(); }
     match /attendance/{id} {
       allow read: if isStaff();
@@ -68,6 +75,49 @@ service cloud.firestore {
         && request.resource.data.ayatEnd >= request.resource.data.ayatStart
         && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if isAdmin();
+    }
+
+    match /schedules/{id} {
+      allow read: if isStaff();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasAll(['day', 'startTime', 'endTime', 'className', 'subject', 'updatedBy'])
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
+    match /dormitories/{id} {
+      allow read: if isStaff();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasAll(['roomName', 'capacity', 'updatedBy'])
+        && request.resource.data.capacity is number
+        && request.resource.data.capacity >= 0
+        && (!('occupants' in request.resource.data) || request.resource.data.occupants is number)
+        && (!('occupants' in request.resource.data) || request.resource.data.occupants <= request.resource.data.capacity)
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
+    match /permits/{id} {
+      allow read: if isStaff();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasAll(['studentName', 'nis', 'permitType', 'destination', 'reason', 'startAt', 'expectedReturn', 'status', 'updatedBy'])
+        && request.resource.data.status in ['DIAJUKAN', 'DISETUJUI', 'DITOLAK', 'SELESAI']
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
+    match /guardianMessages/{id} {
+      allow read: if isStaff();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasAll(['guardianName', 'guardianPhone', 'subject', 'message', 'channel', 'status', 'updatedBy'])
+        && request.resource.data.channel in ['WhatsApp', 'Telepon', 'Surat', 'Pertemuan']
+        && request.resource.data.status in ['DRAF', 'SIAP DIKIRIM', 'TERKIRIM', 'DITINDAKLANJUTI']
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
+    match /appSettings/{id} {
+      allow read, write: if isAdmin();
     }
 
     match /academicGrades/{id} {
