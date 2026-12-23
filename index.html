@@ -418,6 +418,7 @@
             posts: [],
             isAdminLoggedIn: false,
             adminEmail: '',
+            currentUser: null,
             editingPostId: null,
             searchQuery: ''
         };
@@ -585,6 +586,7 @@
             state.editingPostId = null;
             renderNavigations();
             renderMainContent();
+            if (tabId === 'admin' && state.isAdminLoggedIn) setTimeout(loadAccessRequests, 250);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -907,6 +909,53 @@
 
         // 15. LEMBAR ADMINISTRATOR (LOGIN EMAIL & DASHBOARD POSTING)
         function renderAdminPage(container) {
+            if (!state.isAdminLoggedIn && state.currentUser) {
+                const user = state.currentUser;
+                container.innerHTML = `
+                    <div class="max-w-xl mx-auto my-6">
+                        <div class="bg-white rounded-3xl shadow-lg border border-goldAccent/40 overflow-hidden">
+                            <div class="bg-emeraldDeep p-6 text-center text-white border-b-2 border-goldAccent">
+                                <div class="w-14 h-14 rounded-2xl bg-goldAccent/20 border border-goldAccent text-goldLight flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-key"></i></div>
+                                <h2 class="text-xl font-bold">Pengajuan Hak Akses Pengurus</h2>
+                                <p class="text-xs text-emerald-200 mt-1">PKBM Darul Hikam</p>
+                            </div>
+                            <div class="p-6 sm:p-8 space-y-4">
+                                <p class="text-sm text-slate-600">Login sebagai <b>${escapeHtml(user.email || user.displayName || 'Pengguna')}</b>. Silakan pilih tugas yang ingin diajukan. Pengajuan akan menunggu persetujuan Admin Utama.</p>
+                                <div id="access-request-status" class="hidden rounded-xl p-3 text-sm"></div>
+                                <form onsubmit="submitAccessRequest(event)" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama lengkap</label>
+                                        <input id="access-request-name" required maxlength="100" value="${escapeHtml(user.displayName || '')}" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm" placeholder="Nama lengkap">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Jabatan yang diminta</label>
+                                        <select id="access-request-role" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
+                                            <option value="">Pilih jabatan</option>
+                                            <option>Operator PKBM</option>
+                                            <option>Wali Kelas</option>
+                                            <option>Bagian Akademik</option>
+                                            <option>Administrasi</option>
+                                            <option>Bendahara</option>
+                                            <option>Pengelola Konten</option>
+                                            <option>Lainnya</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan / alasan pengajuan</label>
+                                        <textarea id="access-request-note" rows="3" maxlength="500" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm" placeholder="Tuliskan keterangan singkat"></textarea>
+                                    </div>
+                                    <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm"><i class="fa-solid fa-paper-plane mr-2"></i>Kirim Pengajuan</button>
+                                </form>
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="handleAdminLogout()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-semibold">Keluar</button>
+                                    <button type="button" onclick="navigateTo('beranda')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-semibold">Kembali ke Beranda</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                loadMyAccessRequest();
+                return;
+            }
             if (!state.isAdminLoggedIn) {
                 container.innerHTML = `
                     <div class="max-w-md mx-auto my-6">
@@ -950,7 +999,13 @@
                                 <button type="button" onclick="handleGoogleLogin()" class="w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-3 cursor-pointer">
                                     <i class="fa-brands fa-google text-lg"></i><span>Masuk dengan Google</span>
                                 </button>
-                                <p class="text-[11px] leading-relaxed text-slate-400 text-center">Akun email dan kata sandi harus sudah terdaftar di Firebase Authentication.</p>
+                                <div class="border-t border-slate-100 pt-4 mt-2">
+                                    <p class="text-xs text-slate-500 text-center mb-2">Ingin menjadi pengurus atau membantu pengelolaan PKBM?</p>
+                                    <button type="button" onclick="handleAccessRequestLogin()" class="w-full py-3 rounded-xl border-2 border-goldAccent bg-amber-50 hover:bg-amber-100 text-emeraldDeep font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                                        <i class="fa-solid fa-key"></i><span>Minta Hak Akses</span>
+                                    </button>
+                                </div>
+                                <p class="text-[11px] leading-relaxed text-slate-400 text-center">Akun email dan kata sandi harus sudah terdaftar di Firebase Authentication. Untuk pengajuan, gunakan akun Google atau akun terdaftar.</p>
                             </form>
                         </div>
                     </div>
@@ -982,6 +1037,15 @@
                             </button>
                         </div>
                     </div>
+
+                    <section class="bg-white rounded-3xl p-6 border border-goldAccent/40 shadow-sm">
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <div><h3 class="font-bold text-lg text-emeraldDeep"><i class="fa-solid fa-user-check text-goldAccent mr-2"></i>Pengajuan Hak Akses</h3>
+                            <p class="text-xs text-slate-500">Tinjau permintaan pengguna PKBM.</p></div>
+                            <button type="button" onclick="loadAccessRequests()" class="px-3 py-2 rounded-lg bg-emeraldDeep text-white text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>Perbarui</button>
+                        </div>
+                        <div id="admin-access-requests" class="text-sm text-slate-500">Memuat pengajuan...</div>
+                    </section>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                         <div class="lg:col-span-5">
@@ -1134,11 +1198,117 @@
             }
         }
 
+        async function handleAccessRequestLogin() {
+            if (!dhAuth || !dhGoogleProvider) return showToast('Firebase belum siap. Muat ulang halaman.', 'error');
+            try {
+                dhGoogleProvider.setCustomParameters({ prompt: 'select_account' });
+                await dhAuth.signInWithPopup(dhGoogleProvider);
+                state.currentTab = 'admin';
+                renderMainContent();
+            } catch (error) {
+                showToast(firebaseAuthError(error), 'error');
+            }
+        }
+
+        async function submitAccessRequest(e) {
+            e.preventDefault();
+            const user = state.currentUser || (dhAuth && dhAuth.currentUser);
+            if (!user || !dhDb) return showToast('Silakan login terlebih dahulu.', 'error');
+            const name = document.getElementById('access-request-name').value.trim();
+            const role = document.getElementById('access-request-role').value;
+            const note = document.getElementById('access-request-note').value.trim();
+            if (!name || !role) return showToast('Nama dan jabatan wajib diisi.', 'error');
+            try {
+                const ref = dhDb.collection('darul_hikam_access_requests').doc(user.uid);
+                const old = await ref.get();
+                if (old.exists && old.data().status === 'aktif') {
+                    showToast('Hak akses Anda sudah aktif. Hubungi Admin jika perlu perubahan.', 'success');
+                    return;
+                }
+                await ref.set({
+                    uid: user.uid, name, email: user.email || '', requestedRole: role, note,
+                    status: 'menunggu',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+                showToast('Pengajuan hak akses berhasil dikirim. Menunggu persetujuan Admin.', 'success');
+                loadMyAccessRequest();
+            } catch (error) {
+                console.error('Access request error:', error);
+                showToast('Pengajuan gagal disimpan. Periksa Firestore Rules untuk darul_hikam_access_requests.', 'error');
+            }
+        }
+
+        async function loadMyAccessRequest() {
+            const user = state.currentUser || (dhAuth && dhAuth.currentUser);
+            if (!user || !dhDb) return;
+            try {
+                const snap = await dhDb.collection('darul_hikam_access_requests').doc(user.uid).get();
+                const box = document.getElementById('access-request-status');
+                if (!box) return;
+                box.classList.remove('hidden');
+                if (snap.exists) {
+                    const d = snap.data();
+                    const status = String(d.status || 'menunggu');
+                    box.className = 'rounded-xl p-3 text-sm ' + (status === 'aktif' ? 'bg-emerald-50 text-emerald-800' : status === 'nonaktif' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800');
+                    box.textContent = 'Status pengajuan: ' + status.toUpperCase() + (d.adminNote ? ' — ' + d.adminNote : '');
+                } else {
+                    box.className = 'rounded-xl p-3 text-sm bg-slate-50 text-slate-600';
+                    box.textContent = 'Belum ada pengajuan hak akses.';
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function loadAccessRequests() {
+            const box = document.getElementById('admin-access-requests');
+            if (!box || !state.isAdminLoggedIn || !dhDb) return;
+            box.innerHTML = '<p class="text-slate-500">Memuat pengajuan...</p>';
+            try {
+                const snap = await dhDb.collection('darul_hikam_access_requests').orderBy('createdAt', 'desc').get();
+                if (snap.empty) { box.innerHTML = '<p class="text-slate-500">Belum ada pengajuan hak akses.</p>'; return; }
+                box.innerHTML = snap.docs.map(doc => {
+                    const d = doc.data();
+                    const safe = v => escapeHtml(String(v || ''));
+                    return `<div class="border border-slate-200 rounded-xl p-4 mb-3">
+                        <div class="flex flex-wrap justify-between gap-2"><b class="text-emeraldDeep">${safe(d.name)}</b><span class="text-xs rounded-full px-3 py-1 bg-amber-50 text-amber-800">${safe(d.status || 'menunggu')}</span></div>
+                        <p class="text-xs text-slate-500 mt-1">${safe(d.email)} · ${safe(d.requestedRole)}</p>
+                        <p class="text-sm text-slate-600 mt-2">${safe(d.note || 'Tanpa keterangan')}</p>
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            <button type="button" onclick="setAccessRequestStatus('${doc.id}','aktif')" class="px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold">Aktifkan</button>
+                            <button type="button" onclick="setAccessRequestStatus('${doc.id}','nonaktif')" class="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-bold">Nonaktifkan</button>
+                            <button type="button" onclick="setAccessRequestStatus('${doc.id}','menunggu')" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-bold">Menunggu</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (error) {
+                console.error('Load access requests error:', error);
+                box.innerHTML = '<p class="text-red-600">Gagal memuat pengajuan. Periksa Firestore Rules.</p>';
+            }
+        }
+
+        async function setAccessRequestStatus(uid, status) {
+            if (!state.isAdminLoggedIn || !dhDb) return showToast('Hanya Admin Utama yang dapat mengubah status.', 'error');
+            try {
+                await dhDb.collection('darul_hikam_access_requests').doc(uid).update({
+                    status, updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    reviewedBy: state.adminEmail
+                });
+                showToast('Status pengajuan diubah menjadi ' + status + '.', 'success');
+                loadAccessRequests();
+            } catch (error) {
+                console.error(error);
+                showToast('Gagal mengubah status. Periksa Firestore Rules.', 'error');
+            }
+        }
+
         async function handleAdminLogout() {
             try {
                 if (dhAuth) await dhAuth.signOut();
                 state.isAdminLoggedIn = false;
                 state.adminEmail = '';
+                state.currentUser = null;
                 state.editingPostId = null;
                 showToast('Anda telah keluar dari Lembar Administrator.');
                 navigateTo('beranda');
@@ -1173,21 +1343,20 @@
                 dhAuth.onAuthStateChanged(async (user) => {
                     const email = user && user.email ? user.email.toLowerCase() : '';
                     const allowed = !!user && DH_ADMINS.includes(email);
-                    if (user && !allowed) {
-                        await dhAuth.signOut();
-                        state.isAdminLoggedIn = false;
-                        state.adminEmail = '';
-                        showToast('Akun ini belum memiliki hak administrator Darul Hikam.', 'error');
-                    } else {
-                        state.isAdminLoggedIn = allowed;
-                        state.adminEmail = allowed ? user.email : '';
-                        if (allowed) {
-                            showToast('Berhasil masuk sebagai administrator Darul Hikam.');
-                            loadPostsFromFirestore();
-                        }
+                    state.currentUser = user || null;
+                    state.isAdminLoggedIn = allowed;
+                    state.adminEmail = allowed ? user.email : '';
+                    if (allowed) {
+                        showToast('Berhasil masuk sebagai administrator Darul Hikam.');
+                        loadPostsFromFirestore();
+                    } else if (user) {
+                        showToast('Login berhasil. Silakan ajukan hak akses pengurus.');
                     }
                     renderNavigations();
-                    if (state.currentTab === 'admin') renderMainContent();
+                    if (state.currentTab === 'admin') {
+                        renderMainContent();
+                        if (allowed) setTimeout(loadAccessRequests, 250);
+                    }
                 });
             } catch (error) {
                 console.error('Firebase initialization error:', error);
