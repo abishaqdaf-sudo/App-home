@@ -1115,7 +1115,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       const lastMine=rows.length&&rows[rows.length-1].uid===user.uid;
       document.getElementById("chat-count").textContent=`● ${rows.length} pesan`;
       const people=new Map();rows.forEach(m=>{if(m.uid&&!people.has(m.uid))people.set(m.uid,{name:m.name,role:m.role});});
-      document.getElementById("tp-people").innerHTML=[...people.entries()].map(([id,p])=>`<div class="tp-person"><span class="tp-avatar sm" style="background:${colorOf(id)}">${escapeHtml(String(p.name||"A").trim().charAt(0).toUpperCase()||"A")}</span><span class="tp-pname">${escapeHtml(id===user.uid?"Anda":(p.name||"Anggota"))}</span>${p.role==="admin"?"<em>Admin</em>":""}</div>`).join("")||'<div class="tp-person muted">Belum ada percakapan</div>';
+      document.getElementById("tp-people").innerHTML=[...people.entries()].map(([id,p])=>`<div class="tp-person"><span class="tp-avatar sm" style="background:#2b6323;">${escapeHtml(String(p.name||"A").trim().charAt(0).toUpperCase()||"A")}</span><span class="tp-pname">${escapeHtml(id===user.uid?"Anda":(p.name||"Anggota"))}</span>${p.role==="admin"?"<em>Admin</em>":""}</div>`).join("")||'<div class="tp-person muted">Belum ada percakapan</div>';
       let html="",prev=null,prevDay="";
       rows.forEach(m=>{
         const mine=m.uid===user.uid,dk=dayKey(m.createdAt);
