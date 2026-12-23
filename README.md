@@ -125,3 +125,13 @@ Dashboard kini mengaktifkan seluruh menu yang sebelumnya placeholder:
 - **Pengaturan** (`appSettings`): penyimpanan pasangan nama pengaturan dan nilai; hanya Admin yang dapat membuka modul ini.
 
 Admin dapat menambah, mengubah, dan menghapus data. Pengurus aktif dapat menambah dan mengubah data operasional; penghapusan hanya Admin. Pengaturan hanya Admin. Untuk mengaktifkan akses modul-modul ini di Firebase, **publikasikan ulang seluruh `firestore.rules`**. Uji terlebih dahulu dengan data contoh. Modul Informasi Wali belum terhubung ke penyedia pesan eksternal.
+
+
+## Pengajuan Hak Akses melalui Email dan Google
+Halaman `Minta Hak Akses` kini menyediakan dua metode pengajuan:
+- Email: membuat akun Firebase Authentication dengan email dan kata sandi.
+- Google: memilih akun Google melalui Firebase Authentication.
+
+Keduanya mengirim permohonan ke koleksi `accessRequests` dengan status `pending`, jabatan yang dimohon, dan keterangan opsional. Admin dapat meninjau permohonan dari panel hak akses.
+
+**Penting:** setelah mengganti `index.html`, terbitkan juga aturan `firestore.rules` yang disertakan pada ZIP ini melalui Firebase Console → Firestore Database → Rules. Aturan tersebut menambahkan izin validasi untuk `requestedRole`, `note`, dan `authMethod` pada dokumen permohonan. Jangan menghapus aturan koleksi lain.

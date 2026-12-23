@@ -54,6 +54,35 @@
     .status-pending{background:#fff3d7;color:#805d12}.status-active{background:#e3f4e8;color:#176337}.status-inactive{background:#ffebe8;color:#a13b31}
     .auth-switch{display:flex;gap:8px;margin-top:14px}.auth-switch button{flex:1}
     @media(max-width:760px){.hero{grid-template-columns:1fr;gap:32px;padding:48px 0 40px}.lower{grid-template-columns:1fr;gap:17px}.tag{display:none}h1{font-size:47px}.wrap{padding-left:20px;padding-right:20px}.stats{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}.dash-head{padding:15px}.dash-main{padding:20px 15px}}
+  
+/* Elegant access-request experience */
+.request-screen{max-width:560px!important;margin:34px auto 54px!important;padding:0 14px}
+.request-card{overflow:hidden;border:1px solid #e2e9e2;border-radius:22px;background:#fff;box-shadow:0 26px 75px rgba(18,54,39,.14)}
+.request-banner{position:relative;overflow:hidden;padding:28px 30px 25px;background:linear-gradient(135deg,#102f27,#1b5b43);color:#fff}
+.request-banner:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:-80px;top:-130px;box-shadow:0 0 0 24px #ffffff0b,0 0 0 48px #ffffff08}
+.request-brand{display:flex;align-items:center;gap:11px;position:relative;z-index:1;margin-bottom:25px}
+.request-brand-seal{width:42px;height:42px;border:1px solid #d6bd7e;border-radius:14px;display:grid;place-items:center;color:#f1d99e;font-family:Georgia,serif;font-size:17px;font-weight:700;background:#ffffff0d}
+.request-brand strong{display:block;font-size:11px;letter-spacing:.15em}
+.request-brand small{display:block;color:#c8d8ce;font-size:10px;margin-top:4px}
+.request-label{display:inline-flex;padding:6px 10px;border:1px solid #ffffff35;border-radius:30px;color:#e8d5a5;font-size:9px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+.request-banner h2{font-family:Georgia,serif;font-size:32px;font-weight:500;line-height:1.1;margin:13px 0 9px;color:#fff}
+.request-banner p{max-width:430px;margin:0;color:#d1dfd6;font-size:12px;line-height:1.7}
+.request-content{padding:25px 30px 28px}
+.request-note{display:flex;gap:10px;align-items:flex-start;background:#f2f7f3;border:1px solid #e2ece4;border-radius:13px;padding:12px 13px;margin-bottom:20px;color:#53675b;font-size:11px;line-height:1.55}
+.request-note .note-icon{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;background:#dfede3;border-radius:8px;color:#245a42;font-weight:800}
+.request-content label{margin:14px 0 7px;color:#31473b;font-size:11px}
+.request-content .field{border-radius:11px;padding:12px 13px;background:#fbfdfb;border-color:#dce6dc;font-size:13px}
+.request-content .field:focus{border-color:#397a58;box-shadow:0 0 0 3px #397a5818}
+.request-content .btn{border-radius:11px;min-height:46px;font-size:12px;letter-spacing:.01em;margin-top:17px;background:linear-gradient(135deg,#1b6749,#124431);box-shadow:0 7px 16px #174b3b20}
+.request-content .btn.secondary{background:#fff;color:#263c31;border:1px solid #d9e3da;box-shadow:none}
+.request-content .btn.secondary:hover{background:#f6f9f6}
+.request-divider{display:flex;align-items:center;gap:12px;margin:17px 0 2px;color:#9aa79e;font-size:9px;font-weight:800;letter-spacing:.18em}
+.request-divider:before,.request-divider:after{content:"";height:1px;background:#e5ebe5;flex:1}
+.google-mark{display:inline-grid;place-items:center;width:21px;height:21px;border:1px solid #e5e9e5;border-radius:50%;font-size:13px;font-weight:800;color:#4285f4;margin-right:8px;background:#fff}
+.request-foot{margin-top:16px;text-align:center;color:#87948a;font-size:10px;line-height:1.6}
+.request-content .back{display:block;text-align:center;margin-top:17px;color:#476a55}
+@media(max-width:540px){.request-screen{margin:18px auto 32px!important;padding:0 10px}.request-banner{padding:23px 21px 22px}.request-banner h2{font-size:28px}.request-content{padding:21px}.request-brand{margin-bottom:20px}}
+
   </style>
 </head>
 <body>
@@ -96,7 +125,7 @@
       <section class="screen"><div class="auth-card"><div class="eyebrow">Area khusus pengurus</div><h2>Selamat datang</h2><p class="muted">Masuk menggunakan akun resmi administrator atau pengurus Pondok Pesantren Darul Hikam.</p>
       <form id="email-form"><label for="email">Alamat email</label><input class="field" id="email" type="email" autocomplete="username" required placeholder="nama@email.com"><label for="password">Password</label><input class="field" id="password" type="password" autocomplete="current-password" required placeholder="Masukkan password"><button class="btn" type="submit">Masuk dengan Email</button></form>
       <div class="divider">ATAU</div><button class="btn secondary" id="google">Masuk dengan Google</button>
-      <button class="btn secondary" id="go-register">Ajukan Akun Operator</button><div id="message" class="message ${message?"error":""}">${escapeHtml(message)}</div><a class="back" href="#/">← Kembali ke halaman utama</a></div></section></div>`;
+      <button class="btn secondary" id="go-register">✦ &nbsp; Minta Hak Akses</button><div id="message" class="message ${message?"error":""}">${escapeHtml(message)}</div><a class="back" href="#/">← Kembali ke halaman utama</a></div></section></div>`;
     document.getElementById("email-form").onsubmit=async e=>{
       e.preventDefault(); showMessage("Memeriksa akun…","info");
       try { const cred=await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value); await requireStaff(cred.user); }
@@ -110,22 +139,78 @@
     };
   }
   function register(message="",type="error"){
-    root.innerHTML = `<div class="wrap"><header><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>PORTAL ADMINISTRASI · KEBUMEN</small></div></div><div class="tag">Permohonan akun operator</div></header>
-      <section class="screen"><div class="auth-card"><div class="eyebrow">Pendaftaran akses</div><h2>Ajukan akun operator</h2><p class="muted">Isi data berikut. Akun akan berstatus Menunggu sampai disetujui oleh Admin pesantren.</p>
-      <form id="register-form"><label for="reg-name">Nama lengkap</label><input class="field" id="reg-name" required maxlength="80" placeholder="Nama lengkap">
-      <label for="reg-email">Alamat email</label><input class="field" id="reg-email" type="email" autocomplete="email" required placeholder="nama@email.com">
-      <label for="reg-password">Password</label><input class="field" id="reg-password" type="password" minlength="6" autocomplete="new-password" required placeholder="Minimal 6 karakter">
-      <button class="btn" type="submit">Kirim permohonan akun</button></form>
-      <div id="message" class="message ${message?"info":""}">${escapeHtml(message)}</div><a class="back" href="#/login">← Kembali ke login</a></div></section></div>`;
+    root.innerHTML = `<div class="wrap"><header><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>PORTAL ADMINISTRASI · KEBUMEN</small></div></div><div class="tag">Permohonan akses</div></header>
+      <section class="screen request-screen"><div class="request-card">
+       <div class="request-banner"><div class="request-brand"><div class="request-brand-seal">DH</div><div><strong>PONDOK PESANTREN DARUL HIKAM</strong><small>PORTAL ADMINISTRASI PENGURUS</small></div></div>
+        <span class="request-label">Permohonan resmi</span><h2>Minta Hak Akses</h2><p>Ajukan akses sebagai pengurus pesantren. Pilih metode akun, lengkapi data, lalu tunggu persetujuan Admin Utama.</p>
+       </div>
+       <div class="request-content">
+        <div class="request-note"><span class="note-icon">i</span><span>Pengajuan akan berstatus <b>MENUNGGU</b>. Akses administrasi hanya aktif setelah disetujui oleh Admin pesantren.</span></div>
+        <form id="register-form">
+         <label for="reg-name">Nama lengkap</label><input class="field" id="reg-name" required maxlength="80" autocomplete="name" placeholder="Masukkan nama lengkap">
+         <label for="reg-role">Jabatan yang dimohon</label><select class="field" id="reg-role" required><option value="">Pilih jabatan</option><option>Operator Pesantren</option><option>Wali Kelas</option><option>Bagian Akademik</option><option>Administrasi</option><option>Bendahara</option><option>Pengelola Data Santri</option><option>Pengelola Konten</option><option>Pengurus Lainnya</option></select>
+         <label for="reg-note">Keterangan pengajuan <span style="font-weight:400;color:#89968c">(opsional)</span></label><textarea class="field" id="reg-note" rows="3" maxlength="500" placeholder="Tuliskan kelas, bagian, atau tugas yang akan dikelola" style="resize:vertical;min-height:78px"></textarea>
+         <div class="request-divider">BUAT AKUN DENGAN EMAIL</div>
+         <label for="reg-email">Alamat email</label><input class="field" id="reg-email" type="email" autocomplete="email" required placeholder="nama@email.com">
+         <label for="reg-password">Kata sandi</label><input class="field" id="reg-password" type="password" minlength="6" autocomplete="new-password" required placeholder="Minimal 6 karakter">
+         <button class="btn" id="email-request-submit" type="submit">Kirim Pengajuan dengan Email</button>
+        </form>
+        <div class="request-divider">ATAU</div>
+        <button class="btn secondary" id="google-request" type="button"><span class="google-mark">G</span> Lanjutkan dengan Google</button>
+        <div id="message" class="message ${message?"info":""}">${escapeHtml(message)}</div>
+        <div class="request-foot">Data akun digunakan untuk verifikasi permohonan akses internal Darul Hikam.</div>
+        <a class="back" href="#/login">← Kembali ke halaman login</a>
+       </div>
+      </div></section></div>`;
+    const requestData=(uid,email,name)=>({
+      uid,name,email,status:"pending",requestedRole:document.getElementById("reg-role").value,
+      note:document.getElementById("reg-note").value.trim(),authMethod:"email",createdAt:serverTimestamp()
+    });
+    async function saveRequest(user,method){
+      const existing=await getDoc(doc(db,"accessRequests",user.uid));
+      if(existing.exists()){
+        const st=existing.data().status;
+        if(st==="pending")throw new Error("Pengajuan akun ini sudah tercatat dan sedang MENUNGGU persetujuan Admin.");
+        if(st==="active")throw new Error("Akun ini sudah memiliki akses aktif. Silakan kembali ke halaman login.");
+        if(st==="inactive")throw new Error("Pengajuan akun ini berstatus NONAKTIF. Silakan hubungi Admin pesantren.");
+      }
+      await setDoc(doc(db,"accessRequests",user.uid),{
+        uid:user.uid,name:user.displayName||document.getElementById("reg-name").value.trim()||"Pemohon",
+        email:user.email||"",status:"pending",requestedRole:document.getElementById("reg-role").value,
+        note:document.getElementById("reg-note").value.trim(),authMethod:method,createdAt:serverTimestamp()
+      });
+    }
     document.getElementById("register-form").onsubmit=async e=>{
-      e.preventDefault();const name=document.getElementById("reg-name").value.trim();const email=document.getElementById("reg-email").value.trim();const password=document.getElementById("reg-password").value;
-      showMessage("Membuat permohonan…","info");
+      e.preventDefault();
+      const name=document.getElementById("reg-name").value.trim(),email=document.getElementById("reg-email").value.trim(),password=document.getElementById("reg-password").value;
+      const role=document.getElementById("reg-role").value;
+      if(!role){showMessage("Silakan pilih jabatan yang dimohon.");return;}
+      const btn=document.getElementById("email-request-submit");btn.disabled=true;btn.textContent="Mengirim pengajuan…";
       try{
         const cred=await createUserWithEmailAndPassword(auth,email,password);
-        await setDoc(doc(db,"accessRequests",cred.user.uid),{uid:cred.user.uid,name,email:cred.user.email||email,status:"pending",createdAt:serverTimestamp()});
+        await setDoc(doc(db,"accessRequests",cred.user.uid),{
+          uid:cred.user.uid,name,email:cred.user.email||email,status:"pending",requestedRole:role,
+          note:document.getElementById("reg-note").value.trim(),authMethod:"email",createdAt:serverTimestamp()
+        });
         await signOut(auth);
-        register("Permohonan berhasil dikirim. Status akun: MENUNGGU persetujuan Admin. Silakan kembali ke halaman login setelah disetujui.","info");
-      }catch(err){showMessage(friendlyError(err));}
+        register("Pengajuan berhasil dikirim melalui email. Status: MENUNGGU persetujuan Admin Utama.","info");
+      }catch(err){showMessage(friendlyError(err));btn.disabled=false;btn.textContent="Kirim Pengajuan dengan Email";}
+    };
+    document.getElementById("google-request").onclick=async()=>{
+      const name=document.getElementById("reg-name").value.trim(),role=document.getElementById("reg-role").value;
+      if(!name){showMessage("Isi nama lengkap terlebih dahulu.");document.getElementById("reg-name").focus();return;}
+      if(!role){showMessage("Silakan pilih jabatan yang dimohon.");document.getElementById("reg-role").focus();return;}
+      const btn=document.getElementById("google-request");btn.disabled=true;btn.textContent="Menghubungkan Google…";
+      try{
+        const cred=await signInWithPopup(auth,provider);
+        const profile=await getDoc(doc(db,"userProfiles",cred.user.uid));
+        if(profile.exists()&&["admin","pengurus"].includes(profile.data().role)&&profile.data().status!=="inactive"){
+          await signOut(auth);throw new Error("Akun Google ini sudah terdaftar sebagai pengurus. Silakan gunakan menu Masuk.");
+        }
+        await saveRequest(cred.user,"google");
+        await signOut(auth);
+        register("Pengajuan berhasil dikirim melalui Google. Status: MENUNGGU persetujuan Admin Utama.","info");
+      }catch(err){if(auth.currentUser)await signOut(auth);showMessage(friendlyError(err));btn.disabled=false;btn.innerHTML='<span class="google-mark">G</span> Lanjutkan dengan Google';}
     };
   }
   function showMessage(msg,type="error"){const el=document.getElementById("message");if(el){el.textContent=msg;el.className="message "+type;}}
@@ -175,7 +260,7 @@
           const snap=await getDocs(collection(db,"accessRequests"));
           if(snap.empty){holder.innerHTML='<p class="muted">Belum ada permohonan akun.</p>';return;}
           const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.createdAt?.seconds||0).localeCompare(String(a.createdAt?.seconds||0)));
-          holder.innerHTML=rows.map(r=>`<div class="request-row"><div><b>${escapeHtml(r.name||"Tanpa nama")}</b><div class="muted">${escapeHtml(r.email||"")}</div><span class="status-pill status-${escapeHtml(r.status||"pending")}">${({pending:"MENUNGGU",active:"AKTIF",inactive:"NONAKTIF"}[r.status]||"MENUNGGU")}</span></div><div class="request-actions"><button class="mini-btn active" data-approve="${escapeHtml(r.uid||r.id)}">Aktifkan</button><button class="mini-btn off" data-disable="${escapeHtml(r.uid||r.id)}">Nonaktifkan</button></div></div>`).join("");
+          holder.innerHTML=rows.map(r=>`<div class="request-row"><div><b>${escapeHtml(r.name||"Tanpa nama")}</b><div class="muted">${escapeHtml(r.email||"")}</div><div class="muted" style="margin-top:4px">Jabatan: <b>${escapeHtml(r.requestedRole||"Belum dipilih")}</b>${r.note?` · ${escapeHtml(r.note)}`:""}</div><span class="status-pill status-${escapeHtml(r.status||"pending")}">${({pending:"MENUNGGU",active:"AKTIF",inactive:"NONAKTIF"}[r.status]||"MENUNGGU")}</span></div><div class="request-actions"><button class="mini-btn active" data-approve="${escapeHtml(r.uid||r.id)}">Aktifkan</button><button class="mini-btn off" data-disable="${escapeHtml(r.uid||r.id)}">Nonaktifkan</button></div></div>`).join("");
           holder.querySelectorAll("[data-approve]").forEach(btn=>btn.onclick=async()=>{
             const uid=btn.dataset.approve;const r=rows.find(x=>(x.uid||x.id)===uid);btn.disabled=true;
             try{await setDoc(doc(db,"userProfiles",uid),{name:r?.name||"Pengurus",role:"pengurus",status:"active",email:r?.email||""},{merge:true});await updateDoc(doc(db,"accessRequests",uid),{status:"active",reviewedAt:serverTimestamp(),reviewedBy:user.uid});await loadRequests();}

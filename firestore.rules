@@ -27,8 +27,14 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.status == 'pending'
         && request.resource.data.keys().hasOnly([
-          'uid', 'name', 'email', 'status', 'createdAt'
-        ]);
+          'uid', 'name', 'email', 'status', 'createdAt',
+          'requestedRole', 'note', 'authMethod'
+        ])
+        && request.resource.data.requestedRole is string
+        && request.resource.data.requestedRole.size() > 0
+        && request.resource.data.requestedRole.size() <= 80
+        && (!('note' in request.resource.data) || request.resource.data.note is string)
+        && (!('authMethod' in request.resource.data) || request.resource.data.authMethod in ['email', 'google']);
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow update, delete: if isAdmin();
     }
