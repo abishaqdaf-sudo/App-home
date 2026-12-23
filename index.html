@@ -673,6 +673,14 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
 .chat-form .field{resize:none;min-height:46px;max-height:120px;flex:1}.chat-form .btn{width:auto;margin:0;padding:0 24px}
 #chat-msg{margin:0 16px 14px}
 </style>
+<style id="chat-notify-theme">
+.module{position:relative}
+.chat-badge{position:absolute;top:12px;right:12px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:linear-gradient(135deg,#e25555,#c73636);color:#fff;font:700 11px/22px Inter,sans-serif;font-style:normal;text-align:center;box-shadow:0 4px 10px rgba(199,54,54,.4);animation:badgepop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes badgepop{from{transform:scale(0)}to{transform:scale(1)}}
+.chat-toast{position:fixed;right:20px;bottom:20px;z-index:9999;max-width:320px;display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:rgba(15,42,35,.96);color:#fff;font-size:12px;box-shadow:0 18px 44px rgba(15,42,35,.35);border-left:4px solid #c8a85c;cursor:pointer;animation:rise .35s both}
+.chat-toast b{font-size:13px}.chat-toast span{color:#cfe0d6;line-height:1.5;word-break:break-word}
+@media(max-width:540px){.chat-toast{left:12px;right:12px;max-width:none}}
+</style>
 </head><body>${html}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();};
     await load();
   }
@@ -791,6 +799,7 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
     const isAdmin=profile.role==="admin",myName=profile.name||user.displayName||user.email||"Anggota";
     root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>CHAT ANGGOTA</small></div></div><div style="display:flex;align-items:center;gap:12px"><b style="font-size:12px">${escapeHtml(myName)}</b><button class="mini-btn wait" id="back-dashboard">Dashboard</button></div></div><main class="dash-main"><section class="welcome"><small>RUANG KOMUNIKASI INTERNAL</small><h2>Chat Anggota</h2><p>Berkomunikasi langsung dengan seluruh admin dan pengurus aktif Pondok Pesantren Darul Hikam.</p></section><section class="chat-box"><div class="chat-top"><div><b>Ruang Pengurus</b><div class="muted" id="chat-count">Menghubungkan…</div></div><span class="status-pill status-active">● LIVE</span></div><div id="chat-list" class="chat-list"><p class="muted" style="text-align:center">Memuat pesan…</p></div><form id="chat-form" class="chat-form"><textarea class="field" id="chat-input" rows="1" maxlength="1000" placeholder="Tulis pesan… (Enter kirim, Shift+Enter baris baru)"></textarea><button class="btn" id="chat-send" type="submit">Kirim</button></form><div id="chat-msg" class="message"></div></section><section class="notice">Pesan terlihat oleh semua admin dan pengurus aktif. Jangan membagikan password atau token di chat. ${isAdmin?"Admin dapat menghapus pesan siapa pun.":"Anda dapat menghapus pesan milik sendiri."}</section></main></div>`;
     document.getElementById("back-dashboard").onclick=()=>setHash("#/dashboard");
+    if("Notification" in window&&Notification.permission==="default"){const nb=document.createElement("button");nb.type="button";nb.className="mini-btn wait";nb.textContent="🔔 Aktifkan notifikasi browser";nb.onclick=async()=>{try{await Notification.requestPermission();}catch(_){}nb.remove();};document.querySelector(".chat-top").appendChild(nb);}
     const list=document.getElementById("chat-list"),input=document.getElementById("chat-input"),msgBox=document.getElementById("chat-msg");
     const fmt=t=>{const d=t?.toDate?t.toDate():null;if(!d)return"mengirim…";const same=d.toDateString()===new Date().toDateString();return same?d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}):d.toLocaleString("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});};
     if(chatUnsub){chatUnsub();chatUnsub=null;}
@@ -813,6 +822,55 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
     input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}};
     input.focus();
   }
+
+  const baseTitle=document.title;
+  let notifyUnsub=null,notifyUid=null,chatUnread=0,chatFirst=true,chatRows=[];
+  const chatReadKey=u=>"dh_chat_read_"+u;
+  const chatOnRoute=()=>(location.hash||"").startsWith("#/chat");
+  function applyChatBadge(){
+    document.querySelectorAll('[data-route="#/chat"]').forEach(btn=>{
+      let b=btn.querySelector(".chat-badge");
+      if(chatUnread>0){
+        if(!b){b=document.createElement("i");b.className="chat-badge";btn.appendChild(b);}
+        const t=chatUnread>99?"99+":String(chatUnread);if(b.textContent!==t)b.textContent=t;
+      }else if(b)b.remove();
+    });
+    const t=(chatUnread>0?`(${chatUnread}) `:"")+baseTitle;if(document.title!==t)document.title=t;
+  }
+  function recomputeChatUnread(){
+    if(!notifyUid)return;
+    const newest=chatRows.reduce((n,m)=>Math.max(n,m.ms),0);
+    if(chatOnRoute()){if(newest)localStorage.setItem(chatReadKey(notifyUid),String(newest));chatUnread=0;}
+    else{const lr=Number(localStorage.getItem(chatReadKey(notifyUid))||0);chatUnread=chatRows.filter(m=>m.uid!==notifyUid&&m.ms>lr).length;}
+    applyChatBadge();
+  }
+  function showChatToast(m){
+    const el=document.createElement("div");el.className="chat-toast";
+    el.innerHTML=`<b>💬 ${escapeHtml(m.name||"Anggota")}</b><span>${escapeHtml(String(m.text||"").slice(0,90))}</span>`;
+    el.onclick=()=>{el.remove();setHash("#/chat");};
+    document.body.appendChild(el);setTimeout(()=>el.remove(),6500);
+    if("Notification" in window&&Notification.permission==="granted"&&document.hidden){
+      try{const n=new Notification("Chat Darul Hikam · "+(m.name||"Anggota"),{body:String(m.text||"").slice(0,120),tag:"dh-chat"});n.onclick=()=>{window.focus();setHash("#/chat");n.close();};}catch(_){}
+    }
+  }
+  function stopChatNotifier(){if(notifyUnsub){notifyUnsub();notifyUnsub=null;}notifyUid=null;chatRows=[];chatUnread=0;chatFirst=true;applyChatBadge();}
+  async function startChatNotifier(user){
+    if(notifyUid===user.uid)return;
+    stopChatNotifier();
+    try{
+      const p=await getDoc(doc(db,"userProfiles",user.uid));
+      if(!p.exists()||!["admin","pengurus"].includes(p.data().role)||(p.data().role==="pengurus"&&p.data().status!=="active"))return;
+    }catch(_){return;}
+    notifyUid=user.uid;chatFirst=true;
+    notifyUnsub=onSnapshot(query(collection(db,"chatMessages"),orderBy("createdAt","desc"),limit(50)),snap=>{
+      chatRows=snap.docs.map(d=>{const x=d.data();return {uid:x.uid,ms:x.createdAt?.toMillis?x.createdAt.toMillis():0};}).filter(m=>m.ms>0);
+      if(!chatFirst){snap.docChanges().forEach(ch=>{if(ch.type==="added"){const m=ch.doc.data();if(m.uid!==user.uid&&m.createdAt&&!chatOnRoute())showChatToast(m);}});}
+      else if(!localStorage.getItem(chatReadKey(user.uid))){localStorage.setItem(chatReadKey(user.uid),String(chatRows.reduce((n,m)=>Math.max(n,m.ms),0)));}
+      chatFirst=false;recomputeChatUnread();
+    },()=>{});
+  }
+  new MutationObserver(()=>applyChatBadge()).observe(root,{childList:true,subtree:true});
+  window.addEventListener("hashchange",recomputeChatUnread);
 
   async function render(){
     if(chatUnsub&&!(location.hash||"").startsWith("#/chat")){chatUnsub();chatUnsub=null;}
@@ -865,6 +923,7 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
   }
   onAuthStateChanged(auth,user=>{
     if(location.hash.startsWith("#/dashboard")&&!user) setHash("#/login");
+    if(user)startChatNotifier(user);else stopChatNotifier();
   });
   window.addEventListener("hashchange",render);
   render();
