@@ -28,3 +28,13 @@ Keamanan penting: hak admin sesungguhnya ditentukan oleh UID dalam Firestore Rul
 4. Login ulang dan uji akses.
 
 Catatan: rules operasional saat ini memberi akses penuh hanya kepada Admin Utama. Akses Operator/Pengajar/Pegawai perlu ditambahkan kemudian dengan aturan yang spesifik. Dashboard menu lainnya masih berupa kerangka/prototipe.
+
+
+## Integrasi WhatsApp Fonnte (Cloudflare Pages)
+- Menu **WhatsApp Wali** hanya tersedia untuk Admin Utama.
+- Pengiriman manual mengambil data dari koleksi `siswa` (`nama`, `wali`, `hpWali`).
+- Pengaturan notifikasi otomatis disimpan pada `appSettings/fonnte`.
+- Riwayat pengiriman dicatat pada koleksi `guardianMessages`.
+- Endpoint server berada di `functions/api/fonnte-send.js` dan memverifikasi Firebase ID token untuk proyek `sidh-69300`. Admin Utama diverifikasi menggunakan UID tetap; Bendahara hanya diizinkan bila profil `users/{uid}` berstatus `active`.
+- Pada **Cloudflare Pages project yang men-deploy SIDH**, tambahkan secret bernama `FONNTE_TOKEN` dengan nilai token Fonnte yang sama. Secret Cloudflare bersifat per-project dan tidak otomatis diwariskan dari project `darul-hikam.pages.dev`.
+- Setelah menambahkan secret dan file Pages Function, deploy ulang SIDH. Jangan menaruh token Fonnte di `index.html`.
