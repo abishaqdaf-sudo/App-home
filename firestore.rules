@@ -42,7 +42,18 @@ service cloud.firestore {
     match /students/{id} { allow read: if isStaff(); allow write: if isAdmin(); }
     match /registrations/{id} { allow read: if isStaff(); allow write: if isAdmin(); }
     match /payments/{id} { allow read: if isStaff(); allow write: if isAdmin(); }
-    match /attendance/{id} { allow read: if isStaff(); allow write: if isAdmin(); }
+    match /attendance/{id} {
+      allow read: if isStaff();
+      // Admin dan pengurus aktif boleh mencatat/memperbarui absensi.
+      // Penghapusan hanya oleh Admin.
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasAll([
+          'studentId', 'studentName', 'date', 'status', 'updatedBy'
+        ])
+        && request.resource.data.status in ['HADIR', 'IZIN', 'SAKIT', 'ALPA']
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
 
     match /{document=**} { allow read, write: if false; }
   }

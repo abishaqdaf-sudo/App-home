@@ -79,3 +79,14 @@ Catatan: penonaktifan di aplikasi membatasi akses Firestore dan dashboard, tetap
 Dashboard menyediakan menu `#/finance`. Modul ini memakai koleksi Firestore `payments` dan menghubungkan transaksi dengan dokumen di `students`. Admin dapat mencatat, mengubah, menghapus, dan mengubah status menjadi `LUNAS` atau `BELUM_LUNAS`; pengurus hanya dapat membaca. Data transaksi mencakup `studentId`, `studentName`, `nis`, `feeType`, `amount`, `month`, `year`, `status`, `paidAt`, `note`, serta metadata waktu/pengguna. Aplikasi mencegah duplikasi berdasarkan santri, jenis pembayaran, bulan, dan tahun.
 
 Sebelum dipakai untuk pembukuan resmi, uji seluruh alur dengan data contoh dan tetapkan prosedur rekonsiliasi/backup. Modul ini belum membuat kuitansi bernomor, laporan kas, ekspor, atau integrasi pembayaran bank.
+
+
+## Modul Absensi Santri
+
+- Buka menu **Absensi** dari dashboard.
+- Pilih tanggal dan cari santri berdasarkan nama/NIS.
+- Pilih status Hadir, Izin, Sakit, atau Alpa. Catatan bersifat opsional.
+- Tekan **Simpan absensi**. Data disimpan pada koleksi `attendance` dengan satu dokumen per tanggal dan santri.
+- Admin dan pengurus aktif dapat membuat/memperbarui absensi; hanya Admin yang dapat menghapus data melalui akses Firestore.
+
+Setelah mengganti file di GitHub, pastikan memublikasikan `firestore.rules` terbaru di Firebase Console → Firestore Database → Rules.

@@ -159,7 +159,7 @@
       const now=new Date();const paid=p.docs.reduce((sum,d)=>{const x=d.data(),dt=x.paidAt?.toDate?.();return dt&&dt.getMonth()===now.getMonth()&&dt.getFullYear()===now.getFullYear()?sum+Number(x.amount||0):sum;},0);
       stats={students:s.size,applicants:a.size,paid,attendance:at.size};
     }catch(e){dataWarning="Ringkasan belum dapat dibaca. Pastikan koleksi dan Firestore Rules sudah disiapkan.";}
-    const modules=[["♙","Pendaftaran",""],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi",""],["۞","Tahfidz",""],["▤","Akademik & Raport",""],["▦","Jadwal Pelajaran",""],["⌂","Asrama",""],["↗","Perizinan",""],["✉","Informasi Wali",""],["⚙","Pengaturan",""]];
+    const modules=[["♙","Pendaftaran",""],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz",""],["▤","Akademik & Raport",""],["▦","Jadwal Pelajaran",""],["⌂","Asrama",""],["↗","Perizinan",""],["✉","Informasi Wali",""],["⚙","Pengaturan",""]];
     root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>ADMINISTRASI PESANTREN</small></div></div><div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><b style="display:block;font-size:12px">${escapeHtml(profile.name||user.displayName||"Pengurus")}</b><small style="color:#718077">${escapeHtml(profile.role)} · ${escapeHtml(user.email||"")}</small></div><button class="btn" id="logout" style="width:auto;margin:0">Keluar</button></div></div>
     <main class="dash-main"><section class="welcome"><small>ASSALAMU'ALAIKUM</small><h2>Selamat datang, ${escapeHtml(profile.name||user.displayName||"Pengurus")}</h2><p>Panel administrasi Pondok Pesantren Darul Hikam · Kebumen</p></section>
     <section class="stats"><div class="stat"><small>Santri aktif</small><strong>${stats.students}</strong></div><div class="stat"><small>Pendaftar diproses</small><strong>${stats.applicants}</strong></div><div class="stat"><small>Pembayaran bulan ini</small><strong style="font-size:18px">${money(stats.paid)}</strong></div><div class="stat"><small>Hadir hari ini</small><strong>${stats.attendance}</strong></div></section>
@@ -236,6 +236,69 @@
     await load();
   }
 
+
+  async function attendancePage(user){
+    const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
+    if(!profileSnap.exists()||!["admin","pengurus"].includes(profileSnap.data().role)){setHash("#/login");return;}
+    const profile=profileSnap.data();
+    if(profile.role==="pengurus"&&profile.status!=="active"){await signOut(auth);setHash("#/login");return;}
+    const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>ABSENSI SANTRI</small></div></div><div style="display:flex;align-items:center;gap:12px"><b style="font-size:12px">${escapeHtml(profile.name||user.email||"Pengurus")}</b><button class="mini-btn wait" id="back-dashboard">Dashboard</button></div></div><main class="dash-main"><section class="welcome"><small>ADMINISTRASI PESANTREN</small><h2>Absensi Santri</h2><p>Catat kehadiran santri harian Pondok Pesantren Darul Hikam.</p></section><section class="stats" style="margin-bottom:18px"><div class="stat"><small>Total santri aktif</small><strong id="att-total">0</strong></div><div class="stat"><small>Hadir</small><strong id="att-present">0</strong></div><div class="stat"><small>Izin / Sakit</small><strong id="att-excused">0</strong></div><div class="stat"><small>Alpa</small><strong id="att-absent">0</strong></div></section><section class="request-panel" style="margin-top:0"><div class="request-head"><div><b>Daftar kehadiran</b><div class="muted" id="att-caption">Pilih tanggal untuk memuat absensi.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="field" type="date" id="att-date" value="${localDate()}" style="width:165px;padding:9px"><input class="field" id="att-search" placeholder="Cari nama atau NIS…" style="width:min(220px,48vw);padding:9px"></div></div><div id="attendance-list" class="request-list">Memuat data santri…</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="mini-btn active" id="save-attendance">Simpan absensi</button><button class="mini-btn wait" id="reload-attendance">Muat ulang</button></div><div id="att-message" class="message"></div></section><section class="notice">${profile.role==="admin"?"Admin dapat mencatat dan memperbarui absensi.":"Pengurus dapat mencatat dan memperbarui absensi. Penghapusan catatan hanya dapat dilakukan Admin."} Pastikan status kehadiran diperiksa sebelum disimpan.</section></main></div>`;
+    document.getElementById("back-dashboard").onclick=()=>setHash("#/dashboard");
+    const holder=document.getElementById("attendance-list");
+    let students=[], records=[];
+    const statusOptions=[["HADIR","Hadir"],["IZIN","Izin"],["SAKIT","Sakit"],["ALPA","Alpa"]];
+    const load=async()=>{
+      holder.textContent="Memuat data absensi…";
+      const date=document.getElementById("att-date").value;
+      try{
+        const [ss,as]=await Promise.all([
+          getDocs(query(collection(db,"students"),where("status","==","AKTIF"))),
+          getDocs(query(collection(db,"attendance"),where("date","==",date)))
+        ]);
+        students=ss.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));
+        records=as.docs.map(d=>({id:d.id,...d.data()}));
+        renderRows();
+      }catch(e){holder.textContent="Gagal memuat absensi: "+e.message;}
+    };
+    const renderRows=()=>{
+      const date=document.getElementById("att-date").value,term=(document.getElementById("att-search").value||"").trim().toLowerCase();
+      const byStudent=new Map(records.map(r=>[r.studentId,r]));
+      const rows=students.filter(s=>[s.name,s.nis,s.className].some(v=>String(v||"").toLowerCase().includes(term)));
+      const counts={HADIR:0,IZIN:0,SAKIT:0,ALPA:0};
+      records.forEach(r=>{if(counts[r.status]!==undefined)counts[r.status]++;});
+      document.getElementById("att-total").textContent=students.length;
+      document.getElementById("att-present").textContent=counts.HADIR;
+      document.getElementById("att-excused").textContent=counts.IZIN+counts.SAKIT;
+      document.getElementById("att-absent").textContent=counts.ALPA;
+      document.getElementById("att-caption").textContent=`${rows.length} santri ditampilkan · ${records.length} dari ${students.length} sudah dicatat untuk ${date}`;
+      if(!rows.length){holder.innerHTML='<p class="muted">Belum ada santri aktif yang cocok dengan pencarian.</p>';return;}
+      holder.innerHTML=rows.map(s=>{
+        const r=byStudent.get(s.id)||{};
+        return `<div class="request-row" style="align-items:center"><div style="min-width:190px;flex:1"><b>${escapeHtml(s.name||"Tanpa nama")}</b><div class="muted">NIS: ${escapeHtml(s.nis||"—")} · ${escapeHtml(s.className||"—")}</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select class="field" data-status="${escapeHtml(s.id)}" style="width:130px;padding:9px"><option value="">Pilih status</option>${statusOptions.map(([v,l])=>`<option value="${v}" ${r.status===v?"selected":""}>${l}</option>`).join("")}</select><input class="field" data-note="${escapeHtml(s.id)}" value="${escapeHtml(r.note||"")}" placeholder="Catatan (opsional)" style="width:min(210px,45vw);padding:9px"></div></div>`;
+      }).join("");
+    };
+    document.getElementById("att-date").onchange=load;
+    document.getElementById("att-search").oninput=renderRows;
+    document.getElementById("reload-attendance").onclick=load;
+    document.getElementById("save-attendance").onclick=async()=>{
+      const date=document.getElementById("att-date").value,msg=document.getElementById("att-message");
+      if(!date){msg.textContent="Pilih tanggal absensi terlebih dahulu.";msg.className="message error";return;}
+      const pending=students.map(s=>({s,status:holder.querySelector(`[data-status="${CSS.escape(s.id)}"]`)?.value||"",note:holder.querySelector(`[data-note="${CSS.escape(s.id)}"]`)?.value?.trim()||""})).filter(x=>x.status);
+      if(!pending.length){msg.textContent="Belum ada status yang dipilih. Pilih status kehadiran minimal satu santri.";msg.className="message error";return;}
+      const btn=document.getElementById("save-attendance");btn.disabled=true;btn.textContent="Menyimpan…";
+      try{
+        for(const x of pending){
+          const id=`${date}_${x.s.id}`;
+          await setDoc(doc(db,"attendance",id),{studentId:x.s.id,studentName:x.s.name||"",nis:x.s.nis||"",date,status:x.status,note:x.note,updatedAt:serverTimestamp(),updatedBy:user.uid,createdAt:records.find(r=>r.studentId===x.s.id)?.createdAt||serverTimestamp()},{merge:true});
+        }
+        msg.textContent=`Berhasil menyimpan absensi ${pending.length} santri.`;msg.className="message info";await load();
+      }catch(e){msg.textContent="Gagal menyimpan absensi: "+e.message;msg.className="message error";}
+      finally{btn.disabled=false;btn.textContent="Simpan absensi";}
+    };
+    await load();
+  }
+
   async function studentsPage(user){
     const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
     if(!profileSnap.exists()||!["admin","pengurus"].includes(profileSnap.data().role)){setHash("#/login");return;}
@@ -270,6 +333,10 @@
       if(!auth.currentUser){login();return;}
       root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat keuangan…</div>';
       await financePage(auth.currentUser);
+    }else if(route.startsWith("#/attendance")){
+      if(!auth.currentUser){login();return;}
+      root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat absensi…</div>';
+      await attendancePage(auth.currentUser);
     }else if(route.startsWith("#/students")){
       if(!auth.currentUser){login();return;}
       root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat data santri…</div>';
