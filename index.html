@@ -58,6 +58,17 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
  <div class="status" id="loginStatus" aria-live="polite"></div>
  <div class="notice">Login menggunakan Firebase Authentication. Akses modul data akan mengikuti aturan keamanan Firestore yang dipasang pada proyek Firebase.</div>
 </div></section>
+<section id="accessRequest" class="hidden"><div class="login-card">
+ <div class="mark"><img alt="Logo Darul Hikam" src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" style="max-width:100%;height:auto"></div>
+ <h1>Pengajuan Hak Akses</h1><p class="muted" id="accessWho">Akun Anda terdaftar. Silakan ajukan jabatan pengurus.</p>
+ <form id="accessRequestForm">
+  <label class="field"><span>Jabatan yang diajukan</span><select id="requestedRole" required><option value="">Pilih jabatan</option><option>Operator Akademik</option><option>Wali Kelas</option><option>Bendahara</option></select></label>
+  <label class="field"><span>Alasan / keterangan (opsional)</span><textarea id="requestNote" rows="3" placeholder="Tuliskan kelas atau tugas yang akan dikelola"></textarea></label>
+  <button class="primary" id="sendAccessRequest" type="submit">Kirim Pengajuan</button>
+ </form>
+ <div class="status" id="accessRequestStatus" aria-live="polite"></div>
+ <button class="toggle" id="accessLogout" type="button" style="width:100%;margin-top:10px">Keluar</button>
+ </div></section>
 <div id="app" class="hidden">
  <aside class="sidebar" id="sidebar">
   <div class="side-head"><div class="logo">   <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 100%; height: auto;'/>
@@ -169,9 +180,33 @@ function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidd
 function errorText(e){const map={"auth/invalid-credential":"Email atau kata sandi salah.","auth/user-not-found":"Akun tidak ditemukan.","auth/wrong-password":"Kata sandi salah.","auth/too-many-requests":"Terlalu banyak percobaan. Coba lagi nanti.","auth/popup-closed-by-user":"Jendela login Google ditutup.","auth/popup-blocked":"Popup login Google diblokir browser. Izinkan popup untuk website SIDH lalu coba lagi.","auth/unauthorized-domain":"Domain website belum diizinkan di Firebase Authentication.","auth/operation-not-allowed":"Metode login ini belum diaktifkan di Firebase."};return map[e.code]||e.message||"Terjadi kesalahan."}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginStatus").textContent="Memeriksa akun…";$("emailLogin").disabled=true;try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(err){$("loginStatus").textContent=errorText(err)}finally{$("emailLogin").disabled=false}});
 $("googleBtn").addEventListener("click",async()=>{ $("loginStatus").textContent="Membuka login Google…";try{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await signInWithPopup(auth,provider)}catch(err){$("loginStatus").textContent=errorText(err)}});
-onAuthStateChanged(auth,async user=>{currentUser=user||null;if(user){try{const userRef=doc(db,"users",user.uid),snap=await getDoc(userRef);if(!snap.exists()){await setDoc(userRef,{uid:user.uid,email:user.email||"",displayName:user.displayName||"",status:"pending",createdAt:new Date().toISOString()});if(user.uid!==ADMIN_UTAMA_UID){await signOut(auth);$("loginStatus").textContent="Akun baru tercatat dan menunggu persetujuan Admin Utama.";return;}}else if(user.uid!==ADMIN_UTAMA_UID&&snap.data().status!=="active"){await signOut(auth);$("loginStatus").textContent=snap.data().status==="disabled"?"Akun dinonaktifkan. Hubungi Admin Utama.":"Akun menunggu persetujuan Admin Utama.";return;}
-currentRole=user.uid===ADMIN_UTAMA_UID?"Admin Utama":(snap.data().role||"Viewer");
-$("login").classList.add("hidden");$("app").classList.remove("hidden");$("userEmail").textContent=user.displayName||user.email||"Pengguna";setTopAvatar(user.photoURL,user.displayName||user.email||"Pengguna");applyRoleUI();await loadCounts();await loadNotifications(false);}catch(err){const msg="Login berhasil, tetapi profil belum dapat dibaca: "+errorText(err);$("loginStatus").textContent=msg;toast(msg);}}else{currentRole="Viewer";$("app").classList.add("hidden");$("login").classList.remove("hidden");}});
+onAuthStateChanged(auth,async user=>{
+ currentUser=user||null;
+ if(user){
+  try{
+   const userRef=doc(db,"users",user.uid);let snap=await getDoc(userRef);
+   if(!snap.exists()){await setDoc(userRef,{uid:user.uid,email:user.email||"",displayName:user.displayName||"",status:"pending",createdAt:new Date().toISOString()});snap=await getDoc(userRef);}
+   const profile=snap.data()||{};
+   if(user.uid!==ADMIN_UTAMA_UID&&profile.status!=="active"){
+    $("login").classList.add("hidden");$("app").classList.add("hidden");$("accessRequest").classList.remove("hidden");
+    $("accessWho").textContent=(user.displayName||user.email||"Akun Anda")+" · "+(profile.status==="disabled"?"Akun sedang nonaktif. Anda dapat mengirim permohonan peninjauan.":"Akun belum aktif. Ajukan jabatan untuk ditinjau Admin Utama.");
+    if(profile.requestedRole)$("requestedRole").value=profile.requestedRole;
+    if(profile.requestNote)$("requestNote").value=profile.requestNote;
+    $("accessRequestStatus").textContent=profile.requestStatus==="pending"?"Pengajuan Anda sedang menunggu persetujuan Admin Utama.":profile.status==="disabled"?"Akses dinonaktifkan. Silakan kirim pengajuan peninjauan bila diperlukan.":"Silakan pilih jabatan dan kirim pengajuan.";
+    return;
+   }
+   $("accessRequest").classList.add("hidden");currentRole=user.uid===ADMIN_UTAMA_UID?"Admin Utama":(profile.role||"Viewer");
+   $("login").classList.add("hidden");$("app").classList.remove("hidden");$("userEmail").textContent=user.displayName||user.email||"Pengguna";setTopAvatar(user.photoURL,user.displayName||user.email||"Pengguna");applyRoleUI();await loadCounts();await loadNotifications(false);
+  }catch(err){const msg="Login berhasil, tetapi profil belum dapat dibaca: "+errorText(err);$("loginStatus").textContent=msg;toast(msg);}
+ }else{currentRole="Viewer";$("app").classList.add("hidden");$("accessRequest").classList.add("hidden");$("login").classList.remove("hidden");}
+});
+$("accessRequestForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser)return;const role=$("requestedRole").value;if(!role)return;
+ const btn=$("sendAccessRequest");btn.disabled=true;$("accessRequestStatus").textContent="Mengirim pengajuan…";
+ try{await updateDoc(doc(db,"users",currentUser.uid),{requestedRole:role,requestNote:$("requestNote").value.trim(),requestStatus:"pending",requestedAt:serverTimestamp()});$("accessRequestStatus").textContent="Pengajuan berhasil dikirim. Admin Utama akan meninjau dan mengaktifkan akses Anda.";}
+ catch(err){$("accessRequestStatus").textContent="Gagal mengirim pengajuan: "+errorText(err);}finally{btn.disabled=false;}
+});
+$("accessLogout").addEventListener("click",()=>signOut(auth));
 $("logout").addEventListener("click",()=>signOut(auth));
 function toggleSidebar(){const app=$("app"),side=$("sidebar"),backdrop=$("sidebarBackdrop");if(window.matchMedia("(max-width: 650px)").matches){side.classList.toggle("open");const opened=side.classList.contains("open");backdrop.classList.toggle("show",opened);$("mobileMenuToggle").setAttribute("aria-expanded",String(opened));$("mobileMenuToggle").innerHTML=opened?"✕ <span>Tutup</span>":"☰ <span>Menu</span>";}else{app.classList.toggle("sidebar-collapsed");}}
 $("menuToggle").addEventListener("click",toggleSidebar);
@@ -540,20 +575,20 @@ function renderPengguna(){
   $("content").innerHTML=`<div class="eyebrow">PENGATURAN SISTEM</div><h1 class="page-title">Pengguna & Hak Akses</h1><p class="intro">Kelola akun yang pernah masuk ke SIDH, tetapkan jabatan, dan aktifkan atau nonaktifkan akses login.</p>
   <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">Daftar Akun</h2><small class="muted" id="usrTotal">Memuat akun…</small></div><button id="usrReload" class="toggle">↻ Perbarui</button></div>
   <div class="status" id="usrStatus"></div><div style="overflow:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:650px"><thead><tr style="text-align:left;background:#f4f7f9"><th style="padding:10px">Nama</th><th>Email</th><th>Jabatan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="usrRows"></tbody></table></div></section>
-  <section class="panel"><h2>Alur penambahan akun</h2><p class="muted" style="font-size:13px;line-height:1.6;margin:0">Petugas masuk menggunakan akun Google yang diizinkan atau akun Firebase yang sudah dibuat. Akun baru otomatis berstatus Menunggu. Admin Utama kemudian memilih jabatan dan mengaktifkan akun dari daftar di atas. Pembuatan akun Firebase tetap dilakukan melalui Firebase Authentication.</p></section>
+  <section class="panel"><h2>Alur penambahan akun</h2><p class="muted" style="font-size:13px;line-height:1.6;margin:0">Pengguna masuk dengan akun Google atau Firebase, lalu mengisi menu Pengajuan Hak Akses untuk memilih jabatan. Pengajuan tampil di daftar akun beserta jabatan yang diminta. Admin Utama memilih jabatan final dan mengubah status menjadi Aktif atau Nonaktif.</p></section>
   <section class="panel"><h2>Catatan keamanan</h2><p class="muted" style="font-size:13px;line-height:1.6;margin:0">Jabatan menentukan menu yang dapat dibuka dan tindakan yang dapat dilakukan. Pembatasan juga diterapkan melalui Firestore Rules.</p></section>`;
   $("usrReload").addEventListener("click",loadPengguna);loadPengguna();
 }
 async function loadPengguna(){
   if(!isAdmin())return;const status=$("usrStatus");status.textContent="Memuat daftar akun…";
   try{const snap=await getDocs(query(collection(db,"users"),orderBy("createdAt","desc")));penggunaCache=snap.docs.map(d=>({id:d.id,...d.data()}));$("usrTotal").textContent=`${penggunaCache.length} akun terdaftar`;
-    $("usrRows").innerHTML=penggunaCache.length?penggunaCache.map(u=>{const isRoot=u.id===ADMIN_UTAMA_UID;return `<tr style="border-top:1px solid #e5eaf0"><td style="padding:11px;font-weight:650">${esc(u.displayName||"Tanpa nama")}${isRoot?' <span style="color:#16856b">(Admin Utama)</span>':''}</td><td>${esc(u.email||"—")}</td><td>${isRoot?'Admin Utama':`<select data-role="${esc(u.id)}" style="padding:7px;border:1px solid #d7dee7;border-radius:8px"><option ${u.role==="Operator Akademik"?"selected":""}>Operator Akademik</option><option ${u.role==="Bendahara"?"selected":""}>Bendahara</option><option ${u.role==="Wali Kelas"?"selected":""}>Wali Kelas</option><option ${u.role==="Viewer"?"selected":""}>Viewer</option></select>`}</td><td>${isRoot?'<b style="color:#16856b">Aktif</b>':`<select data-status="${esc(u.id)}" style="padding:7px;border:1px solid #d7dee7;border-radius:8px"><option value="pending" ${u.status==="pending"?"selected":""}>Menunggu</option><option value="active" ${u.status==="active"?"selected":""}>Aktif</option><option value="disabled" ${u.status==="disabled"?"selected":""}>Nonaktif</option></select>`}</td><td>${isRoot?'<span class="muted">Tetap</span>':`<button class="toggle" data-save-user="${esc(u.id)}">Simpan</button>`}</td></tr>`}).join(""):'<tr><td colspan="5" style="padding:22px;text-align:center;color:#718096">Belum ada akun lain. Akun akan muncul setelah petugas mencoba masuk.</td></tr>';
+    $("usrRows").innerHTML=penggunaCache.length?penggunaCache.map(u=>{const isRoot=u.id===ADMIN_UTAMA_UID;return `<tr style="border-top:1px solid #e5eaf0"><td style="padding:11px;font-weight:650">${esc(u.displayName||"Tanpa nama")}${u.requestedRole?`<br><small style="color:#16856b">Mengajukan: ${esc(u.requestedRole)}</small>`:""}${u.requestNote?`<br><small class="muted">${esc(u.requestNote)}</small>`:""}${isRoot?' <span style="color:#16856b">(Admin Utama)</span>':''}</td><td>${esc(u.email||"—")}</td><td>${isRoot?'Admin Utama':`<select data-role="${esc(u.id)}" style="padding:7px;border:1px solid #d7dee7;border-radius:8px"><option ${(u.role||u.requestedRole)==="Operator Akademik"?"selected":""}>Operator Akademik</option><option ${(u.role||u.requestedRole)==="Bendahara"?"selected":""}>Bendahara</option><option ${(u.role||u.requestedRole)==="Wali Kelas"?"selected":""}>Wali Kelas</option><option ${(u.role||u.requestedRole)==="Viewer"?"selected":""}>Viewer</option></select>`}</td><td>${isRoot?'<b style="color:#16856b">Aktif</b>':`<select data-status="${esc(u.id)}" style="padding:7px;border:1px solid #d7dee7;border-radius:8px"><option value="pending" ${u.status==="pending"?"selected":""}>Menunggu</option><option value="active" ${u.status==="active"?"selected":""}>Aktif</option><option value="disabled" ${u.status==="disabled"?"selected":""}>Nonaktif</option></select>`}</td><td>${isRoot?'<span class="muted">Tetap</span>':`<button class="toggle" data-save-user="${esc(u.id)}">Simpan</button>`}</td></tr>`}).join(""):'<tr><td colspan="5" style="padding:22px;text-align:center;color:#718096">Belum ada akun lain. Akun akan muncul setelah petugas mencoba masuk.</td></tr>';
     $("usrRows").querySelectorAll("[data-save-user]").forEach(b=>b.addEventListener("click",()=>savePengguna(b.dataset.saveUser)));status.textContent="Daftar akun berhasil dimuat.";
   }catch(e){status.textContent="Gagal memuat akun: "+errorText(e);}
 }
 async function savePengguna(uid){
   if(!isAdmin()||uid===ADMIN_UTAMA_UID)return;const role=$(`usrRows`).querySelector(`[data-role="${CSS.escape(uid)}"]`)?.value||"Viewer";const status=$(`usrRows`).querySelector(`[data-status="${CSS.escape(uid)}"]`)?.value||"pending";
-  try{await updateDoc(doc(db,"users",uid),{role,status,updatedAt:serverTimestamp(),updatedBy:currentUser.uid});toast("Jabatan dan status akun berhasil disimpan.");await loadPengguna();}
+  try{await updateDoc(doc(db,"users",uid),{role,status,requestStatus:status==="active"?"approved":status==="disabled"?"disabled":"pending",updatedAt:serverTimestamp(),updatedBy:currentUser.uid});toast("Jabatan dan status akun berhasil disimpan.");await loadPengguna();}
   catch(e){$("usrStatus").textContent="Gagal menyimpan akun: "+errorText(e);}
 }
 
