@@ -360,6 +360,36 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 @media(max-width:520px){.dh-modal-ov{align-items:flex-end;padding:12px}.dh-modal{max-width:none;border-radius:24px 24px 18px 18px;padding:24px 20px 18px}.dh-modal-actions{flex-direction:column-reverse}}
 @media(prefers-reduced-motion:reduce){.dh-modal,.dh-modal-ov{transition:none}}
 </style>
+<style id="pf-style">
+.dh-hd-avatar{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#1f7a5a,#165240);color:#fff;font-weight:700;text-decoration:none;flex:0 0 40px;border:2px solid #fff;box-shadow:0 2px 8px rgba(15,42,35,.25)}
+.dh-hd-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-hero{height:150px;border-radius:22px;overflow:hidden;position:relative;background:linear-gradient(125deg,#0f2a23,#17614a 70%,#1f7a5a);box-shadow:0 18px 50px rgba(15,42,35,.16)}
+.pf-hero-bg{position:absolute;inset:0;background:radial-gradient(circle at 85% -10%,rgba(200,168,92,.45),transparent 45%),radial-gradient(circle at 10% 120%,rgba(255,255,255,.12),transparent 40%)}
+.pf-grid{display:grid;grid-template-columns:300px 1fr;gap:20px;margin-top:-64px;position:relative;align-items:start}
+.pf-card{background:rgba(255,255,255,.95);border:1px solid #e6ece5;border-radius:20px;box-shadow:0 8px 28px rgba(15,42,35,.08);padding:24px}
+.pf-side{text-align:center}
+.pf-avatar-wrap{position:relative;width:128px;margin:-64px auto 12px}
+.pf-avatar-lg{width:128px;height:128px;border-radius:50%;overflow:hidden;border:5px solid #fff;box-shadow:0 8px 24px rgba(15,42,35,.22);background:linear-gradient(135deg,#1f7a5a,#165240);color:#f1d99e;display:grid;place-items:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:56px;font-weight:700}
+.pf-avatar-lg img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-cam{position:absolute;right:2px;bottom:4px;width:38px;height:38px;border-radius:50%;border:3px solid #fff;background:#1f7a5a;color:#fff;font-size:16px;cursor:pointer;box-shadow:0 4px 12px rgba(15,42,35,.3)}.pf-cam:disabled{opacity:.6}
+.pf-side h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;font-weight:700;margin:6px 0 6px;word-break:break-word}
+.pf-pos{display:inline-block;background:#f3e6bd;color:#765b20;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:20px;padding:5px 12px}
+.pf-info{text-align:left;margin:18px 0 14px;border-top:1px solid #e8ede7}
+.pf-info div{padding:11px 2px;border-bottom:1px solid #eef2ed}.pf-info small{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7a8a81;margin:0 0 3px}.pf-info b{font-size:13px;font-weight:600;word-break:break-word}
+.pf-photo-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.pf-photo-btns [hidden]{display:none}
+.pf-prog{height:5px;border-radius:5px;background:#e4ebe4;margin:12px 0 0;overflow:hidden}.pf-prog[hidden]{display:none}.pf-prog u{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8a85c,#1f7a5a);transition:width .2s;text-decoration:none}
+.pf-hint{font-size:11px!important;margin:12px 0 0!important}
+.pf-form h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;margin:22px 0 4px;color:#102c25}.pf-form h3:first-child{margin-top:0}
+.pf-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.pf-row3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:0 14px}
+.pf-count{float:right;font-weight:400;color:#8a998f;font-size:11px}
+.pf-form .field:disabled{background:#f1f4f0!important;color:#6b7a72}
+.pf-actions{display:flex;gap:10px;margin-top:20px}.pf-actions .btn{margin:0;width:auto;padding:12px 24px}
+.pf-actions .btn.secondary{box-shadow:none}
+.message.info{display:block}
+@media(max-width:860px){.pf-grid{grid-template-columns:1fr;margin-top:-56px}.pf-hero{height:130px}}
+@media(max-width:560px){.pf-row,.pf-row3{grid-template-columns:1fr}.pf-card{padding:18px}.pf-actions{flex-direction:column}.pf-actions .btn{width:100%}}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -529,8 +559,8 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       const now=new Date();const paid=p.docs.reduce((sum,d)=>{const x=d.data(),dt=x.paidAt?.toDate?.();return dt&&dt.getMonth()===now.getMonth()&&dt.getFullYear()===now.getFullYear()?sum+Number(x.amount||0):sum;},0);
       stats={students:s.size,applicants:a.size,paid,attendance:at.size};
     }catch(e){dataWarning="Ringkasan belum dapat dibaca. Pastikan koleksi dan Firestore Rules sudah disiapkan.";}
-    const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["🗓","Kalender Kegiatan","#/events"],["📢","Pengumuman","#/announcements"],["🤖","Asisten AI","#/ai"],["💬","Chat Anggota","#/chat"],["⚙","Pengaturan","#/settings"],...(profile.role==="admin"?[["☏","WhatsApp Wali","#/whatsapp"]]:[])];
-    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal"><img class="logo-img" alt="Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم" src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" style="max-width: 100%; height: auto;" onerror="this.replaceWith(document.createTextNode('DH'))"></div><div><strong>DARUL HIKAM</strong><small>ADMINISTRASI PESANTREN</small></div></div><div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><b style="display:block;font-size:12px">${escapeHtml(profile.name||user.displayName||"Pengurus")}</b><small style="color:#718077">${escapeHtml(profile.role==="admin"?"admin":(profile.position||profile.role))} · ${escapeHtml(user.email||"")}</small></div><button class="btn" id="logout" style="width:auto;margin:0">Keluar</button></div></div>
+    const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["🗓","Kalender Kegiatan","#/events"],["📢","Pengumuman","#/announcements"],["👤","Profil Saya","#/profile"],["🤖","Asisten AI","#/ai"],["💬","Chat Anggota","#/chat"],["⚙","Pengaturan","#/settings"],...(profile.role==="admin"?[["☏","WhatsApp Wali","#/whatsapp"]]:[])];
+    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal"><img class="logo-img" alt="Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم" src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" style="max-width: 100%; height: auto;" onerror="this.replaceWith(document.createTextNode('DH'))"></div><div><strong>DARUL HIKAM</strong><small>ADMINISTRASI PESANTREN</small></div></div><div style="display:flex;align-items:center;gap:12px"><a href="#/profile" class="dh-hd-avatar" title="Profil saya">${avatarHtml(profile,user)}</a><div style="text-align:right"><b style="display:block;font-size:12px">${escapeHtml(profile.name||user.displayName||"Pengurus")}</b><small style="color:#718077">${escapeHtml(profile.role==="admin"?"admin":(profile.position||profile.role))} · ${escapeHtml(user.email||"")}</small></div><button class="btn" id="logout" style="width:auto;margin:0">Keluar</button></div></div>
     <main class="dash-main"><section class="welcome"><small>ASSALAMU'ALAIKUM</small><h2>Selamat datang, ${escapeHtml(profile.name||user.displayName||"Pengurus")}</h2><p>Panel administrasi Pondok Pesantren Darul Hikam · Kebumen</p></section>
     <section class="stats">${canOpen(profile,"students")?`<div class="stat"><small>Santri aktif</small><strong>${stats.students}</strong></div>`:""}${canOpen(profile,"registrations")?`<div class="stat"><small>Pendaftar diproses</small><strong>${stats.applicants}</strong></div>`:""}${canOpen(profile,"finance")?`<div class="stat"><small>Pembayaran bulan ini</small><strong style="font-size:18px">${money(stats.paid)}</strong></div>`:""}${canOpen(profile,"attendance")?`<div class="stat"><small>Hadir hari ini</small><strong>${stats.attendance}</strong></div>`:""}</section>
     <section class="module-grid">${modules.filter(m=>canOpen(profile,String(m[2]).replace("#/",""))).map(m=>`<button class="module" ${m[2]?`data-route="${m[2]}"`:"disabled title=\"Modul sedang disiapkan\""}><span>${m[0]}</span><b>${m[1]}</b></button>`).join("")}</section>
@@ -1099,6 +1129,108 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     welcome();renderHistory();
   }
 
+  // ===== Profil =====
+  const CLOUD_NAME="q9sknwmd",CLOUD_PRESET="sistem_informasi";
+  const isCloudUrl=u=>typeof u==="string"&&/^https:\/\/res\.cloudinary\.com\//.test(u);
+  function avatarHtml(p,user){
+    const name=(p?.name||user?.displayName||user?.email||"?").trim();
+    if(isCloudUrl(p?.photoUrl))return `<img src="${escapeHtml(p.photoUrl.replace("/image/upload/","/image/upload/c_fill,g_face,w_160,h_160,q_auto,f_auto/"))}" alt="Foto ${escapeHtml(name)}">`;
+    return `<span>${escapeHtml(name.charAt(0).toUpperCase()||"?")}</span>`;
+  }
+  function cloudUpload(f,onProg){
+    return new Promise((res,rej)=>{
+      const fd=new FormData();fd.append("file",f);fd.append("upload_preset",CLOUD_PRESET);
+      const x=new XMLHttpRequest();x.open("POST",`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`);
+      x.upload.onprogress=e=>{if(e.lengthComputable)onProg?.(Math.round(e.loaded/e.total*100));};
+      x.onload=()=>{let j={};try{j=JSON.parse(x.responseText);}catch(_){}if(x.status>=200&&x.status<300&&j.secure_url)res(j);else rej(new Error(j?.error?.message||"Unggah foto gagal."));};
+      x.onerror=()=>rej(new Error("Koneksi ke layanan unggah gagal."));x.send(fd);
+    });
+  }
+  async function squarePhoto(file){
+    const bmp=await createImageBitmap(file),side=Math.min(bmp.width,bmp.height),S=Math.min(640,side);
+    const c=document.createElement("canvas");c.width=S;c.height=S;
+    c.getContext("2d").drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,S,S);
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.86));
+    return new File([blob],"foto-profil.jpg",{type:"image/jpeg"});
+  }
+  async function profilePage(user){
+    const ref=doc(db,"userProfiles",user.uid);
+    const snap=await getDoc(ref);
+    if(!snap.exists()||!["admin","pengurus"].includes(snap.data().role)){setHash("#/login");return;}
+    let profile=snap.data();
+    if(profile.role==="pengurus"&&profile.status!=="active"){await signOut(auth);setHash("#/login");return;}
+    const ad=profile.address||{};const V=v=>escapeHtml(v||"");
+    const posLabel=profile.role==="admin"?"Admin Utama":(profile.position||"Pengurus");
+    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>PROFIL SAYA</small></div></div><button class="mini-btn wait" id="pf-back">Dashboard</button></div>
+    <main class="dash-main"><section class="pf-hero"><div class="pf-hero-bg"></div></section>
+    <section class="pf-grid">
+      <aside class="pf-card pf-side">
+        <div class="pf-avatar-wrap"><div class="pf-avatar-lg" id="pf-avatar">${avatarHtml(profile,user)}</div><button type="button" class="pf-cam" id="pf-cam" title="Ganti foto" aria-label="Ganti foto">📷</button></div>
+        <h2 id="pf-title">${V(profile.name||user.displayName||"Pengurus")}</h2>
+        <span class="pf-pos">${V(posLabel)}</span>
+        <div class="pf-info"><div><small>Email</small><b>${V(user.email||profile.email)}</b></div><div><small>Telepon</small><b id="pf-info-phone">${V(profile.phone)||"—"}</b></div><div><small>Status akun</small><b>${profile.status==="inactive"?"Nonaktif":"Aktif"}</b></div></div>
+        <input type="file" id="pf-file" accept="image/*" hidden>
+        <div class="pf-photo-btns"><button type="button" class="mini-btn active" id="pf-upload">Ganti foto</button><button type="button" class="mini-btn off" id="pf-remove" ${isCloudUrl(profile.photoUrl)?"":"hidden"}>Hapus foto</button></div>
+        <div class="pf-prog" id="pf-prog" hidden><u></u></div>
+        <p class="muted pf-hint">Format JPG/PNG/WebP, maksimal 8 MB. Foto dipotong persegi otomatis.</p>
+      </aside>
+      <form class="pf-card pf-form" id="pf-form" novalidate>
+        <h3>Data pribadi</h3>
+        <div class="pf-row"><div><label for="pf-name">Nama lengkap *</label><input class="field" id="pf-name" name="name" required maxlength="80" value="${V(profile.name||user.displayName)}"></div><div><label for="pf-phone">Nomor telepon / WhatsApp</label><input class="field" id="pf-phone" name="phone" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 081234567890" value="${V(profile.phone)}"></div></div>
+        <div class="pf-row"><div><label>Email</label><input class="field" value="${V(user.email||profile.email)}" disabled></div><div><label>Jabatan</label><input class="field" value="${V(posLabel)}" disabled></div></div>
+        <h3>Alamat lengkap</h3>
+        <label for="pf-street">Jalan / dusun / nama gedung</label><input class="field" id="pf-street" name="street" maxlength="150" placeholder="Contoh: Jl. Pesantren No. 12" value="${V(ad.street)}">
+        <div class="pf-row3"><div><label for="pf-rt">RT</label><input class="field" id="pf-rt" name="rt" maxlength="4" inputmode="numeric" value="${V(ad.rt)}"></div><div><label for="pf-rw">RW</label><input class="field" id="pf-rw" name="rw" maxlength="4" inputmode="numeric" value="${V(ad.rw)}"></div><div><label for="pf-postal">Kode pos</label><input class="field" id="pf-postal" name="postalCode" maxlength="5" inputmode="numeric" value="${V(ad.postalCode)}"></div></div>
+        <div class="pf-row"><div><label for="pf-village">Desa / kelurahan</label><input class="field" id="pf-village" name="village" maxlength="80" value="${V(ad.village)}"></div><div><label for="pf-district">Kecamatan</label><input class="field" id="pf-district" name="district" maxlength="80" value="${V(ad.district)}"></div></div>
+        <div class="pf-row"><div><label for="pf-city">Kabupaten / kota</label><input class="field" id="pf-city" name="city" maxlength="80" value="${V(ad.city||"")}" placeholder="Contoh: Kebumen"></div><div><label for="pf-province">Provinsi</label><input class="field" id="pf-province" name="province" maxlength="80" value="${V(ad.province||"")}" placeholder="Contoh: Jawa Tengah"></div></div>
+        <h3>Bio</h3>
+        <label for="pf-bio">Tentang saya <span class="pf-count" id="pf-count">0/300</span></label><textarea class="field" id="pf-bio" name="bio" rows="4" maxlength="300" placeholder="Ceritakan singkat tentang diri, tugas, atau keahlian Anda…">${V(profile.bio)}</textarea>
+        <div class="pf-actions"><button class="btn" type="submit" id="pf-save">Simpan profil</button><button class="btn secondary" type="button" id="pf-reset">Kembalikan</button></div>
+        <div id="pf-msg" class="message"></div>
+      </form>
+    </section></main></div>`;
+    document.getElementById("pf-back").onclick=()=>setHash("#/dashboard");
+    const $=id=>document.getElementById(id),msg=$("pf-msg"),bio=$("pf-bio"),count=$("pf-count");
+    const say=(t,c)=>{msg.textContent=t;msg.className="message "+(c||"info");};
+    const upd=()=>{count.textContent=`${bio.value.length}/300`;};bio.oninput=upd;upd();
+    $("pf-reset").onclick=()=>profilePage(user);
+    $("pf-form").onsubmit=async e=>{
+      e.preventDefault();
+      const f=Object.fromEntries(new FormData(e.currentTarget).entries());
+      const name=String(f.name||"").trim();if(!name){say("Nama lengkap wajib diisi.","error");$("pf-name").focus();return;}
+      const phone=String(f.phone||"").replace(/[\s.-]/g,"");
+      if(phone&&!/^\+?[0-9]{8,15}$/.test(phone)){say("Nomor telepon tidak valid. Gunakan 8–15 digit, contoh 081234567890.","error");$("pf-phone").focus();return;}
+      if(f.postalCode&&!/^[0-9]{5}$/.test(String(f.postalCode).trim())){say("Kode pos harus 5 digit angka.","error");$("pf-postal").focus();return;}
+      const address={};["street","rt","rw","village","district","city","province","postalCode"].forEach(k=>{address[k]=String(f[k]||"").trim();});
+      const data={name,phone,address,bio:String(f.bio||"").trim(),updatedAt:serverTimestamp()};
+      const btn=$("pf-save");btn.disabled=true;btn.textContent="Menyimpan…";
+      try{await updateDoc(ref,data);profile={...profile,name,phone,address,bio:data.bio};$("pf-title").textContent=name;$("pf-info-phone").textContent=phone||"—";say("Profil berhasil disimpan.","info");}
+      catch(err){say("Gagal menyimpan profil: "+err.message,"error");}
+      finally{btn.disabled=false;btn.textContent="Simpan profil";}
+    };
+    // foto
+    const fileInput=$("pf-file"),prog=$("pf-prog");
+    const pick=()=>fileInput.click();$("pf-cam").onclick=pick;$("pf-upload").onclick=pick;
+    fileInput.onchange=async()=>{
+      const f=fileInput.files[0];fileInput.value="";if(!f)return;
+      if(!f.type.startsWith("image/")){say("File harus berupa gambar (JPG, PNG, atau WebP).","error");return;}
+      if(f.size>8*1024*1024){say("Ukuran foto maksimal 8 MB.","error");return;}
+      prog.hidden=false;prog.firstChild.style.width="0%";$("pf-upload").disabled=true;$("pf-cam").disabled=true;say("Mengunggah foto…","info");
+      try{
+        const sq=await squarePhoto(f);
+        const r=await cloudUpload(sq,p=>{prog.firstChild.style.width=p+"%";});
+        await updateDoc(ref,{photoUrl:r.secure_url,updatedAt:serverTimestamp()});
+        profile.photoUrl=r.secure_url;$("pf-avatar").innerHTML=avatarHtml(profile,user);$("pf-remove").hidden=false;say("Foto profil berhasil diperbarui.","info");
+      }catch(err){say("Gagal mengunggah foto: "+err.message,"error");}
+      finally{prog.hidden=true;$("pf-upload").disabled=false;$("pf-cam").disabled=false;}
+    };
+    $("pf-remove").onclick=async()=>{
+      if(!await dhConfirm("Hapus foto profil Anda?",{danger:true,title:"Hapus Foto Profil"}))return;
+      try{await updateDoc(ref,{photoUrl:"",updatedAt:serverTimestamp()});profile.photoUrl="";$("pf-avatar").innerHTML=avatarHtml(profile,user);$("pf-remove").hidden=true;say("Foto profil dihapus.","info");}
+      catch(err){say("Gagal menghapus foto: "+err.message,"error");}
+    };
+  }
+
   let chatUnsub=null;
   async function chatPage(user){
     const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
@@ -1298,6 +1430,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
   };
   function canOpen(profile,key){
     if(!profile)return false;
+    if(key==="profile")return true;
     if(profile.role==="admin")return true;
     if(key==="whatsapp"||key==="settings")return false;
     return (POS_ACCESS[profile.position]||POS_ACCESS["Pengurus Lainnya"]).includes(key);
@@ -1400,6 +1533,10 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       if(!auth.currentUser){login();return;}
       root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat pengumuman…</div>';
       try{await announcementsPage(auth.currentUser);}catch(e){login(friendlyError(e));}
+    }else if(route.startsWith("#/profile")){
+      if(!auth.currentUser){login();return;}
+      root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat profil…</div>';
+      try{await profilePage(auth.currentUser);}catch(e){login(friendlyError(e));}
     }else if(route.startsWith("#/ai")){
       if(!auth.currentUser){login();return;}
       root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat asisten AI…</div>';
