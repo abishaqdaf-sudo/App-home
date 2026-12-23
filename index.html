@@ -254,7 +254,7 @@
       stats={students:s.size,applicants:a.size,paid,attendance:at.size};
     }catch(e){dataWarning="Ringkasan belum dapat dibaca. Pastikan koleksi dan Firestore Rules sudah disiapkan.";}
     const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["📢","Pengumuman","#/announcements"],["💬","Chat Anggota","#/chat"],["⚙","Pengaturan","#/settings"],...(profile.role==="admin"?[["☏","WhatsApp Wali","#/whatsapp"]]:[])];
-    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>ADMINISTRASI PESANTREN</small></div></div><div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><b style="display:block;font-size:12px">${escapeHtml(profile.name||user.displayName||"Pengurus")}</b><small style="color:#718077">${escapeHtml(profile.role)} · ${escapeHtml(user.email||"")}</small></div><button class="btn" id="logout" style="width:auto;margin:0">Keluar</button></div></div>
+    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>ADMINISTRASI PESANTREN</small></div></div><div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><b style="display:block;font-size:12px">${escapeHtml(profile.name||user.displayName||"Pengurus")}</b><small style="color:#718077">${escapeHtml(profile.role==="admin"?"admin":(profile.position||profile.role))} · ${escapeHtml(user.email||"")}</small></div><button class="btn" id="logout" style="width:auto;margin:0">Keluar</button></div></div>
     <main class="dash-main"><section class="welcome"><small>ASSALAMU'ALAIKUM</small><h2>Selamat datang, ${escapeHtml(profile.name||user.displayName||"Pengurus")}</h2><p>Panel administrasi Pondok Pesantren Darul Hikam · Kebumen</p></section>
     <section class="stats"><div class="stat"><small>Santri aktif</small><strong>${stats.students}</strong></div><div class="stat"><small>Pendaftar diproses</small><strong>${stats.applicants}</strong></div><div class="stat"><small>Pembayaran bulan ini</small><strong style="font-size:18px">${money(stats.paid)}</strong></div><div class="stat"><small>Hadir hari ini</small><strong>${stats.attendance}</strong></div></section>
     <section class="module-grid">${modules.map(m=>`<button class="module" ${m[2]?`data-route="${m[2]}"`:"disabled title=\"Modul sedang disiapkan\""}><span>${m[0]}</span><b>${m[1]}</b></button>`).join("")}</section>
@@ -263,17 +263,28 @@
     document.getElementById("logout").onclick=async()=>{await signOut(auth);setHash("#/");};
     document.querySelectorAll("[data-route]").forEach(btn=>btn.onclick=()=>setHash(btn.dataset.route));
     if(profile.role==="admin"){
+      const positions=["Operator Pesantren","Wali Kelas","Bagian Akademik","Administrasi","Bendahara","Pengelola Data Santri","Pengelola Konten","Pengurus Lainnya"];
       const loadRequests=async()=>{
         const holder=document.getElementById("request-list");if(!holder)return;holder.textContent="Memuat daftar akun…";
         try{
           const snap=await getDocs(collection(db,"accessRequests"));
           if(snap.empty){holder.innerHTML='<p class="muted">Belum ada permohonan akun.</p>';return;}
           const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.createdAt?.seconds||0).localeCompare(String(a.createdAt?.seconds||0)));
-          holder.innerHTML=rows.map(r=>`<div class="request-row"><div><b>${escapeHtml(r.name||"Tanpa nama")}</b><div class="muted">${escapeHtml(r.email||"")}</div><div class="muted" style="margin-top:4px">Jabatan: <b>${escapeHtml(r.requestedRole||"Belum dipilih")}</b>${r.note?` · ${escapeHtml(r.note)}`:""}</div><span class="status-pill status-${escapeHtml(r.status||"pending")}">${({pending:"MENUNGGU",active:"AKTIF",inactive:"NONAKTIF"}[r.status]||"MENUNGGU")}</span></div><div class="request-actions"><button class="mini-btn active" data-approve="${escapeHtml(r.uid||r.id)}">Aktifkan</button><button class="mini-btn off" data-disable="${escapeHtml(r.uid||r.id)}">Nonaktifkan</button></div></div>`).join("");
+          holder.innerHTML=rows.map(r=>`<div class="request-row"><div><b>${escapeHtml(r.name||"Tanpa nama")}</b><div class="muted">${escapeHtml(r.email||"")}</div><div class="muted" style="margin-top:4px">${r.note?`Keterangan: ${escapeHtml(r.note)}`:""}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 6px"><label style="margin:0;font-size:11px" for="pos-${escapeHtml(r.uid||r.id)}">Jabatan</label><select class="field" id="pos-${escapeHtml(r.uid||r.id)}" data-role-select="${escapeHtml(r.uid||r.id)}" style="width:auto;min-width:190px;padding:8px 10px;font-size:12px">${positions.map(p=>`<option ${p===r.requestedRole?"selected":""}>${p}</option>`).join("")}${r.requestedRole&&!positions.includes(r.requestedRole)?`<option selected>${escapeHtml(r.requestedRole)}</option>`:""}</select></div><span class="status-pill status-${escapeHtml(r.status||"pending")}">${({pending:"MENUNGGU",active:"AKTIF",inactive:"NONAKTIF"}[r.status]||"MENUNGGU")}</span></div><div class="request-actions"><button class="mini-btn active" data-approve="${escapeHtml(r.uid||r.id)}">Aktifkan</button><button class="mini-btn wait" data-save-role="${escapeHtml(r.uid||r.id)}">Simpan jabatan</button><button class="mini-btn off" data-disable="${escapeHtml(r.uid||r.id)}">Nonaktifkan</button></div></div>`).join("");
           holder.querySelectorAll("[data-approve]").forEach(btn=>btn.onclick=async()=>{
             const uid=btn.dataset.approve;const r=rows.find(x=>(x.uid||x.id)===uid);btn.disabled=true;
-            try{await setDoc(doc(db,"userProfiles",uid),{name:r?.name||"Pengurus",role:"pengurus",status:"active",email:r?.email||""},{merge:true});await updateDoc(doc(db,"accessRequests",uid),{status:"active",reviewedAt:serverTimestamp(),reviewedBy:user.uid});await loadRequests();}
+            try{const pos=holder.querySelector(`[data-role-select="${CSS.escape(uid)}"]`)?.value||r?.requestedRole||"";await setDoc(doc(db,"userProfiles",uid),{name:r?.name||"Pengurus",role:"pengurus",status:"active",email:r?.email||"",position:pos},{merge:true});await updateDoc(doc(db,"accessRequests",uid),{status:"active",requestedRole:pos,reviewedAt:serverTimestamp(),reviewedBy:user.uid});await loadRequests();}
             catch(e){alert("Gagal mengaktifkan akun: "+e.message);btn.disabled=false;}
+          });
+          holder.querySelectorAll("[data-save-role]").forEach(btn=>btn.onclick=async()=>{
+            const uid=btn.dataset.saveRole,pos=holder.querySelector(`[data-role-select="${CSS.escape(uid)}"]`)?.value;if(!pos)return;
+            const old=btn.textContent;btn.disabled=true;btn.textContent="Menyimpan…";
+            try{
+              await updateDoc(doc(db,"accessRequests",uid),{requestedRole:pos,reviewedAt:serverTimestamp(),reviewedBy:user.uid});
+              const p=await getDoc(doc(db,"userProfiles",uid));
+              if(p.exists())await updateDoc(doc(db,"userProfiles",uid),{position:pos});
+              btn.textContent="Tersimpan ✓";setTimeout(()=>{btn.textContent=old;btn.disabled=false;},1400);
+            }catch(e){alert("Gagal menyimpan jabatan: "+e.message);btn.textContent=old;btn.disabled=false;}
           });
           holder.querySelectorAll("[data-disable]").forEach(btn=>btn.onclick=async()=>{
             const uid=btn.dataset.disable;btn.disabled=true;
