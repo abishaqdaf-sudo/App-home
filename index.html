@@ -159,7 +159,7 @@
       const now=new Date();const paid=p.docs.reduce((sum,d)=>{const x=d.data(),dt=x.paidAt?.toDate?.();return dt&&dt.getMonth()===now.getMonth()&&dt.getFullYear()===now.getFullYear()?sum+Number(x.amount||0):sum;},0);
       stats={students:s.size,applicants:a.size,paid,attendance:at.size};
     }catch(e){dataWarning="Ringkasan belum dapat dibaca. Pastikan koleksi dan Firestore Rules sudah disiapkan.";}
-    const modules=[["♙","Pendaftaran",""],["♧","Data Santri","#/students"],["Rp","Keuangan",""],["✓","Absensi",""],["۞","Tahfidz",""],["▤","Akademik & Raport",""],["▦","Jadwal Pelajaran",""],["⌂","Asrama",""],["↗","Perizinan",""],["✉","Informasi Wali",""],["⚙","Pengaturan",""]];
+    const modules=[["♙","Pendaftaran",""],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi",""],["۞","Tahfidz",""],["▤","Akademik & Raport",""],["▦","Jadwal Pelajaran",""],["⌂","Asrama",""],["↗","Perizinan",""],["✉","Informasi Wali",""],["⚙","Pengaturan",""]];
     root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>ADMINISTRASI PESANTREN</small></div></div><div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><b style="display:block;font-size:12px">${escapeHtml(profile.name||user.displayName||"Pengurus")}</b><small style="color:#718077">${escapeHtml(profile.role)} · ${escapeHtml(user.email||"")}</small></div><button class="btn" id="logout" style="width:auto;margin:0">Keluar</button></div></div>
     <main class="dash-main"><section class="welcome"><small>ASSALAMU'ALAIKUM</small><h2>Selamat datang, ${escapeHtml(profile.name||user.displayName||"Pengurus")}</h2><p>Panel administrasi Pondok Pesantren Darul Hikam · Kebumen</p></section>
     <section class="stats"><div class="stat"><small>Santri aktif</small><strong>${stats.students}</strong></div><div class="stat"><small>Pendaftar diproses</small><strong>${stats.applicants}</strong></div><div class="stat"><small>Pembayaran bulan ini</small><strong style="font-size:18px">${money(stats.paid)}</strong></div><div class="stat"><small>Hadir hari ini</small><strong>${stats.attendance}</strong></div></section>
@@ -191,6 +191,51 @@
       document.getElementById("refresh-requests").onclick=loadRequests;loadRequests();
     }
   }
+  async function financePage(user){
+    const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
+    if(!profileSnap.exists()||!["admin","pengurus"].includes(profileSnap.data().role)){setHash("#/login");return;}
+    const profile=profileSnap.data(),isAdmin=profile.role==="admin";
+    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>KEUANGAN & PEMBAYARAN</small></div></div><div style="display:flex;align-items:center;gap:12px"><b style="font-size:12px">${escapeHtml(profile.name||user.email||"Pengurus")}</b><button class="mini-btn wait" id="back-dashboard">Dashboard</button></div></div><main class="dash-main"><section class="welcome"><small>ADMINISTRASI PESANTREN</small><h2>Keuangan & Pembayaran</h2><p>Pencatatan tagihan dan pembayaran santri Pondok Pesantren Darul Hikam.</p></section><section class="stats" style="margin-bottom:18px"><div class="stat"><small>Total transaksi</small><strong id="finance-total">0</strong></div><div class="stat"><small>Sudah lunas</small><strong id="finance-paid">0</strong></div><div class="stat"><small>Belum lunas</small><strong id="finance-unpaid">0</strong></div><div class="stat"><small>Nominal tercatat lunas</small><strong id="finance-sum" style="font-size:17px">Rp0</strong></div></section><section class="request-panel" style="margin-top:0"><div class="request-head"><div><b>Daftar pembayaran</b><div class="muted" id="finance-count">Memuat transaksi…</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="finance-search" style="width:min(250px,55vw);padding:9px" placeholder="Cari santri, NIS, jenis…">${isAdmin?'<button class="mini-btn active" id="add-payment">+ Catat pembayaran</button>':''}</div></div><div id="finance-list" class="request-list">Memuat transaksi…</div></section><section class="notice">${isAdmin?"Admin dapat mencatat, mengubah, menghapus, dan memperbarui status pembayaran.":"Pengurus dapat melihat catatan pembayaran. Perubahan transaksi hanya dapat dilakukan Admin."} Pastikan bukti pembayaran dan nominal diverifikasi sebelum menandai lunas.</section></main></div>`;
+    document.getElementById("back-dashboard").onclick=()=>setHash("#/dashboard");
+    let all=[],students=[];
+    const holder=document.getElementById("finance-list");
+    const load=async()=>{
+      holder.textContent="Memuat transaksi…";
+      try{
+        const [paySnap,studentSnap]=await Promise.all([getDocs(collection(db,"payments")),getDocs(collection(db,"students"))]);
+        all=paySnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.createdAt?.seconds||b.paidAt?.seconds||0).localeCompare(String(a.createdAt?.seconds||a.paidAt?.seconds||0)));
+        students=studentSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));
+        renderRows();
+      }catch(e){holder.textContent="Data pembayaran gagal dimuat: "+e.message;}
+    };
+    const renderRows=()=>{
+      const term=(document.getElementById("finance-search").value||"").trim().toLowerCase();
+      const rows=all.filter(x=>[x.studentName,x.nis,x.feeType,x.month,x.year].some(v=>String(v||"").toLowerCase().includes(term)));
+      const paid=all.filter(x=>x.status==="LUNAS");
+      document.getElementById("finance-total").textContent=all.length;
+      document.getElementById("finance-paid").textContent=paid.length;
+      document.getElementById("finance-unpaid").textContent=all.length-paid.length;
+      document.getElementById("finance-sum").textContent=money(paid.reduce((n,x)=>n+Number(x.amount||0),0));
+      document.getElementById("finance-count").textContent=`Menampilkan ${rows.length} dari ${all.length} transaksi`;
+      if(!rows.length){holder.innerHTML='<p class="muted">Belum ada transaksi yang cocok. Admin dapat menekan Catat pembayaran untuk membuat catatan baru.</p>';return;}
+      holder.innerHTML=rows.map(x=>`<div class="request-row"><div style="min-width:230px;flex:1"><b>${escapeHtml(x.studentName||"Santri tidak diketahui")}</b><div class="muted">NIS: ${escapeHtml(x.nis||"—")} · ${escapeHtml(x.feeType||"Pembayaran")}</div><div class="muted">Periode: ${escapeHtml(x.month||"—")} ${escapeHtml(x.year||"")} · ${money(Number(x.amount||0))}</div><span class="status-pill ${x.status==="LUNAS"?"status-active":"status-inactive"}">${x.status==="LUNAS"?"LUNAS":"BELUM LUNAS"}</span>${x.note?`<div class="muted">Catatan: ${escapeHtml(x.note)}</div>`:""}</div><div class="request-actions">${isAdmin?`<button class="mini-btn ${x.status==="LUNAS"?"wait":"active"}" data-toggle-payment="${x.id}">${x.status==="LUNAS"?"Batalkan lunas":"Tandai lunas"}</button><button class="mini-btn wait" data-edit-payment="${x.id}">Ubah</button><button class="mini-btn off" data-delete-payment="${x.id}">Hapus</button>`:""}</div></div>`).join("");
+      if(isAdmin){holder.querySelectorAll("[data-toggle-payment]").forEach(b=>b.onclick=async()=>{const x=all.find(v=>v.id===b.dataset.togglePayment);if(!x)return;const next=x.status==="LUNAS"?"BELUM_LUNAS":"LUNAS";try{await updateDoc(doc(db,"payments",x.id),{status:next,paidAt:next==="LUNAS"?serverTimestamp():null,updatedAt:serverTimestamp(),updatedBy:user.uid});await load();}catch(e){alert("Gagal mengubah status: "+e.message);}});
+        holder.querySelectorAll("[data-edit-payment]").forEach(b=>b.onclick=()=>paymentForm(all.find(v=>v.id===b.dataset.editPayment)));
+        holder.querySelectorAll("[data-delete-payment]").forEach(b=>b.onclick=async()=>{const x=all.find(v=>v.id===b.dataset.deletePayment);if(!confirm(`Hapus catatan pembayaran ${x?.studentName||"ini"}?`))return;try{await deleteDoc(doc(db,"payments",x.id));await load();}catch(e){alert("Gagal menghapus: "+e.message);}});
+      }
+    };
+    document.getElementById("finance-search").oninput=renderRows;
+    if(isAdmin)document.getElementById("add-payment").onclick=()=>paymentForm();
+    function paymentForm(item={}){
+      const editing=!!item.id;
+      if(!students.length){alert("Tambahkan data santri terlebih dahulu sebelum mencatat pembayaran.");return;}
+      holder.innerHTML=`<div class="auth-card" style="max-width:760px;margin:12px auto"><h2>${editing?"Ubah catatan pembayaran":"Catat pembayaran"}</h2><p class="muted">Pilih santri dan masukkan rincian tagihan atau pembayaran.</p><form id="payment-form"><label>Santri *</label><select class="field" name="studentId" required><option value="">Pilih santri</option>${students.map(s=>`<option value="${escapeHtml(s.id)}" ${item.studentId===s.id?"selected":""}>${escapeHtml(s.name||"Tanpa nama")} — ${escapeHtml(s.nis||"Tanpa NIS")}</option>`).join("")}</select><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px"><div><label>Jenis pembayaran *</label><select class="field" name="feeType" required><option value="SPP" ${item.feeType==="SPP"?"selected":""}>SPP</option><option value="Uang makan" ${item.feeType==="Uang makan"?"selected":""}>Uang makan</option><option value="Pendaftaran" ${item.feeType==="Pendaftaran"?"selected":""}>Pendaftaran</option><option value="Kegiatan" ${item.feeType==="Kegiatan"?"selected":""}>Kegiatan</option><option value="Lainnya" ${item.feeType==="Lainnya"?"selected":""}>Lainnya</option></select></div><div><label>Nominal (Rp) *</label><input class="field" name="amount" type="number" min="0" step="1000" required value="${Number(item.amount||0)||""}" placeholder="Contoh: 250000"></div><div><label>Bulan / periode</label><select class="field" name="month">${["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"].map(m=>`<option ${item.month===m?"selected":""}>${m}</option>`).join("")}</select></div><div><label>Tahun</label><input class="field" name="year" type="number" min="2020" max="2100" value="${escapeHtml(item.year||new Date().getFullYear())}" required></div><div><label>Status</label><select class="field" name="status"><option value="BELUM_LUNAS" ${item.status!=="LUNAS"?"selected":""}>Belum lunas</option><option value="LUNAS" ${item.status==="LUNAS"?"selected":""}>Lunas</option></select></div></div><label>Catatan</label><textarea class="field" name="note" rows="3">${escapeHtml(item.note||"")}</textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="submit" style="margin:0">Simpan</button><button class="btn secondary" type="button" id="cancel-payment" style="margin:0">Batal</button></div></form><div id="payment-message" class="message"></div></div>`;
+      document.getElementById("cancel-payment").onclick=renderRows;
+      document.getElementById("payment-form").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),data=Object.fromEntries(f.entries());const st=students.find(x=>x.id===data.studentId);if(!st){alert("Santri tidak ditemukan.");return;}data.studentName=st.name||"";data.nis=st.nis||"";data.amount=Number(data.amount);data.year=Number(data.year);data.note=String(data.note||"").trim();data.paidAt=data.status==="LUNAS"?(item.paidAt||serverTimestamp()):null;data.updatedAt=serverTimestamp();data.updatedBy=user.uid;if(!editing)data.createdAt=serverTimestamp();const msg=document.getElementById("payment-message");try{const duplicate=all.find(x=>x.id!==item.id&&x.studentId===data.studentId&&x.feeType===data.feeType&&x.month===data.month&&Number(x.year)===data.year);if(duplicate)throw new Error("Catatan untuk santri, jenis pembayaran, dan periode tersebut sudah ada.");if(editing)await updateDoc(doc(db,"payments",item.id),data);else await addDoc(collection(db,"payments"),data);await load();}catch(err){msg.textContent="Gagal menyimpan: "+err.message;msg.className="message error";}};
+    }
+    await load();
+  }
+
   async function studentsPage(user){
     const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
     if(!profileSnap.exists()||!["admin","pengurus"].includes(profileSnap.data().role)){setHash("#/login");return;}
@@ -221,7 +266,11 @@
 
   async function render(){
     const route=location.hash||"#/";
-    if(route.startsWith("#/students")){
+    if(route.startsWith("#/finance")){
+      if(!auth.currentUser){login();return;}
+      root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat keuangan…</div>';
+      await financePage(auth.currentUser);
+    }else if(route.startsWith("#/students")){
       if(!auth.currentUser){login();return;}
       root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat data santri…</div>';
       await studentsPage(auth.currentUser);

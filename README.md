@@ -72,3 +72,10 @@ Aplikasi memakai hash routes agar dapat berjalan sebagai satu file:
 - Admin tetap menggunakan profil `role: admin`. Jangan pernah memberikan role admin melalui pendaftaran publik.
 
 Catatan: penonaktifan di aplikasi membatasi akses Firestore dan dashboard, tetapi tidak menghapus atau menonaktifkan identitas di Firebase Authentication. Untuk benar-benar menonaktifkan akun pada lapisan Authentication diperlukan proses Admin SDK tepercaya (misalnya Cloud Functions/server), bukan secret admin di browser.
+
+
+## Modul Keuangan dan Pembayaran
+
+Dashboard menyediakan menu `#/finance`. Modul ini memakai koleksi Firestore `payments` dan menghubungkan transaksi dengan dokumen di `students`. Admin dapat mencatat, mengubah, menghapus, dan mengubah status menjadi `LUNAS` atau `BELUM_LUNAS`; pengurus hanya dapat membaca. Data transaksi mencakup `studentId`, `studentName`, `nis`, `feeType`, `amount`, `month`, `year`, `status`, `paidAt`, `note`, serta metadata waktu/pengguna. Aplikasi mencegah duplikasi berdasarkan santri, jenis pembayaran, bulan, dan tahun.
+
+Sebelum dipakai untuk pembukuan resmi, uji seluruh alur dengan data contoh dan tetapkan prosedur rekonsiliasi/backup. Modul ini belum membuat kuitansi bernomor, laporan kas, ekspor, atau integrasi pembayaran bank.
