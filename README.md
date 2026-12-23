@@ -90,3 +90,14 @@ Sebelum dipakai untuk pembukuan resmi, uji seluruh alur dengan data contoh dan t
 - Admin dan pengurus aktif dapat membuat/memperbarui absensi; hanya Admin yang dapat menghapus data melalui akses Firestore.
 
 Setelah mengganti file di GitHub, pastikan memublikasikan `firestore.rules` terbaru di Firebase Console → Firestore Database → Rules.
+
+## Modul Tahfidz & Hafalan Santri
+
+- Buka menu **Tahfidz** dari dashboard (`#/tahfidz`).
+- Catat santri aktif, tanggal, jenis catatan (setoran hafalan baru atau murojaah), juz, nama surah, ayat awal/akhir, kualitas hafalan, dan catatan pengurus.
+- Riwayat dapat dicari berdasarkan nama santri, NIS, surah, jenis catatan, atau isi catatan.
+- Ringkasan menampilkan total catatan, jumlah setoran, jumlah murojaah, dan catatan hari ini.
+- Admin dan pengurus aktif dapat menambah serta mengubah catatan; hanya Admin yang dapat menghapus.
+- Data tersimpan pada koleksi Firestore `tahfidz`.
+
+**Penting:** paket ini menyertakan Firestore Rules terbaru. Setelah deploy, salin seluruh isi `firestore.rules` ke Firebase Console → Firestore Database → Rules, lalu klik **Publish**. Uji dulu menggunakan data contoh sebelum menginput data sebenarnya.

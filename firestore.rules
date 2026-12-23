@@ -54,6 +54,21 @@ service cloud.firestore {
         && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if isAdmin();
     }
+    match /tahfidz/{id} {
+      // Admin dan pengurus aktif dapat membaca serta mencatat hafalan.
+      allow read: if isStaff();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasAll([
+          'studentId', 'studentName', 'date', 'type', 'surah',
+          'ayatStart', 'ayatEnd', 'updatedBy'
+        ])
+        && request.resource.data.type in ['SETORAN', 'MUROJAAH']
+        && request.resource.data.ayatStart is int
+        && request.resource.data.ayatEnd is int
+        && request.resource.data.ayatEnd >= request.resource.data.ayatStart
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
 
     match /{document=**} { allow read, write: if false; }
   }
