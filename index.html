@@ -253,7 +253,7 @@
       const now=new Date();const paid=p.docs.reduce((sum,d)=>{const x=d.data(),dt=x.paidAt?.toDate?.();return dt&&dt.getMonth()===now.getMonth()&&dt.getFullYear()===now.getFullYear()?sum+Number(x.amount||0):sum;},0);
       stats={students:s.size,applicants:a.size,paid,attendance:at.size};
     }catch(e){dataWarning="Ringkasan belum dapat dibaca. Pastikan koleksi dan Firestore Rules sudah disiapkan.";}
-    const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["📢","Pengumuman","#/announcements"],["💬","Chat Anggota","#/chat"],["⚙","Pengaturan","#/settings"],...(profile.role==="admin"?[["☏","WhatsApp Wali","#/whatsapp"]]:[])];
+    const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["🗓","Kalender Kegiatan","#/events"],["📢","Pengumuman","#/announcements"],["💬","Chat Anggota","#/chat"],["⚙","Pengaturan","#/settings"],...(profile.role==="admin"?[["☏","WhatsApp Wali","#/whatsapp"]]:[])];
     root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal"><img class="logo-img" alt="Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم" src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" style="max-width: 100%; height: auto;" onerror="this.replaceWith(document.createTextNode('DH'))"></div><div><strong>DARUL HIKAM</strong><small>ADMINISTRASI PESANTREN</small></div></div><div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><b style="display:block;font-size:12px">${escapeHtml(profile.name||user.displayName||"Pengurus")}</b><small style="color:#718077">${escapeHtml(profile.role==="admin"?"admin":(profile.position||profile.role))} · ${escapeHtml(user.email||"")}</small></div><button class="btn" id="logout" style="width:auto;margin:0">Keluar</button></div></div>
     <main class="dash-main"><section class="welcome"><small>ASSALAMU'ALAIKUM</small><h2>Selamat datang, ${escapeHtml(profile.name||user.displayName||"Pengurus")}</h2><p>Panel administrasi Pondok Pesantren Darul Hikam · Kebumen</p></section>
     <section class="stats">${canOpen(profile,"students")?`<div class="stat"><small>Santri aktif</small><strong>${stats.students}</strong></div>`:""}${canOpen(profile,"registrations")?`<div class="stat"><small>Pendaftar diproses</small><strong>${stats.applicants}</strong></div>`:""}${canOpen(profile,"finance")?`<div class="stat"><small>Pembayaran bulan ini</small><strong style="font-size:18px">${money(stats.paid)}</strong></div>`:""}${canOpen(profile,"attendance")?`<div class="stat"><small>Hadir hari ini</small><strong>${stats.attendance}</strong></div>`:""}</section>
@@ -699,6 +699,11 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
 @media(max-width:540px){.logo-img{height:38px!important;max-width:130px!important}.seal,.request-brand-seal{max-width:150px}}
 </style>
 
+<style id="events-theme">
+.ev-date{flex:0 0 56px;height:62px;border-radius:14px;background:linear-gradient(145deg,#eaf3ec,#dcebe0);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#165240}
+.ev-date strong{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;line-height:1}.ev-date span{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+.ev-date.today{background:linear-gradient(145deg,#1f7a5a,#165240);color:#fff}
+</style>
 </head><body>${html}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();};
     await load();
   }
@@ -808,6 +813,56 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
     await load();
   }
 
+
+  async function eventsPage(user){
+    const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
+    if(!profileSnap.exists()||!["admin","pengurus"].includes(profileSnap.data().role)){setHash("#/login");return;}
+    const profile=profileSnap.data();
+    if(profile.role==="pengurus"&&profile.status!=="active"){await signOut(auth);setHash("#/login");return;}
+    const canManage=profile.role==="admin"||["Operator Pesantren","Pengelola Konten"].includes(profile.position);
+    const myName=profile.name||user.displayName||user.email||"Pengurus";
+    const cats=["Kegiatan Belajar","Ibadah","Rapat","Ujian","Libur","Lainnya"];
+    const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>KALENDER KEGIATAN</small></div></div><div style="display:flex;align-items:center;gap:12px"><b style="font-size:12px">${escapeHtml(myName)}</b><button class="mini-btn wait" id="back-dashboard">Dashboard</button></div></div><main class="dash-main"><section class="welcome"><small>AGENDA PESANTREN</small><h2>Kalender Kegiatan</h2><p>Jadwal kegiatan, rapat, ujian, dan hari libur Pondok Pesantren Darul Hikam.</p></section><section class="stats" style="margin-bottom:18px"><div class="stat"><small>Total kegiatan</small><strong id="ev-total">0</strong></div><div class="stat"><small>Mendatang</small><strong id="ev-upcoming">0</strong></div><div class="stat"><small>Hari ini</small><strong id="ev-today">0</strong></div><div class="stat"><small>Bulan ini</small><strong id="ev-month">0</strong></div></section><section class="request-panel" style="margin-top:0"><div class="request-head"><div><b>Agenda</b><div class="muted" id="ev-caption">Memuat…</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select class="field" id="ev-filter" style="width:auto;padding:9px"><option value="upcoming">Mendatang</option><option value="all">Semua</option><option value="past">Sudah lewat</option></select><input class="field" id="ev-search" placeholder="Cari kegiatan…" style="width:min(220px,50vw);padding:9px">${canManage?'<button class="mini-btn active" id="ev-add">+ Tambah kegiatan</button>':''}</div></div><div id="ev-list" class="request-list">Memuat data…</div></section><section class="notice">${canManage?"Anda dapat menambah, mengubah, dan menghapus kegiatan.":"Kalender hanya dapat dikelola Admin, Operator Pesantren, dan Pengelola Konten."}</section></main></div>`;
+    document.getElementById("back-dashboard").onclick=()=>setHash("#/dashboard");
+    const holder=document.getElementById("ev-list");let all=[];
+    const load=async()=>{holder.textContent="Memuat kegiatan…";try{const snap=await getDocs(collection(db,"events"));all=snap.docs.map(d=>({id:d.id,...d.data()}));renderRows();}catch(e){holder.textContent="Gagal memuat kalender: "+e.message;}};
+    const renderRows=()=>{
+      const t=todayStr(),term=(document.getElementById("ev-search").value||"").trim().toLowerCase(),flt=document.getElementById("ev-filter").value;
+      const ym=t.slice(0,7);
+      document.getElementById("ev-total").textContent=all.length;
+      document.getElementById("ev-upcoming").textContent=all.filter(x=>x.date>=t).length;
+      document.getElementById("ev-today").textContent=all.filter(x=>x.date===t).length;
+      document.getElementById("ev-month").textContent=all.filter(x=>String(x.date||"").startsWith(ym)).length;
+      let rows=all.filter(x=>[x.title,x.location,x.category,x.description].some(v=>String(v||"").toLowerCase().includes(term)));
+      if(flt==="upcoming")rows=rows.filter(x=>x.date>=t);if(flt==="past")rows=rows.filter(x=>x.date<t);
+      rows.sort((a,b)=>flt==="past"?String(b.date).localeCompare(String(a.date)):String(a.date).localeCompare(String(b.date))||String(a.startTime||"").localeCompare(String(b.startTime||"")));
+      document.getElementById("ev-caption").textContent=`Menampilkan ${rows.length} dari ${all.length} kegiatan`;
+      if(!rows.length){holder.innerHTML='<p class="muted">Belum ada kegiatan yang cocok.</p>';return;}
+      holder.innerHTML=rows.map(x=>{const d=new Date(x.date+"T00:00:00");const ok=!Number.isNaN(d.getTime());const isToday=x.date===t;
+        return `<div class="request-row"><div style="display:flex;gap:14px;align-items:flex-start;flex:1;min-width:240px"><div class="ev-date ${isToday?"today":""}"><strong>${ok?d.getDate():"—"}</strong><span>${ok?d.toLocaleDateString("id-ID",{month:"short"}):""}</span></div><div style="flex:1"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="status-pill ${x.category==="Libur"?"status-inactive":x.category==="Ujian"?"status-pending":"status-active"}">${escapeHtml((x.category||"Lainnya").toUpperCase())}</span>${isToday?'<span class="status-pill status-pending">HARI INI</span>':""}</div><b style="display:block;margin-top:7px;font-size:15px">${escapeHtml(x.title||"Tanpa judul")}</b><div class="muted">${ok?escapeHtml(d.toLocaleDateString("id-ID",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})):""}${x.startTime?` · ${escapeHtml(x.startTime)}${x.endTime?"–"+escapeHtml(x.endTime):""}`:""}${x.location?` · 📍 ${escapeHtml(x.location)}`:""}</div>${x.description?`<div class="muted" style="margin-top:6px;white-space:pre-wrap">${escapeHtml(x.description)}</div>`:""}</div></div>${canManage?`<div class="request-actions"><button class="mini-btn active" data-edit="${escapeHtml(x.id)}">Ubah</button><button class="mini-btn off" data-del="${escapeHtml(x.id)}">Hapus</button></div>`:""}</div>`;}).join("");
+      if(canManage){
+        holder.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>form(all.find(v=>v.id===b.dataset.edit)));
+        holder.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const x=all.find(v=>v.id===b.dataset.del);if(!confirm(`Hapus kegiatan "${x?.title||""}"?`))return;try{await deleteDoc(doc(db,"events",x.id));await load();}catch(e){alert("Gagal menghapus: "+e.message);}});
+      }
+    };
+    function form(item={}){
+      const editing=!!item.id;
+      holder.innerHTML=`<div class="auth-card" style="max-width:760px;margin:12px auto"><h2>${editing?"Ubah kegiatan":"Tambah kegiatan"}</h2><form id="ev-form"><label>Nama kegiatan *</label><input class="field" name="title" required maxlength="120" value="${escapeHtml(item.title||"")}"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px"><div><label>Tanggal *</label><input class="field" type="date" name="date" required value="${escapeHtml(item.date||todayStr())}"></div><div><label>Kategori</label><select class="field" name="category">${cats.map(c=>`<option ${item.category===c?"selected":""}>${c}</option>`).join("")}</select></div><div><label>Jam mulai</label><input class="field" type="time" name="startTime" value="${escapeHtml(item.startTime||"")}"></div><div><label>Jam selesai</label><input class="field" type="time" name="endTime" value="${escapeHtml(item.endTime||"")}"></div></div><label>Lokasi</label><input class="field" name="location" maxlength="120" value="${escapeHtml(item.location||"")}" placeholder="Contoh: Masjid / Aula"><label>Keterangan</label><textarea class="field" name="description" rows="4" maxlength="1000">${escapeHtml(item.description||"")}</textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="submit" style="margin:0">Simpan</button><button class="btn secondary" type="button" id="ev-cancel" style="margin:0">Batal</button></div></form><div id="ev-msg" class="message"></div></div>`;
+      document.getElementById("ev-cancel").onclick=renderRows;
+      document.getElementById("ev-form").onsubmit=async e=>{
+        e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries()),msg=document.getElementById("ev-msg");
+        if(f.startTime&&f.endTime&&f.endTime<f.startTime){msg.textContent="Jam selesai tidak boleh lebih awal dari jam mulai.";msg.className="message error";return;}
+        const data={title:f.title.trim(),date:f.date,category:f.category,startTime:f.startTime||"",endTime:f.endTime||"",location:f.location.trim(),description:f.description.trim(),updatedAt:serverTimestamp(),updatedBy:user.uid};
+        try{if(editing)await updateDoc(doc(db,"events",item.id),data);else await addDoc(collection(db,"events"),{...data,authorName:myName,createdAt:serverTimestamp()});await load();}
+        catch(err){msg.textContent="Gagal menyimpan: "+err.message;msg.className="message error";}
+      };
+    }
+    document.getElementById("ev-search").oninput=renderRows;document.getElementById("ev-filter").onchange=renderRows;
+    if(canManage)document.getElementById("ev-add").onclick=()=>form();
+    await load();
+  }
+
   let chatUnsub=null;
   async function chatPage(user){
     const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
@@ -843,16 +898,16 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
     input.focus();
   }
 
-  const ACCESS_KEYS=["registrations","students","finance","attendance","tahfidz","academics","schedule","dormitory","permits","guardian","settings","whatsapp","announcements","chat"];
+  const ACCESS_KEYS=["registrations","students","finance","attendance","tahfidz","academics","schedule","dormitory","permits","guardian","settings","whatsapp","announcements","events","chat"];
   const POS_ACCESS={
-    "Operator Pesantren":["registrations","students","attendance","tahfidz","schedule","dormitory","permits","guardian","announcements","chat"],
-    "Wali Kelas":["students","attendance","tahfidz","academics","schedule","permits","guardian","announcements","chat"],
-    "Bagian Akademik":["students","attendance","tahfidz","academics","schedule","announcements","chat"],
-    "Administrasi":["registrations","students","schedule","dormitory","permits","guardian","announcements","chat"],
-    "Bendahara":["finance","announcements","chat"],
-    "Pengelola Data Santri":["registrations","students","dormitory","permits","announcements","chat"],
-    "Pengelola Konten":["announcements","chat"],
-    "Pengurus Lainnya":["announcements","chat"]
+    "Operator Pesantren":["registrations","students","attendance","tahfidz","schedule","dormitory","permits","guardian","announcements","events","chat"],
+    "Wali Kelas":["students","attendance","tahfidz","academics","schedule","permits","guardian","announcements","events","chat"],
+    "Bagian Akademik":["students","attendance","tahfidz","academics","schedule","announcements","events","chat"],
+    "Administrasi":["registrations","students","schedule","dormitory","permits","guardian","announcements","events","chat"],
+    "Bendahara":["finance","announcements","events","chat"],
+    "Pengelola Data Santri":["registrations","students","dormitory","permits","announcements","events","chat"],
+    "Pengelola Konten":["announcements","events","chat"],
+    "Pengurus Lainnya":["announcements","events","chat"]
   };
   function canOpen(profile,key){
     if(!profile)return false;
@@ -949,6 +1004,10 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
     }else if(route.startsWith("#/permits")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat perizinan…</div>';await operationalPage(auth.currentUser,"permits");
     }else if(route.startsWith("#/guardian")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat informasi wali…</div>';await operationalPage(auth.currentUser,"guardian");
     }else if(route.startsWith("#/settings")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat pengaturan…</div>';await operationalPage(auth.currentUser,"settings");
+    }else if(route.startsWith("#/events")){
+      if(!auth.currentUser){login();return;}
+      root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat kalender…</div>';
+      try{await eventsPage(auth.currentUser);}catch(e){login(friendlyError(e));}
     }else if(route.startsWith("#/announcements")){
       if(!auth.currentUser){login();return;}
       root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat pengumuman…</div>';
