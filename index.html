@@ -43,6 +43,53 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
 .profile-preview{display:flex;align-items:center;gap:12px;margin-top:10px}
 .announcement-item{padding:14px 0;border-bottom:1px solid #e5eaf0}
 @media(max-width:700px){.profile-layout{grid-template-columns:1fr}.profile-form-grid{grid-template-columns:1fr}.profile-form-grid .wide{grid-column:auto}}
+
+/* Tampilan elegan formulir pengajuan hak akses */
+#accessRequest{min-height:100vh;padding:34px 16px 46px;background:
+ radial-gradient(circle at 12% 12%,rgba(214,173,85,.18),transparent 28%),
+ radial-gradient(circle at 88% 85%,rgba(22,133,107,.20),transparent 30%),
+ linear-gradient(145deg,#0d263b 0%,#145844 100%);}
+#accessRequest .access-shell{width:min(520px,100%);margin:0 auto;}
+#accessRequest .access-brand{display:flex;align-items:center;justify-content:center;gap:11px;color:#fff;margin:0 auto 20px;text-align:left}
+#accessRequest .access-brand img{width:46px;height:46px;object-fit:contain;border-radius:14px;background:#fff;padding:4px}
+#accessRequest .access-brand strong{display:block;font-size:14px;letter-spacing:.4px}
+#accessRequest .access-brand small{display:block;color:#d7e8e1;font-size:11px;margin-top:3px}
+#accessRequest .login-card{width:100%;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.65);border-radius:24px;box-shadow:0 28px 80px rgba(3,18,28,.32)}
+#accessRequest .access-card-head{padding:28px 30px 23px;background:linear-gradient(135deg,#f8fbf9,#edf6f1);border-bottom:1px solid #e4eee8}
+#accessRequest .access-kicker{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:99px;background:#e2f2e9;color:#17634f;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;margin-bottom:14px}
+#accessRequest .access-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#16856b;box-shadow:0 0 0 3px #16856b22}
+#accessRequest h1{font-size:25px;line-height:1.2;color:#142f3d;margin:0 0 9px;letter-spacing:-.45px}
+#accessRequest .access-lead{font-size:13px;line-height:1.65;color:#667987;margin:0}
+#accessRequest .access-user{display:flex;align-items:center;gap:11px;margin-top:18px;padding:11px 13px;background:#fff;border:1px solid #e2ebe5;border-radius:13px}
+#accessRequest .access-user-icon{width:35px;height:35px;flex:0 0 35px;border-radius:11px;background:#e7f3ec;color:#17634f;display:grid;place-items:center;font-size:16px}
+#accessRequest #accessWho{font-size:12px;line-height:1.5;color:#4d6470;margin:0;overflow-wrap:anywhere}
+#accessRequest .access-card-body{padding:25px 30px 28px;background:#fff}
+#accessRequest .access-steps{display:flex;align-items:center;gap:8px;margin:0 0 20px;color:#6d7e87;font-size:11px}
+#accessRequest .access-step{display:flex;align-items:center;gap:6px}
+#accessRequest .access-step b{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#e5f2eb;color:#17634f;font-size:10px}
+#accessRequest .access-step-line{height:1px;flex:1;background:#e5ece8}
+#accessRequest .field{margin:0 0 17px}
+#accessRequest .field span{font-size:12px;color:#344b55;font-weight:750;margin-bottom:8px}
+#accessRequest .field select,#accessRequest .field textarea{display:block;width:100%;padding:13px 14px;border:1px solid #dce6e1;border-radius:12px;background:#fbfdfc;color:#243943;outline:none;font:inherit;font-size:13px;transition:border-color .18s,box-shadow .18s}
+#accessRequest .field select{height:47px}
+#accessRequest .field textarea{min-height:100px;resize:vertical;line-height:1.55}
+#accessRequest .field select:focus,#accessRequest .field textarea:focus{border-color:#16856b;box-shadow:0 0 0 3px rgba(22,133,107,.12);background:#fff}
+#accessRequest .field textarea::placeholder{color:#a0adb4}
+#accessRequest #sendAccessRequest{width:100%;min-height:48px;border-radius:12px;background:linear-gradient(135deg,#16856b,#12624f);box-shadow:0 8px 18px rgba(22,133,107,.2);font-size:13px;letter-spacing:.1px;transition:transform .18s,box-shadow .18s}
+#accessRequest #sendAccessRequest:hover{transform:translateY(-1px);box-shadow:0 11px 22px rgba(22,133,107,.25)}
+#accessRequest #sendAccessRequest:disabled{opacity:.65;cursor:wait;transform:none}
+#accessRequest #accessRequestStatus{padding:10px 12px;border-radius:10px;background:#f2f7f4;color:#17634f;line-height:1.5;min-height:0;font-size:12px}
+#accessRequest #accessRequestStatus:empty{display:none}
+#accessRequest #accessLogout{width:100%;margin-top:12px;padding:10px;border-radius:11px;border-color:#e4ebe7;color:#62747b;background:#fff;font-size:12px}
+#accessRequest .access-foot{margin:16px 4px 0;text-align:center;color:#d5e6df;font-size:10px;letter-spacing:.2px}
+@media(max-width:520px){
+ #accessRequest{padding:22px 13px 30px;align-items:flex-start}
+ #accessRequest .access-brand{margin-bottom:15px}
+ #accessRequest .access-card-head{padding:23px 21px 19px}
+ #accessRequest .access-card-body{padding:21px}
+ #accessRequest h1{font-size:23px}
+}
+
 </style>
 </head>
 <body>
@@ -61,17 +108,33 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
  <div class="notice" style="margin-top:9px">Klik tombol ini, lalu masuk menggunakan email atau Google. Setelah login, formulir pengajuan jabatan akan terbuka otomatis untuk akun yang belum aktif.</div>
  <div class="notice">Login menggunakan Firebase Authentication. Akses modul data akan mengikuti aturan keamanan Firestore yang dipasang pada proyek Firebase.</div>
 </div></section><center>
-<section id="accessRequest" class="hidden"><div class="login-card">
- <div class="mark"><img alt="Logo Darul Hikam" src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" style="max-width:100%;height:auto"></div>
- <h1>Pengajuan Hak Akses</h1><p class="muted" id="accessWho">Akun Anda terdaftar. Silakan ajukan jabatan pengurus.</p>
- <form id="accessRequestForm">
-  <label class="field"><span>Jabatan yang diajukan</span><select id="requestedRole" required><option value="">Pilih jabatan</option><option>Operator Akademik</option><option>Wali Kelas</option><option>Bendahara</option></select></label>
-  <label class="field"><span>Alasan / keterangan (opsional)</span><textarea id="requestNote" rows="3" placeholder="Tuliskan kelas atau tugas yang akan dikelola"></textarea></label>
-  <button class="primary" id="sendAccessRequest" type="submit">Kirim Pengajuan</button>
- </form>
- <div class="status" id="accessRequestStatus" aria-live="polite"></div>
- <button class="toggle" id="accessLogout" type="button" style="width:100%;margin-top:10px">Keluar</button>
-  </div></section></center>
+<section id="accessRequest" class="hidden">
+ <div class="access-shell">
+  <div class="access-brand">
+   <img alt="Logo Darul Hikam" src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png">
+   <div><strong>SISTEM INFORMASI DARUL HIKAM</strong><small>Portal layanan pengurus lembaga</small></div>
+  </div>
+  <div class="login-card">
+   <div class="access-card-head">
+    <div class="access-kicker">Permohonan akses</div>
+    <h1>Pengajuan Hak Akses</h1>
+    <p class="access-lead">Silakan lengkapi permohonan jabatan. Admin Utama akan meninjau pengajuan sebelum akses diberikan.</p>
+    <div class="access-user"><div class="access-user-icon">✓</div><p id="accessWho">Akun Anda terdaftar. Silakan ajukan jabatan pengurus.</p></div>
+   </div>
+   <div class="access-card-body">
+    <div class="access-steps"><span class="access-step"><b>1</b> Isi pengajuan</span><span class="access-step-line"></span><span class="access-step"><b>2</b> Tinjauan admin</span><span class="access-step-line"></span><span class="access-step"><b>3</b> Akses aktif</span></div>
+    <form id="accessRequestForm">
+     <label class="field"><span>Jabatan yang diajukan</span><select id="requestedRole" required><option value="">Pilih jabatan yang dibutuhkan</option><option>Operator Akademik</option><option>Wali Kelas</option><option>Bendahara</option></select></label>
+     <label class="field"><span>Alasan / keterangan <small style="font-weight:500;color:#84939a">(opsional)</small></span><textarea id="requestNote" rows="4" placeholder="Contoh: Saya mengajukan akses sebagai wali kelas 7A untuk mengelola absensi dan data kelas."></textarea></label>
+     <button class="primary" id="sendAccessRequest" type="submit">Kirim Pengajuan Hak Akses</button>
+    </form>
+    <div class="status" id="accessRequestStatus" aria-live="polite"></div>
+    <button class="toggle" id="accessLogout" type="button">Keluar dari akun</button>
+   </div>
+  </div>
+  <div class="access-foot">Akses akun dikelola dan disetujui oleh Admin Utama • Darul Hikam</div>
+ </div>
+</section></center>
 <div id="app" class="hidden">
  <aside class="sidebar" id="sidebar">
   <div class="side-head"><div class="logo">   <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 100%; height: auto;'/>
