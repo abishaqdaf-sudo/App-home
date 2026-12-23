@@ -146,3 +146,15 @@ Keduanya mengirim permohonan ke koleksi `accessRequests` dengan status `pending`
 - Fitur ini tidak mengubah struktur koleksi Firestore dan tidak memerlukan perubahan `firestore.rules`.
 
 Sebelum penggunaan operasional, lakukan uji cetak dengan transaksi contoh dan pastikan identitas lembaga serta prosedur tanda tangan sesuai kebijakan pesantren.
+
+
+## Laporan Keuangan Bulanan dan Tahunan (tambahan)
+
+- Pada menu **Keuangan & Pembayaran**, panel **Laporan keuangan** menampilkan rekap pemasukan transaksi berstatus `LUNAS` dan total tagihan yang belum lunas.
+- Filter tahun dan bulan mengubah ringkasan serta tabel rekap. Pilihan semua bulan menampilkan rekap Januari–Desember pada tahun terpilih.
+- **Ekspor Excel** mengunduh file CSV UTF-8 yang dapat dibuka di Microsoft Excel atau LibreOffice. Kolom mencakup tanggal pembayaran/pencatatan, nama santri, NIS, jenis pembayaran, periode tagihan, status, nominal, dan catatan.
+- **Cetak PDF** membuka tampilan laporan siap cetak. Pada dialog printer browser, pilih **Save as PDF** untuk menyimpan berkas PDF.
+- Pemasukan dihitung hanya dari transaksi `LUNAS`; tunggakan dihitung dari transaksi selain `LUNAS`. Tanggal laporan menggunakan `paidAt` untuk transaksi lunas dan `createdAt` untuk transaksi yang belum lunas, dengan fallback ke bulan/tahun tagihan bila tanggal tidak tersedia.
+- Fitur ini menggunakan koleksi `payments` yang sudah ada dan tidak memerlukan perubahan `firestore.rules`.
+
+Sebelum pembukuan resmi, cocokkan hasil rekap dengan bukti transaksi dan lakukan pengujian memakai data contoh.

@@ -280,7 +280,7 @@
     const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
     if(!profileSnap.exists()||!["admin","pengurus"].includes(profileSnap.data().role)){setHash("#/login");return;}
     const profile=profileSnap.data(),isAdmin=profile.role==="admin";
-    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>KEUANGAN & PEMBAYARAN</small></div></div><div style="display:flex;align-items:center;gap:12px"><b style="font-size:12px">${escapeHtml(profile.name||user.email||"Pengurus")}</b><button class="mini-btn wait" id="back-dashboard">Dashboard</button></div></div><main class="dash-main"><section class="welcome"><small>ADMINISTRASI PESANTREN</small><h2>Keuangan & Pembayaran</h2><p>Pencatatan tagihan dan pembayaran santri Pondok Pesantren Darul Hikam.</p></section><section class="stats" style="margin-bottom:18px"><div class="stat"><small>Total transaksi</small><strong id="finance-total">0</strong></div><div class="stat"><small>Sudah lunas</small><strong id="finance-paid">0</strong></div><div class="stat"><small>Belum lunas</small><strong id="finance-unpaid">0</strong></div><div class="stat"><small>Nominal tercatat lunas</small><strong id="finance-sum" style="font-size:17px">Rp0</strong></div></section><section class="request-panel" style="margin-top:0"><div class="request-head"><div><b>Daftar pembayaran</b><div class="muted" id="finance-count">Memuat transaksi…</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="finance-search" style="width:min(250px,55vw);padding:9px" placeholder="Cari santri, NIS, jenis…">${isAdmin?'<button class="mini-btn active" id="add-payment">+ Catat pembayaran</button>':''}</div></div><div id="finance-list" class="request-list">Memuat transaksi…</div></section><section class="notice">${isAdmin?"Admin dapat mencatat, mengubah, menghapus, dan memperbarui status pembayaran.":"Pengurus dapat melihat catatan pembayaran. Perubahan transaksi hanya dapat dilakukan Admin."} Pastikan bukti pembayaran dan nominal diverifikasi sebelum menandai lunas.</section></main></div>`;
+    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>KEUANGAN & PEMBAYARAN</small></div></div><div style="display:flex;align-items:center;gap:12px"><b style="font-size:12px">${escapeHtml(profile.name||user.email||"Pengurus")}</b><button class="mini-btn wait" id="back-dashboard">Dashboard</button></div></div><main class="dash-main"><section class="welcome"><small>ADMINISTRASI PESANTREN</small><h2>Keuangan & Pembayaran</h2><p>Pencatatan tagihan dan pembayaran santri Pondok Pesantren Darul Hikam.</p></section><section class="stats" style="margin-bottom:18px"><div class="stat"><small>Total transaksi</small><strong id="finance-total">0</strong></div><div class="stat"><small>Sudah lunas</small><strong id="finance-paid">0</strong></div><div class="stat"><small>Belum lunas</small><strong id="finance-unpaid">0</strong></div><div class="stat"><small>Nominal tercatat lunas</small><strong id="finance-sum" style="font-size:17px">Rp0</strong></div></section><section class="request-panel" style="margin:0 0 18px"><div class="request-head"><div><b>Laporan keuangan</b><div class="muted">Rekap pemasukan berdasarkan tanggal pembayaran, serta total tagihan belum lunas.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="field" id="report-year" aria-label="Pilih tahun laporan" style="padding:9px;width:110px"></select><select class="field" id="report-month" aria-label="Pilih bulan laporan" style="padding:9px;width:145px"><option value="all">Semua bulan</option><option value="0">Januari</option><option value="1">Februari</option><option value="2">Maret</option><option value="3">April</option><option value="4">Mei</option><option value="5">Juni</option><option value="6">Juli</option><option value="7">Agustus</option><option value="8">September</option><option value="9">Oktober</option><option value="10">November</option><option value="11">Desember</option></select><button class="mini-btn active" id="export-finance-csv">Ekspor Excel</button><button class="mini-btn wait" id="print-finance-report">Cetak PDF</button></div></div><div class="stats" style="margin:12px 0"><div class="stat"><small>Pemasukan lunas</small><strong id="report-income">Rp0</strong></div><div class="stat"><small>Jumlah transaksi lunas</small><strong id="report-paid-count">0</strong></div><div class="stat"><small>Total tunggakan</small><strong id="report-outstanding">Rp0</strong></div><div class="stat"><small>Transaksi belum lunas</small><strong id="report-unpaid-count">0</strong></div></div><div id="finance-report-table" style="overflow-x:auto"></div><p class="muted" id="finance-report-caption" style="margin:10px 0 0"></p></section><section class="request-panel" style="margin-top:0"><div class="request-head"><div><b>Daftar pembayaran</b><div class="muted" id="finance-count">Memuat transaksi…</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="finance-search" style="width:min(250px,55vw);padding:9px" placeholder="Cari santri, NIS, jenis…">${isAdmin?'<button class="mini-btn active" id="add-payment">+ Catat pembayaran</button>':''}</div></div><div id="finance-list" class="request-list">Memuat transaksi…</div></section><section class="notice">${isAdmin?"Admin dapat mencatat, mengubah, menghapus, dan memperbarui status pembayaran.":"Pengurus dapat melihat catatan pembayaran. Perubahan transaksi hanya dapat dilakukan Admin."} Pastikan bukti pembayaran dan nominal diverifikasi sebelum menandai lunas.</section></main></div>`;
     document.getElementById("back-dashboard").onclick=()=>setHash("#/dashboard");
     let all=[],students=[];
     const holder=document.getElementById("finance-list");
@@ -293,7 +293,49 @@
         renderRows();
       }catch(e){holder.textContent="Data pembayaran gagal dimuat: "+e.message;}
     };
+    const paymentDate=x=>{
+      const raw=x.paidAt||x.createdAt;
+      if(raw?.toDate){const d=raw.toDate();if(!Number.isNaN(d.getTime()))return d;}
+      if(raw instanceof Date&&!Number.isNaN(raw.getTime()))return raw;
+      if(x.year&&x.month){const names=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];const mi=names.findIndex(m=>m.toLowerCase()===String(x.month).toLowerCase());if(mi>=0)return new Date(Number(x.year),mi,1);}
+      return null;
+    };
+    const reportRows=()=>{
+      const year=Number(document.getElementById("report-year").value||new Date().getFullYear());
+      const month=document.getElementById("report-month").value;
+      return all.filter(x=>{const d=paymentDate(x);return d&&d.getFullYear()===year&&(month==="all"||d.getMonth()===Number(month));});
+    };
+    const renderReport=()=>{
+      const yearEl=document.getElementById("report-year");
+      const current=Number(yearEl.value||new Date().getFullYear());
+      const years=[...new Set([new Date().getFullYear(),...all.map(x=>paymentDate(x)?.getFullYear()).filter(Boolean)])].sort((a,b)=>b-a);
+      yearEl.innerHTML=years.map(y=>`<option value="${y}" ${y===current?"selected":""}>${y}</option>`).join("");
+      const rows=reportRows(),paid=rows.filter(x=>x.status==="LUNAS"),unpaid=rows.filter(x=>x.status!=="LUNAS");
+      const sum=items=>items.reduce((n,x)=>n+Number(x.amount||0),0);
+      document.getElementById("report-income").textContent=money(sum(paid));
+      document.getElementById("report-paid-count").textContent=paid.length;
+      document.getElementById("report-outstanding").textContent=money(sum(unpaid));
+      document.getElementById("report-unpaid-count").textContent=unpaid.length;
+      const monthNames=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      const groups=monthNames.map((name,i)=>{const items=paid.filter(x=>paymentDate(x)?.getMonth()===i);return {name,count:items.length,total:sum(items)};}).filter(g=>document.getElementById("report-month").value==="all"||g.name===monthNames[Number(document.getElementById("report-month").value)]);
+      document.getElementById("finance-report-table").innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#f1f4ef;text-align:left"><th style="padding:10px;border-bottom:1px solid var(--line)">Periode</th><th style="padding:10px;border-bottom:1px solid var(--line)">Transaksi lunas</th><th style="padding:10px;border-bottom:1px solid var(--line);text-align:right">Pemasukan</th></tr></thead><tbody>${groups.map(g=>`<tr><td style="padding:10px;border-bottom:1px solid var(--line)">${g.name}</td><td style="padding:10px;border-bottom:1px solid var(--line)">${g.count}</td><td style="padding:10px;border-bottom:1px solid var(--line);text-align:right">${money(g.total)}</td></tr>`).join("")||'<tr><td colspan="3" style="padding:14px;text-align:center;color:var(--muted)">Tidak ada transaksi pada periode ini.</td></tr>'}</tbody></table>`;
+      document.getElementById("finance-report-caption").textContent=`Periode laporan: ${document.getElementById("report-month").value==="all"?"Januari–Desember":monthNames[Number(document.getElementById("report-month").value)]} ${year}. Pemasukan dihitung dari transaksi berstatus LUNAS; tunggakan dari transaksi selain LUNAS.`;
+    };
+    const csvCell=value=>`"${String(value??"").replace(/"/g,'""')}"`;
+    const exportReport=()=>{
+      const rows=reportRows(),year=document.getElementById("report-year").value,month=document.getElementById("report-month").selectedOptions[0]?.text||"Semua bulan";
+      const data=[["Tanggal pembayaran","Nama santri","NIS","Jenis pembayaran","Periode tagihan","Status","Nominal (Rupiah)","Catatan"],...rows.map(x=>{const d=paymentDate(x);return [d?d.toLocaleDateString("id-ID"):"",x.studentName||"",x.nis||"",x.feeType||"",`${x.month||""} ${x.year||""}`.trim(),x.status||"",Number(x.amount||0),x.note||""];})];
+      const csv="\uFEFF"+data.map(r=>r.map(csvCell).join(",")).join("\r\n");
+      const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`Laporan-Keuangan-Darul-Hikam-${year}-${month.replace(/\s+/g,"-")}.csv`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    };
+    const printReport=()=>{
+      const year=document.getElementById("report-year").value,month=document.getElementById("report-month").selectedOptions[0]?.text||"Semua bulan",rows=reportRows();
+      const paid=rows.filter(x=>x.status==="LUNAS"),unpaid=rows.filter(x=>x.status!=="LUNAS"),sum=a=>a.reduce((n,x)=>n+Number(x.amount||0),0);
+      const w=window.open("","_blank","width=1000,height=750");if(!w){alert("Izinkan pop-up browser untuk mencetak laporan.");return;}
+      w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Keuangan Darul Hikam</title><style>body{font:13px Arial,sans-serif;color:#17251f;padding:28px}h1{text-align:center;font-size:20px;margin-bottom:4px}.sub{text-align:center;color:#555;margin-bottom:24px}.summary{display:flex;gap:12px;margin:20px 0}.box{border:1px solid #bbb;padding:12px;flex:1}.box b{display:block;font-size:16px;margin-top:6px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#eee}.right{text-align:right}@media print{body{padding:0}}</style></head><body><h1>PONDOK PESANTREN DARUL HIKAM</h1><div class="sub">LAPORAN KEUANGAN · ${escapeHtml(month)} ${escapeHtml(year)}</div><div class="summary"><div class="box">Pemasukan lunas<b>${escapeHtml(money(sum(paid)))}</b></div><div class="box">Jumlah transaksi lunas<b>${paid.length}</b></div><div class="box">Total tunggakan<b>${escapeHtml(money(sum(unpaid)))}</b></div></div><table><thead><tr><th>Tanggal</th><th>Santri</th><th>NIS</th><th>Jenis</th><th>Status</th><th class="right">Nominal</th></tr></thead><tbody>${rows.map(x=>{const d=paymentDate(x);return `<tr><td>${d?escapeHtml(d.toLocaleDateString("id-ID")):"—"}</td><td>${escapeHtml(x.studentName||"—")}</td><td>${escapeHtml(x.nis||"—")}</td><td>${escapeHtml(x.feeType||"—")}</td><td>${escapeHtml(x.status||"—")}</td><td class="right">${escapeHtml(money(Number(x.amount||0)))}</td></tr>`;}).join("")||'<tr><td colspan="6">Tidak ada transaksi.</td></tr>'}</tbody></table><p style="margin-top:28px;text-align:right">Dicetak pada ${escapeHtml(new Date().toLocaleString("id-ID"))}</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+    };
     const renderRows=()=>{
+      renderReport();
       const term=(document.getElementById("finance-search").value||"").trim().toLowerCase();
       const rows=all.filter(x=>[x.studentName,x.nis,x.feeType,x.month,x.year].some(v=>String(v||"").toLowerCase().includes(term)));
       const paid=all.filter(x=>x.status==="LUNAS");
@@ -333,6 +375,10 @@
       w.document.close();
     }
     document.getElementById("finance-search").oninput=renderRows;
+    document.getElementById("report-year").onchange=renderReport;
+    document.getElementById("report-month").onchange=renderReport;
+    document.getElementById("export-finance-csv").onclick=exportReport;
+    document.getElementById("print-finance-report").onclick=printReport;
     if(isAdmin)document.getElementById("add-payment").onclick=()=>paymentForm();
     function paymentForm(item={}){
       const editing=!!item.id;
