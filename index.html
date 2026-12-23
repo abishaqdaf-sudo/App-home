@@ -122,21 +122,15 @@
   const setHash = route => { location.hash = route; };
   function home() {
     root.innerHTML = `<div class="wrap">
-      <header><div class="brand"><div class="seal">  <center>      <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 100%; height: auto;'/> </center></div><div><strong>DARUL HIKAM</strong><small>PONDOK PESANTREN · KEBUMEN</small></div></div><div class="tag">Portal administrasi internal</div></header>
-      <main><section class="hero">
-                   
-      <div>
-      <center>      <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/files/1797162035202-2fa4bd4c-f38d-4b63-ba9b-13c05eb1bf7c.png' style='max-width: 80%; height: auto;'/> </center>  
-      
-      
-      <div class="eyebrow">  <center>Sistem informasi manajemen pesantren Darul Hikam </center> </div><h1>Menata amanah,<br><span>melayani umat.</span></h1><p class="intro">Ruang kerja digital untuk pengelolaan administrasi Pondok Pesantren Darul Hikam. Satu akses bagi administrator dan pengurus untuk mendukung layanan pendidikan dan kehidupan pesantren.</p><div class="meta"><span><i class="dot"></i> Administrasi & tata kelola</span><span><i class="dot"></i> Akses staf terverifikasi</span></div></div>
+      <header><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>PONDOK PESANTREN · KEBUMEN</small></div></div><div class="tag">Portal administrasi internal</div></header>
+      <main><section class="hero"><div><div class="eyebrow">Sistem informasi manajemen pesantren</div><h1>Menata amanah,<br><span>melayani umat.</span></h1><p class="intro">Ruang kerja digital untuk pengelolaan administrasi Pondok Pesantren Darul Hikam. Satu akses bagi administrator dan pengurus untuk mendukung layanan pendidikan dan kehidupan pesantren.</p><div class="meta"><span><i class="dot"></i> Administrasi & tata kelola</span><span><i class="dot"></i> Akses staf terverifikasi</span></div></div>
       <aside class="panel"><div class="panel-label">Area khusus pengurus</div><h2>Masuk ke ruang<br>administrasi</h2><p>Gunakan akun email atau Google yang telah didaftarkan dan diberi izin oleh administrator pesantren.</p><button class="gold-btn" id="go-login"><span>LANJUT KE LOGIN</span><span style="font-size:20px">→</span></button><div class="secure">◈ Login dilindungi Firebase Authentication</div></aside></section>
       <section class="lower"><div class="item"><div class="num">01</div><div><b>Data pesantren</b><small>Informasi santri, pendaftaran, dan administrasi terpusat.</small></div></div><div class="item"><div class="num">02</div><div><b>Layanan pengurus</b><small>Ruang kerja internal untuk mendukung kegiatan pondok.</small></div></div><div class="item"><div class="num">03</div><div><b>Akses terkontrol</b><small>Hanya akun yang telah memperoleh peran yang dapat masuk.</small></div></div></section></main>
       <footer><span>© Pondok Pesantren Darul Hikam · Kebumen, Jawa Tengah</span><span>Adab di atas ilmu · Berilmu amaliah, beramal ilmiah</span></footer></div>`;
     document.getElementById("go-login").onclick=()=>setHash("#/login");
   }
   function login(message="") {
-    root.innerHTML = `<div class="wrap"><header><div class="brand"><div class="seal"> <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 100%; height: auto;'/> </div><div><strong>DARUL HIKAM</strong><small>PORTAL ADMINISTRASI · KEBUMEN</small></div></div><div class="tag">Akses staf</div></header>
+    root.innerHTML = `<div class="wrap"><header><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>PORTAL ADMINISTRASI · KEBUMEN</small></div></div><div class="tag">Akses staf</div></header>
       <section class="screen"><div class="auth-card"><div class="eyebrow">Area khusus pengurus</div><h2>Selamat datang</h2><p class="muted">Masuk menggunakan akun resmi administrator atau pengurus Pondok Pesantren Darul Hikam.</p>
       <form id="email-form"><label for="email">Alamat email</label><input class="field" id="email" type="email" autocomplete="username" required placeholder="nama@email.com"><label for="password">Password</label><input class="field" id="password" type="password" autocomplete="current-password" required placeholder="Masukkan password"><button class="btn" type="submit">Masuk dengan Email</button></form>
       <div class="divider">ATAU</div><button class="btn secondary" id="google">Masuk dengan Google</button>
@@ -154,7 +148,7 @@
     };
   }
   function register(message="",type="error"){
-    root.innerHTML = `<div class="wrap"><header><div class="brand"><div class="seal"> <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 100%; height: auto;'/> </div><div><strong>DARUL HIKAM</strong><small>PORTAL ADMINISTRASI · KEBUMEN</small></div></div><div class="tag">Permohonan akses</div></header>
+    root.innerHTML = `<div class="wrap"><header><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>PORTAL ADMINISTRASI · KEBUMEN</small></div></div><div class="tag">Permohonan akses</div></header>
       <section class="screen request-screen"><div class="request-card">
        <div class="request-banner"><div class="request-brand"><div class="request-brand-seal">DH</div><div><strong>PONDOK PESANTREN DARUL HIKAM</strong><small>PORTAL ADMINISTRASI PENGURUS</small></div></div>
         <span class="request-label">Permohonan resmi</span><h2>Minta Hak Akses</h2><p>Ajukan akses sebagai pengurus pesantren. Pilih metode akun, lengkapi data, lalu tunggu persetujuan Admin Utama.</p>
@@ -259,7 +253,7 @@
       const now=new Date();const paid=p.docs.reduce((sum,d)=>{const x=d.data(),dt=x.paidAt?.toDate?.();return dt&&dt.getMonth()===now.getMonth()&&dt.getFullYear()===now.getFullYear()?sum+Number(x.amount||0):sum;},0);
       stats={students:s.size,applicants:a.size,paid,attendance:at.size};
     }catch(e){dataWarning="Ringkasan belum dapat dibaca. Pastikan koleksi dan Firestore Rules sudah disiapkan.";}
-    const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["💬","Chat Anggota","#/chat"],["⚙","Pengaturan","#/settings"],...(profile.role==="admin"?[["☏","WhatsApp Wali","#/whatsapp"]]:[])];
+    const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["📢","Pengumuman","#/announcements"],["💬","Chat Anggota","#/chat"],["⚙","Pengaturan","#/settings"],...(profile.role==="admin"?[["☏","WhatsApp Wali","#/whatsapp"]]:[])];
     root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>ADMINISTRASI PESANTREN</small></div></div><div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><b style="display:block;font-size:12px">${escapeHtml(profile.name||user.displayName||"Pengurus")}</b><small style="color:#718077">${escapeHtml(profile.role)} · ${escapeHtml(user.email||"")}</small></div><button class="btn" id="logout" style="width:auto;margin:0">Keluar</button></div></div>
     <main class="dash-main"><section class="welcome"><small>ASSALAMU'ALAIKUM</small><h2>Selamat datang, ${escapeHtml(profile.name||user.displayName||"Pengurus")}</h2><p>Panel administrasi Pondok Pesantren Darul Hikam · Kebumen</p></section>
     <section class="stats"><div class="stat"><small>Santri aktif</small><strong>${stats.students}</strong></div><div class="stat"><small>Pendaftar diproses</small><strong>${stats.applicants}</strong></div><div class="stat"><small>Pembayaran bulan ini</small><strong style="font-size:18px">${money(stats.paid)}</strong></div><div class="stat"><small>Hadir hari ini</small><strong>${stats.attendance}</strong></div></section>
@@ -743,6 +737,51 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
     await load();
   }
 
+
+  async function announcementsPage(user){
+    const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
+    if(!profileSnap.exists()||!["admin","pengurus"].includes(profileSnap.data().role)){setHash("#/login");return;}
+    const profile=profileSnap.data();
+    if(profile.role==="pengurus"&&profile.status!=="active"){await signOut(auth);setHash("#/login");return;}
+    const isAdmin=profile.role==="admin",myName=profile.name||user.displayName||user.email||"Admin";
+    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>PAPAN PENGUMUMAN</small></div></div><div style="display:flex;align-items:center;gap:12px"><b style="font-size:12px">${escapeHtml(myName)}</b><button class="mini-btn wait" id="back-dashboard">Dashboard</button></div></div><main class="dash-main"><section class="welcome"><small>INFORMASI INTERNAL</small><h2>Papan Pengumuman</h2><p>Informasi resmi untuk seluruh admin dan pengurus Pondok Pesantren Darul Hikam.</p></section><section class="stats" style="margin-bottom:18px"><div class="stat"><small>Total pengumuman</small><strong id="an-total">0</strong></div><div class="stat"><small>Disematkan</small><strong id="an-pinned">0</strong></div><div class="stat"><small>Bulan ini</small><strong id="an-month">0</strong></div><div class="stat"><small>Penting</small><strong id="an-important">0</strong></div></section><section class="request-panel" style="margin-top:0"><div class="request-head"><div><b>Daftar pengumuman</b><div class="muted" id="an-caption">Memuat…</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="an-search" placeholder="Cari judul / isi…" style="width:min(230px,55vw);padding:9px">${isAdmin?'<button class="mini-btn active" id="an-add">+ Buat pengumuman</button>':''}</div></div><div id="an-list" class="request-list">Memuat data…</div></section><section class="notice">${isAdmin?"Admin dapat membuat, mengubah, menyematkan, dan menghapus pengumuman.":"Pengumuman hanya dapat dikelola Admin. Anda dapat membaca semua pengumuman."}</section></main></div>`;
+    document.getElementById("back-dashboard").onclick=()=>setHash("#/dashboard");
+    const holder=document.getElementById("an-list");let all=[];
+    const dt=t=>{const d=t?.toDate?t.toDate():null;return d?d.toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"—";};
+    const load=async()=>{holder.textContent="Memuat pengumuman…";try{const snap=await getDocs(collection(db,"announcements"));all=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.pinned===true)-(a.pinned===true)||(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));renderRows();}catch(e){holder.textContent="Gagal memuat pengumuman: "+e.message;}};
+    const renderRows=()=>{
+      const term=(document.getElementById("an-search").value||"").trim().toLowerCase();
+      const rows=all.filter(x=>[x.title,x.body,x.category,x.authorName].some(v=>String(v||"").toLowerCase().includes(term)));
+      const now=new Date();
+      document.getElementById("an-total").textContent=all.length;
+      document.getElementById("an-pinned").textContent=all.filter(x=>x.pinned).length;
+      document.getElementById("an-month").textContent=all.filter(x=>{const d=x.createdAt?.toDate?.();return d&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).length;
+      document.getElementById("an-important").textContent=all.filter(x=>x.category==="Penting").length;
+      document.getElementById("an-caption").textContent=`Menampilkan ${rows.length} dari ${all.length} pengumuman`;
+      if(!rows.length){holder.innerHTML='<p class="muted">Belum ada pengumuman yang cocok.</p>';return;}
+      holder.innerHTML=rows.map(x=>`<div class="request-row"><div style="min-width:240px;flex:1"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${x.pinned?'<span class="status-pill status-pending">📌 DISEMATKAN</span>':''}<span class="status-pill ${x.category==="Penting"?"status-inactive":"status-active"}">${escapeHtml((x.category||"Umum").toUpperCase())}</span></div><b style="display:block;margin-top:8px;font-size:15px">${escapeHtml(x.title||"Tanpa judul")}</b><div class="muted" style="white-space:pre-wrap;margin-top:6px">${escapeHtml(x.body||"")}</div><div class="muted" style="margin-top:8px;font-size:11px">${escapeHtml(x.authorName||"Admin")} · ${escapeHtml(dt(x.createdAt))}</div></div>${isAdmin?`<div class="request-actions"><button class="mini-btn wait" data-pin="${escapeHtml(x.id)}">${x.pinned?"Lepas sematan":"Sematkan"}</button><button class="mini-btn active" data-edit="${escapeHtml(x.id)}">Ubah</button><button class="mini-btn off" data-del="${escapeHtml(x.id)}">Hapus</button></div>`:""}</div>`).join("");
+      if(isAdmin){
+        holder.querySelectorAll("[data-pin]").forEach(b=>b.onclick=async()=>{const x=all.find(v=>v.id===b.dataset.pin);try{await updateDoc(doc(db,"announcements",x.id),{pinned:!x.pinned,updatedAt:serverTimestamp(),updatedBy:user.uid});await load();}catch(e){alert("Gagal: "+e.message);}});
+        holder.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>form(all.find(v=>v.id===b.dataset.edit)));
+        holder.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const x=all.find(v=>v.id===b.dataset.del);if(!confirm(`Hapus pengumuman "${x?.title||""}"?`))return;try{await deleteDoc(doc(db,"announcements",x.id));await load();}catch(e){alert("Gagal menghapus: "+e.message);}});
+      }
+    };
+    function form(item={}){
+      const editing=!!item.id;
+      holder.innerHTML=`<div class="auth-card" style="max-width:760px;margin:12px auto"><h2>${editing?"Ubah pengumuman":"Buat pengumuman"}</h2><form id="an-form"><label>Judul *</label><input class="field" name="title" required maxlength="120" value="${escapeHtml(item.title||"")}"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px"><div><label>Kategori</label><select class="field" name="category">${["Umum","Penting","Kegiatan","Keuangan","Akademik"].map(c=>`<option ${item.category===c?"selected":""}>${c}</option>`).join("")}</select></div><div><label>Sematkan di atas</label><select class="field" name="pinned"><option value="0" ${!item.pinned?"selected":""}>Tidak</option><option value="1" ${item.pinned?"selected":""}>Ya</option></select></div></div><label>Isi pengumuman *</label><textarea class="field" name="body" rows="6" required maxlength="2000">${escapeHtml(item.body||"")}</textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="submit" style="margin:0">Simpan</button><button class="btn secondary" type="button" id="an-cancel" style="margin:0">Batal</button></div></form><div id="an-msg" class="message"></div></div>`;
+      document.getElementById("an-cancel").onclick=renderRows;
+      document.getElementById("an-form").onsubmit=async e=>{
+        e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries()),msg=document.getElementById("an-msg");
+        const data={title:f.title.trim(),body:f.body.trim(),category:f.category,pinned:f.pinned==="1",updatedAt:serverTimestamp(),updatedBy:user.uid};
+        try{if(editing)await updateDoc(doc(db,"announcements",item.id),data);else await addDoc(collection(db,"announcements"),{...data,authorName:myName,authorUid:user.uid,createdAt:serverTimestamp()});await load();}
+        catch(err){msg.textContent="Gagal menyimpan: "+err.message;msg.className="message error";}
+      };
+    }
+    document.getElementById("an-search").oninput=renderRows;
+    if(isAdmin)document.getElementById("an-add").onclick=()=>form();
+    await load();
+  }
+
   let chatUnsub=null;
   async function chatPage(user){
     const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
@@ -784,6 +823,10 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
     }else if(route.startsWith("#/permits")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat perizinan…</div>';await operationalPage(auth.currentUser,"permits");
     }else if(route.startsWith("#/guardian")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat informasi wali…</div>';await operationalPage(auth.currentUser,"guardian");
     }else if(route.startsWith("#/settings")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat pengaturan…</div>';await operationalPage(auth.currentUser,"settings");
+    }else if(route.startsWith("#/announcements")){
+      if(!auth.currentUser){login();return;}
+      root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat pengumuman…</div>';
+      try{await announcementsPage(auth.currentUser);}catch(e){login(friendlyError(e));}
     }else if(route.startsWith("#/chat")){
       if(!auth.currentUser){login();return;}
       root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat chat…</div>';
