@@ -70,6 +70,23 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /academicGrades/{id} {
+      // Admin dan pengurus aktif dapat membaca, menambah, serta mengubah nilai.
+      // Penghapusan hanya oleh Admin.
+      allow read: if isStaff();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasAll([
+          'studentId', 'studentName', 'subject', 'semester',
+          'academicYear', 'score', 'updatedBy'
+        ])
+        && request.resource.data.score is number
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 100
+        && request.resource.data.semester in ['Ganjil', 'Genap']
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

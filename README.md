@@ -101,3 +101,14 @@ Setelah mengganti file di GitHub, pastikan memublikasikan `firestore.rules` terb
 - Data tersimpan pada koleksi Firestore `tahfidz`.
 
 **Penting:** paket ini menyertakan Firestore Rules terbaru. Setelah deploy, salin seluruh isi `firestore.rules` ke Firebase Console → Firestore Database → Rules, lalu klik **Publish**. Uji dulu menggunakan data contoh sebelum menginput data sebenarnya.
+
+
+## Modul Akademik & Raport
+- Input dan ubah nilai santri per mata pelajaran, semester, dan tahun ajaran.
+- Nilai divalidasi pada rentang 0–100.
+- Rekap jumlah nilai, rata-rata, jumlah nilai tuntas (batas tampilan 75), dan jumlah santri yang dinilai.
+- Pencarian nilai berdasarkan santri, NIS, pelajaran, kelas, semester, dan tahun ajaran.
+- Cetak raport melalui dialog cetak browser. Hasil cetak dikelompokkan per santri.
+- Admin dan pengurus aktif dapat menambah/mengubah nilai; hanya Admin dapat menghapus.
+- Koleksi Firestore baru: `academicGrades`.
+- Setelah deploy, publikasikan `firestore.rules` terbaru ke Firebase Console.
