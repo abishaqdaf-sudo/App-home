@@ -135,3 +135,14 @@ Halaman `Minta Hak Akses` kini menyediakan dua metode pengajuan:
 Keduanya mengirim permohonan ke koleksi `accessRequests` dengan status `pending`, jabatan yang dimohon, dan keterangan opsional. Admin dapat meninjau permohonan dari panel hak akses.
 
 **Penting:** setelah mengganti `index.html`, terbitkan juga aturan `firestore.rules` yang disertakan pada ZIP ini melalui Firebase Console → Firestore Database → Rules. Aturan tersebut menambahkan izin validasi untuk `requestedRole`, `note`, dan `authMethod` pada dokumen permohonan. Jangan menghapus aturan koleksi lain.
+
+
+## Cetak Kuitansi Pembayaran (tambahan)
+
+- Pada menu **Keuangan & Pembayaran**, transaksi berstatus `LUNAS` menampilkan tombol **Cetak kuitansi**.
+- Kuitansi memuat nomor otomatis berbasis tanggal pembayaran dan ID transaksi, nama santri, NIS, jenis dan periode pembayaran, nominal, terbilang, serta area tanda tangan.
+- Tombol membuka dialog cetak browser; pilih printer atau **Save as PDF** untuk menyimpan PDF.
+- Kuitansi hanya dapat dicetak untuk transaksi berstatus `LUNAS`. Nomor kuitansi dihitung konsisten dari dokumen transaksi yang sama sehingga dapat dicetak ulang.
+- Fitur ini tidak mengubah struktur koleksi Firestore dan tidak memerlukan perubahan `firestore.rules`.
+
+Sebelum penggunaan operasional, lakukan uji cetak dengan transaksi contoh dan pastikan identitas lembaga serta prosedur tanda tangan sesuai kebijakan pesantren.
