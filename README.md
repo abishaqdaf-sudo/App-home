@@ -1,0 +1,57 @@
+# Darul Hikam — Administrasi Cloudflare Pages
+
+Paket ini sengaja dibuat sebagai **static website satu halaman**. File `index.html` ada langsung di root repository, menggunakan URL hash (`#/`, `#/login`, `#/dashboard`) dan Firebase SDK modular dari CDN. Tidak perlu Next.js, npm, build command, atau folder `out`.
+
+## Deploy dari GitHub ke Cloudflare Pages
+
+1. Unduh ZIP lalu ekstrak.
+2. Jika repository GitHub lama akan diganti seluruhnya, hapus file lama atau unggah isi folder paket ini ke root repository. Pastikan `index.html` berada di root, bukan di dalam subfolder.
+3. Commit dan push ke branch `main`.
+4. Di Cloudflare → Workers & Pages → Create application → Pages → Connect to Git, pilih repository.
+5. Build settings:
+   - Framework preset: **None**
+   - Build command: **kosongkan**
+   - Build output directory: `/` atau `.` (root)
+   - Root directory: `/` (default)
+6. Deploy. URL project administrasi dapat diarahkan ke `administrasi.darul-hikam.pages.dev`.
+
+## Firebase yang harus diaktifkan
+
+Project: `administrasi-7beae`
+
+1. Firebase Console → Authentication → Sign-in method: aktifkan **Email/Password** dan **Google**.
+2. Authentication → Settings → Authorized domains: tambahkan `administrasi.darul-hikam.pages.dev`.
+3. Firestore Database → buat database `(default)`.
+4. Firestore → Rules: salin dan publish isi `firestore.rules`.
+5. Buat akun administrator di Authentication. Untuk akun Google, lakukan sign-in sekali agar akun tercatat.
+6. Salin UID dari Authentication, lalu buat dokumen Firestore:
+   - Collection: `userProfiles`
+   - Document ID: `UID_PENGGUNA` (harus persis sama dengan UID Authentication)
+   - Field `name`: string, misalnya `Administrator`
+   - Field `role`: string, isi `admin`
+7. Untuk pengurus lain, buat dokumen `userProfiles/{uid}` dengan `role` bernilai `pengurus`.
+
+Tidak ada pendaftaran publik. Jangan pernah memberikan role admin dari browser/client.
+
+## Koleksi yang dipakai dashboard
+
+- `students`: `status` = `AKTIF`
+- `registrations`: `status` = `BARU`, `DIVERIFIKASI`, atau `SELEKSI`
+- `payments`: `status` = `LUNAS`, `amount` number, `paidAt` Firestore Timestamp
+- `attendance`: `date` string `YYYY-MM-DD`, `status` = `HADIR`
+
+Jika koleksi belum ada, statistik bisa nol. Dashboard saat ini membaca ringkasan; menu modul lain masih placeholder, belum untuk transaksi operasional.
+
+## Keamanan dan batasan
+
+- Firebase Web API key pada `index.html` adalah konfigurasi publik untuk browser; jangan taruh service account/private key di sini.
+- Rules memberi akses baca kepada admin/pengurus dan hak tulis kepada admin untuk koleksi yang disebut.
+- Review rules sebelum memasukkan data nyata, dan siapkan backup, audit, pembatasan akses, App Check, kebijakan privasi, persetujuan wali, serta retensi data.
+- Ini starter awal, bukan aplikasi produksi yang sudah diaudit.
+
+## URL routing
+
+Aplikasi memakai hash routes agar dapat berjalan sebagai satu file:
+- `https://administrasi.darul-hikam.pages.dev/#/` — halaman depan administrasi
+- `https://administrasi.darul-hikam.pages.dev/#/login` — login
+- `https://administrasi.darul-hikam.pages.dev/#/dashboard` — dashboard setelah login
