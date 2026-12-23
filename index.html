@@ -716,8 +716,25 @@
               <svg aria-hidden="true" viewBox="0 0 48 48" class="w-5 h-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.26 5.47-4.75 7.16l7.27 5.64c4.25-3.92 6.7-9.7 6.7-17.27z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.27-5.64c-2.02 1.36-4.61 2.17-8.64 2.17-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
               Masuk dengan Google
             </button>
-            <p class="text-xs text-slate-500 mt-3">Gunakan akun <strong>abishaqdaf@gmail.com</strong>.</p>
+            <p class="text-xs text-slate-500 mt-3">Gunakan akun Google Anda. Admin utama: <strong>abishaq@gmail.com</strong>.</p>
+            <div class="mt-5 border-t border-cream-200 pt-5">
+              <h4 class="font-bold text-emerald-950">Belum memiliki akses pengurus?</h4>
+              <p class="text-sm text-slate-500 mt-1 mb-3">Masuk dengan Google, lalu ajukan jabatan pengurus. Admin utama akan meninjau permohonan Anda.</p>
+              <button type="button" id="access-request-entry" class="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold rounded-xl px-4 py-3 shadow-sm"><i data-lucide="key-round" class="w-4 h-4"></i> Minta Hak Akses</button>
+            </div>
             <p id="admin-login-message" class="text-sm mt-3 text-rose-600" role="status"></p>
+          </div>
+          <div id="access-request-view" class="hidden max-w-xl mx-auto py-5">
+            <div class="flex items-center justify-between gap-3 mb-4"><h3 class="text-lg font-bold text-emerald-950">Pengajuan Hak Akses</h3><button type="button" id="access-request-logout" class="text-xs font-semibold text-rose-700 border border-rose-200 rounded-lg px-3 py-2">Keluar</button></div>
+            <p id="access-request-user" class="text-sm text-slate-500 mb-4"></p>
+            <div id="access-request-status" class="hidden rounded-xl p-4 mb-4 text-sm" role="status"></div>
+            <form id="access-request-form" class="space-y-3">
+              <label class="block text-sm font-semibold text-slate-700">Nama lengkap<input id="access-request-name" required maxlength="100" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-3" placeholder="Nama lengkap"></label>
+              <label class="block text-sm font-semibold text-slate-700">Jabatan yang diminta<select id="access-request-role" required class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-3"><option value="">Pilih jabatan</option><option>Operator Pesantren</option><option>Admin Website</option><option>Editor Berita</option><option>Penulis Berita</option><option>Pengelola PSB</option><option>Pengelola Data Santri</option><option>Pengurus</option></select></label>
+              <label class="block text-sm font-semibold text-slate-700">Alasan / keterangan<textarea id="access-request-reason" rows="3" maxlength="500" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-3" placeholder="Jelaskan tugas atau alasan membutuhkan akses"></textarea></label>
+              <button id="access-request-submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold rounded-xl px-4 py-3">Kirim Pengajuan</button>
+              <p id="access-request-message" class="text-sm" role="status"></p>
+            </form>
           </div>
           <div id="admin-dashboard-view" class="hidden">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -763,6 +780,11 @@
                 <p class="text-sm text-slate-500">Memuat data pendaftar...</p>
               </div>
             </div>
+            <hr class="my-8 border-cream-200">
+            <section>
+              <div class="flex items-center justify-between gap-3 mb-3"><div><h4 class="font-bold text-emerald-950 text-lg">Permintaan Hak Akses Pengurus</h4><p class="text-xs text-slate-500">Tinjau, aktifkan, atau nonaktifkan permohonan akun.</p></div><span id="admin-access-count" class="text-xs font-semibold bg-amber-100 text-amber-900 rounded-full px-3 py-1">0 pengajuan</span></div>
+              <div id="admin-access-list" class="space-y-3"><p class="text-sm text-slate-500">Memuat permohonan...</p></div>
+            </section>
           </div>
         </div>
       </div>
@@ -1170,7 +1192,7 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAEeGdlLEEbu-PVr9HaXLbNZHRJeOJmExg",
@@ -1191,8 +1213,11 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
         const db = getFirestore(app);
         const postsRef = collection(db, "darul_hikam_posts");
         const psbRef = collection(db, "darul_hikam_psb");
+        const accessRequestsRef = collection(db, "darul_hikam_access_requests");
 
         let signedAdmin = false;
+        let currentUser = null;
+        let accessRequestsCache = [];
         let editingPostId = null;
         let postsCache = [];
         let postSearchTerm = "";
@@ -1202,7 +1227,7 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
         const $ = (id) => document.getElementById(id);
         const esc = (value = "") => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-        window.openAdminPanel = () => { $("admin-panel").classList.remove("hidden"); document.body.classList.add("overflow-hidden"); };
+        window.openAdminPanel = () => { $("admin-panel").classList.remove("hidden"); document.body.classList.add("overflow-hidden"); if (window.lucide) lucide.createIcons(); };
         window.closeAdminPanel = () => { $("admin-panel").classList.add("hidden"); document.body.classList.remove("overflow-hidden"); };
         window.resetAdminPostForm = () => {
             editingPostId = null;
@@ -1318,20 +1343,82 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
         });
 
         // ==========================================
+        // PENGAJUAN HAK AKSES PENGURUS
+        // ==========================================
+        function showAccessStatus(text, kind = "info") {
+            const box = $("access-request-status");
+            box.classList.remove("hidden", "bg-amber-50", "text-amber-950", "bg-emerald-50", "text-emerald-950", "bg-rose-50", "text-rose-950");
+            box.classList.add(kind === "success" ? "bg-emerald-50" : kind === "error" ? "bg-rose-50" : "bg-amber-50", kind === "success" ? "text-emerald-950" : kind === "error" ? "text-rose-950" : "text-amber-950");
+            box.textContent = text;
+        }
+        function renderAdminAccessRequests() {
+            const target = $("admin-access-list");
+            if (!target) return;
+            const waiting = accessRequestsCache.filter(x => x.status === "menunggu").length;
+            $("admin-access-count").textContent = `${waiting} menunggu · ${accessRequestsCache.length} total`;
+            if (!accessRequestsCache.length) { target.innerHTML = '<p class="text-sm text-slate-500 rounded-xl bg-cream-50 p-4">Belum ada permintaan hak akses.</p>'; return; }
+            target.innerHTML = accessRequestsCache.map(item => {
+                const statusClass = item.status === "aktif" ? "bg-emerald-100 text-emerald-800" : item.status === "nonaktif" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-900";
+                return `<article class="border border-cream-200 rounded-2xl p-4 bg-white"><div class="flex flex-wrap justify-between gap-2"><div><h5 class="font-bold text-emerald-950">${esc(item.nama || "Tanpa nama")}</h5><p class="text-xs text-slate-500">${esc(item.email || "")} · ${esc(item.jabatan || "")}</p></div><span class="text-xs font-bold rounded-full px-3 py-1 h-fit ${statusClass}">${esc(item.status || "menunggu")}</span></div><p class="text-sm text-slate-600 mt-2 whitespace-pre-line">${esc(item.alasan || "Tidak ada keterangan")}</p><div class="flex flex-wrap gap-2 mt-3"><button data-access-id="${esc(item.id)}" data-access-status="aktif" class="access-status-btn text-xs font-bold bg-emerald-900 text-white rounded-lg px-3 py-2">Aktifkan</button><button data-access-id="${esc(item.id)}" data-access-status="nonaktif" class="access-status-btn text-xs font-bold border border-rose-200 text-rose-700 rounded-lg px-3 py-2">Nonaktifkan</button></div></article>`;
+            }).join("");
+            target.querySelectorAll(".access-status-btn").forEach(btn => btn.addEventListener("click", async () => {
+                if (!signedAdmin) return;
+                btn.disabled = true;
+                try { await updateDoc(doc(db, "darul_hikam_access_requests", btn.dataset.accessId), { status: btn.dataset.accessStatus, reviewedBy: auth.currentUser.email, reviewedAt: serverTimestamp() }); }
+                catch (err) { alert("Gagal memperbarui status: " + (err.message || "Periksa Firestore Rules")); }
+                finally { btn.disabled = false; }
+            }));
+        }
+        onSnapshot(query(accessRequestsRef, orderBy("createdAt", "desc")), snap => {
+            accessRequestsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (signedAdmin) renderAdminAccessRequests();
+        }, err => { console.warn("Permintaan hak akses belum dapat dibaca:", err); if ($("admin-access-list")) $("admin-access-list").innerHTML = '<p class="text-sm text-rose-700">Tidak dapat memuat permohonan. Periksa Firestore Rules untuk koleksi darul_hikam_access_requests.</p>'; });
+
+        $("access-request-entry").addEventListener("click", async () => {
+            const msg = $("admin-login-message");
+            msg.className = "text-sm mt-3 text-slate-600"; msg.textContent = "Silakan masuk dengan akun Google untuk mengajukan akses...";
+            const btn = $("access-request-entry"); btn.disabled = true;
+            try {
+                const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" });
+                await signInWithPopup(auth, provider);
+            } catch (err) { msg.textContent = err.message || "Login Google gagal."; }
+            finally { btn.disabled = false; }
+        });
+        $("access-request-form").addEventListener("submit", async e => {
+            e.preventDefault();
+            const user = auth.currentUser;
+            if (!user) { $("access-request-message").textContent = "Silakan masuk dengan Google terlebih dahulu."; return; }
+            const btn = $("access-request-submit"); btn.disabled = true;
+            $("access-request-message").textContent = "Mengirim pengajuan...";
+            try {
+                const existing = accessRequestsCache.find(x => x.uid === user.uid && x.status !== "nonaktif");
+                if (existing) throw new Error("Anda sudah memiliki pengajuan dengan status: " + existing.status + ".");
+                await addDoc(accessRequestsRef, { uid: user.uid, email: user.email || "", nama: $("access-request-name").value.trim(), jabatan: $("access-request-role").value, alasan: $("access-request-reason").value.trim(), status: "menunggu", createdAt: serverTimestamp() });
+                $("access-request-message").className = "text-sm text-emerald-700";
+                $("access-request-message").textContent = "Pengajuan berhasil dikirim. Admin utama akan meninjau permohonan Anda.";
+                $("access-request-form").reset(); showAccessStatus("Pengajuan Anda berstatus MENUNGGU persetujuan Admin Utama.");
+            } catch (err) { $("access-request-message").className = "text-sm text-rose-700"; $("access-request-message").textContent = err.message || "Pengajuan gagal disimpan. Periksa Firestore Rules."; }
+            finally { btn.disabled = false; }
+        });
+        $("access-request-logout").addEventListener("click", () => signOut(auth));
+
+        // ==========================================
         // AUTENTIKASI & PANEL ADMIN
         // ==========================================
         onAuthStateChanged(auth, user => {
-            signedAdmin = !!user && user.email === ADMIN_EMAIL;
-            $("admin-login-view").classList.toggle("hidden", signedAdmin);
+            currentUser = user;
+            signedAdmin = !!user && (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+            $("admin-login-view").classList.toggle("hidden", !!user);
+            $("access-request-view").classList.toggle("hidden", !user || signedAdmin);
             $("admin-dashboard-view").classList.toggle("hidden", !signedAdmin);
             if (user && !signedAdmin) {
-                signOut(auth);
-                $("admin-login-message").textContent = "Akun ini tidak memiliki hak administrator.";
+                $("access-request-user").textContent = "Login sebagai " + (user.displayName || user.email) + ". Isi formulir untuk meminta akses pengurus.";
+                const own = accessRequestsCache.find(x => x.uid === user.uid);
+                if (own) showAccessStatus("Status pengajuan Anda: " + (own.status || "menunggu").toUpperCase() + ". " + (own.jabatan ? "Jabatan: " + own.jabatan + "." : ""));
             }
             if (signedAdmin) {
                 $("admin-account-label").textContent = "Login sebagai " + user.email;
-                renderAdminPosts();
-                renderAdminPsb();
+                renderAdminPosts(); renderAdminPsb(); renderAdminAccessRequests();
             }
         });
 
