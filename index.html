@@ -800,6 +800,7 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
     root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>CHAT ANGGOTA</small></div></div><div style="display:flex;align-items:center;gap:12px"><b style="font-size:12px">${escapeHtml(myName)}</b><button class="mini-btn wait" id="back-dashboard">Dashboard</button></div></div><main class="dash-main"><section class="welcome"><small>RUANG KOMUNIKASI INTERNAL</small><h2>Chat Anggota</h2><p>Berkomunikasi langsung dengan seluruh admin dan pengurus aktif Pondok Pesantren Darul Hikam.</p></section><section class="chat-box"><div class="chat-top"><div><b>Ruang Pengurus</b><div class="muted" id="chat-count">Menghubungkan…</div></div><span class="status-pill status-active">● LIVE</span></div><div id="chat-list" class="chat-list"><p class="muted" style="text-align:center">Memuat pesan…</p></div><form id="chat-form" class="chat-form"><textarea class="field" id="chat-input" rows="1" maxlength="1000" placeholder="Tulis pesan… (Enter kirim, Shift+Enter baris baru)"></textarea><button class="btn" id="chat-send" type="submit">Kirim</button></form><div id="chat-msg" class="message"></div></section><section class="notice">Pesan terlihat oleh semua admin dan pengurus aktif. Jangan membagikan password atau token di chat. ${isAdmin?"Admin dapat menghapus pesan siapa pun.":"Anda dapat menghapus pesan milik sendiri."}</section></main></div>`;
     document.getElementById("back-dashboard").onclick=()=>setHash("#/dashboard");
     if("Notification" in window&&Notification.permission==="default"){const nb=document.createElement("button");nb.type="button";nb.className="mini-btn wait";nb.textContent="🔔 Aktifkan notifikasi browser";nb.onclick=async()=>{try{await Notification.requestPermission();}catch(_){}nb.remove();};document.querySelector(".chat-top").appendChild(nb);}
+    {const sb=document.createElement("button");sb.type="button";sb.className="mini-btn active";const paint=()=>{sb.textContent=soundOn()?"🔊 Suara: Aktif":"🔇 Suara: Mati";};paint();sb.onclick=()=>{localStorage.setItem("dh_chat_sound",soundOn()?"off":"on");paint();if(soundOn())playBeep();};document.querySelector(".chat-top").appendChild(sb);}
     const list=document.getElementById("chat-list"),input=document.getElementById("chat-input"),msgBox=document.getElementById("chat-msg");
     const fmt=t=>{const d=t?.toDate?t.toDate():null;if(!d)return"mengirim…";const same=d.toDateString()===new Date().toDateString();return same?d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}):d.toLocaleString("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});};
     if(chatUnsub){chatUnsub();chatUnsub=null;}
@@ -821,6 +822,23 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
     document.getElementById("chat-form").onsubmit=e=>{e.preventDefault();send();};
     input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}};
     input.focus();
+  }
+
+  let audioCtx=null;
+  const soundOn=()=>localStorage.getItem("dh_chat_sound")!=="off";
+  function unlockAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(_){}}
+  ["click","keydown","touchstart"].forEach(ev=>window.addEventListener(ev,unlockAudio,{passive:true}));
+  function playBeep(){
+    if(!soundOn())return;unlockAudio();if(!audioCtx||audioCtx.state!=="running")return;
+    try{
+      const t0=audioCtx.currentTime;
+      [[880,0],[1175,.14]].forEach(([f,d])=>{
+        const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type="sine";o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(0.25,t0+d+.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+.16);
+        o.start(t0+d);o.stop(t0+d+.18);
+      });
+    }catch(_){}
   }
 
   const baseTitle=document.title;
@@ -864,7 +882,7 @@ input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
     notifyUid=user.uid;chatFirst=true;
     notifyUnsub=onSnapshot(query(collection(db,"chatMessages"),orderBy("createdAt","desc"),limit(50)),snap=>{
       chatRows=snap.docs.map(d=>{const x=d.data();return {uid:x.uid,ms:x.createdAt?.toMillis?x.createdAt.toMillis():0};}).filter(m=>m.ms>0);
-      if(!chatFirst){snap.docChanges().forEach(ch=>{if(ch.type==="added"){const m=ch.doc.data();if(m.uid!==user.uid&&m.createdAt&&!chatOnRoute())showChatToast(m);}});}
+      if(!chatFirst){snap.docChanges().forEach(ch=>{if(ch.type==="added"){const m=ch.doc.data();if(m.uid!==user.uid&&m.createdAt){playBeep();if(!chatOnRoute())showChatToast(m);}}});}
       else if(!localStorage.getItem(chatReadKey(user.uid))){localStorage.setItem(chatReadKey(user.uid),String(chatRows.reduce((n,m)=>Math.max(n,m.ms),0)));}
       chatFirst=false;recomputeChatUnread();
     },()=>{});
