@@ -91,7 +91,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp, onSnapshot, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyATbCfy5VAvqgBLMUiaNbUW04Vqe9oiyBs",
@@ -253,7 +253,7 @@
       const now=new Date();const paid=p.docs.reduce((sum,d)=>{const x=d.data(),dt=x.paidAt?.toDate?.();return dt&&dt.getMonth()===now.getMonth()&&dt.getFullYear()===now.getFullYear()?sum+Number(x.amount||0):sum;},0);
       stats={students:s.size,applicants:a.size,paid,attendance:at.size};
     }catch(e){dataWarning="Ringkasan belum dapat dibaca. Pastikan koleksi dan Firestore Rules sudah disiapkan.";}
-    const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["⚙","Pengaturan","#/settings"],...(profile.role==="admin"?[["☏","WhatsApp Wali","#/whatsapp"]]:[])];
+    const modules=[["♙","Pendaftaran","#/registrations"],["♧","Data Santri","#/students"],["Rp","Keuangan","#/finance"],["✓","Absensi","#/attendance"],["۞","Tahfidz","#/tahfidz"],["▤","Akademik & Raport","#/academics"],["▦","Jadwal Pelajaran","#/schedule"],["⌂","Asrama","#/dormitory"],["↗","Perizinan","#/permits"],["✉","Informasi Wali","#/guardian"],["💬","Chat Anggota","#/chat"],["⚙","Pengaturan","#/settings"],...(profile.role==="admin"?[["☏","WhatsApp Wali","#/whatsapp"]]:[])];
     root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>ADMINISTRASI PESANTREN</small></div></div><div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><b style="display:block;font-size:12px">${escapeHtml(profile.name||user.displayName||"Pengurus")}</b><small style="color:#718077">${escapeHtml(profile.role)} · ${escapeHtml(user.email||"")}</small></div><button class="btn" id="logout" style="width:auto;margin:0">Keluar</button></div></div>
     <main class="dash-main"><section class="welcome"><small>ASSALAMU'ALAIKUM</small><h2>Selamat datang, ${escapeHtml(profile.name||user.displayName||"Pengurus")}</h2><p>Panel administrasi Pondok Pesantren Darul Hikam · Kebumen</p></section>
     <section class="stats"><div class="stat"><small>Santri aktif</small><strong>${stats.students}</strong></div><div class="stat"><small>Pendaftar diproses</small><strong>${stats.applicants}</strong></div><div class="stat"><small>Pembayaran bulan ini</small><strong style="font-size:18px">${money(stats.paid)}</strong></div><div class="stat"><small>Hadir hari ini</small><strong>${stats.attendance}</strong></div></section>
@@ -553,7 +553,127 @@
     const load=async()=>{holder.textContent="Memuat nilai…";try{const [ss,as]=await Promise.all([getDocs(query(collection(db,"students"),where("status","==","AKTIF"))),getDocs(collection(db,"academicGrades"))]);students=ss.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));all=as.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.updatedAt?.seconds||b.createdAt?.seconds||0)-String(a.updatedAt?.seconds||a.createdAt?.seconds||0));renderRows();}catch(e){holder.textContent="Gagal memuat nilai: "+e.message;}};
     const renderRows=()=>{const term=(document.getElementById("acad-search").value||"").trim().toLowerCase();const rows=all.filter(x=>[x.studentName,x.nis,x.subject,x.className,x.semester,x.academicYear].some(v=>String(v||"").toLowerCase().includes(term)));const avg=all.length?all.reduce((n,x)=>n+Number(x.score||0),0)/all.length:0;document.getElementById("acad-total").textContent=all.length;document.getElementById("acad-average").textContent=avg.toFixed(1);document.getElementById("acad-pass").textContent=all.filter(x=>Number(x.score)>=75).length;document.getElementById("acad-students").textContent=new Set(all.map(x=>x.studentId)).size;document.getElementById("acad-caption").textContent=`Menampilkan ${rows.length} dari ${all.length} nilai`;if(!rows.length){holder.innerHTML='<p class="muted">Belum ada nilai yang cocok. Klik Input nilai untuk menambahkan nilai santri.</p>';return;}holder.innerHTML=rows.map(x=>`<div class="request-row"><div style="min-width:220px;flex:1"><b>${escapeHtml(x.studentName||"Tanpa nama")}</b><div class="muted">NIS: ${escapeHtml(x.nis||"—")} · ${escapeHtml(x.className||"—")}</div><div class="muted">${escapeHtml(x.subject||"—")} · ${escapeHtml(x.semester||"—")} · TA ${escapeHtml(x.academicYear||"—")}</div><span class="status-pill ${Number(x.score)>=75?"status-active":"status-inactive"}">Nilai ${Number(x.score||0)} · ${Number(x.score)>=75?"TUNTAS":"PERLU BIMBINGAN"}</span>${x.note?`<div class="muted">Catatan: ${escapeHtml(x.note)}</div>`:""}</div><div class="request-actions"><button class="mini-btn active" data-edit-grade="${x.id}">Ubah</button>${isAdmin?`<button class="mini-btn off" data-delete-grade="${x.id}">Hapus</button>`:""}</div></div>`).join("");holder.querySelectorAll("[data-edit-grade]").forEach(b=>b.onclick=()=>gradeForm(all.find(x=>x.id===b.dataset.editGrade)));if(isAdmin)holder.querySelectorAll("[data-delete-grade]").forEach(b=>b.onclick=async()=>{const x=all.find(v=>v.id===b.dataset.deleteGrade);if(!confirm(`Hapus nilai ${x?.studentName||""} - ${x?.subject||""}?`))return;try{await deleteDoc(doc(db,"academicGrades",b.dataset.deleteGrade));await load();}catch(e){alert("Gagal menghapus nilai: "+e.message);}});};
     function gradeForm(item={}){if(!students.length){alert("Belum ada santri aktif. Tambahkan data santri terlebih dahulu.");return;}const editing=!!item.id;holder.innerHTML=`<div class="auth-card" style="max-width:760px;margin:12px auto"><h2>${editing?"Ubah nilai":"Input nilai santri"}</h2><p class="muted">Satu catatan untuk satu mata pelajaran, santri, semester, dan tahun ajaran.</p><form id="grade-form"><label>Santri *</label><select class="field" name="studentId" required><option value="">Pilih santri</option>${students.map(x=>`<option value="${escapeHtml(x.id)}" ${item.studentId===x.id?"selected":""}>${escapeHtml(x.name||"Tanpa nama")} — ${escapeHtml(x.nis||"Tanpa NIS")}</option>`).join("")}</select><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px"><div><label>Mata pelajaran *</label><input class="field" name="subject" required maxlength="100" value="${escapeHtml(item.subject||"")}" placeholder="Contoh: Fikih"></div><div><label>Kelas / tingkat</label><input class="field" name="className" value="${escapeHtml(item.className||"")}" placeholder="Contoh: Wustha 1"></div><div><label>Semester *</label><select class="field" name="semester"><option ${item.semester==="Ganjil"?"selected":""}>Ganjil</option><option ${item.semester==="Genap"?"selected":""}>Genap</option></select></div><div><label>Tahun ajaran *</label><input class="field" name="academicYear" required value="${escapeHtml(item.academicYear||`${yearNow}/${yearNow+1}`)}" placeholder="2026/2027"></div><div><label>Nilai (0–100) *</label><input class="field" type="number" name="score" min="0" max="100" step="0.01" required value="${escapeHtml(item.score??"")}" placeholder="Contoh: 88"></div><div><label>Predikat</label><select class="field" name="predicate"><option value="">Otomatis</option>${["A","B","C","D"].map(v=>`<option ${item.predicate===v?"selected":""}>${v}</option>`).join("")}</select></div></div><label>Catatan guru / pengampu</label><textarea class="field" name="note" rows="3">${escapeHtml(item.note||"")}</textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="submit" style="margin:0">Simpan nilai</button><button class="btn secondary" type="button" id="cancel-grade" style="margin:0">Batal</button></div></form><div id="grade-message" class="message"></div></div>`;document.getElementById("cancel-grade").onclick=renderRows;document.getElementById("grade-form").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),data=Object.fromEntries(f.entries()),st=students.find(x=>x.id===data.studentId),msg=document.getElementById("grade-message");data.score=Number(data.score);if(!st||!Number.isFinite(data.score)||data.score<0||data.score>100){msg.textContent="Pilih santri dan masukkan nilai antara 0 sampai 100.";msg.className="message error";return;}data.studentName=st.name||"";data.nis=st.nis||"";data.className=data.className||st.className||"";data.subject=data.subject.trim();data.note=String(data.note||"").trim();data.updatedAt=serverTimestamp();data.updatedBy=user.uid;if(!editing)data.createdAt=serverTimestamp();const duplicate=all.find(x=>x.id!==item.id&&x.studentId===data.studentId&&x.subject.toLowerCase()===data.subject.toLowerCase()&&x.semester===data.semester&&x.academicYear===data.academicYear);if(duplicate){msg.textContent="Nilai untuk santri, pelajaran, semester, dan tahun ajaran tersebut sudah ada. Gunakan Ubah.";msg.className="message error";return;}try{if(editing)await updateDoc(doc(db,"academicGrades",item.id),data);else await addDoc(collection(db,"academicGrades"),data);await load();}catch(err){msg.textContent="Gagal menyimpan: "+err.message;msg.className="message error";}};}
-    document.getElementById("acad-search").oninput=renderRows;document.getElementById("acad-add").onclick=()=>gradeForm();document.getElementById("acad-print").onclick=()=>{const term=(document.getElementById("acad-search").value||"").trim().toLowerCase();const rows=all.filter(x=>[x.studentName,x.nis,x.subject,x.className,x.semester,x.academicYear].some(v=>String(v||"").toLowerCase().includes(term)));if(!rows.length){alert("Tidak ada nilai untuk dicetak.");return;}const byStudent={};rows.forEach(x=>(byStudent[x.studentId]??=[]).push(x));const html=Object.values(byStudent).map(items=>{const x=items[0],avg=items.reduce((n,v)=>n+Number(v.score||0),0)/items.length;return `<section style="page-break-after:always;font-family:Arial;padding:20px"><h2 style="text-align:center">RAPORT HASIL BELAJAR SANTRI</h2><h3 style="text-align:center">PONDOK PESANTREN DARUL HIKAM</h3><hr><p>Nama: <b>${escapeHtml(x.studentName)}</b><br>NIS: ${escapeHtml(x.nis||"—")}<br>Kelas: ${escapeHtml(x.className||"—")}<br>Semester: ${escapeHtml(x.semester||"—")}<br>Tahun Ajaran: ${escapeHtml(x.academicYear||"—")}</p><table style="width:100%;border-collapse:collapse" border="1" cellpadding="8"><tr><th>No.</th><th>Mata Pelajaran</th><th>Nilai</th><th>Predikat</th><th>Catatan</th></tr>${items.map((v,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(v.subject)}</td><td>${Number(v.score).toFixed(1)}</td><td>${escapeHtml(v.predicate||"—")}</td><td>${escapeHtml(v.note||"—")}</td></tr>`).join("")}</table><p><b>Rata-rata: ${avg.toFixed(2)}</b></p><br><p style="text-align:right">Kebumen, ${new Date().toLocaleDateString("id-ID")}<br>Pengasuh / Pimpinan Pondok<br><br><br>(....................................)</p></section>`;}).join("");const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak raport.");return;}w.document.write(`<!doctype html><html><head><title>Raport Darul Hikam</title></head><body>${html}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();};
+    document.getElementById("acad-search").oninput=renderRows;document.getElementById("acad-add").onclick=()=>gradeForm();document.getElementById("acad-print").onclick=()=>{const term=(document.getElementById("acad-search").value||"").trim().toLowerCase();const rows=all.filter(x=>[x.studentName,x.nis,x.subject,x.className,x.semester,x.academicYear].some(v=>String(v||"").toLowerCase().includes(term)));if(!rows.length){alert("Tidak ada nilai untuk dicetak.");return;}const byStudent={};rows.forEach(x=>(byStudent[x.studentId]??=[]).push(x));const html=Object.values(byStudent).map(items=>{const x=items[0],avg=items.reduce((n,v)=>n+Number(v.score||0),0)/items.length;return `<section style="page-break-after:always;font-family:Arial;padding:20px"><h2 style="text-align:center">RAPORT HASIL BELAJAR SANTRI</h2><h3 style="text-align:center">PONDOK PESANTREN DARUL HIKAM</h3><hr><p>Nama: <b>${escapeHtml(x.studentName)}</b><br>NIS: ${escapeHtml(x.nis||"—")}<br>Kelas: ${escapeHtml(x.className||"—")}<br>Semester: ${escapeHtml(x.semester||"—")}<br>Tahun Ajaran: ${escapeHtml(x.academicYear||"—")}</p><table style="width:100%;border-collapse:collapse" border="1" cellpadding="8"><tr><th>No.</th><th>Mata Pelajaran</th><th>Nilai</th><th>Predikat</th><th>Catatan</th></tr>${items.map((v,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(v.subject)}</td><td>${Number(v.score).toFixed(1)}</td><td>${escapeHtml(v.predicate||"—")}</td><td>${escapeHtml(v.note||"—")}</td></tr>`).join("")}</table><p><b>Rata-rata: ${avg.toFixed(2)}</b></p><br><p style="text-align:right">Kebumen, ${new Date().toLocaleDateString("id-ID")}<br>Pengasuh / Pimpinan Pondok<br><br><br>(....................................)</p></section>`;}).join("");const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak raport.");return;}w.document.write(`<!doctype html><html><head><title>Raport Darul Hikam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<style id="modern-theme">
+/* ===== Modern elegant theme (visual only) ===== */
+:root{--ink:#0f2a23;--green:#165240;--green-2:#1f7a5a;--gold:#c8a85c;--gold-2:#e8d6a0;--paper:#f6f4ee;--muted:#6b7a72;--line:#e3e8e1;
+--shadow-sm:0 1px 2px rgba(15,42,35,.05),0 2px 8px rgba(15,42,35,.04);--shadow-md:0 8px 28px rgba(15,42,35,.08);--shadow-lg:0 24px 64px rgba(15,42,35,.16);--r:16px}
+html{scroll-behavior:smooth}
+body{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;-webkit-font-smoothing:antialiased;
+background:radial-gradient(900px 500px at 90% -5%,rgba(200,168,92,.14),transparent 60%),radial-gradient(800px 520px at -5% 20%,rgba(31,122,90,.10),transparent 60%),linear-gradient(180deg,#f8f7f2,#eef2ec)!important;background-attachment:fixed!important}
+h1,h2,.seal,.num,.request-brand-seal,.request-banner h2,.auth-card h2,.panel h2{font-family:"Cormorant Garamond",Georgia,serif!important}
+::selection{background:var(--gold-2);color:var(--ink)}
+.topline{height:4px;background:linear-gradient(90deg,var(--gold),var(--gold-2),var(--green-2),var(--green))}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.wrap>*,.screen,.dash-main>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.dash-main>*:nth-child(2){animation-delay:.06s}.dash-main>*:nth-child(3){animation-delay:.12s}.dash-main>*:nth-child(4){animation-delay:.18s}
+/* header */
+header{border-bottom:1px solid rgba(15,42,35,.08)!important}
+.seal{width:50px;height:50px;border:1px solid var(--gold);background:linear-gradient(145deg,#fffdf6,#f4ecd4);box-shadow:0 4px 14px rgba(200,168,92,.28),inset 0 0 0 3px #fffdf6;font-size:21px!important}
+.brand strong{font-weight:700;letter-spacing:.16em!important;font-size:13px!important}
+.brand small{letter-spacing:.12em;font-size:10px!important}
+.tag{background:rgba(255,255,255,.7);backdrop-filter:blur(8px);border:1px solid rgba(15,42,35,.1);box-shadow:var(--shadow-sm);font-weight:600}
+/* hero */
+.hero{padding:84px 0 72px!important}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:#9a7a33!important;letter-spacing:.24em!important}
+.eyebrow:before{content:"";width:28px;height:1px;background:var(--gold)}
+h1{font-weight:600!important;letter-spacing:-.02em!important;line-height:1.02!important;font-size:clamp(46px,6.4vw,78px)!important}
+h1 span{background:linear-gradient(120deg,var(--green),var(--green-2) 60%,#b99645);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro{font-size:16.5px!important;color:#55655c!important}
+.dot{background:var(--gold);box-shadow:0 0 0 4px rgba(200,168,92,.2)}
+.panel{border-radius:24px!important;padding:38px!important;background:linear-gradient(155deg,#0f2a23 0%,#14463a 60%,#1b5f49 100%)!important;box-shadow:var(--shadow-lg)!important;border:1px solid rgba(255,255,255,.08);transition:transform .4s}
+.panel:hover{transform:translateY(-4px)}
+.panel h2{font-size:34px!important;font-weight:500!important}
+.panel-label{color:var(--gold-2)!important}
+.gold-btn{border-radius:12px!important;background:linear-gradient(135deg,#e8d6a0,#c8a85c)!important;color:#15301f!important;padding:16px 18px!important;box-shadow:0 8px 22px rgba(200,168,92,.35);transition:.25s}
+.gold-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(200,168,92,.5)}
+.lower{border-top:1px solid rgba(15,42,35,.08)!important;gap:20px!important;padding:36px 0!important}
+.item{background:rgba(255,255,255,.65);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.9);border-radius:var(--r);padding:20px;box-shadow:var(--shadow-sm);transition:.3s}
+.item:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.num{color:var(--gold)!important;font-size:26px!important;font-weight:700}
+.item b{font-size:13px!important}
+footer{border-top:1px solid rgba(15,42,35,.08)!important;font-size:11px!important}
+/* auth cards */
+.screen{margin:56px auto!important}
+.auth-card,.request-card{border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;box-shadow:var(--shadow-lg)!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(10px)}
+.auth-card{padding:36px!important}
+.auth-card h2{font-size:36px!important;font-weight:600!important}
+label{color:#2c443a;letter-spacing:.01em}
+.field{border:1px solid #dbe3da!important;border-radius:12px!important;padding:13px 14px!important;background:#fbfcfa!important;transition:.2s;font-size:14px}
+.field:hover{border-color:#bccabd!important}
+.field:focus{border-color:var(--green-2)!important;background:#fff!important;box-shadow:0 0 0 4px rgba(31,122,90,.12)!important}
+.btn{border-radius:12px!important;min-height:48px;background:linear-gradient(135deg,var(--green-2),var(--green))!important;box-shadow:0 8px 20px rgba(22,82,64,.25);letter-spacing:.01em;transition:.25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(22,82,64,.32)}
+.btn:active{transform:translateY(0)}
+.btn:disabled,.mini-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn.secondary{background:#fff!important;color:var(--ink)!important;border:1px solid #d8e1d8!important;box-shadow:var(--shadow-sm)!important}
+.btn.secondary:hover{background:#f5f8f4!important;border-color:#bccabd!important}
+.message{border-radius:12px!important}
+.message.success{display:block;background:#e9f6ee;color:#17603a}
+.back{font-weight:600}.back:hover{color:var(--green-2)}
+.request-banner{background:linear-gradient(140deg,#0f2a23,#1b6048)!important}
+/* dashboard */
+.dash{background:transparent!important}
+.dash-head{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82)!important;backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(15,42,35,.07)!important;box-shadow:0 1px 0 rgba(255,255,255,.6)}
+.dash-head .btn{min-height:38px;padding:8px 16px;font-size:12px;box-shadow:none}
+.dash-main{padding:36px 24px 56px!important}
+.welcome{position:relative;overflow:hidden;border-radius:22px!important;padding:36px!important;background:linear-gradient(125deg,#0f2a23,#17614a 70%,#1f7a5a)!important;box-shadow:var(--shadow-lg)}
+.welcome:after{content:"";position:absolute;right:-70px;top:-110px;width:300px;height:300px;border-radius:50%;border:1px solid rgba(255,255,255,.14);box-shadow:0 0 0 30px rgba(255,255,255,.04),0 0 0 62px rgba(255,255,255,.03)}
+.welcome small{color:var(--gold-2);letter-spacing:.22em;font-weight:700;font-size:10px}
+.welcome h2{font-family:"Cormorant Garamond",Georgia,serif!important;font-size:38px!important;font-weight:600;position:relative}
+.welcome p{position:relative;font-size:14px!important}
+.stats{gap:16px!important}
+.stat{border:1px solid rgba(255,255,255,.9)!important;border-radius:var(--r)!important;padding:22px!important;background:rgba(255,255,255,.85)!important;box-shadow:var(--shadow-sm);transition:.3s;position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--gold),var(--green-2))}
+.stat:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.stat small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.stat strong{font-family:"Cormorant Garamond",Georgia,serif;font-size:34px!important;font-weight:700;color:var(--green)}
+.module-grid{gap:14px!important;margin-top:24px!important}
+.module{border:1px solid rgba(255,255,255,.9)!important;border-radius:var(--r)!important;padding:22px 18px!important;background:rgba(255,255,255,.88)!important;box-shadow:var(--shadow-sm);transition:.3s cubic-bezier(.2,.7,.2,1);position:relative}
+.module span{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#eaf3ec,#dcebe0);font-size:20px!important;color:var(--green)!important;transition:.3s}
+.module b{margin-top:14px!important;font-size:13px!important;font-weight:600}
+.module:hover:not(:disabled){transform:translateY(-5px);box-shadow:var(--shadow-md);border-color:rgba(200,168,92,.5)!important}
+.module:hover:not(:disabled) span{background:linear-gradient(145deg,var(--green-2),var(--green));color:#fff!important}
+.module:disabled{opacity:.55}
+.notice{border-radius:14px!important;background:linear-gradient(135deg,#fffaf0,#fdf3dc)!important;border:1px solid #efdfb0!important}
+.request-panel{border:1px solid rgba(255,255,255,.9)!important;border-radius:20px!important;padding:24px!important;background:rgba(255,255,255,.9)!important;box-shadow:var(--shadow-sm)}
+.request-head b{font-size:15px}
+.request-list{gap:12px!important}
+.request-row{border:1px solid #e6ece5!important;border-radius:14px!important;padding:16px!important;background:#fff;transition:.25s}
+.request-row:hover{border-color:#cfdccf!important;box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+.mini-btn{border-radius:10px!important;padding:9px 14px!important;font-weight:700;transition:.2s}
+.mini-btn:hover{transform:translateY(-1px);filter:brightness(.97)}
+.mini-btn.active{background:#dff2e5!important}.mini-btn.wait{background:#fbf0d2!important}.mini-btn.off{background:#fde6e2!important}
+.status-pill{padding:5px 11px!important;letter-spacing:.05em}
+table{border-radius:12px;overflow:hidden}
+th{background:#f1f5ef!important;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#4b5f54}
+tbody tr:hover{background:#fafcf9}
+input[type=checkbox]{accent-color:var(--green-2);width:17px;height:17px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#c6d3c8;border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+:focus-visible{outline:2px solid var(--green-2);outline-offset:2px}
+@media(max-width:760px){.hero{padding:48px 0 40px!important}h1{font-size:46px!important}.welcome{padding:26px!important}.welcome h2{font-size:30px!important}.stat strong{font-size:28px!important}.dash-head{position:static}.auth-card{padding:26px!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.dash-head{position:static}}
+</style>
+<style id="chat-theme">
+.chat-box{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.9);border-radius:20px;box-shadow:0 8px 28px rgba(15,42,35,.08);overflow:hidden;margin-bottom:18px}
+.chat-top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #e6ece5}
+.chat-list{height:min(52vh,460px);overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,#f7faf6,#f1f5ef)}
+.chat-row{display:flex}.chat-row.mine{justify-content:flex-end}
+.chat-bubble{max-width:min(78%,520px);background:#fff;border:1px solid #e3e9e2;border-radius:16px 16px 16px 4px;padding:10px 14px;box-shadow:0 1px 3px rgba(15,42,35,.06)}
+.chat-row.mine .chat-bubble{background:linear-gradient(135deg,#1f7a5a,#165240);color:#fff;border:0;border-radius:16px 16px 4px 16px}
+.chat-meta{display:flex;gap:8px;align-items:center;font-size:11px;margin-bottom:4px}.chat-meta span{opacity:.6;margin-left:auto}
+.chat-meta em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;background:#f3e6bd;color:#765b20;border-radius:20px;padding:2px 7px}
+.chat-text{font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.chat-del{background:none;border:0;padding:0;margin-top:4px;font-size:10px;opacity:.5;color:inherit}.chat-del:hover{opacity:1;text-decoration:underline}
+.chat-form{display:flex;gap:10px;align-items:flex-end;padding:14px 16px;border-top:1px solid #e6ece5;background:#fff}
+.chat-form .field{resize:none;min-height:46px;max-height:120px;flex:1}.chat-form .btn{width:auto;margin:0;padding:0 24px}
+#chat-msg{margin:0 16px 14px}
+</style>
+</head><body>${html}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();};
     await load();
   }
 
@@ -617,7 +737,40 @@
     await load();
   }
 
+  let chatUnsub=null;
+  async function chatPage(user){
+    const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
+    if(!profileSnap.exists()||!["admin","pengurus"].includes(profileSnap.data().role)){setHash("#/login");return;}
+    const profile=profileSnap.data();
+    if(profile.role==="pengurus"&&profile.status!=="active"){await signOut(auth);setHash("#/login");return;}
+    const isAdmin=profile.role==="admin",myName=profile.name||user.displayName||user.email||"Anggota";
+    root.innerHTML=`<div class="dash"><div class="dash-head"><div class="brand"><div class="seal">DH</div><div><strong>DARUL HIKAM</strong><small>CHAT ANGGOTA</small></div></div><div style="display:flex;align-items:center;gap:12px"><b style="font-size:12px">${escapeHtml(myName)}</b><button class="mini-btn wait" id="back-dashboard">Dashboard</button></div></div><main class="dash-main"><section class="welcome"><small>RUANG KOMUNIKASI INTERNAL</small><h2>Chat Anggota</h2><p>Berkomunikasi langsung dengan seluruh admin dan pengurus aktif Pondok Pesantren Darul Hikam.</p></section><section class="chat-box"><div class="chat-top"><div><b>Ruang Pengurus</b><div class="muted" id="chat-count">Menghubungkan…</div></div><span class="status-pill status-active">● LIVE</span></div><div id="chat-list" class="chat-list"><p class="muted" style="text-align:center">Memuat pesan…</p></div><form id="chat-form" class="chat-form"><textarea class="field" id="chat-input" rows="1" maxlength="1000" placeholder="Tulis pesan… (Enter kirim, Shift+Enter baris baru)"></textarea><button class="btn" id="chat-send" type="submit">Kirim</button></form><div id="chat-msg" class="message"></div></section><section class="notice">Pesan terlihat oleh semua admin dan pengurus aktif. Jangan membagikan password atau token di chat. ${isAdmin?"Admin dapat menghapus pesan siapa pun.":"Anda dapat menghapus pesan milik sendiri."}</section></main></div>`;
+    document.getElementById("back-dashboard").onclick=()=>setHash("#/dashboard");
+    const list=document.getElementById("chat-list"),input=document.getElementById("chat-input"),msgBox=document.getElementById("chat-msg");
+    const fmt=t=>{const d=t?.toDate?t.toDate():null;if(!d)return"mengirim…";const same=d.toDateString()===new Date().toDateString();return same?d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}):d.toLocaleString("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});};
+    if(chatUnsub){chatUnsub();chatUnsub=null;}
+    chatUnsub=onSnapshot(query(collection(db,"chatMessages"),orderBy("createdAt","desc"),limit(100)),snap=>{
+      const rows=snap.docs.map(d=>({id:d.id,...d.data()})).reverse();
+      const atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
+      document.getElementById("chat-count").textContent=`${rows.length} pesan terakhir`;
+      list.innerHTML=rows.length?rows.map(m=>{const mine=m.uid===user.uid;return `<div class="chat-row ${mine?"mine":""}"><div class="chat-bubble"><div class="chat-meta"><b>${mine?"Anda":escapeHtml(m.name||"Anggota")}</b>${m.role==="admin"?'<em>Admin</em>':""}<span>${escapeHtml(fmt(m.createdAt))}</span></div><div class="chat-text">${escapeHtml(m.text||"")}</div>${(mine||isAdmin)?`<button type="button" class="chat-del" data-del="${escapeHtml(m.id)}" title="Hapus pesan">Hapus</button>`:""}</div></div>`;}).join(""):'<p class="muted" style="text-align:center;margin:auto">Belum ada pesan. Mulai percakapan pertama.</p>';
+      list.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Hapus pesan ini?"))return;try{await deleteDoc(doc(db,"chatMessages",b.dataset.del));}catch(e){msgBox.textContent="Gagal menghapus: "+e.message;msgBox.className="message error";}});
+      if(atBottom||!list.dataset.init){list.scrollTop=list.scrollHeight;list.dataset.init="1";}
+    },err=>{list.innerHTML='<p class="muted">Chat tidak dapat dimuat: '+escapeHtml(err.message)+'. Pastikan Firestore Rules untuk chatMessages sudah dipasang.</p>';});
+    const send=async()=>{
+      const text=input.value.trim();if(!text)return;
+      const btn=document.getElementById("chat-send");btn.disabled=true;input.disabled=true;
+      try{await addDoc(collection(db,"chatMessages"),{uid:user.uid,name:myName,role:profile.role,text,createdAt:serverTimestamp()});input.value="";msgBox.className="message";}
+      catch(e){msgBox.textContent="Gagal mengirim: "+e.message;msgBox.className="message error";}
+      finally{btn.disabled=false;input.disabled=false;input.focus();}
+    };
+    document.getElementById("chat-form").onsubmit=e=>{e.preventDefault();send();};
+    input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}};
+    input.focus();
+  }
+
   async function render(){
+    if(chatUnsub&&!(location.hash||"").startsWith("#/chat")){chatUnsub();chatUnsub=null;}
     const route=location.hash||"#/";
     if(route.startsWith("#/registrations")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat pendaftaran…</div>';await operationalPage(auth.currentUser,"registrations");
     }else if(route.startsWith("#/schedule")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat jadwal…</div>';await operationalPage(auth.currentUser,"schedule");
@@ -625,6 +778,10 @@
     }else if(route.startsWith("#/permits")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat perizinan…</div>';await operationalPage(auth.currentUser,"permits");
     }else if(route.startsWith("#/guardian")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat informasi wali…</div>';await operationalPage(auth.currentUser,"guardian");
     }else if(route.startsWith("#/settings")){if(!auth.currentUser){login();return;}root.innerHTML='<div class="wrap">Memuat pengaturan…</div>';await operationalPage(auth.currentUser,"settings");
+    }else if(route.startsWith("#/chat")){
+      if(!auth.currentUser){login();return;}
+      root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat chat…</div>';
+      try{await chatPage(auth.currentUser);}catch(e){login(friendlyError(e));}
     }else if(route.startsWith("#/whatsapp")){
       if(!auth.currentUser){login();return;}
       root.innerHTML='<div class="wrap" style="text-align:center;padding-top:100px">Memuat WhatsApp…</div>';
