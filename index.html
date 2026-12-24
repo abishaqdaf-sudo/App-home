@@ -603,7 +603,7 @@ async function renderWhatsApp(){
  <label class="field"><span>Isi pesan</span><textarea id="waMessage" rows="5" maxlength="5000" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px;resize:vertical" placeholder="Tulis pesan untuk wali santri…"></textarea></label>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary" id="waSend" style="width:auto">Kirim WhatsApp</button><button type="button" class="toggle" id="waTest">Isi pesan tes</button></div><div id="waStatus" class="status" aria-live="polite"></div></section>
  <section class="panel" style="margin-bottom:16px"><h2>2. Otomatisasi pembayaran</h2><label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:650;margin:12px 0"><input type="checkbox" id="waAutoPayment"> Kirim WhatsApp otomatis saat tagihan santri lunas</label><p class="muted" style="font-size:12px">Pesan dikirim setelah pembayaran yang dicatat membuat total pembayaran mencapai nominal tagihan. Pastikan nomor wali benar.</p><button type="button" class="toggle" id="waSaveAuto">Simpan pengaturan</button><div id="waAutoStatus" class="status"></div></section>
- <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">3. Riwayat WhatsApp</h2><p class="muted" style="font-size:12px;margin:5px 0 0">20 catatan pengiriman terakhir.</p></div><button type="button" class="toggle" id="waRefresh">Muat ulang</button></div><div id="waHistory" style="margin-top:12px"><p class="muted">Memuat riwayat…</p></div></section>`;
+ <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">3. Riwayat WhatsApp</h2><p class="muted" style="font-size:12px;margin:5px 0 0">20 catatan pengiriman terakhir. Hapus catatan satu per satu atau bersihkan seluruh riwayat.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="toggle" id="waRefresh">Muat ulang</button><button type="button" id="waClearAll" style="border:1px solid #f1caca;background:#fff5f5;color:#b42318;border-radius:9px;padding:8px 11px;font-weight:650">Hapus semua riwayat</button></div></div><div id="waHistory" style="margin-top:12px"><p class="muted">Memuat riwayat…</p></div><div id="waDeleteStatus" class="status" aria-live="polite"></div></section>`;
  const studentSelect=$("waStudent"),target=$("waTarget"),message=$("waMessage"),status=$("waStatus");
  let students=[];
  try{
@@ -644,10 +644,40 @@ async function renderWhatsApp(){
   try{
    const snap=await getDocs(collection(db,"guardianMessages"));
    const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.channel==="WhatsApp").sort((x,y)=>(y.sentAt?.seconds||0)-(x.sentAt?.seconds||0)).slice(0,20);
-   box.innerHTML=rows.length?rows.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid #e5eaf0"><div><b>${esc(x.guardianName||x.studentName||x.guardianPhone||"Wali santri")}</b><div class="muted" style="font-size:12px">${esc(x.subject||"WhatsApp")} · ${esc(x.guardianPhone||"")}</div><small class="muted">${esc(x.note||x.message||"")}</small></div><span style="font-size:11px;font-weight:700;white-space:nowrap;color:${x.status==="TERKIRIM"?"#16856b":"#a33"}">${esc(x.status||"-")}</span></div>`).join(""):'<p class="muted">Belum ada riwayat WhatsApp.</p>';
+   box.innerHTML=rows.length?rows.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid #e5eaf0"><div style="min-width:0;flex:1"><b>${esc(x.guardianName||x.studentName||x.guardianPhone||"Wali santri")}</b><div class="muted" style="font-size:12px">${esc(x.subject||"WhatsApp")} · ${esc(x.guardianPhone||"")}</div><small class="muted">${esc(x.note||x.message||"")}</small></div><div style="display:flex;align-items:center;gap:9px;flex-shrink:0"><span style="font-size:11px;font-weight:700;white-space:nowrap;color:${x.status==="TERKIRIM"?"#16856b":"#a33"}">${esc(x.status||"-")}</span><button type="button" data-wa-delete="${esc(x.id)}" style="border:1px solid #f1caca;background:#fff5f5;color:#b42318;border-radius:7px;padding:6px 8px;font-size:11px">Hapus</button></div></div>`).join(""):'<p class="muted">Belum ada riwayat WhatsApp.</p>';
+   box.querySelectorAll("[data-wa-delete]").forEach(btn=>btn.onclick=()=>deleteWaHistoryItem(btn.getAttribute("data-wa-delete")));
   }catch(e){box.textContent="Riwayat gagal dimuat: "+errorText(e);}
  }
- $("waRefresh").onclick=loadWaHistory;await loadWaHistory();
+ async function deleteWaHistoryItem(id){
+  if(!id||!confirm("Hapus catatan riwayat WhatsApp ini? Pesan yang sudah terkirim di HP penerima tidak ikut terhapus."))return;
+  const statusBox=$("waDeleteStatus");
+  try{
+   await deleteDoc(doc(db,"guardianMessages",id));
+   statusBox.textContent="Catatan riwayat berhasil dihapus.";statusBox.style.color="#16856b";
+   await loadWaHistory();
+  }catch(e){statusBox.textContent="Gagal menghapus riwayat: "+errorText(e);statusBox.style.color="#a33";}
+ }
+ async function clearWaHistory(){
+  if(!confirm("Hapus SEMUA catatan riwayat WhatsApp, termasuk notifikasi otomatis pembayaran? Tindakan ini tidak dapat dibatalkan. Pesan di HP penerima tidak ikut terhapus."))return;
+  const btn=$("waClearAll"),statusBox=$("waDeleteStatus");
+  btn.disabled=true;btn.textContent="Menghapus…";
+  try{
+   const snap=await getDocs(collection(db,"guardianMessages"));
+   const docs=snap.docs.filter(d=>d.data().channel==="WhatsApp");
+   for(let i=0;i<docs.length;i+=450){
+    const batch=writeBatch(db);
+    docs.slice(i,i+450).forEach(d=>batch.delete(d.ref));
+    await batch.commit();
+   }
+   statusBox.textContent=docs.length?`${docs.length} catatan riwayat WhatsApp berhasil dihapus.`:"Tidak ada riwayat WhatsApp untuk dihapus.";
+   statusBox.style.color="#16856b";
+   await loadWaHistory();
+  }catch(e){statusBox.textContent="Gagal menghapus seluruh riwayat: "+errorText(e);statusBox.style.color="#a33";}
+  finally{btn.disabled=false;btn.textContent="Hapus semua riwayat";}
+ }
+ $("waRefresh").onclick=loadWaHistory;
+ $("waClearAll").onclick=clearWaHistory;
+ await loadWaHistory();
 }
 
 function renderRapor(){
