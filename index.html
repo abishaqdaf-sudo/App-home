@@ -661,6 +661,21 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 .ai-prog[hidden]{display:none}
 .ai-hmodal input.ai-sel{letter-spacing:.12em;font-weight:700;text-transform:uppercase}
 </style>
+<style id="wa-search-theme">
+.tp-app.wa .wa-sbtn{margin-left:auto}
+.tp-app.wa .wa-sbtn+.wa-info{margin-left:0}
+.tp-app.wa .wa-sbar{display:flex;align-items:center;gap:6px;background:#fff;border-bottom:1px solid #e9edef;padding:8px 14px;flex:0 0 auto}
+.tp-app.wa .wa-sbar[hidden]{display:none}
+.tp-app.wa .wa-sbar input{flex:1;min-width:0;border:0;outline:none;background:#f0f2f5;border-radius:8px;padding:9px 12px;font:inherit;font-size:14px;color:#111b21}
+.tp-app.wa .wa-sbar input::-webkit-search-cancel-button{display:none}
+.tp-app.wa .wa-sbar button{border:0;background:#f0f2f5;color:#54656f;border-radius:8px;min-width:34px;height:34px;font-size:13px;cursor:pointer}
+.tp-app.wa .wa-sbar button:hover{background:#e2e5e7}
+.tp-app.wa .wa-sbar .wa-smore{padding:0 10px;font-size:12px;color:#008069;font-weight:700;white-space:nowrap}
+.tp-app.wa .wa-scount{font-size:12.5px;color:#667781;white-space:nowrap;min-width:64px;text-align:center}
+.tp-app.wa mark.wa-hit{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
+.tp-app.wa mark.wa-hit.cur{background:#f59e0b;color:#fff}
+@media(max-width:700px){.tp-app.wa .wa-sbar{padding:6px 8px;gap:4px}.tp-app.wa .wa-scount{min-width:0}}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -1873,7 +1888,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     if(profile.role==="pengurus"&&profile.status!=="active"){await signOut(auth);setHash("#/login");return;}
     const isAdmin=profile.role==="admin",myName=profile.name||user.displayName||user.email||"Anggota";
     const CLOUD="q9sknwmd",PRESET="sistem_informasi",MAXB=10*1024*1024;
-    root.innerHTML=`<div class="tp-app wa" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">💬 Chat Pengurus</div><button class="tp-newchat" id="tp-back" type="button">← Kembali ke Dashboard</button><input id="wa-search" class="wa-search" placeholder="Cari nama anggota…" autocomplete="off"><button type="button" class="wa-newgroup" id="wa-newgroup">👥 Buat grup baru</button><div class="tp-history-title">PERCAKAPAN</div><div id="wa-convs"></div><div class="tp-history-title">KONTAK PENGURUS</div><div id="tp-people" class="tp-people"></div><div class="tp-side-bottom"><hr><div class="tp-toggles" id="tp-settings"></div>Administrasi Darul Hikam<br>Chat Anggota</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><span class="wa-hav" id="wa-hav">💬</span><div class="wa-ht"><strong id="wa-title">Ruang Pengurus</strong><span class="tp-status" id="chat-count">Menghubungkan…</span></div><button type="button" id="wa-info" class="wa-info" hidden title="Info grup" aria-label="Info grup">ⓘ</button></div><section class="tp-messages" id="chat-list"><div class="tp-content" id="tp-content"><p class="tp-empty">Memuat pesan…</p></div></section><button type="button" id="wa-down" class="tp-down" hidden aria-label="Ke pesan terbaru">↓</button><div id="chat-msg" class="tp-err" hidden></div><div class="tp-input-area"><div id="wa-reply" class="wa-replybar" hidden></div><div id="wa-stage" class="tp-stage" hidden></div><form id="chat-form" class="tp-input-box"><input type="file" id="wa-file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.odt,.ods" multiple hidden><input type="file" id="wa-photo" accept="image/*" multiple hidden><button type="button" class="tp-attach" id="wa-emoji" aria-label="Emoji" title="Emoji">😊</button><button type="button" class="tp-attach" id="wa-attach" aria-label="Lampirkan" title="Lampirkan">＋</button><textarea id="chat-input" rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><div class="wa-recbar" id="wa-rec" hidden><button type="button" id="wa-rec-cancel" aria-label="Batalkan rekaman">🗑</button><i class="wa-recdot"></i><b id="wa-rec-time">0:00</b><span>Merekam suara…</span></div><button type="button" class="tp-attach wa-cambtn" id="wa-cam" aria-label="Kamera" title="Ambil foto dengan kamera">📷</button><button type="button" class="tp-attach wa-mic" id="wa-mic" aria-label="Rekam suara" title="Rekam suara">🎤</button><button class="tp-send" id="chat-send" type="submit" aria-label="Kirim" hidden>➤</button></form><div class="tp-note">Chat Anggota Darul Hikam • Pesan terlihat oleh seluruh admin dan pengurus aktif.</div></div></main></div>`;
+    root.innerHTML=`<div class="tp-app wa" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">💬 Chat Pengurus</div><button class="tp-newchat" id="tp-back" type="button">← Kembali ke Dashboard</button><input id="wa-search" class="wa-search" placeholder="Cari nama anggota…" autocomplete="off"><button type="button" class="wa-newgroup" id="wa-newgroup">👥 Buat grup baru</button><div class="tp-history-title">PERCAKAPAN</div><div id="wa-convs"></div><div class="tp-history-title">KONTAK PENGURUS</div><div id="tp-people" class="tp-people"></div><div class="tp-side-bottom"><hr><div class="tp-toggles" id="tp-settings"></div>Administrasi Darul Hikam<br>Chat Anggota</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><span class="wa-hav" id="wa-hav">💬</span><div class="wa-ht"><strong id="wa-title">Ruang Pengurus</strong><span class="tp-status" id="chat-count">Menghubungkan…</span></div><button type="button" id="wa-sbtn" class="wa-info wa-sbtn" aria-label="Cari pesan" title="Cari pesan (Ctrl+F)">🔍</button><button type="button" id="wa-info" class="wa-info" hidden title="Info grup" aria-label="Info grup">ⓘ</button></div><div class="wa-sbar" id="wa-sbar" hidden><input id="wa-sq" type="search" placeholder="Cari pesan di percakapan ini…" autocomplete="off" aria-label="Cari pesan"><span id="wa-scount" class="wa-scount"></span><button type="button" id="wa-smore" class="wa-smore" hidden title="Muat pesan yang lebih lama">Muat lebih lama</button><button type="button" id="wa-sprev" aria-label="Hasil sebelumnya (lebih lama)" title="Lebih lama (Enter)">▲</button><button type="button" id="wa-snext" aria-label="Hasil berikutnya (lebih baru)" title="Lebih baru (Shift+Enter)">▼</button><button type="button" id="wa-sx" aria-label="Tutup pencarian" title="Tutup (Esc)">✕</button></div><section class="tp-messages" id="chat-list"><div class="tp-content" id="tp-content"><p class="tp-empty">Memuat pesan…</p></div></section><button type="button" id="wa-down" class="tp-down" hidden aria-label="Ke pesan terbaru">↓</button><div id="chat-msg" class="tp-err" hidden></div><div class="tp-input-area"><div id="wa-reply" class="wa-replybar" hidden></div><div id="wa-stage" class="tp-stage" hidden></div><form id="chat-form" class="tp-input-box"><input type="file" id="wa-file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.odt,.ods" multiple hidden><input type="file" id="wa-photo" accept="image/*" multiple hidden><button type="button" class="tp-attach" id="wa-emoji" aria-label="Emoji" title="Emoji">😊</button><button type="button" class="tp-attach" id="wa-attach" aria-label="Lampirkan" title="Lampirkan">＋</button><textarea id="chat-input" rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><div class="wa-recbar" id="wa-rec" hidden><button type="button" id="wa-rec-cancel" aria-label="Batalkan rekaman">🗑</button><i class="wa-recdot"></i><b id="wa-rec-time">0:00</b><span>Merekam suara…</span></div><button type="button" class="tp-attach wa-cambtn" id="wa-cam" aria-label="Kamera" title="Ambil foto dengan kamera">📷</button><button type="button" class="tp-attach wa-mic" id="wa-mic" aria-label="Rekam suara" title="Rekam suara">🎤</button><button class="tp-send" id="chat-send" type="submit" aria-label="Kirim" hidden>➤</button></form><div class="tp-note">Chat Anggota Darul Hikam • Pesan terlihat oleh seluruh admin dan pengurus aktif.</div></div></main></div>`;
     document.getElementById("tp-back").onclick=()=>setHash("#/dashboard");
     const sidebarEl=document.getElementById("tp-sidebar"),overlayEl=document.getElementById("tp-overlay");
     const toggleSide=()=>{sidebarEl.classList.toggle("open");overlayEl.classList.toggle("show");};
@@ -2020,9 +2035,10 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     if(chatUnsub){chatUnsub();chatUnsub=null;}
     content.innerHTML='<p class="tp-empty">Memuat pesan…</p>';list.dataset.init="";
     const cur=conv;
-    chatUnsub=onSnapshot(query(msgCol(cur),orderBy("createdAt","desc"),limit(100)),snap=>{
+    chatUnsub=onSnapshot(query(msgCol(cur),orderBy("createdAt","desc"),limit(msgLimit)),snap=>{
       if(conv!==cur)return;
       const rows=snap.docs.map(d=>{const x=d.data();return {id:d.id,...x,uid:x.uid||x.senderId,name:x.name||x.senderName};}).reverse();
+      lastRowsLen=rows.length;
       markRead(snap.docs);
       const atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<120;
       const lastMine=rows.length&&rows[rows.length-1].uid===user.uid;
@@ -2064,8 +2080,9 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       content.querySelectorAll(".tp-msg").forEach(el=>el.ondblclick=e=>{if(e.target.closest("a,button"))return;const m=rows.find(x=>x.id===el.dataset.mid);if(m)setReply(m);});
       content.querySelectorAll("[data-goto]").forEach(q=>q.onclick=e=>{e.stopPropagation();const t=content.querySelector(`[data-mid="${CSS.escape(q.dataset.goto)}"]`);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("wa-flash");setTimeout(()=>t.classList.remove("wa-flash"),1500);}else showErr("Pesan asli tidak ada di riwayat yang dimuat.");});
       content.querySelectorAll("[data-lightbox]").forEach(a=>a.onclick=e=>{e.preventDefault();openLightbox(a.dataset.lightbox);});
-      content.querySelectorAll(".tp-img").forEach(im=>{im.onload=()=>{if(atBottom||lastMine)list.scrollTop=list.scrollHeight;};});
-      if(atBottom||lastMine||!list.dataset.init){list.scrollTop=list.scrollHeight;list.dataset.init="1";}
+      content.querySelectorAll(".tp-img").forEach(im=>{im.onload=()=>{if(!searchActive&&(atBottom||lastMine))list.scrollTop=list.scrollHeight;};});
+      if(!searchActive&&(atBottom||lastMine||!list.dataset.init)){list.scrollTop=list.scrollHeight;list.dataset.init="1";}
+      if(searchActive)applySearch(false);
     },err=>{content.innerHTML='<p class="tp-empty">Chat tidak dapat dimuat: '+escapeHtml(err.message)+'. Pastikan Firestore Rules untuk chatMessages sudah dipasang.</p>';});
     }
     // kirim
@@ -2152,6 +2169,58 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       document.querySelectorAll("#wa-convs [data-room]").forEach(e=>e.onclick=()=>{const r=rooms.find(x=>x.id===e.dataset.room);if(r)openConv(convOf(r));});
       document.querySelectorAll("#tp-people [data-person]").forEach(e=>e.onclick=()=>startDm(e.dataset.person));
     }
+    // ===== Pencarian di dalam percakapan =====
+    let searchActive=false,sq="",hitIdx=-1,marks=[],lastRowsLen=0,msgLimit=100,sTimer=null;
+    const sbar=document.getElementById("wa-sbar"),sinp=document.getElementById("wa-sq"),scount=document.getElementById("wa-scount"),smore=document.getElementById("wa-smore");
+    const reEsc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    function clearMarks(){content.querySelectorAll("mark.wa-hit").forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));content.normalize();}
+    function updSearchUi(scroll){
+      marks.forEach((m,i)=>m.classList.toggle("cur",i===hitIdx));
+      const has=!!sq.trim();
+      scount.textContent=!has?"":marks.length?`${hitIdx+1} / ${marks.length}`:"Tidak ada hasil";
+      smore.hidden=!(has&&searchActive&&lastRowsLen>=msgLimit);
+      if(scroll&&marks[hitIdx])marks[hitIdx].scrollIntoView({block:"center",behavior:"smooth"});
+    }
+    function applySearch(jump){
+      clearMarks();marks=[];
+      const q=sq.trim();
+      if(!q){hitIdx=-1;updSearchUi();return;}
+      const re=new RegExp(reEsc2(q),"gi");
+      content.querySelectorAll(".tp-text,.tp-file-meta b").forEach(el=>{
+        const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+        nodes.forEach(n=>{
+          const t=n.nodeValue;re.lastIndex=0;if(!re.test(t))return;re.lastIndex=0;
+          const frag=document.createDocumentFragment();let last=0,m;
+          while((m=re.exec(t))){
+            if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)));
+            const mk=document.createElement("mark");mk.className="wa-hit";mk.textContent=m[0];frag.appendChild(mk);marks.push(mk);
+            last=m.index+m[0].length;if(m[0].length===0)re.lastIndex++;
+          }
+          if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));
+          n.replaceWith(frag);
+        });
+      });
+      if(jump||hitIdx<0||hitIdx>=marks.length)hitIdx=marks.length-1;
+      updSearchUi(jump);
+    }
+    function openSearch(){searchActive=true;sbar.hidden=false;sinp.focus();sinp.select();}
+    function closeSearch(){searchActive=false;sq="";sinp.value="";sbar.hidden=true;applySearch(false);}
+    const stepHit=d=>{if(!marks.length)return;hitIdx=(hitIdx+d+marks.length)%marks.length;updSearchUi(true);};
+    document.getElementById("wa-sbtn").onclick=()=>{searchActive?closeSearch():openSearch();};
+    document.getElementById("wa-sx").onclick=closeSearch;
+    document.getElementById("wa-sprev").onclick=()=>stepHit(-1);
+    document.getElementById("wa-snext").onclick=()=>stepHit(1);
+    smore.onclick=()=>{msgLimit+=300;smore.hidden=true;scount.textContent="Memuat pesan lama…";subscribe();};
+    sinp.oninput=()=>{clearTimeout(sTimer);sTimer=setTimeout(()=>{sq=sinp.value;hitIdx=-1;applySearch(true);},150);};
+    sinp.onkeydown=e=>{
+      if(e.key==="Escape"){closeSearch();return;}
+      if(e.key==="Enter"){e.preventDefault();clearTimeout(sTimer);if(sq!==sinp.value){sq=sinp.value;hitIdx=-1;applySearch(true);}else stepHit(e.shiftKey?1:-1);}
+    };
+    const onFindKey=e=>{
+      if(!document.getElementById("tp-app")){document.removeEventListener("keydown",onFindKey);return;}
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="f"){e.preventDefault();openSearch();}
+    };
+    document.addEventListener("keydown",onFindKey);
     // ===== Fitur lanjutan: menu pesan, reaksi, salin, teruskan, emoji, kamera, suara, mengetik, profil =====
     const recipientsOf=c=>c.kind==="all"?Object.keys(people).filter(u=>u!==user.uid):((rooms.find(x=>x.id===c.id)?.members)||[]).filter(u=>u!==user.uid);
     const waToast=t=>{const e=document.createElement("div");e.className="wa-toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2000);};
@@ -2392,7 +2461,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     document.getElementById("wa-newgroup").onclick=()=>groupModal(null);
     document.getElementById("wa-info").onclick=()=>{const r=rooms.find(x=>x.id===conv.id);if(r)groupModal(r);};
     function openConv(c){
-      typingStop();if(recording)stopRec(true);conv=c;setReply(null);watchTyping();
+      typingStop();if(recording)stopRec(true);if(searchActive)closeSearch();msgLimit=100;conv=c;setReply(null);watchTyping();
       if(c.kind==="all")setSub("Menghubungkan…");
       setHeader();
       sidebarEl.classList.remove("open");overlayEl.classList.remove("show");
