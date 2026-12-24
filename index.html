@@ -302,6 +302,61 @@ body{overflow-x:hidden}
 .deha-msg .tick.delivered svg{stroke:#e8f2f8}
 .deha-msg time{display:inline-flex;align-items:center;gap:2px;justify-content:flex-end}
 
+
+/* ==== PENGUMUMAN GAYA FACEBOOK ==== */
+.fb-wrap{max-width:680px;margin:0 auto}
+.fb-composer,.fb-post{background:#fff;border:1px solid #e2e8ef;border-radius:14px;box-shadow:0 2px 10px rgba(16,42,67,.05);margin-bottom:16px;overflow:hidden}
+.fb-composer{padding:14px 16px}
+.fb-composer-top{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.fb-av{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-weight:800;font-size:13px;
+  background:linear-gradient(150deg,#102a43,#17634f);color:#fff;overflow:hidden}
+.fb-av img{width:100%;height:100%;object-fit:cover}
+.fb-composer-top b{font-size:14px}
+.fb-pill{width:100%;text-align:left;background:#f0f4f8;border:0;border-radius:22px;padding:11px 16px;color:#6b7c8c;font-size:13.5px;cursor:pointer}
+.fb-pill:hover{background:#e8eef4}
+.fb-form{display:none;margin-top:6px}
+.fb-form.on{display:block}
+.fb-post{padding:0}
+.fb-post-head{display:flex;gap:10px;align-items:center;padding:14px 16px 8px}
+.fb-post-head .meta{flex:1;min-width:0}
+.fb-post-head b{display:block;font-size:14px;color:#12263a;line-height:1.25}
+.fb-post-head small{font-size:11.5px;color:#7b8a99;display:flex;align-items:center;gap:5px}
+.fb-badge{font-size:10px;font-weight:700;color:#16856b;background:#e6f4ef;padding:2px 7px;border-radius:6px}
+.fb-text{padding:2px 16px 12px;font-size:14px;line-height:1.62;color:#20313f;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-title{font-weight:800;font-size:15px;color:#102a43;display:block;margin:0 16px 6px}
+.fb-media{padding:0 0 4px}
+.fb-media img{display:block;width:100%;max-height:520px;object-fit:cover}
+.fb-file{margin:0 16px 12px;display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #dbe4ec;border-radius:10px;text-decoration:none;color:#24425c;font-size:13px;background:#f7fafc}
+.fb-counts{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;font-size:12px;color:#6b7c8c;border-bottom:1px solid #eef2f6}
+.fb-reacts{display:flex;align-items:center;gap:4px}
+.fb-react-ic{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#fff;background:#16856b}
+.fb-actions{display:flex;border-bottom:1px solid #eef2f6}
+.fb-actions button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 4px;border:0;background:none;color:#5b7183;font-size:12.5px;font-weight:600;cursor:pointer;border-radius:8px;margin:4px}
+.fb-actions button:hover{background:#f2f6fa}
+.fb-actions button svg{width:16px;height:16px;stroke:#5b7183;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fb-actions button.liked{color:#16856b}
+.fb-actions button.liked svg{stroke:#16856b;fill:#16856b}
+.fb-comments{padding:10px 16px 14px;background:#fbfdfe;display:none}
+.fb-comments.on{display:block}
+.fb-comment{display:flex;gap:8px;margin-bottom:8px}
+.fb-comment .cav{width:30px;height:30px;border-radius:50%;background:#e5f2ed;color:#17634f;display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0}
+.fb-comment .cb{background:#f0f4f8;border-radius:14px;padding:8px 12px;font-size:12.8px;line-height:1.5}
+.fb-comment .cb b{display:block;font-size:11.5px;color:#24425c;margin-bottom:2px}
+.fb-comment .cmeta{font-size:10.5px;color:#8a9aa8;margin:4px 0 0 4px}
+.fb-comment-form{display:flex;gap:8px;align-items:center;margin-top:8px}
+.fb-comment-form input{flex:1;min-width:0;padding:9px 14px;border:1px solid #dfe7ee;border-radius:20px;font-size:13px;outline:none;background:#f6f9fb}
+.fb-comment-form input:focus{border-color:#16856b;background:#fff}
+.fb-comment-form button{width:34px;height:34px;border-radius:50%;border:0;background:#16856b;color:#fff;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.fb-comment-form button svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fb-empty{text-align:center;color:#8a9aa8;font-size:13px;padding:30px;background:#fff;border:1px dashed #dbe4ec;border-radius:14px}
+.fb-head-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.fb-head-bar h2{margin:0;font-size:16px}
+.fb-head-bar button{border:1px solid #e2e8ef;background:#fff;border-radius:9px;padding:7px 12px;font-size:12px;color:#5b7183;cursor:pointer}
+.fb-post-tools{display:flex;gap:6px;margin-left:6px}
+.fb-post-tools button{width:28px;height:28px;border-radius:7px;border:0;background:#f0f4f8;color:#5b7183;font-size:13px;cursor:pointer}
+.fb-post-tools button:hover{background:#e4ebf1}
+@media(max-width:600px){.fb-text,.fb-post-head{padding-left:13px;padding-right:13px}.fb-actions button{font-size:11.5px;gap:5px}}
+
 </style>
 </head>
 <body>
@@ -1095,14 +1150,45 @@ async function saveAccountProfile(e){
 
 // Pengumuman dan diskusi: semua pengguna aktif dapat membaca serta memberi tanggapan.
 async function renderPengumuman(){
- $("topTitle").textContent="Pengumuman";
- const admin=isAdmin();
- $("content").innerHTML=`<div class="eyebrow">PUSAT INFORMASI</div><h1 class="page-title">Pengumuman Lembaga</h1><p class="intro">Baca pengumuman dan berikan komentar atau tanggapan.</p>
- ${admin?`<section class="panel"><h2>Buat Pengumuman</h2><form id="announcementForm"><label class="field"><span>Judul pengumuman *</span><input id="announcementTitle" required maxlength="160" placeholder="Contoh: Jadwal kegiatan pondok"></label><label class="field"><span>Isi pengumuman *</span><textarea id="announcementBody" required rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px" placeholder="Tuliskan informasi pengumuman…"></textarea></label><label class="field"><span>Lampiran foto atau PDF (opsional, maksimal 10 MB)</span><input id="announcementAttachment" type="file" accept="image/*,.pdf,application/pdf"></label><button class="primary" id="publishAnnouncement" type="submit" style="width:auto">Terbitkan & Kirim Notifikasi</button><span id="announcementStatus" class="status" aria-live="polite"></span></form></section>`:""}
- <section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Daftar Pengumuman</h2><button type="button" class="toggle" id="reloadAnnouncements">↻ Perbarui</button></div><div id="announcementList" class="muted">Memuat pengumuman…</div></section>`;
- if(admin)$("announcementForm").addEventListener("submit",publishAnnouncement);
- $("reloadAnnouncements").addEventListener("click",loadAnnouncements);
- await loadAnnouncements();
+  $("topTitle").textContent="Pengumuman";
+  const admin=isAdmin();
+  const photo=currentUser?.photoURL;
+  const ini=String(currentUser?.displayName||currentUser?.email||"U").trim().slice(0,1).toUpperCase();
+  $("content").innerHTML=`
+  <div class="eyebrow">PUSAT INFORMASI</div>
+  <h1 class="page-title">Pengumuman Lembaga</h1>
+  <p class="intro">Informasi resmi Darul Hikam, lengkap dengan tanggapan pengurus.</p>
+  <div class="fb-wrap">
+    ${admin?`
+    <div class="fb-composer">
+      <div class="fb-composer-top">
+        <div class="fb-av">${photo?`<img src="${esc(photo)}" alt="">`:esc(ini)}</div>
+        <div><b>${esc(currentUser?.displayName||"Admin Darul Hikam")}</b><div style="font-size:11.5px;color:#7b8a99">Bagikan pengumuman ke seluruh pengurus</div></div>
+      </div>
+      <button type="button" class="fb-pill" id="announcementToggle">Apa yang ingin diumumkan?</button>
+      <form id="announcementForm" class="fb-form">
+        <label class="field"><span>Judul pengumuman *</span><input id="announcementTitle" required maxlength="160" placeholder="Contoh: Jadwal kegiatan pondok"></label>
+        <label class="field"><span>Isi pengumuman *</span><textarea id="announcementBody" required rows="4" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d7dee7;border-radius:10px" placeholder="Tuliskan informasi pengumuman…"></textarea></label>
+        <label class="field"><span>Lampiran foto atau PDF (opsional, maksimal 10 MB)</span><input id="announcementAttachment" type="file" accept="image/*,.pdf,application/pdf"></label>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <button class="primary" id="publishAnnouncement" type="submit" style="width:auto;padding:10px 18px">Terbitkan</button>
+          <span id="announcementStatus" class="status" aria-live="polite" style="margin:0"></span>
+        </div>
+      </form>
+    </div>`:""}
+    <div class="fb-head-bar">
+      <h2>Pengumuman Terbaru</h2>
+      <button type="button" id="reloadAnnouncements">↻ Perbarui</button>
+    </div>
+    <div id="announcementList"><div class="fb-empty">Memuat pengumuman…</div></div>
+  </div>`;
+  if(admin){
+    $("announcementForm").addEventListener("submit",publishAnnouncement);
+    const toggle=$("announcementToggle"),form=$("announcementForm");
+    toggle.onclick=()=>{form.classList.toggle("on");if(form.classList.contains("on"))$("announcementTitle").focus();};
+  }
+  $("reloadAnnouncements").addEventListener("click",loadAnnouncements);
+  loadAnnouncements();
 }
 async function loadAnnouncements(){
  const admin=isAdmin();
@@ -1111,9 +1197,75 @@ async function loadAnnouncements(){
   const snap=await getDocs(collection(db,"pengumuman"));
   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>dashDate(b.createdAt)-dashDate(a.createdAt));
   if(!rows.length){box.innerHTML='<div class="empty"><div>Belum ada pengumuman.</div></div>';return;}
-  box.innerHTML=rows.map(a=>`<article class="announcement-item" style="padding:14px 0;border-bottom:1px solid #e7ebef"><b>${esc(a.title||"Pengumuman")}</b><p style="white-space:pre-wrap;margin:7px 0;font-size:13px">${esc(a.body||"")}</p>${a.attachment?.url?`<div style="margin:10px 0">${String(a.attachment.resourceType||"").startsWith("image")?`<a href="${esc(a.attachment.url)}" target="_blank" rel="noopener"><img src="${esc(a.attachment.url)}" alt="${esc(a.attachment.name||"Lampiran pengumuman")}" style="display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:10px;border:1px solid #e3e8ef"></a>`:`<a href="${esc(a.attachment.url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #d7dee7;border-radius:9px;text-decoration:none">📎 ${esc(a.attachment.name||"Buka lampiran PDF")}</a>`}</div>`:""}<small class="muted">${esc(formatNotifDate(a.createdAt||a.createdAtClient))}</small>${admin?`<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="toggle" data-edit-announcement="${esc(a.id)}">✎ Edit</button><button type="button" class="toggle" data-delete-announcement="${esc(a.id)}" style="color:#a33">Hapus</button></div><div id="announcement-edit-${esc(a.id)}"></div>`:""}<div id="announcement-comments-${esc(a.id)}" style="margin-top:12px">Memuat tanggapan…</div><form data-comment-form="${esc(a.id)}" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input name="commentText" required maxlength="1000" placeholder="Tulis komentar atau tanggapan…" style="flex:1;min-width:180px;padding:10px;border:1px solid #d7dee7;border-radius:9px"><button class="primary" type="submit" style="width:auto;padding:9px 13px">Kirim</button></form></article>`).join("");
+  box.innerHTML=rows.map(a=>{
+    const photo=currentUser?.photoURL;
+    const media=a.attachment?.url?(String(a.attachment.resourceType||"").startsWith("image")
+      ?`<div class="fb-media"><a href="${esc(a.attachment.url)}" target="_blank" rel="noopener"><img src="${esc(a.attachment.url)}" alt="${esc(a.attachment.name||"Lampiran pengumuman")}" loading="lazy"></a></div>`
+      :`<a class="fb-file" href="${esc(a.attachment.url)}" target="_blank" rel="noopener">📎 ${esc(a.attachment.name||"Buka lampiran PDF")}</a>`):"";
+    return `<article class="fb-post" data-post="${esc(a.id)}">
+      <div class="fb-post-head">
+        <div class="fb-av">DH</div>
+        <div class="meta">
+          <b>Darul Hikam <span class="fb-badge">Pengumuman</span></b>
+          <small>${esc(formatNotifDate(a.createdAt||a.createdAtClient))} · Publik</small>
+        </div>
+        ${admin?`<div class="fb-post-tools">
+          <button type="button" data-edit-announcement="${esc(a.id)}" title="Edit">✎</button>
+          <button type="button" data-delete-announcement="${esc(a.id)}" title="Hapus">🗑</button>
+        </div>`:""}
+      </div>
+      ${a.title?`<span class="fb-title">${esc(a.title)}</span>`:""}
+      <div class="fb-text">${esc(a.body||"")}</div>
+      ${media}
+      <div class="fb-counts">
+        <span class="fb-reacts"><span class="fb-react-ic">✓</span> <span id="like-count-${esc(a.id)}">0</span> menyukai</span>
+        <span><span id="comment-count-${esc(a.id)}">0</span> komentar</span>
+      </div>
+      <div class="fb-actions">
+        <button type="button" data-like="${esc(a.id)}" class="like-btn">
+          <svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.3a2 2 0 002-1.7l1.4-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg> Suka
+        </button>
+        <button type="button" data-toggle-comments="${esc(a.id)}">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 8.5 8.5 0 01-3.9-.9L3 21l1.9-5A8.4 8.4 0 014 11.5a8.4 8.4 0 018.5-8.4 8.4 8.4 0 018.5 8.4z"/></svg> Komentar
+        </button>
+        <button type="button" data-share="${esc(a.id)}">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Bagikan
+        </button>
+      </div>
+      ${admin?`<div id="announcement-edit-${esc(a.id)}"></div>`:""}
+      <div class="fb-comments" id="announcement-comments-box-${esc(a.id)}">
+        <div id="announcement-comments-${esc(a.id)}" style="font-size:12.5px;color:#7b8a99">Memuat tanggapan…</div>
+        <form class="fb-comment-form" data-comment-form="${esc(a.id)}">
+          <input name="commentText" required maxlength="1000" placeholder="Tulis komentar…">
+          <button type="submit" title="Kirim">
+            <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          </button>
+        </form>
+      </div>
+    </article>`;
+  }).join("");
   for(const a of rows)await loadAnnouncementComments(a);
   box.querySelectorAll("[data-comment-form]").forEach(form=>form.addEventListener("submit",e=>submitAnnouncementComment(e,form.dataset.commentForm)));
+  box.querySelectorAll("[data-like]").forEach(btn=>{
+    btn.onclick=()=>{
+      const liked=btn.classList.toggle("liked");
+      const c=$("like-count-"+btn.dataset.like);
+      if(c)c.textContent=Math.max(0,(parseInt(c.textContent)||0)+(liked?1:-1));
+    };
+  });
+  box.querySelectorAll("[data-toggle-comments]").forEach(btn=>{
+    btn.onclick=()=>{
+      const bx=$("announcement-comments-box-"+btn.dataset.toggleComments);
+      if(bx){bx.classList.toggle("on");if(bx.classList.contains("on"))bx.querySelector("input")?.focus();}
+    };
+  });
+  box.querySelectorAll("[data-share]").forEach(btn=>{
+    btn.onclick=()=>{
+      const post=btn.closest(".fb-post");
+      const txt=`${post.querySelector(".fb-title")?.innerText||"Pengumuman Darul Hikam"}\n${post.querySelector(".fb-text")?.innerText||""}`;
+      shareMessage(txt.trim());
+    };
+  });
   if(admin){box.querySelectorAll("[data-edit-announcement]").forEach(b=>b.addEventListener("click",()=>showAnnouncementEditor(rows.find(a=>a.id===b.dataset.editAnnouncement))));box.querySelectorAll("[data-delete-announcement]").forEach(b=>b.addEventListener("click",()=>deleteAnnouncement(b.dataset.deleteAnnouncement)));}
  }catch(e){box.textContent="Gagal memuat pengumuman: "+errorText(e);}
 }
@@ -1145,7 +1297,8 @@ async function loadAnnouncementComments(a){
  try{
   const snap=await getDocs(collection(db,"pengumuman",a.id,"komentar"));
   const comments=snap.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>dashDate(x.createdAt)-dashDate(y.createdAt));
-  box.innerHTML=comments.length?`<div style="font-size:12px;font-weight:700;margin-bottom:7px">Tanggapan (${comments.length})</div>`+comments.map(c=>`<div style="background:#f6f8fa;border-radius:9px;padding:9px 11px;margin:6px 0"><b style="font-size:12px">${esc(c.authorName||"Pengguna")}</b><small class="muted"> · ${esc(formatNotifDate(c.createdAt||c.createdAtClient))}</small><div style="font-size:13px;white-space:pre-wrap;margin-top:4px">${esc(c.text||"")}</div></div>`).join(""):'<small class="muted">Belum ada komentar. Jadilah yang pertama menanggapi.</small>';
+  const cc=$("comment-count-"+a.id);if(cc)cc.textContent=comments.length;
+  box.innerHTML=comments.length?comments.map(c=>`<div class="fb-comment"><div class="cav">${esc(String(c.authorName||"P").trim().slice(0,1).toUpperCase())}</div><div><div class="cb"><b>${esc(c.authorName||"Pengguna")}</b>${esc(c.text||"")}</div><div class="cmeta">${esc(formatNotifDate(c.createdAt||c.createdAtClient))}</div></div></div>`).join(""):'<small style="color:#8a9aa8">Belum ada komentar. Jadilah yang pertama menanggapi.</small>';
  }catch(e){box.innerHTML=`<small style="color:#a33">Komentar belum dapat dimuat: ${esc(errorText(e))}</small>`;}
 }
 async function submitAnnouncementComment(e,announcementId){
