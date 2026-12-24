@@ -138,6 +138,9 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
 
 /* Hilangkan tombol menu mengambang di kanan bawah pada tampilan HP */
 @media(max-width:650px){.mobile-sidebar-toggle{display:none!important}}
+
+/* Paksa sembunyikan tombol menu mengambang kanan bawah di HP */
+#mobileMenuToggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -202,7 +205,7 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
   </nav><div class="side-foot">SIDH • Darul Hikam</div>
  </aside>
  <div id="sidebarBackdrop" aria-hidden="true"></div>
- <button type="button" class="mobile-sidebar-toggle" id="mobileMenuToggle" aria-label="Buka atau tutup menu sidebar" aria-expanded="false">☰ <span>Menu</span></button>
+ <button type="button" style="display:none!important" class="mobile-sidebar-toggle" id="mobileMenuToggle" aria-label="Buka atau tutup menu sidebar" aria-expanded="false">☰ <span>Menu</span></button>
  <main class="main"><header class="topbar"><div class="top-left"><button class="toggle" id="menuToggle">☰</button><span id="topTitle" style="font-weight:700;font-size:14px">Dashboard</span></div><button type="button" class="toggle notification-bell" id="notificationBell" aria-label="Buka notifikasi" title="Notifikasi">♧<span id="notificationBadge" class="notification-badge hidden">0</span></button><div class="user-pill"><div class="avatar" id="avatar">A</div><span class="user-email" id="userEmail">Pengguna</span><button class="toggle" id="logout">Keluar</button></div></header>
  <div class="content" id="content">
   <div class="eyebrow" id="dashEyebrow">RINGKASAN SISTEM</div><h1 class="page-title" id="dashHeading">Dashboard</h1><p class="intro" id="dashIntro">Ringkasan data Sistem Informasi Darul Hikam yang diperbarui langsung dari Firestore.</p>
