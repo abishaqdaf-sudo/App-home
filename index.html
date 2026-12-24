@@ -90,6 +90,51 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
  #accessRequest h1{font-size:23px}
 }
 
+/* ===== CHAT DEHA & ASISTEN AI (THEME) ===== */
+.deha-app{display:flex;height:calc(100dvh - 120px);min-height:1100px;max-height:1100px;background:#fff;border:1px solid #d0dbe6;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(16,42,67,.06)}
+.deha-sidebar{width:300px;border-right:1px solid #d0dbe6;display:flex;flex-direction:column;background:#fff;flex-shrink:0}
+.deha-header{padding:14px 16px;font-weight:650;min-height:58px;display:flex;align-items:center;gap:10px;background:#102a43;color:#fff}
+.deha-search{padding:10px;border-bottom:1px solid #e6edf4;background:#f8fafc}
+.deha-search input{width:100%;padding:9px 12px;border:1px solid #bcccdc;border-radius:20px;font-size:13px;outline:none}
+.deha-contacts{overflow-y:auto;flex:1}
+.deha-contact{padding:12px 15px;display:flex;gap:11px;cursor:pointer;align-items:center;border-left:4px solid transparent;border-bottom:1px solid #f0f4f8;transition:background .15s}
+.deha-contact:hover{background:#e6edf4}
+.deha-contact.active{background:#dde7f1;border-left-color:#102a43}
+.deha-contact-info{min-width:0;flex:1}
+.deha-contact-info b{display:block;font-size:13px;color:#102a43;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deha-contact-info small{color:#486581;display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.deha-avatar{width:40px;height:40px;border-radius:50%;background:#5b86ad;color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0;overflow:hidden;font-size:14px}
+.deha-avatar img{width:100%;height:100%;object-fit:cover}
+.deha-header .deha-avatar{background:#fff;color:#102a43}
+.deha-chat{flex:1;display:flex;flex-direction:column;min-width:0;background:#f0f5fa}
+.deha-back{display:none;background:none;border:0;color:#fff;font-size:20px;padding:0 4px;cursor:pointer}
+.deha-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:#f0f5fa}
+.deha-msg{max-width:75%;padding:9px 13px;border-radius:16px;line-height:1.45;word-wrap:break-word;white-space:pre-wrap;font-size:13.5px}
+.deha-msg.me{align-self:flex-end;background:#102a43;color:#fff;border-bottom-right-radius:4px}
+.deha-msg.other{align-self:flex-start;background:#dde7f1;color:#102a43;border-bottom-left-radius:4px}
+.deha-msg .sender-tag{display:block;font-size:10px;font-weight:700;color:#486581;margin-bottom:3px}
+.deha-msg time{display:block;font-size:10px;opacity:.7;margin-top:4px;text-align:right}
+.deha-composer{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #d0dbe6;background:#fff}
+.deha-composer input{flex:1;padding:11px 14px;border:1px solid #bcccdc;border-radius:24px;font-size:14px;outline:none;color:#102a43}
+.deha-composer input:focus{border-color:#102a43}
+.deha-composer button{background:#102a43;color:#fff;border:0;border-radius:24px;padding:0 20px;font-size:14px;font-weight:600;cursor:pointer}
+.deha-composer button:hover{background:#1d3d5c}
+.deha-composer button:disabled{opacity:.6;cursor:wait}
+.deha-empty{margin:auto;text-align:center;color:#486581;font-size:13px;padding:24px}
+
+  @media(max-width:700px){
+  .deha-app{height:calc(100dvh - 90px);min-height:1100px}
+}
+  .deha-sidebar{width:100%}
+  .deha-chat{display:none;width:100%}
+  .deha-app.in-chat .deha-sidebar{display:none}
+  .deha-app.in-chat .deha-chat{display:flex}
+  .deha-back{display:block}
+  .deha-msg{max-width:86%}
+}  
+  
+  
+  
 </style>
 </head>
 <body>
@@ -148,7 +193,9 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
    <button data-page="siswa"><span class="ico">♙</span>Data Siswa</button><button data-page="kelas"><span class="ico">▤</span>Kelas & Rombel</button><button data-page="akademik"><span class="ico">◫</span>Tahun Akademik</button><button data-page="jadwal"><span class="ico">▦</span>Jadwal Kegiatan</button><button data-page="absensi"><span class="ico">✓</span>Absensi</button><button data-page="nilai"><span class="ico">▧</span>Nilai & Rapor</button><button data-page="rapor"><span class="ico">▤</span>Cetak Rapor</button>
    <div class="nav-label">KELEMBAGAAN</div>
    <button data-page="anggota"><span class="ico">♧</span>Data Anggota</button><button data-page="pegawai"><span class="ico">♙</span>Data Pengajar & Pegawai</button><button data-page="keuangan"><span class="ico">Rp</span>Keuangan</button><button data-page="laporan"><span class="ico">▥</span>Laporan</button><button data-page="whatsapp"><span class="ico">☏</span>WhatsApp Wali</button>
-   <div class="nav-label">PENGATURAN</div><button data-page="pengumuman"><span class="ico">✉</span>Pengumuman</button><button data-page="pengguna"><span class="ico">⚙</span>Pengguna & Hak Akses</button><button data-page="pengaturan"><span class="ico">☷</span>Pengaturan Sistem</button>
+  <div class="nav-label">KOMUNIKASI & AI</div>
+<button data-page="chat_deha"><span class="ico">💬</span>Chat Deha</button>
+<button data-page="asisten_ai"><span class="ico">✦</span>Asisten AI</button> <div class="nav-label">PENGATURAN</div><button data-page="pengumuman"><span class="ico">✉</span>Pengumuman</button><button data-page="pengguna"><span class="ico">⚙</span>Pengguna & Hak Akses</button><button data-page="pengaturan"><span class="ico">☷</span>Pengaturan Sistem</button>
   </nav><div class="side-foot">SIDH • Darul Hikam</div>
  </aside>
  <div id="sidebarBackdrop" aria-hidden="true"></div>
@@ -177,7 +224,7 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, where, arrayUnion, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, where, arrayUnion, writeBatch, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyCoHbvGUaEF8mAI13HdlCz-FIkK3tKfsF4",
@@ -193,10 +240,10 @@ const ADMIN_UTAMA_UID="5O2EbwqqNZdhkCrpO01pIfbkEhl1";
 let currentUser=null,currentRole="Viewer";
 const ROLE_PAGES={
  "Admin Utama":["*"],
- "Operator Akademik":["dashboard","akun","pengumuman","siswa","kelas","akademik","jadwal","absensi","nilai","rapor"],
- "Bendahara":["dashboard","akun","pengumuman","jadwal","keuangan","laporan"],
- "Wali Kelas":["dashboard","akun","pengumuman","siswa","jadwal","absensi","nilai","rapor"],
- "Viewer":["dashboard","akun","pengumuman","profil","siswa","kelas","akademik","jadwal","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan"]
+ "Operator Akademik":["dashboard","akun","pengumuman","siswa","kelas","akademik","jadwal","absensi","nilai","rapor","chat_deha","asisten_ai"],
+ "Bendahara":["dashboard","akun","pengumuman","jadwal","keuangan","laporan","chat_deha","asisten_ai"],
+ "Wali Kelas":["dashboard","akun","pengumuman","siswa","jadwal","absensi","nilai","rapor","chat_deha","asisten_ai"],
+ "Viewer":["dashboard","akun","pengumuman","profil","siswa","kelas","akademik","jadwal","absensi","nilai","rapor","anggota","pegawai","keuangan","laporan","chat_deha","asisten_ai"]
 };
 const ROLE_WRITES={
  "Admin Utama":["*"],
@@ -289,7 +336,7 @@ $("menuToggle").addEventListener("click",toggleSidebar);
 $("mobileMenuToggle").addEventListener("click",toggleSidebar);
 $("sidebarBackdrop").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");$("mobileMenuToggle").setAttribute("aria-expanded","false");$("mobileMenuToggle").innerHTML="☰ <span>Menu</span>";});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("sidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");}});
-const labels={dashboard:"Dashboard",akun:"Profil Saya",pengumuman:"Pengumuman",jadwal:"Jadwal Kegiatan",profil:"Profil Lembaga",siswa:"Data Siswa",kelas:"Kelas & Rombel",akademik:"Tahun Akademik",absensi:"Absensi",nilai:"Nilai & Rapor",rapor:"Cetak Rapor",anggota:"Data Anggota",pegawai:"Data Pengajar & Pegawai",keuangan:"Keuangan",laporan:"Laporan",pengguna:"Pengguna & Hak Akses",pengaturan:"Pengaturan Sistem",whatsapp:"WhatsApp Wali"};
+const labels={dashboard:"Dashboard",akun:"Profil Saya",pengumuman:"Pengumuman",jadwal:"Jadwal Kegiatan",profil:"Profil Lembaga",siswa:"Data Siswa",kelas:"Kelas & Rombel",akademik:"Tahun Akademik",absensi:"Absensi",nilai:"Nilai & Rapor",rapor:"Cetak Rapor",anggota:"Data Anggota",pegawai:"Data Pengajar & Pegawai",keuangan:"Keuangan",laporan:"Laporan",pengguna:"Pengguna & Hak Akses",pengaturan:"Pengaturan Sistem",whatsapp:"WhatsApp Wali",chat_deha:"Chat Deha",asisten_ai:"Asisten AI"};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\'":"&#39;"}[c]));}
 function page(key){
  if(!canViewModule(key)){toast("Akun Anda tidak memiliki akses ke menu ini.");return;}
@@ -314,6 +361,8 @@ function page(key){
  if(key==="pegawai"){renderPegawai();return;}
  if(key==="pengaturan"){renderPengaturanSistem();return;}
  if(key==="profil"){renderProfilLembaga();return;}
+  if(key==="chat_deha"){renderChatDeha();return;}
+if(key==="asisten_ai"){renderAsistenAI();return;}
  $("content").innerHTML=`<div class="eyebrow">MODUL SIDH</div><h1 class="page-title">${name}</h1><p class="intro">Kelola ${name.toLowerCase()} melalui Sistem Informasi Darul Hikam.</p><section class="panel"><h2>${name}</h2><div class="empty"><div><b>Modul siap dikembangkan</b>Data awal dikosongkan. Pengelolaan data akan diaktifkan bertahap dengan aturan akses Firebase.</div></div></section>`;
 }
 
@@ -1028,6 +1077,266 @@ async function deleteJadwal(id){
  try{await deleteDoc(doc(db,"jadwal_kegiatan",id));await sendRoleNotifications("Jadwal Kegiatan Dihapus: "+(item?.judul||""),`${item?.tanggal||""} ${item?.jam||""}. Jadwal kegiatan tersebut telah dihapus.`,[...new Set(["Admin Utama",...(item?.targetRoles||[])])]);toast("Jadwal berhasil dihapus.");await loadJadwal();}
  catch(e){toast("Jadwal dihapus atau notifikasi gagal: "+errorText(e));}
 }
+  
+// ===================== MODUL CHAT DEHA (SESAMA PENGGUNA) =====================
+let dehaUnsub=null,dehaUsers=[],dehaActiveRoom="umum",dehaActiveTitle="Grup Umum Darul Hikam",dehaActiveAvatar="DH";
+
+function dehaRoomId(uidA,uidB){
+  return [uidA,uidB].sort().join("__");
+}
+function dehaFormatTime(ts){
+  const d=ts?.toDate?ts.toDate():(ts?new Date(ts):new Date());
+  if(Number.isNaN(d.getTime()))return "";
+  return d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+}
+function renderChatDeha(){
+  if(dehaUnsub){dehaUnsub();dehaUnsub=null;}
+  $("topTitle").textContent="Chat Deha";
+  $("content").innerHTML=`
+    <div class="eyebrow">KOMUNIKASI INTERNAL</div>
+    <h1 class="page-title">Chat Deha</h1>
+    <p class="intro">Percakapan langsung antar pengguna SIDH dan grup umum lembaga secara real-time.</p>
+    <div class="deha-app" id="dehaApp">
+      <aside class="deha-sidebar">
+        <div class="deha-header">Pesan • Chat Deha</div>
+        <div class="deha-search"><input id="dehaSearch" type="search" placeholder="Cari pengguna…"></div>
+        <div class="deha-contacts" id="dehaContacts"><div class="deha-empty">Memuat daftar pengguna…</div></div>
+      </aside>
+      <section class="deha-chat">
+        <div class="deha-header">
+          <button type="button" class="deha-back" id="dehaBack" aria-label="Kembali">←</button>
+          <div class="deha-avatar" id="dehaHeaderAvatar">DH</div>
+          <div style="min-width:0;flex:1">
+            <div id="dehaHeaderName" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Grup Umum Darul Hikam</div>
+            <small id="dehaHeaderSub" style="font-size:11px;opacity:.8;display:block">Semua pengguna aktif</small>
+          </div>
+        </div>
+        <div class="deha-messages" id="dehaMessages"><div class="deha-empty">Memuat pesan…</div></div>
+        <form class="deha-composer" id="dehaForm">
+          <input id="dehaInput" type="text" placeholder="Ketik pesan..." autocomplete="off" maxlength="2000">
+          <button type="submit" id="dehaSendBtn">Kirim</button>
+        </form>
+      </section>
+    </div>`;
+
+  $("dehaBack").onclick=()=>$("dehaApp")?.classList.remove("in-chat");
+  $("dehaSearch").oninput=drawDehaContacts;
+  $("dehaForm").onsubmit=sendDehaMessage;
+  loadDehaUsers();
+  openDehaRoom("umum","Grup Umum Darul Hikam","Semua pengguna aktif","DH");
+}
+
+async function loadDehaUsers(){
+  try{
+    const snap=await getDocs(collection(db,"users"));
+    dehaUsers=snap.docs.map(d=>({id:d.id,...d.data()}))
+      .filter(u=>u.id!==currentUser?.uid)
+      .sort((a,b)=>String(a.displayName||a.email||"").localeCompare(String(b.displayName||b.email||""),"id"));
+    drawDehaContacts();
+  }catch(e){
+    if($("dehaContacts"))$("dehaContacts").innerHTML=`<div class="deha-empty">Gagal memuat pengguna: ${esc(errorText(e))}</div>`;
+  }
+}
+
+function drawDehaContacts(){
+  const box=$("dehaContacts");if(!box)return;
+  const q=($("dehaSearch")?.value||"").toLowerCase();
+  const groupItem=`
+    <div class="deha-contact ${dehaActiveRoom==="umum"?"active":""}" data-room="umum" data-name="Grup Umum Darul Hikam" data-sub="Semua pengguna aktif" data-ini="DH">
+      <div class="deha-avatar" style="background:#102a43">DH</div>
+      <div class="deha-contact-info"><b>Grup Umum Darul Hikam</b><small>Ruang obrolan bersama</small></div>
+    </div>`;
+  const filtered=dehaUsers.filter(u=>`${u.displayName||""} ${u.email||""} ${u.role||""}`.toLowerCase().includes(q));
+  const items=filtered.map(u=>{
+    const name=u.displayName||u.email||"Pengguna";
+    const rid=dehaRoomId(currentUser.uid,u.id);
+    const ini=name.trim().slice(0,1).toUpperCase();
+    const av=u.photoURL?`<img src="${esc(u.photoURL)}" alt="">`:esc(ini);
+    return `
+      <div class="deha-contact ${dehaActiveRoom===rid?"active":""}" data-room="${esc(rid)}" data-name="${esc(name)}" data-sub="${esc(u.role||"Pengguna")}" data-ini="${esc(ini)}" data-photo="${esc(u.photoURL||"")}">
+        <div class="deha-avatar">${av}</div>
+        <div class="deha-contact-info"><b>${esc(name)}</b><small>${esc(u.role||u.email||"Pengguna")}</small></div>
+      </div>`;
+  }).join("");
+  box.innerHTML=groupItem+(items||'<div class="deha-empty">Tidak ada pengguna lain ditemukan.</div>');
+  box.querySelectorAll(".deha-contact").forEach(el=>{
+    el.onclick=()=>{
+      openDehaRoom(el.dataset.room,el.dataset.name,el.dataset.sub,el.dataset.ini,el.dataset.photo);
+      $("dehaApp")?.classList.add("in-chat");
+      drawDehaContacts();
+    };
+  });
+}
+
+function openDehaRoom(roomId,title,sub,ini,photo=""){
+  if(dehaUnsub){dehaUnsub();dehaUnsub=null;}
+  dehaActiveRoom=roomId;dehaActiveTitle=title;dehaActiveAvatar=ini;
+  if($("dehaHeaderName"))$("dehaHeaderName").textContent=title;
+  if($("dehaHeaderSub"))$("dehaHeaderSub").textContent=sub;
+  if($("dehaHeaderAvatar"))$("dehaHeaderAvatar").innerHTML=photo?`<img src="${esc(photo)}" alt="">`:esc(ini);
+  const msgBox=$("dehaMessages");if(!msgBox)return;
+  msgBox.innerHTML='<div class="deha-empty">Memuat pesan…</div>';
+  try{
+    const q=query(collection(db,"chat_deha",roomId,"messages"),orderBy("createdAt","asc"));
+    dehaUnsub=onSnapshot(q,snap=>{
+      const box=$("dehaMessages");if(!box)return;
+      if(snap.empty){box.innerHTML='<div class="deha-empty">Belum ada pesan. Mulai percakapan sekarang!</div>';return;}
+      box.innerHTML=snap.docs.map(d=>{
+        const m=d.data(),isMe=m.senderUid===currentUser?.uid;
+        return `<div class="deha-msg ${isMe?"me":"other"}">
+          ${(!isMe&&roomId==="umum")?`<span class="sender-tag">${esc(m.senderName||"Pengguna")}</span>`:""}
+          <span>${esc(m.text||"")}</span>
+          <time>${esc(dehaFormatTime(m.createdAt||m.createdAtClient))}</time>
+        </div>`;
+      }).join("");
+      box.scrollTop=box.scrollHeight;
+    },err=>{
+      if($("dehaMessages"))$("dehaMessages").innerHTML=`<div class="deha-empty">Gagal memuat pesan. Periksa Firestore Rules untuk koleksi <b>chat_deha</b>.<br><small>${esc(errorText(err))}</small></div>`;
+    });
+  }catch(e){
+    msgBox.innerHTML=`<div class="deha-empty">Tidak dapat terhubung ke chat: ${esc(errorText(e))}</div>`;
+  }
+}
+
+async function sendDehaMessage(e){
+  e.preventDefault();
+  const input=$("dehaInput"),btn=$("dehaSendBtn");
+  const text=(input?.value||"").trim();
+  if(!text||!currentUser)return;
+  btn.disabled=true;
+  try{
+    await addDoc(collection(db,"chat_deha",dehaActiveRoom,"messages"),{
+      text,
+      senderUid:currentUser.uid,
+      senderName:currentUser.displayName||currentUser.email||"Pengguna",
+      senderRole:isAdmin()?"Admin Utama":currentRole,
+      createdAt:serverTimestamp(),
+      createdAtClient:new Date().toISOString()
+    });
+    input.value="";
+    input.focus();
+  }catch(err){
+    toast("Gagal mengirim pesan: "+errorText(err));
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+// ===================== MODUL ASISTEN AI (GOOGLE APPS SCRIPT) =====================
+const SIDH_AI_ENDPOINT="https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec";
+let aiHistory=[
+  {role:"other",text:"Assalamu'alaikum! Saya Asisten AI Darul Hikam. Ada yang bisa saya bantu hari ini?",time:dehaFormatTime()}
+];
+
+function renderAsistenAI(){
+  if(dehaUnsub){dehaUnsub();dehaUnsub=null;}
+  $("topTitle").textContent="Asisten AI";
+  $("content").innerHTML=`
+    <div class="eyebrow">ASISTEN CERDAS</div>
+    <h1 class="page-title">Asisten AI</h1>
+    <p class="intro">Tanyakan informasi atau minta bantuan penulisan dengan Asisten AI Darul Hikam.</p>
+    <div class="deha-app in-chat" id="aiApp">
+      <aside class="deha-sidebar">
+        <div class="deha-header">Topik Cepat</div>
+        <div class="deha-contacts">
+          <div class="deha-contact active" data-prompt="Buatkan draf pengumuman rapat pengurus untuk hari Jumat pukul 13.30 WIB.">
+            <div class="deha-avatar" style="background:#102a43">✦</div>
+            <div class="deha-contact-info"><b>Draf Pengumuman</b><small>Buat teks rapat pengurus</small></div>
+          </div>
+          <div class="deha-contact" data-prompt="Buatkan pesan WhatsApp sopan untuk mengingatkan wali santri terkait pembayaran SPP bulan ini.">
+            <div class="deha-avatar">WA</div>
+            <div class="deha-contact-info"><b>Pesan Wali Santri</b><small>Pengingat SPP sopan</small></div>
+          </div>
+          <div class="deha-contact" data-prompt="Berikan ringkasan tips mengelola absensi dan nilai santri agar rapi setiap pekan.">
+            <div class="deha-avatar">✓</div>
+            <div class="deha-contact-info"><b>Tips Akademik</b><small>Kelola absensi & nilai</small></div>
+          </div>
+        </div>
+      </aside>
+      <section class="deha-chat" style="display:flex">
+        <div class="deha-header">
+          <div class="deha-avatar">AI</div>
+          <div style="min-width:0;flex:1">
+            <div style="font-size:14px">Asisten AI Darul Hikam</div>
+            <small style="font-size:11px;opacity:.8;display:block">Terhubung ke API Apps Script</small>
+          </div>
+          <button type="button" id="aiClearBtn" style="background:#ffffff22;border:0;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px">Bersihkan</button>
+        </div>
+        <div class="deha-messages" id="aiMessages"></div>
+        <form class="deha-composer" id="aiForm">
+          <input id="aiInput" type="text" placeholder="Tulis pertanyaan untuk Asisten AI..." autocomplete="off">
+          <button type="submit" id="aiSendBtn">Kirim</button>
+        </form>
+      </section>
+    </div>`;
+
+  $("aiClearBtn").onclick=()=>{
+    aiHistory=[{role:"other",text:"Riwayat dibersihkan. Silakan ajukan pertanyaan baru.",time:dehaFormatTime()}];
+    drawAiMessages();
+  };
+  $("content").querySelectorAll("[data-prompt]").forEach(el=>{
+    el.onclick=()=>{$("aiInput").value=el.dataset.prompt;$("aiInput").focus();};
+  });
+  $("aiForm").onsubmit=sendAiMessage;
+  drawAiMessages();
+}
+
+function drawAiMessages(){
+  const box=$("aiMessages");if(!box)return;
+  box.innerHTML=aiHistory.map(m=>`
+    <div class="deha-msg ${m.role}">
+      <span>${esc(m.text)}</span>
+      <time>${esc(m.time||"")}</time>
+    </div>`).join("");
+  box.scrollTop=box.scrollHeight;
+}
+
+async function sendAiMessage(e){
+  e.preventDefault();
+  const input=$("aiInput"),btn=$("aiSendBtn");
+  const prompt=(input?.value||"").trim();
+  if(!prompt)return;
+  aiHistory.push({role:"me",text:prompt,time:dehaFormatTime()});
+  input.value="";
+  btn.disabled=true;
+  const typingIdx=aiHistory.push({role:"other",text:"Sedang memproses jawaban…",time:dehaFormatTime()})-1;
+  drawAiMessages();
+  try{
+    let reply="";
+    try{
+      const res=await fetch(SIDH_AI_ENDPOINT,{
+        method:"POST",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({message:prompt,prompt,text:prompt,query:prompt})
+      });
+      const raw=await res.text();
+      try{
+        const json=JSON.parse(raw);
+        reply=json.reply||json.response||json.answer||json.message||json.text||json.result||json.data||raw;
+      }catch{
+        reply=raw;
+      }
+    }catch(_){
+      const url=SIDH_AI_ENDPOINT+"?message="+encodeURIComponent(prompt)+"&prompt="+encodeURIComponent(prompt);
+      const res=await fetch(url);
+      const raw=await res.text();
+      try{
+        const json=JSON.parse(raw);
+        reply=json.reply||json.response||json.answer||json.message||json.text||json.result||json.data||raw;
+      }catch{
+        reply=raw;
+      }
+    }
+    aiHistory[typingIdx]={role:"other",text:String(reply||"Tidak ada respons dari server AI."),time:dehaFormatTime()};
+  }catch(err){
+    aiHistory[typingIdx]={role:"other",text:"Gagal menghubungi Asisten AI: "+(err.message||"Periksa deployment Web App Apps Script (pastikan akses 'Anyone')."),time:dehaFormatTime()};
+  }finally{
+    btn.disabled=false;
+    drawAiMessages();
+    input?.focus();
+  }
+}  
+  
 
 window.SIDH_CLOUDINARY=cloudinaryConfig;
 </script>
