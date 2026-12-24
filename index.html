@@ -710,6 +710,14 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 .tp-app.wa .wa-recbar.paused .wa-recdot{animation:none;opacity:.35}
 .tp-app.wa .wa-recbar #wa-rec-pause{color:#54656f}
 </style>
+<style id="wa-tick-theme">
+.tp-app.wa .wa-tick,.wa-modal .wa-tick{font-style:normal;letter-spacing:0;display:inline-flex;align-items:center;margin-left:2px;color:#8696a0;transition:color .35s}
+.tp-app.wa .wa-tick.read,.wa-modal .wa-tick.read{color:#53bdeb}
+.tp-app.wa .wa-tick svg,.wa-modal .wa-tick svg{display:block}
+.wa-rcp-h{display:flex;align-items:center;gap:6px;padding:10px 14px 4px;font-size:12px;font-weight:700;color:#667781;background:#fafafa;position:sticky;top:0}
+.wa-rcp-h b{margin-left:auto;font-weight:600}
+.wa-rcp-msg{padding:10px 18px;background:#d9fdd3;font-size:13.5px;color:#111b21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -2095,7 +2103,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
         if(mine){
           if(!m.createdAt?.toDate)tick='<i class="wa-tick sent">🕓</i>';
           else{const os=recipientsOf(cur),rd=m.readBy||[],dl=m.deliveredTo||[];
-            tick=(os.length&&os.every(u=>rd.includes(u)))?'<i class="wa-tick read" title="Dibaca">✓✓</i>':(os.some(u=>dl.includes(u)||rd.includes(u))?'<i class="wa-tick sent" title="Diterima">✓✓</i>':'<i class="wa-tick sent" title="Terkirim">✓</i>');}
+            tick=(os.length&&os.every(u=>rd.includes(u)))?TK(2,"read","Dibaca"):(os.some(u=>dl.includes(u)||rd.includes(u))?TK(2,"sent","Diterima"):TK(1,"sent","Terkirim"));}
         }
         const rx=m.reactions||{},agg={};Object.entries(rx).forEach(([u,e])=>{if(e)(agg[e]=agg[e]||[]).push(u);});
         const reacts=Object.keys(agg).length?`<div class="wa-reacts">${Object.entries(agg).map(([e,us])=>`<button type="button" class="wa-react ${us.includes(user.uid)?"me":""}" data-rx="${escapeHtml(m.id)}" data-e="${escapeHtml(e)}" title="${escapeHtml(us.map(u=>u===user.uid?"Anda":personName(u)).join(", "))}">${escapeHtml(e)}${us.length>1?" "+us.length:""}</button>`).join("")}</div>`:"";
@@ -2327,6 +2335,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     };
     document.addEventListener("keydown",onGsKey);
     // ===== Fitur lanjutan: menu pesan, reaksi, salin, teruskan, emoji, kamera, suara, mengetik, profil =====
+    const TK=(n,cls,title)=>`<i class="wa-tick ${cls}" title="${title}" aria-label="${title}"><svg viewBox="0 0 18 11" width="17" height="11" aria-hidden="true"><path d="M1 6l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>${n===2?'<path d="M7.2 8.2l1.3 1.3L15.2 1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>':""}</svg></i>`;
     const recipientsOf=c=>c.kind==="all"?Object.keys(people).filter(u=>u!==user.uid):((rooms.find(x=>x.id===c.id)?.members)||[]).filter(u=>u!==user.uid);
     const waToast=t=>{const e=document.createElement("div");e.className="wa-toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2000);};
     let popEl=null;
@@ -2351,7 +2360,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     function openMsgMenu(m,anchor){
       const mine=m.uid===user.uid,canShare=!!navigator.share;
       const p=openPop(`<div class="wa-rxbar">${["👍","👎","❤️","😂","😮","🙏"].map(e=>`<button type="button" data-e="${e}" class="${m.reactions?.[user.uid]===e?"on":""}" title="${e==="👍"?"Suka":e==="👎"?"Tidak suka":"Reaksi"}">${e}</button>`).join("")}<button type="button" data-more="1" class="wa-rxmore" title="Reaksi lainnya" aria-label="Reaksi lainnya">＋</button></div>
-        <button type="button" data-a="reply">↩ Balas</button><button type="button" data-a="copy">📋 Salin${m.text?"":" tautan"}</button><button type="button" data-a="fwd">↪ Teruskan</button>${Object.values(m.reactions||{}).some(Boolean)?'<button type="button" data-a="rxlist">😊 Lihat reaksi</button>':""}${canShare?'<button type="button" data-a="share">📤 Bagikan</button>':""}${(mine||isAdmin)?'<button type="button" data-a="del" class="danger">🗑 Hapus</button>':""}`,anchor,"wa-msgmenu");
+        <button type="button" data-a="reply">↩ Balas</button><button type="button" data-a="copy">📋 Salin${m.text?"":" tautan"}</button><button type="button" data-a="fwd">↪ Teruskan</button>${mine?'<button type="button" data-a="info">ⓘ Info pesan</button>':""}${Object.values(m.reactions||{}).some(Boolean)?'<button type="button" data-a="rxlist">😊 Lihat reaksi</button>':""}${canShare?'<button type="button" data-a="share">📤 Bagikan</button>':""}${(mine||isAdmin)?'<button type="button" data-a="del" class="danger">🗑 Hapus</button>':""}`,anchor,"wa-msgmenu");
       p.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{closePop();react(m,b.dataset.e);});
       p.querySelector("[data-more]").onclick=()=>{
         closePop();
@@ -2364,9 +2373,20 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
         else if(a==="copy")copyText(m.text||m.fileUrl||"");
         else if(a==="fwd")openForward(m);
         else if(a==="rxlist")showReactions(m);
+        else if(a==="info")showReceipts(m);
         else if(a==="share")navigator.share({title:"Darul Hikam",text:m.text||"",url:okUrl(m.fileUrl)?m.fileUrl:undefined}).catch(()=>{});
         else if(a==="del")delMsg(m.id);
       });
+    }
+    function showReceipts(m){
+      const os=recipientsOf(conv),rd=m.readBy||[],dl=m.deliveredTo||[];
+      const read=os.filter(u=>rd.includes(u)),got=os.filter(u=>!rd.includes(u)&&dl.includes(u)),pend=os.filter(u=>!rd.includes(u)&&!dl.includes(u));
+      const row=u=>`<div class="wa-fw"><span class="wa-cav sm" style="background:${colorOf(u)}">${avInner(u,personName(u))}</span><span class="wa-mn">${escapeHtml(personName(u))}<small>${escapeHtml(people[u]?.role==="admin"?"Admin":(people[u]?.position||"Pengurus"))}</small></span></div>`;
+      const sec=(title,icon,list)=>list.length?`<div class="wa-rcp-h">${icon} ${title} <b>${list.length}</b></div>${list.map(row).join("")}`:"";
+      const ov=document.createElement("div");ov.className="wa-modal-ov";
+      ov.innerHTML=`<div class="wa-modal"><h3>Info pesan</h3><div class="wa-rcp-msg">${escapeHtml(previewOf(m)||"(pesan)")}</div><div class="wa-mb" style="padding:0"><div class="wa-mlist" style="border:0;max-height:50vh">${os.length?sec("Dibaca",TK(2,"read","Dibaca"),read)+sec("Diterima",TK(2,"sent","Diterima"),got)+sec("Belum diterima",TK(1,"sent","Belum diterima"),pend):'<p class="tp-empty">Belum ada penerima.</p>'}</div></div><div class="wa-mf"><span style="flex:1"></span><button type="button" id="rc-x">Tutup</button></div></div>`;
+      document.body.appendChild(ov);const close=()=>ov.remove();
+      ov.onclick=e=>{if(e.target===ov)close();};ov.querySelector("#rc-x").onclick=close;
     }
     function showReactions(m){
       const agg={};Object.entries(m.reactions||{}).forEach(([u,e])=>{if(e)(agg[e]=agg[e]||[]).push(u);});
