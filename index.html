@@ -454,6 +454,19 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 .tp-app.wa .tp-down{background:#fff;color:#54656f}
 @media(max-width:700px){.tp-app.wa .tp-sidebar{width:280px}.tp-app.wa .tp-messages{padding:10px 8px}.tp-app.wa .tp-body{max-width:84%}.tp-app.wa .tp-avatar{display:none}.tp-app.wa .tp-msg{gap:0}}
 </style>
+<style id="wa-dm-theme">
+.tp-app.wa .wa-search{display:block;width:calc(100% - 24px);margin:0 12px 4px;border:0;background:#f0f2f5;border-radius:8px;padding:10px 14px;font:inherit;font-size:14px;outline:none;color:#111b21}
+.tp-app.wa .wa-conv{display:flex;gap:12px;align-items:center;padding:10px 16px;cursor:pointer;border-bottom:1px solid #f0f2f5}
+.tp-app.wa .wa-conv:hover,.tp-app.wa .wa-conv.active{background:#f0f2f5}
+.tp-app.wa .wa-cav{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px}
+.tp-app.wa .wa-cb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tp-app.wa .wa-r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tp-app.wa .wa-cn{font-size:15px;font-weight:600;color:#111b21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-app.wa .wa-ct{font-size:11.5px;color:#667781;flex:0 0 auto}
+.tp-app.wa .wa-cl{font-size:13px;color:#667781;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-app.wa .wa-bd{font-style:normal;background:#00a884;color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;padding:0 6px;display:grid;place-items:center;flex:0 0 auto}
+.tp-app.wa .wa-tick.read{color:#53bdeb}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -461,7 +474,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp, onSnapshot, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp, onSnapshot, orderBy, limit, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyATbCfy5VAvqgBLMUiaNbUW04Vqe9oiyBs",
@@ -1295,7 +1308,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     };
   }
 
-  let chatUnsub=null;
+  let chatUnsub=null,roomsUnsub=null;
   async function chatPage(user){
     const profileSnap=await getDoc(doc(db,"userProfiles",user.uid));
     if(!profileSnap.exists()||!["admin","pengurus"].includes(profileSnap.data().role)){setHash("#/login");return;}
@@ -1303,7 +1316,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     if(profile.role==="pengurus"&&profile.status!=="active"){await signOut(auth);setHash("#/login");return;}
     const isAdmin=profile.role==="admin",myName=profile.name||user.displayName||user.email||"Anggota";
     const CLOUD="q9sknwmd",PRESET="sistem_informasi",MAXB=10*1024*1024;
-    root.innerHTML=`<div class="tp-app wa" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">💬 Chat Pengurus</div><button class="tp-newchat" id="tp-back" type="button">← Kembali ke Dashboard</button><div class="tp-history-title">ANGGOTA DALAM RUANG</div><div id="tp-people" class="tp-people"></div><div class="tp-side-bottom"><hr><div class="tp-toggles" id="tp-settings"></div>Administrasi Darul Hikam<br>Chat Anggota</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><span class="wa-hav">💬</span><div class="wa-ht"><strong>Ruang Pengurus</strong><span class="tp-status" id="chat-count">Menghubungkan…</span></div></div><section class="tp-messages" id="chat-list"><div class="tp-content" id="tp-content"><p class="tp-empty">Memuat pesan…</p></div></section><button type="button" id="wa-down" class="tp-down" hidden aria-label="Ke pesan terbaru">↓</button><div id="chat-msg" class="tp-err" hidden></div><div class="tp-input-area"><div id="wa-stage" class="tp-stage" hidden></div><form id="chat-form" class="tp-input-box"><input type="file" id="wa-file" accept="image/*,application/pdf" hidden><button type="button" class="tp-attach" id="wa-attach" aria-label="Lampirkan gambar atau PDF" title="Lampirkan gambar / PDF">＋</button><textarea id="chat-input" rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><button class="tp-send idle" id="chat-send" type="submit" aria-label="Kirim">➤</button></form><div class="tp-note">Chat Anggota Darul Hikam • Pesan terlihat oleh seluruh admin dan pengurus aktif.</div></div></main></div>`;
+    root.innerHTML=`<div class="tp-app wa" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">💬 Chat Pengurus</div><button class="tp-newchat" id="tp-back" type="button">← Kembali ke Dashboard</button><input id="wa-search" class="wa-search" placeholder="Cari nama anggota…" autocomplete="off"><div class="tp-history-title">PERCAKAPAN</div><div id="wa-convs"></div><div class="tp-history-title">KONTAK PENGURUS</div><div id="tp-people" class="tp-people"></div><div class="tp-side-bottom"><hr><div class="tp-toggles" id="tp-settings"></div>Administrasi Darul Hikam<br>Chat Anggota</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><span class="wa-hav" id="wa-hav">💬</span><div class="wa-ht"><strong id="wa-title">Ruang Pengurus</strong><span class="tp-status" id="chat-count">Menghubungkan…</span></div></div><section class="tp-messages" id="chat-list"><div class="tp-content" id="tp-content"><p class="tp-empty">Memuat pesan…</p></div></section><button type="button" id="wa-down" class="tp-down" hidden aria-label="Ke pesan terbaru">↓</button><div id="chat-msg" class="tp-err" hidden></div><div class="tp-input-area"><div id="wa-stage" class="tp-stage" hidden></div><form id="chat-form" class="tp-input-box"><input type="file" id="wa-file" accept="image/*,application/pdf" hidden><button type="button" class="tp-attach" id="wa-attach" aria-label="Lampirkan gambar atau PDF" title="Lampirkan gambar / PDF">＋</button><textarea id="chat-input" rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><button class="tp-send idle" id="chat-send" type="submit" aria-label="Kirim">➤</button></form><div class="tp-note">Chat Anggota Darul Hikam • Pesan terlihat oleh seluruh admin dan pengurus aktif.</div></div></main></div>`;
     document.getElementById("tp-back").onclick=()=>setHash("#/dashboard");
     const sidebarEl=document.getElementById("tp-sidebar"),overlayEl=document.getElementById("tp-overlay");
     const toggleSide=()=>{sidebarEl.classList.toggle("open");overlayEl.classList.toggle("show");};
@@ -1327,9 +1340,9 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       if(isAdmin&&!await dhConfirm("Yakin ingin membersihkan seluruh riwayat chat?"))return;
       showErr("");const btn=document.getElementById("tp-clear");if(btn){btn.disabled=true;btn.textContent="Membersihkan…";}
       try{
-        const snap=await getDocs(isAdmin?collection(db,"chatMessages"):query(collection(db,"chatMessages"),where("uid","==",user.uid)));
+        const snap=await getDocs(isAdmin?msgCol():query(msgCol(),where("uid","==",user.uid)));
         const ids=snap.docs.map(d=>d.id);
-        for(let i=0;i<ids.length;i+=20)await Promise.all(ids.slice(i,i+20).map(id=>deleteDoc(doc(db,"chatMessages",id))));
+        for(let i=0;i<ids.length;i+=20)await Promise.all(ids.slice(i,i+20).map(id=>deleteDoc(doc(msgCol(),id))));
         if(!ids.length)showErr("Tidak ada pesan untuk dihapus.");
       }catch(e){showErr("Gagal membersihkan chat: "+e.message);}
       buildMenu();
@@ -1392,13 +1405,18 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     if(chatUnsub){chatUnsub();chatUnsub=null;}
     list.addEventListener("scroll",()=>{downBtn.hidden=list.scrollHeight-list.scrollTop-list.clientHeight<160;});
     downBtn.onclick=()=>{list.scrollTo({top:list.scrollHeight,behavior:"smooth"});};
-    chatUnsub=onSnapshot(query(collection(db,"chatMessages"),orderBy("createdAt","desc"),limit(100)),snap=>{
-      const rows=snap.docs.map(d=>({id:d.id,...d.data()})).reverse();
+    function subscribe(){
+    if(chatUnsub){chatUnsub();chatUnsub=null;}
+    content.innerHTML='<p class="tp-empty">Memuat pesan…</p>';list.dataset.init="";
+    const cur=conv;
+    chatUnsub=onSnapshot(query(msgCol(cur),orderBy("createdAt","desc"),limit(100)),snap=>{
+      if(conv!==cur)return;
+      const rows=snap.docs.map(d=>{const x=d.data();return {id:d.id,...x,uid:x.uid||x.senderId,name:x.name||x.senderName};}).reverse();
+      if(cur.kind==="dm")markRead(snap.docs);
       const atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<120;
       const lastMine=rows.length&&rows[rows.length-1].uid===user.uid;
-      document.getElementById("chat-count").textContent=`${new Set(rows.map(r=>r.uid)).size} anggota aktif · ${rows.length} pesan`;
-      const people=new Map();rows.forEach(m=>{if(m.uid&&!people.has(m.uid))people.set(m.uid,{name:m.name,role:m.role});});
-      document.getElementById("tp-people").innerHTML=[...people.entries()].map(([id,p])=>`<div class="tp-person"><span class="tp-avatar sm" style="background:${colorOf(id)}">${escapeHtml(String(p.name||"A").trim().charAt(0).toUpperCase()||"A")}</span><span class="tp-pname">${escapeHtml(id===user.uid?"Anda":(p.name||"Anggota"))}</span>${p.role==="admin"?"<em>Admin</em>":""}</div>`).join("")||'<div class="tp-person muted">Belum ada percakapan</div>';
+      if(cur.kind==="all")document.getElementById("chat-count").textContent=`${new Set(rows.map(r=>r.uid)).size} anggota aktif · ${rows.length} pesan`;
+      
       let html="",prev=null,prevDay="";
       rows.forEach(m=>{
         const mine=m.uid===user.uid,dk=dayKey(m.createdAt);
@@ -1410,23 +1428,24 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
           else att=`<a class="tp-imgwrap" href="${escapeHtml(m.fileUrl)}" data-lightbox="${escapeHtml(m.fileUrl)}"><img class="tp-img" loading="lazy" src="${escapeHtml(thumb(m.fileUrl))}" alt="${escapeHtml(m.fileName||"Gambar")}"></a>`;
         }
         const delBtn=(mine||isAdmin)?`<button type="button" class="tp-del" data-del="${escapeHtml(m.id)}" title="Hapus pesan" aria-label="Hapus pesan">🗑</button>`:"";
-        const tick=mine?(m.createdAt?.toDate?'<i class="wa-tick sent">✓</i>':'<i class="wa-tick sent">🕓</i>'):"";
-        const sender=(!mine&&first)?`<div class="wa-sender" style="color:${colorOf(m.uid)}">${escapeHtml(m.name||"Anggota")}${m.role==="admin"?"<em>Admin</em>":""}</div>`:"";
+        const tick=mine?(!m.createdAt?.toDate?'<i class="wa-tick sent">🕓</i>':(cur.kind==="dm"?((m.readBy||[]).some(u=>u!==user.uid)?'<i class="wa-tick read">✓✓</i>':'<i class="wa-tick sent">✓✓</i>'):'<i class="wa-tick sent">✓</i>')):"";
+        const sender=(!mine&&first&&cur.kind==="all")?`<div class="wa-sender" style="color:${colorOf(m.uid)}">${escapeHtml(m.name||"Anggota")}${m.role==="admin"?"<em>Admin</em>":""}</div>`:"";
         const bubble=`<div class="tp-bubble">${sender}${att}${m.text?`<span class="tp-text">${escapeHtml(m.text)}</span>`:""}<span class="wa-meta">${delBtn}${escapeHtml(fmtTime(m.createdAt))}${tick}</span></div>`;
         if(mine)html+=`<div class="tp-msg user ${first?"first":""}"><div class="tp-body">${bubble}</div></div>`;
         else html+=`<div class="tp-msg ai ${first?"first":""}">${first?`<div class="tp-avatar" style="background:${colorOf(m.uid)}">${escapeHtml(String(m.name||"A").trim().charAt(0).toUpperCase()||"A")}</div>`:'<div class="tp-avatar ghost"></div>'}<div class="tp-body">${bubble}</div></div>`;
       });
-      content.innerHTML=html||'<div class="tp-welcome"><div class="tp-robot">💬</div><h2>Assalamu\'alaikum!</h2><p>Belum ada pesan di ruang pengurus.<br>Mulai percakapan atau lampirkan gambar dan PDF.</p></div>';
-      content.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!await dhConfirm("Hapus pesan ini?"))return;try{await deleteDoc(doc(db,"chatMessages",b.dataset.del));}catch(e){showErr("Gagal menghapus: "+e.message);}});
+      content.innerHTML=html||'<div class="tp-welcome"><div class="tp-robot">💬</div><h2>Assalamu\'alaikum!</h2><p>Belum ada pesan di '+(cur.kind==="all"?"ruang pengurus":"percakapan ini")+'.<br>Mulai percakapan atau lampirkan gambar dan PDF.</p></div>';
+      content.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!await dhConfirm("Hapus pesan ini?"))return;try{await deleteDoc(doc(msgCol(),b.dataset.del));}catch(e){showErr("Gagal menghapus: "+e.message);}});
       content.querySelectorAll("[data-lightbox]").forEach(a=>a.onclick=e=>{e.preventDefault();openLightbox(a.dataset.lightbox);});
       content.querySelectorAll(".tp-img").forEach(im=>{im.onload=()=>{if(atBottom||lastMine)list.scrollTop=list.scrollHeight;};});
       if(atBottom||lastMine||!list.dataset.init){list.scrollTop=list.scrollHeight;list.dataset.init="1";}
     },err=>{content.innerHTML='<p class="tp-empty">Chat tidak dapat dimuat: '+escapeHtml(err.message)+'. Pastikan Firestore Rules untuk chatMessages sudah dipasang.</p>';});
+    }
     // kirim
     let sending=false;
     const send=async()=>{
       if(sending)return;
-      const text=input.value.trim();if(!text&&!staged)return;
+      const text=input.value.trim();if(!text&&!staged)return;const c=conv;
       sending=true;sendBtn.disabled=true;input.disabled=true;showErr("");
       try{
         let filePart={};
@@ -1436,7 +1455,13 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
           const r=await uploadFile(f,p=>renderStage(p));
           filePart={fileUrl:r.secure_url,fileName:staged.file.name.slice(0,120),fileType:staged.file.type==="application/pdf"?"pdf":"image",fileSize:Number(r.bytes||f.size)||0};
         }
-        await addDoc(collection(db,"chatMessages"),{uid:user.uid,name:myName,role:profile.role,text,createdAt:serverTimestamp(),...filePart});
+        const payload={uid:user.uid,name:myName,role:profile.role,text,createdAt:serverTimestamp(),...filePart};
+        if(c.kind==="dm"){payload.senderId=user.uid;payload.senderName=myName;payload.readBy=[user.uid];}
+        await addDoc(msgCol(c),payload);
+        if(c.kind==="dm"){
+          const preview=(text||(filePart.fileType==="pdf"?"📄 Dokumen":"📷 Foto")).slice(0,80);
+          await updateDoc(doc(db,"chatRooms",c.id),{lastText:preview,lastAt:serverTimestamp(),lastSender:user.uid,[`unread.${c.other}`]:increment(1)});
+        }
         input.value="";input.style.height="";if(staged?.preview)URL.revokeObjectURL(staged.preview);staged=null;fileInput.value="";renderStage();
       }catch(e){showErr("Gagal mengirim: "+e.message);renderStage();}
       finally{sending=false;sendBtn.disabled=false;input.disabled=false;input.focus();}
@@ -1446,6 +1471,59 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     input.oninput=()=>{updSend();input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px";};
     input.onkeydown=e=>{if(desktop&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}};
     if(desktop)input.focus();
+    // ===== Chat pribadi antar anggota =====
+    let conv={kind:"all"},people={},rooms=[];
+    const msgCol=(c=conv)=>c.kind==="dm"?collection(db,"chatRooms",c.id,"messages"):collection(db,"chatMessages");
+    const personName=id=>people[id]?.name||people[id]?.email||"Anggota";
+    const roomOther=r=>(r.members||[]).find(u=>u!==user.uid);
+    const roomTitle=r=>{const o=roomOther(r);return people[o]?.name||r.names?.[o]||"Anggota";};
+    const ini=n=>String(n||"A").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"A";
+    const searchEl=document.getElementById("wa-search");
+    function markRead(docs){
+      docs.forEach(d=>{const x=d.data();if((x.senderId||x.uid)!==user.uid&&!(x.readBy||[]).includes(user.uid))updateDoc(d.ref,{readBy:arrayUnion(user.uid)}).catch(()=>{});});
+      const r=rooms.find(r=>r.id===conv.id);
+      if(r&&Number(r.unread?.[user.uid]||0)>0)updateDoc(doc(db,"chatRooms",conv.id),{[`unread.${user.uid}`]:0}).catch(()=>{});
+    }
+    function renderSide(){
+      const term=(searchEl.value||"").trim().toLowerCase();
+      const item=(av,bg,name,last,time,badge,attrs,active)=>`<div class="wa-conv ${active?"active":""}" ${attrs}><span class="wa-cav" style="background:${bg}">${av}</span><div class="wa-cb"><div class="wa-r"><b class="wa-cn">${escapeHtml(name)}</b><span class="wa-ct">${time||""}</span></div><div class="wa-r"><span class="wa-cl">${escapeHtml(last||"")}</span>${badge>0?`<i class="wa-bd">${badge}</i>`:""}</div></div></div>`;
+      let h="";
+      if(!term||"ruang pengurus".includes(term))h+=item("👥","#00a884","Ruang Pengurus","Semua admin & pengurus","",0,'data-all="1"',conv.kind==="all");
+      const sorted=[...rooms].sort((a,b)=>(b.lastAt?.seconds||0)-(a.lastAt?.seconds||0)).filter(r=>roomTitle(r).toLowerCase().includes(term));
+      h+=sorted.map(r=>{const t=roomTitle(r),d=r.lastAt?.toDate?.();return item(escapeHtml(ini(t)),colorOf(roomOther(r)),t,(r.lastSender===user.uid?"Anda: ":"")+(r.lastText||"Belum ada pesan"),d?fmtTime(r.lastAt):"",Number(r.unread?.[user.uid]||0),`data-room="${escapeHtml(r.id)}"`,conv.kind==="dm"&&conv.id===r.id);}).join("");
+      document.getElementById("wa-convs").innerHTML=h;
+      const have=new Set(rooms.map(roomOther));
+      const contacts=Object.values(people).filter(p=>p.id!==user.uid&&!have.has(p.id)&&String(p.name||p.email||"").toLowerCase().includes(term)).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));
+      document.getElementById("tp-people").innerHTML=contacts.map(p=>item(escapeHtml(ini(p.name)),colorOf(p.id),p.name||p.email,p.role==="admin"?"Admin":(p.position||"Pengurus"),"",0,`data-person="${escapeHtml(p.id)}"`,false)).join("")||'<div class="tp-person muted">Tidak ada kontak lain</div>';
+      document.querySelectorAll("#wa-convs [data-all]").forEach(e=>e.onclick=()=>openConv({kind:"all"}));
+      document.querySelectorAll("#wa-convs [data-room]").forEach(e=>e.onclick=()=>{const r=rooms.find(x=>x.id===e.dataset.room);if(r)openConv({kind:"dm",id:r.id,other:roomOther(r)});});
+      document.querySelectorAll("#tp-people [data-person]").forEach(e=>e.onclick=()=>startDm(e.dataset.person));
+    }
+    function openConv(c){
+      conv=c;
+      const all=c.kind==="all",t=all?"Ruang Pengurus":personName(c.other);
+      document.getElementById("wa-title").textContent=t;
+      const hav=document.getElementById("wa-hav");hav.textContent=all?"💬":ini(t);hav.style.background=all?"#00a884":colorOf(c.other);
+      document.getElementById("chat-count").textContent=all?"Menghubungkan…":(people[c.other]?.role==="admin"?"Admin":(people[c.other]?.position||"Pengurus"));
+      input.placeholder=all?"Ketik pesan untuk semua pengurus":"Ketik pesan untuk "+t;
+      sidebarEl.classList.remove("open");overlayEl.classList.remove("show");
+      renderSide();buildMenu();subscribe();
+    }
+    async function startDm(otherId){
+      const id=[user.uid,otherId].sort().join("_");
+      try{
+        await setDoc(doc(db,"chatRooms",id),{type:"direct",members:[user.uid,otherId].sort(),names:{[user.uid]:myName,[otherId]:personName(otherId)}},{merge:true});
+        openConv({kind:"dm",id,other:otherId});
+      }catch(e){showErr("Gagal membuka chat pribadi: "+e.message);}
+    }
+    searchEl.oninput=renderSide;
+    if(roomsUnsub){roomsUnsub();roomsUnsub=null;}
+    roomsUnsub=onSnapshot(query(collection(db,"chatRooms"),where("members","array-contains",user.uid)),snap=>{
+      rooms=snap.docs.map(d=>({id:d.id,...d.data()}));renderSide();
+      if(conv.kind==="dm"){const r=rooms.find(x=>x.id===conv.id);if(r&&Number(r.unread?.[user.uid]||0)>0)updateDoc(doc(db,"chatRooms",conv.id),{[`unread.${user.uid}`]:0}).catch(()=>{});}
+    },e=>showErr("Daftar percakapan gagal dimuat: "+e.message));
+    getDocs(collection(db,"userProfiles")).then(s=>{s.forEach(d=>{const x=d.data();if(["admin","pengurus"].includes(x.role)&&x.status!=="inactive")people[d.id]={id:d.id,...x};});renderSide();}).catch(e=>showErr("Daftar kontak gagal dimuat: "+e.message));
+    openConv({kind:"all"});
   }
 
   // ===== Dialog konfirmasi & pemberitahuan kustom =====
@@ -1528,18 +1606,19 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 
   const baseTitle=document.title;
   const chatPreview=m=>String(m.text||(m.fileUrl?(m.fileType==="pdf"?"📄 "+(m.fileName||"Dokumen"):"📷 Foto"):""));
-  let notifyUnsub=null,notifyUid=null,chatUnread=0,chatFirst=true,chatRows=[];
+  let notifyUnsub=null,notifyUid=null,chatUnread=0,chatFirst=true,chatRows=[],dmUnsub=null,dmUnread=0,dmFirst=true,dmLast={};
   const chatReadKey=u=>"dh_chat_read_"+u;
   const chatOnRoute=()=>(location.hash||"").startsWith("#/chat");
   function applyChatBadge(){
     document.querySelectorAll('[data-route="#/chat"]').forEach(btn=>{
       let b=btn.querySelector(".chat-badge");
-      if(chatUnread>0){
+      const tot=chatUnread+dmUnread;
+      if(tot>0){
         if(!b){b=document.createElement("i");b.className="chat-badge";btn.appendChild(b);}
-        const t=chatUnread>99?"99+":String(chatUnread);if(b.textContent!==t)b.textContent=t;
+        const t=tot>99?"99+":String(tot);if(b.textContent!==t)b.textContent=t;
       }else if(b)b.remove();
     });
-    const t=(chatUnread>0?`(${chatUnread}) `:"")+baseTitle;if(document.title!==t)document.title=t;
+    const t=(chatUnread+dmUnread>0?`(${chatUnread+dmUnread}) `:"")+baseTitle;if(document.title!==t)document.title=t;
   }
   function recomputeChatUnread(){
     if(!notifyUid)return;
@@ -1557,7 +1636,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       try{const n=new Notification("Chat Darul Hikam · "+(m.name||"Anggota"),{body:chatPreview(m).slice(0,120),tag:"dh-chat"});n.onclick=()=>{window.focus();setHash("#/chat");n.close();};}catch(_){}
     }
   }
-  function stopChatNotifier(){if(notifyUnsub){notifyUnsub();notifyUnsub=null;}notifyUid=null;chatRows=[];chatUnread=0;chatFirst=true;applyChatBadge();}
+  function stopChatNotifier(){if(dmUnsub){dmUnsub();dmUnsub=null;}dmUnread=0;dmFirst=true;dmLast={};if(notifyUnsub){notifyUnsub();notifyUnsub=null;}notifyUid=null;chatRows=[];chatUnread=0;chatFirst=true;applyChatBadge();}
   async function startChatNotifier(user){
     if(notifyUid===user.uid)return;
     stopChatNotifier();
@@ -1572,12 +1651,24 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       else if(!localStorage.getItem(chatReadKey(user.uid))){localStorage.setItem(chatReadKey(user.uid),String(chatRows.reduce((n,m)=>Math.max(n,m.ms),0)));}
       chatFirst=false;recomputeChatUnread();
     },()=>{});
+    dmFirst=true;dmLast={};
+    dmUnsub=onSnapshot(query(collection(db,"chatRooms"),where("members","array-contains",user.uid)),snap=>{
+      dmUnread=0;
+      snap.docs.forEach(d=>{const x=d.data();dmUnread+=Number(x.unread?.[user.uid]||0);});
+      if(!dmFirst){snap.docChanges().forEach(ch=>{
+        if(ch.type==="removed")return;const x=ch.doc.data(),ms=x.lastAt?.toMillis?x.lastAt.toMillis():0;
+        if(ms>(dmLast[ch.doc.id]||0)&&x.lastSender&&x.lastSender!==user.uid&&Number(x.unread?.[user.uid]||0)>0){playBeep();doVibrate();if(!chatOnRoute())showChatToast({name:x.names?.[x.lastSender]||"Pesan pribadi",text:x.lastText||""});}
+      });}
+      snap.docs.forEach(d=>{const t=d.data().lastAt;dmLast[d.id]=t?.toMillis?t.toMillis():(dmLast[d.id]||0);});
+      dmFirst=false;applyChatBadge();
+    },()=>{});
   }
   new MutationObserver(()=>applyChatBadge()).observe(root,{childList:true,subtree:true});
   window.addEventListener("hashchange",recomputeChatUnread);
 
   async function render(){
     if(chatUnsub&&!(location.hash||"").startsWith("#/chat")){chatUnsub();chatUnsub=null;}
+    if(roomsUnsub&&!(location.hash||"").startsWith("#/chat")){roomsUnsub();roomsUnsub=null;}
     const route=location.hash||"#/";
     {const rk=(route.match(/^#\/([a-z]+)/)||[])[1];
      if(rk&&ACCESS_KEYS.includes(rk)&&auth.currentUser){
