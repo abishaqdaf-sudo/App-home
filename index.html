@@ -18,6 +18,22 @@
 
 .chat-embed-frame{display:block;width:100%;height:calc(100vh - 145px);min-height:650px;border:1px solid var(--line);border-radius:16px;background:#f7faf8;box-shadow:var(--shadow)}
 @media(max-width:700px){.chat-embed-frame{height:calc(100dvh - 145px);min-height:620px;border-radius:12px}}
+
+/* Toggle Switch untuk Rapor */
+.toggle-container{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);margin-bottom:15px}
+.toggle-label{flex:1}
+.toggle-label strong{display:block;font-size:13px;margin-bottom:3px}
+.toggle-label small{color:var(--muted);font-size:11px}
+.toggle-switch{position:relative;width:52px;height:28px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.3s;border-radius:28px}
+.toggle-slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background-color:white;transition:.3s;border-radius:50%}
+.toggle-switch input:checked + .toggle-slider{background-color:var(--green)}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(24px)}
+.toggle-switch input:disabled + .toggle-slider{opacity:0.5;cursor:not-allowed}
+.toggle-status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;min-width:70px;text-align:center}
+.toggle-status.on{background:#e8f5e9;color:#2e7d32}
+.toggle-status.off{background:#ffebee;color:#c62828}
 </style>
 </head>
 <body>
@@ -333,7 +349,23 @@ function openIntegratedWhatsDeha(){
 async function renderPage(page){const allowed=rolePages[currentRole||'']||rolePages.admin;if(!allowed.includes(page)){page='dashboard'}currentPage=page;const def=definitions[page];$('pageTitle').textContent=def?.title||({dashboard:'Dashboard',rapor:'Rapor Santri',ijazah:'Ijazah',whatsdeha:'WhatsDeha · Chat'}[page]||'Dashboard');if(page==='whatsdeha'){openIntegratedWhatsDeha();return}if(page==='akses'){await accessPage();return}if(page==='profil'){await profilePage();return}if(page==='dashboard'){await dashboard();return}if(page==='rapor'){await raporPage();return}if(page==='ijazah'){$('pageContent').innerHTML=`<div class="panel"><div class="panel-head"><div><h3>Ijazah</h3><p>Modul ijazah akan dikembangkan setelah rapor.</p></div></div><div class="notice">Modul ijazah belum tersedia pada versi ini.</div></div>`;return}await tablePage(page)}
 
 async function raporPage(){
- $('pageContent').innerHTML=`<div class="panel"><div class="panel-head"><div><h3><i class="fa-solid fa-file-pdf" style="color:var(--green2)"></i> Cetak Rapor Santri</h3><p>Pilih santri, tahun ajaran, dan semester untuk membuat laporan hasil belajar.</p></div></div><div class="form-grid"><div class="field"><label>Santri</label><select id="rpSantri"><option value="">Memuat data santri...</option></select></div><div class="field"><label>Tahun ajaran</label><select id="rpYear"><option value="">Pilih tahun ajaran</option></select></div><div class="field"><label>Semester</label><select id="rpSemester"><option>Ganjil</option><option>Genap</option></select></div></div><div class="toolbar"><button class="btn btn-primary" id="rpGenerate"><i class="fa-solid fa-file-circle-check"></i> Tampilkan Rapor</button><button class="btn btn-outline" id="rpPrint" disabled><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button></div><div class="notice">Nilai akhir dihitung dari Tugas 30%, UTS 30%, dan UAS 40%. Gunakan nama santri, tahun ajaran, dan nama kelas yang konsisten pada seluruh data.</div></div><div id="rpPreview"></div>`;
+ // Cek status rapor dari localStorage
+ const raporEnabled = localStorage.getItem('rapor_enabled') !== 'false'; // default true
+
+ $('pageContent').innerHTML=`<div class="panel">
+  <div class="toggle-container">
+   <div class="toggle-label">
+    <strong><i class="fa-solid fa-power-off" style="color:var(--green2)"></i> Status Modul Rapor</strong>
+    <small>Aktifkan untuk mengizinkan cetak rapor, nonaktifkan untuk menutup akses sementara</small>
+   </div>
+   <span class="toggle-status ${raporEnabled ? 'on' : 'off'}" id="raporToggleStatus">${raporEnabled ? 'AKTIF' : 'NONAKTIF'}</span>
+   <label class="toggle-switch">
+    <input type="checkbox" id="raporToggle" ${raporEnabled ? 'checked' : ''}>
+    <span class="toggle-slider"></span>
+   </label>
+  </div>
+  <div id="raporContent" style="${raporEnabled ? '' : 'opacity:0.5;pointer-events:none;filter:grayscale(0.8);'}">
+  <div class="panel-head"><div><h3><i class="fa-solid fa-file-pdf" style="color:var(--green2)"></i> Cetak Rapor Santri</h3><p>Pilih santri, tahun ajaran, dan semester untuk membuat laporan hasil belajar.</p></div></div><div class="form-grid"><div class="field"><label>Santri</label><select id="rpSantri"><option value="">Memuat data santri...</option></select></div><div class="field"><label>Tahun ajaran</label><select id="rpYear"><option value="">Pilih tahun ajaran</option></select></div><div class="field"><label>Semester</label><select id="rpSemester"><option>Ganjil</option><option>Genap</option></select></div></div><div class="toolbar"><button class="btn btn-primary" id="rpGenerate"><i class="fa-solid fa-file-circle-check"></i> Tampilkan Rapor</button><button class="btn btn-outline" id="rpPrint" disabled><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button></div><div class="notice">Nilai akhir dihitung dari Tugas 30%, UTS 30%, dan UAS 40%. Gunakan nama santri, tahun ajaran, dan nama kelas yang konsisten pada seluruh data.</div></div><div id="rpPreview"></div>`;
  try{
   const [students,grades,attendance,characters,notes,settings]=await Promise.all(['santri','nilai','absensi','karakter','catatan','akademik'].map(getRows));
   const active=settings.find(x=>x.aktif==='Aktif');
@@ -355,6 +387,30 @@ async function raporPage(){
    $('rpPrint').disabled=false;
   };
   $('rpPrint').onclick=()=>window.print();
+
+  // Toggle switch handler
+  $('raporToggle').onchange = function() {
+   const isEnabled = this.checked;
+   localStorage.setItem('rapor_enabled', isEnabled);
+   const statusEl = $('raporToggleStatus');
+   const contentEl = $('raporContent');
+
+   if(isEnabled) {
+    statusEl.textContent = 'AKTIF';
+    statusEl.className = 'toggle-status on';
+    contentEl.style.opacity = '1';
+    contentEl.style.pointerEvents = 'auto';
+    contentEl.style.filter = 'none';
+    showToast('Modul Rapor diaktifkan');
+   } else {
+    statusEl.textContent = 'NONAKTIF';
+    statusEl.className = 'toggle-status off';
+    contentEl.style.opacity = '0.5';
+    contentEl.style.pointerEvents = 'none';
+    contentEl.style.filter = 'grayscale(0.8)';
+    showToast('Modul Rapor dinonaktifkan');
+   }
+  };
  }catch(err){$('rpPreview').innerHTML=`<div class="notice">Gagal mengambil data rapor: ${esc(err.message)}. Periksa koneksi dan izin Firestore.</div>`}
 }
 
@@ -386,20 +442,98 @@ async function openModal(key,row=null){
 }
 $('modalClose').onclick=$('cancelModal').onclick=()=>$('modal').classList.add('hidden');
 $('dataForm').onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());if(activeCollection==='santri'){const classId=data.kelas_ref||'';delete data.kelas_ref;data.kelas_id=classId;const cl=classId?await getDoc(doc(db,'kelas',classId)):null;if(cl?.exists())data.kelas=cl.data().nama||data.kelas;}else if(['nilai','absensi','karakter','catatan'].includes(activeCollection)){const studentId=data.santri||'';const st=studentId?await getDoc(doc(db,'santri',studentId)):null;if(!st?.exists()){alert('Pilih santri yang valid.');return}data.santri_id=studentId;data.santri=st.data().nama||'';data.kelas_id=st.data().kelas_id||'';data.kelas=st.data().kelas||'';}data.updatedAt=serverTimestamp();data.updatedBy=currentUser?.uid||'';try{if(activeCollection==='akademik' && data.aktif==='Aktif'){const existing=await getDocs(collection(db,collections.akademik));for(const item of existing.docs){if(item.id!==editingId)await updateDoc(doc(db,collections.akademik,item.id),{aktif:'Tidak Aktif'});}}if(editingId)await updateDoc(doc(db,collections[activeCollection],editingId),data);else{data.createdAt=serverTimestamp();data.createdBy=currentUser?.uid||'';await addDoc(collection(db,collections[activeCollection]),data)}$('modal').classList.add('hidden');await tablePage(activeCollection)}catch(err){alert('Gagal menyimpan: '+err.message)}};
+
+function showToast(msg){
+ const toast = document.createElement('div');
+ toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:12px 24px;border-radius:25px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 15px rgba(0,0,0,0.2);animation:toastIn 0.3s ease;';
+ toast.textContent = msg;
+ document.body.appendChild(toast);
+ setTimeout(() => {
+  toast.style.animation = 'toastOut 0.3s ease';
+  setTimeout(() => toast.remove(), 300);
+ }, 2000);
+}
+const toastStyle = document.createElement('style');
+toastStyle.textContent = '@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}@keyframes toastOut{from{opacity:1}to{opacity:0}}';
+document.head.appendChild(toastStyle);
 </script>
 <style>
 body.dark{--bg:#101b16;--ink:#e0eee6;--muted:#9bb0a4;--line:#2a4035;--white:#17251d;background:var(--bg);color:var(--ink)}body.dark .topbar,body.dark .panel,body.dark .stat,body.dark .modal-card,body.dark .auth-card,body.dark .quick button{background:#17251d;color:var(--ink);border-color:var(--line)}body.dark th{background:#1b2c22}body.dark .field input,body.dark .field select,body.dark .field textarea,body.dark .toolbar input{background:#101b16;color:var(--ink);border-color:var(--line)}body.dark .btn-outline{background:#17251d;color:var(--ink);border-color:var(--line)}
+
+/* Toggle Switch untuk Rapor */
+.toggle-container{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);margin-bottom:15px}
+.toggle-label{flex:1}
+.toggle-label strong{display:block;font-size:13px;margin-bottom:3px}
+.toggle-label small{color:var(--muted);font-size:11px}
+.toggle-switch{position:relative;width:52px;height:28px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.3s;border-radius:28px}
+.toggle-slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background-color:white;transition:.3s;border-radius:50%}
+.toggle-switch input:checked + .toggle-slider{background-color:var(--green)}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(24px)}
+.toggle-switch input:disabled + .toggle-slider{opacity:0.5;cursor:not-allowed}
+.toggle-status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;min-width:70px;text-align:center}
+.toggle-status.on{background:#e8f5e9;color:#2e7d32}
+.toggle-status.off{background:#ffebee;color:#c62828}
 </style>
 
 <style>
 .report-paper{background:#fff;color:#17251d;border:1px solid #dfe8e2;border-radius:12px;padding:34px;margin:18px auto;max-width:900px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5}.rp-head{display:flex;align-items:center;justify-content:center;text-align:center;gap:18px}.rp-arab{font-family:Amiri,serif;font-size:42px;color:#075b43}.rp-head h1{font-size:19px;margin:0 0 4px;color:#075b43}.rp-head h2{font-size:13px;margin:0}.rp-head p{font-size:10px;margin:3px 0}.rp-rule{border-top:3px double #075b43;margin:15px 0}.rp-title{text-align:center;font-size:15px;margin:18px 0 2px}.rp-period{text-align:center;margin:0 0 18px}.rp-ident{width:100%;min-width:0;margin-bottom:18px}.rp-ident td{padding:5px;border:0;font-size:11px}.rp-ident td:nth-child(odd){width:14%;font-weight:600}.rp-ident td:nth-child(even){width:36%}.rp-section{font-size:12px;margin:17px 0 7px;color:#075b43}.rp-table{width:100%;min-width:0;border-collapse:collapse}.rp-table th,.rp-table td{border:1px solid #9aaba1;padding:7px;text-align:left;font-size:10px}.rp-table th{background:#edf5ef;color:#173c2c}.rp-table td:not(:first-child){text-align:center}.rp-footnote{font-size:9px;color:#53675c}.rp-att th,.rp-att td{text-align:center!important}.rp-note{border:1px solid #9aaba1;min-height:55px;padding:10px}.rp-sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;text-align:center;margin-top:30px}.rp-sign p{margin:0}.rp-sign b{display:inline-block;border-top:1px solid #555;padding-top:4px;min-width:190px}
 @media print{ @page{size:A4;margin:15mm}body{background:#fff!important}body *{visibility:hidden!important}#reportPaper,#reportPaper *{visibility:visible!important}#reportPaper{position:absolute;left:0;top:0;width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;font-size:10px}#reportPaper .rp-table th,#reportPaper .rp-table td{font-size:9px;padding:6px} }
 @media(max-width:600px){.report-paper{padding:16px;overflow:auto}.rp-head{gap:8px}.rp-arab{font-size:28px}.rp-head h1{font-size:14px}.rp-head h2{font-size:10px}.rp-ident td{font-size:9px}.rp-sign{gap:12px}.rp-sign b{min-width:120px}}
+
+/* Toggle Switch untuk Rapor */
+.toggle-container{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);margin-bottom:15px}
+.toggle-label{flex:1}
+.toggle-label strong{display:block;font-size:13px;margin-bottom:3px}
+.toggle-label small{color:var(--muted);font-size:11px}
+.toggle-switch{position:relative;width:52px;height:28px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.3s;border-radius:28px}
+.toggle-slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background-color:white;transition:.3s;border-radius:50%}
+.toggle-switch input:checked + .toggle-slider{background-color:var(--green)}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(24px)}
+.toggle-switch input:disabled + .toggle-slider{opacity:0.5;cursor:not-allowed}
+.toggle-status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;min-width:70px;text-align:center}
+.toggle-status.on{background:#e8f5e9;color:#2e7d32}
+.toggle-status.off{background:#ffebee;color:#c62828}
 </style>
 
 <style>
 
 
+
+/* Toggle Switch untuk Rapor */
+.toggle-container{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);margin-bottom:15px}
+.toggle-label{flex:1}
+.toggle-label strong{display:block;font-size:13px;margin-bottom:3px}
+.toggle-label small{color:var(--muted);font-size:11px}
+.toggle-switch{position:relative;width:52px;height:28px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.3s;border-radius:28px}
+.toggle-slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background-color:white;transition:.3s;border-radius:50%}
+.toggle-switch input:checked + .toggle-slider{background-color:var(--green)}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(24px)}
+.toggle-switch input:disabled + .toggle-slider{opacity:0.5;cursor:not-allowed}
+.toggle-status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;min-width:70px;text-align:center}
+.toggle-status.on{background:#e8f5e9;color:#2e7d32}
+.toggle-status.off{background:#ffebee;color:#c62828}
 </style>
 </body></html>
-<style>.assign-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:220px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px}.assign-list label{font-size:11px;display:flex;align-items:center;gap:8px}.assign-list input{width:auto}@media(max-width:520px){.assign-list{grid-template-columns:1fr}}</style>
+<style>.assign-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:220px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px}.assign-list label{font-size:11px;display:flex;align-items:center;gap:8px}.assign-list input{width:auto}@media(max-width:520px){.assign-list{grid-template-columns:1fr}}
+/* Toggle Switch untuk Rapor */
+.toggle-container{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);margin-bottom:15px}
+.toggle-label{flex:1}
+.toggle-label strong{display:block;font-size:13px;margin-bottom:3px}
+.toggle-label small{color:var(--muted);font-size:11px}
+.toggle-switch{position:relative;width:52px;height:28px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.3s;border-radius:28px}
+.toggle-slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background-color:white;transition:.3s;border-radius:50%}
+.toggle-switch input:checked + .toggle-slider{background-color:var(--green)}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(24px)}
+.toggle-switch input:disabled + .toggle-slider{opacity:0.5;cursor:not-allowed}
+.toggle-status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;min-width:70px;text-align:center}
+.toggle-status.on{background:#e8f5e9;color:#2e7d32}
+.toggle-status.off{background:#ffebee;color:#c62828}
+</style>
