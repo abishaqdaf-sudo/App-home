@@ -141,6 +141,167 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
 
 /* Paksa sembunyikan tombol menu mengambang kanan bawah di HP */
 #mobileMenuToggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+/* ==== FITUR CHAT DEHA & ASISTEN AI (tambahan) ==== */
+.msg-actions{display:flex;gap:2px;margin-top:5px;flex-wrap:wrap}
+.msg-actions button{border:0;background:transparent;padding:3px 5px;border-radius:7px;cursor:pointer;line-height:0}
+.msg-actions button svg{width:14px;height:14px;stroke:#7b8a99;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.msg-actions button:hover{background:#eef3f7}
+.deha-msg.me .msg-actions{justify-content:flex-end}
+.deha-msg.me .msg-actions button svg{stroke:#ffffffc0}
+.msg-actions button.on-like svg{stroke:#12856b;fill:#12856b}
+.msg-actions button.on-dislike svg{stroke:#d9534f;fill:#d9534f}
+.deha-msg .attachment{display:flex;align-items:center;gap:8px;margin-top:4px;padding:8px 10px;border-radius:10px;background:#ffffff1a;font-size:12px}
+.deha-msg.other .attachment{background:#eef3f7}
+.deha-msg .attachment .fic{width:30px;height:30px;border-radius:8px;background:#12856b;display:grid;place-items:center;flex-shrink:0}
+.deha-msg .attachment .fic svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.8}
+.deha-msg.removed{background:#eef2f6!important;color:#94a3b1!important;font-style:italic}
+.deha-msg .sender-av{width:24px;height:24px;border-radius:50%;object-fit:cover;margin-right:6px;vertical-align:middle;display:inline-block}
+.composer-tools{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.composer-bar{display:flex;align-items:center;gap:6px}
+.composer-bar input{flex:1;min-width:0}
+.icon-tool{width:38px;height:38px;border-radius:50%;flex-shrink:0;border:0;background:#f0f4f8;color:#5b7183;display:grid;place-items:center;cursor:pointer;transition:.18s}
+.icon-tool svg{width:18px;height:18px;stroke:#5b7183;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.icon-tool:hover{background:#e4ebf1}
+.icon-tool.rec{background:#ffe5e5;animation:recPulse 1.2s infinite}
+.icon-tool.rec svg{stroke:#d9534f}
+@keyframes recPulse{50%{box-shadow:0 0 0 6px #d9534f22}}
+.attach-preview{display:none;align-items:center;gap:8px;background:#f0f7f4;border:1px solid #d6e7e0;border-radius:10px;padding:6px 9px;font-size:12px;color:#2b6f5c}
+.attach-preview.on{display:flex}
+.attach-preview span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attach-preview button{border:0;background:none;color:#c0392b;font-size:16px;font-weight:700;cursor:pointer;padding:0 3px}
+/* Welcome asisten */
+.ai-hero{position:relative;overflow:hidden;border-radius:18px;padding:30px 24px;margin-bottom:18px;color:#fff;
+  background:radial-gradient(120% 120% at 85% 0%,#1f5c82 0%,#123a5a 48%,#0d2a42 100%);box-shadow:0 18px 44px rgba(11,34,57,.28)}
+.ai-hero::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:#17a58336;filter:blur(48px);top:-90px;right:-40px}
+.ai-hero .orb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:16px;position:relative;
+  background:radial-gradient(circle at 32% 28%,#2bd4a8,#12856b 58%,#0d5a49);box-shadow:0 0 0 8px #ffffff12,0 14px 34px #17a58366}
+.ai-hero .orb svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.7}
+.ai-hero .tag{font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;color:#f0d29a;font-weight:800;margin-bottom:9px;position:relative}
+.ai-hero h2{font-size:22px;line-height:1.3;margin:0 0 10px;position:relative;letter-spacing:-.3px}
+.ai-hero p{font-size:13px;line-height:1.65;color:#c3d4e0;margin:0;max-width:460px;position:relative}
+.ai-hero .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px;position:relative}
+.ai-hero .chip{font-size:11px;padding:6px 12px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff1f;color:#d6e3ec}
+/* Profil chip */
+.profile-chip{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff24;cursor:pointer;color:#fff;font-size:11.5px}
+.profile-chip img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.profile-chip .ph{width:24px;height:24px;border-radius:50%;background:linear-gradient(150deg,#d6ad55,#f0d29a);color:#102a43;display:grid;place-items:center;font-weight:800;font-size:11px}
+@media(max-width:700px){.ai-hero{padding:24px 18px;border-radius:16px}.ai-hero h2{font-size:19px}}
+
+
+/* ==== PERBAIKAN TOMBOL MIC DI LAYAR HP ==== */
+.deha-composer{gap:6px;align-items:center}
+.deha-composer .composer-tools{flex:1 1 auto;min-width:0}
+.deha-composer .composer-bar{gap:6px;min-width:0}
+.deha-composer .composer-bar input{flex:1 1 auto;min-width:0}
+.deha-composer .icon-tool{width:38px;height:38px;flex:0 0 38px;padding:0;border-radius:50%;background:#f0f4f8;color:#5b7183;display:grid;place-items:center}
+.deha-composer #dehaSendBtn,.deha-composer #aiSendBtn{flex:0 0 auto;padding:0 14px;height:38px;border-radius:19px;white-space:nowrap}
+.deha-composer .attach-preview{margin:0}
+
+@media(max-width:700px){
+  .deha-composer{padding:8px 9px;gap:5px}
+  .deha-composer .icon-tool{width:34px;height:34px;flex:0 0 34px}
+  .deha-composer .icon-tool svg{width:16px;height:16px}
+  .deha-composer .composer-bar{gap:5px}
+  .deha-composer .composer-bar input{padding:9px 12px;font-size:13px;border-radius:20px}
+  .deha-composer #dehaSendBtn,.deha-composer #aiSendBtn{padding:0 12px;height:34px;font-size:12.5px;border-radius:17px}
+  .deha-composer .attach-preview{font-size:11px;padding:5px 8px}
+}
+@media(max-width:380px){
+  .deha-composer{padding:7px 7px;gap:4px}
+  .deha-composer .icon-tool{width:32px;height:32px;flex:0 0 32px}
+  .deha-composer #dehaSendBtn,.deha-composer #aiSendBtn{padding:0 10px;height:32px;font-size:12px}
+  .deha-composer .composer-bar input{padding:8px 10px;font-size:12.5px}
+}
+/* area aman bawah untuk iPhone (safe-area) */
+.deha-composer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+
+
+/* ==== KOTAK PESAN MENGAMBANG ==== */
+.float-fab{position:fixed!important;right:16px;bottom:92px;z-index:9998;width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,#12856b,#17a583);color:#fff;border:0;display:none;place-items:center;
+  box-shadow:0 12px 30px rgba(18,133,107,.42);transition:transform .18s}
+.float-fab.show{display:grid}
+.float-fab.hidden-while-open{display:none!important}
+body{overflow-x:hidden}
+.float-fab:active{transform:scale(.94)}
+.float-fab svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.float-fab .fab-badge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;border-radius:99px;
+  background:#d9534f;color:#fff;font-size:10px;font-weight:800;display:none;place-items:center;padding:0 5px;border:2px solid #fff}
+.float-panel{position:fixed!important;right:16px;bottom:92px;z-index:9999;width:min(360px,calc(100vw - 26px));
+  height:min(500px,calc(100dvh - 190px));background:#fff;border-radius:20px;overflow:hidden;display:none;
+  flex-direction:column;box-shadow:0 26px 70px rgba(11,34,57,.34);border:1px solid #e2eaf1}
+.float-panel.on{display:flex;animation:floatIn .22s ease}
+@keyframes floatIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.float-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#0b2239,#164b6e);color:#fff;flex-shrink:0}
+.float-head .f-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;
+  background:linear-gradient(150deg,#d9b061,#f0d29a);color:#0b2239;overflow:hidden;flex-shrink:0}
+.float-head .f-av img{width:100%;height:100%;object-fit:cover}
+.float-head b{display:block;font-size:13.5px;line-height:1.2}
+.float-head small{font-size:10.5px;color:#a9c1d3;display:flex;align-items:center;gap:5px;margin-top:2px}
+.float-head small .dt{width:6px;height:6px;border-radius:50%;background:#2bd4a8}
+.float-head .f-close{margin-left:auto;width:30px;height:30px;border-radius:9px;background:#ffffff1a;display:grid;place-items:center;border:0;color:#fff;cursor:pointer}
+.float-head .f-close svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.float-body{flex:1;overflow-y:auto;padding:12px;background:#f4f7fa;display:flex;flex-direction:column;gap:7px}
+.float-msg{max-width:86%;padding:8px 11px;border-radius:13px;font-size:12.5px;line-height:1.45;background:#fff;
+  box-shadow:0 1px 4px rgba(11,34,57,.06);word-wrap:break-word;white-space:pre-wrap}
+.float-msg.me{align-self:flex-end;background:linear-gradient(135deg,#12856b,#17a583);color:#fff}
+.float-msg .f-time{display:block;font-size:9.5px;opacity:.65;margin-top:3px;text-align:right}
+.float-empty{text-align:center;color:#8a9aa8;font-size:12px;padding:22px 10px;line-height:1.6}
+.float-form{display:flex;align-items:center;gap:6px;padding:9px;border-top:1px solid #e6edf3;background:#fff;flex-shrink:0;
+  padding-bottom:max(9px,env(safe-area-inset-bottom))}
+.float-form input{flex:1;min-width:0;padding:9px 13px;border:1px solid #dfe8ef;border-radius:20px;font-size:13px;outline:none;background:#f6f9fb}
+.float-form input:focus{border-color:#12856b;background:#fff}
+.float-form button{width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;flex-shrink:0;cursor:pointer}
+.float-form .f-attach{background:#f0f4f8}
+.float-form .f-mic{background:#f0f4f8}
+.float-form .f-mic.rec{background:#ffe5e5;animation:recPulse 1.2s infinite}
+.float-form .f-send{background:linear-gradient(135deg,#12856b,#17a583)}
+.float-form button svg{width:16px;height:16px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.float-form .f-attach svg,.float-form .f-mic svg{stroke:#5b7183}
+.float-form .f-mic.rec svg{stroke:#d9534f}
+.float-form .f-send svg{stroke:#fff}
+.float-tag{position:absolute;top:10px;left:16px;font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:#f0d29a;font-weight:800}
+@media(max-width:700px){
+  .float-fab{right:14px;bottom:84px;width:52px;height:52px}
+  .float-panel{right:10px;left:10px;width:auto;bottom:84px;height:min(520px,calc(100dvh - 170px));border-radius:18px}
+}
+
+
+/* ==== KOLOM TULIS PESAN TETAP DI BAWAH ==== */
+.deha-app{height:calc(100dvh - 170px)!important;min-height:460px!important;max-height:calc(100dvh - 170px)!important}
+.deha-chat{position:relative;min-height:0}
+.deha-messages{min-height:0}
+.deha-composer{position:sticky;bottom:0;z-index:6;flex-shrink:0}
+@media(max-width:700px){
+  .deha-app{height:calc(100dvh - 132px)!important;min-height:420px!important;max-height:calc(100dvh - 132px)!important}
+}
+@media(max-width:400px){
+  .deha-app{height:calc(100dvh - 118px)!important;max-height:calc(100dvh - 118px)!important}
+}
+/* ruang aman bawah pada iPhone */
+.deha-composer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+
+
+/* ==== LOGO PESANTREN DI ATAS JUDUL ==== */
+.ai-logo{display:flex;justify-content:center;margin:2px 0 14px}
+.ai-logo img{width:74px;height:74px;object-fit:contain;border-radius:18px;background:#fff;
+  padding:8px;border:1px solid #e2eaf1;box-shadow:0 8px 22px rgba(16,42,67,.10)}
+@media(max-width:700px){.ai-logo img{width:64px;height:64px;border-radius:16px}}
+
+
+.deha-newgroup{background:#ffffff22;border:1px solid #ffffff3a;color:#fff;font-size:11px;font-weight:700;padding:6px 11px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.deha-newgroup:hover{background:#ffffff33}
+
+
+/* ==== CENTANG STATUS PESAN (gaya WhatsApp) ==== */
+.deha-msg .tick{display:inline-flex;align-items:center;margin-left:4px;vertical-align:-1px}
+.deha-msg .tick svg{width:15px;height:11px;fill:none;stroke:#9fb0bd;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.deha-msg.me .tick svg{stroke:#cfe0ea}
+.deha-msg .tick.read svg{stroke:#7fe3c4}
+.deha-msg .tick.delivered svg{stroke:#e8f2f8}
+.deha-msg time{display:inline-flex;align-items:center;gap:2px;justify-content:flex-end}
+
 </style>
 </head>
 <body>
@@ -186,6 +347,7 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
   <div class="access-foot">Akses akun dikelola dan disetujui oleh Admin Utama • Darul Hikam</div>
  </div>
 </section></center>
+
 <div id="app" class="hidden">
  <aside class="sidebar" id="sidebar">
   <div class="side-head"><div class="logo">   <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 100%; height: auto;'/>
@@ -1115,7 +1277,7 @@ async function deleteJadwal(id){
 }
   
 // ===================== MODUL CHAT DEHA (SESAMA PENGGUNA) =====================
-let dehaUnsub=null,dehaUsers=[],dehaActiveRoom="umum",dehaActiveTitle="Grup Umum Darul Hikam",dehaActiveAvatar="DH";
+let dehaUnsub=null,dehaUsers=[],dehaActiveRoom="umum",dehaActiveTitle="Grup Umum Darul Hikam",dehaActiveAvatar="DH",dehaActiveGroup=false;
 
 function dehaRoomId(uidA,uidB){
   return [uidA,uidB].sort().join("__");
@@ -1134,8 +1296,11 @@ function renderChatDeha(){
     <p class="intro">Percakapan langsung antar pengguna SIDH dan grup umum lembaga secara real-time.</p>
     <div class="deha-app" id="dehaApp">
       <aside class="deha-sidebar">
-        <div class="deha-header">Pesan • Chat Deha</div>
-        <div class="deha-search"><input id="dehaSearch" type="search" placeholder="Cari pengguna…"></div>
+        <div class="deha-header" style="justify-content:space-between">
+          <span>Pesan • Chat Deha</span>
+          <button type="button" id="dehaCreateGroupBtn" class="deha-newgroup" title="Buat grup baru">+ Grup</button>
+        </div>
+        <div class="deha-search"><input id="dehaSearch" type="search" placeholder="Cari pengguna atau grup…"></div>
         <div class="deha-contacts" id="dehaContacts"><div class="deha-empty">Memuat daftar pengguna…</div></div>
       </aside>
       <section class="deha-chat">
@@ -1146,18 +1311,61 @@ function renderChatDeha(){
             <div id="dehaHeaderName" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Grup Umum Darul Hikam</div>
             <small id="dehaHeaderSub" style="font-size:11px;opacity:.8;display:block">Semua pengguna aktif</small>
           </div>
+          <button type="button" class="deha-back" id="dehaGroupMenu" style="display:none" aria-label="Kelola grup" title="Kelola grup">⋮</button>
         </div>
         <div class="deha-messages" id="dehaMessages"><div class="deha-empty">Memuat pesan…</div></div>
-        <form class="deha-composer" id="dehaForm">
-          <input id="dehaInput" type="text" placeholder="Ketik pesan..." autocomplete="off" maxlength="2000">
-          <button type="submit" id="dehaSendBtn">Kirim</button>
+        <form class="deha-composer" id="dehaForm" style="align-items:center">
+          <button type="button" class="icon-tool" id="dehaCameraBtn" title="Ambil foto">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+          <button type="button" class="icon-tool" id="dehaAttachBtn" title="Lampirkan berkas">
+            <svg viewBox="0 0 24 24"><path d="M21.4 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <div class="composer-tools">
+            <div class="attach-preview" id="dehaAttachPreview">
+              <span id="dehaAttachName"></span>
+              <button type="button" id="dehaAttachClear">×</button>
+            </div>
+            <div class="composer-bar">
+              <input id="dehaInput" type="text" placeholder="Ketik pesan..." autocomplete="off" maxlength="2000">
+              <button type="submit" id="dehaSendBtn">Kirim</button>
+            </div>
+          </div>
+          <button type="button" class="icon-tool" id="dehaMicBtn" title="Rekam suara">
+            <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3"/></svg>
+          </button>
+          <input type="file" id="dehaFileInput" hidden>
+          <input type="file" id="dehaCameraInput" accept="image/*" capture="environment" hidden>
         </form>
       </section>
+    </div>
+    <div id="dehaGroupModal" class="hidden" style="position:fixed;inset:0;background:#102a4388;z-index:60;display:grid;place-items:center;padding:15px">
+      <form id="dehaGroupForm" class="panel" style="width:min(460px,100%);max-height:88vh;overflow:auto;margin:0;border-radius:16px">
+        <h2 style="margin-top:0">Buat Grup Baru</h2>
+        <p class="muted" style="font-size:12.5px;margin:0 0 14px">Beri nama grup lalu pilih anggota yang akan diundang.</p>
+        <label class="field"><span>Nama grup</span>
+          <input id="dehaGroupName" required maxlength="60" placeholder="Contoh: Wali Kelas 7A">
+        </label>
+        <div style="font-size:12.5px;font-weight:700;margin:6px 0 8px">Pilih anggota</div>
+        <div id="dehaGroupMembers" style="max-height:240px;overflow:auto;border:1px solid #e5eaf0;border-radius:12px;padding:6px"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button type="button" class="toggle" id="dehaGroupCancel">Batal</button>
+          <button type="submit" class="primary" id="dehaGroupSubmit" style="width:auto;padding:10px 18px">Buat Grup</button>
+        </div>
+        <div id="dehaGroupStatus" class="status"></div>
+      </form>
     </div>`;
 
   $("dehaBack").onclick=()=>$("dehaApp")?.classList.remove("in-chat");
+  $("dehaCreateGroupBtn").onclick=openGroupModal;
+  $("dehaGroupCancel").onclick=closeGroupModal;
+  $("dehaGroupForm").onsubmit=createDehaGroup;
   $("dehaSearch").oninput=drawDehaContacts;
   $("dehaForm").onsubmit=sendDehaMessage;
+  ensureNotifPermission();
+  resetDehaTitle();
+  setupDehaTools();
+  floatAttachDeha();
   loadDehaUsers();
   openDehaRoom("umum","Grup Umum Darul Hikam","Semua pengguna aktif","DH");
 }
@@ -1169,11 +1377,24 @@ async function loadDehaUsers(){
       .filter(u=>u.id!==currentUser?.uid)
       .sort((a,b)=>String(a.displayName||a.email||"").localeCompare(String(b.displayName||b.email||""),"id"));
     drawDehaContacts();
+    loadDehaGroups();
   }catch(e){
     if($("dehaContacts"))$("dehaContacts").innerHTML=`<div class="deha-empty">Gagal memuat pengguna: ${esc(errorText(e))}</div>`;
   }
 }
 
+let dehaGroups=[];
+async function loadDehaGroups(){
+  try{
+    const snap=await getDocs(collection(db,"chat_groups"));
+    dehaGroups=snap.docs.map(d=>({id:d.id,...d.data()}))
+      .filter(g=>Array.isArray(g.members)&&currentUser&&g.members.includes(currentUser.uid))
+      .sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));
+    drawDehaContacts();
+  }catch(e){
+    console.warn("Grup tidak dapat dimuat",e);
+  }
+}
 function drawDehaContacts(){
   const box=$("dehaContacts");if(!box)return;
   const q=($("dehaSearch")?.value||"").toLowerCase();
@@ -1182,6 +1403,16 @@ function drawDehaContacts(){
       <div class="deha-avatar" style="background:#102a43">DH</div>
       <div class="deha-contact-info"><b>Grup Umum Darul Hikam</b><small>Ruang obrolan bersama</small></div>
     </div>`;
+  const groupItems=dehaGroups.filter(g=>String(g.name||"").toLowerCase().includes(q)).map(g=>{
+    const rid="group_"+g.id;
+    const ini=String(g.name||"G").trim().slice(0,1).toUpperCase();
+    const n=(Array.isArray(g.members)?g.members.length:0);
+    return `
+      <div class="deha-contact ${dehaActiveRoom===rid?"active":""}" data-room="${esc(rid)}" data-name="${esc(g.name||"Grup")}" data-sub="${n} anggota" data-ini="${esc(ini)}" data-group="1">
+        <div class="deha-avatar" style="background:#17a583">${esc(ini)}</div>
+        <div class="deha-contact-info"><b>${esc(g.name||"Grup")}</b><small>${n} anggota</small></div>
+      </div>`;
+  }).join("");
   const filtered=dehaUsers.filter(u=>`${u.displayName||""} ${u.email||""} ${u.role||""}`.toLowerCase().includes(q));
   const items=filtered.map(u=>{
     const name=u.displayName||u.email||"Pengguna";
@@ -1194,22 +1425,185 @@ function drawDehaContacts(){
         <div class="deha-contact-info"><b>${esc(name)}</b><small>${esc(u.role||u.email||"Pengguna")}</small></div>
       </div>`;
   }).join("");
-  box.innerHTML=groupItem+(items||'<div class="deha-empty">Tidak ada pengguna lain ditemukan.</div>');
+  box.innerHTML=groupItem+groupItems+(items||'<div class="deha-empty">Tidak ada pengguna lain ditemukan.</div>');
   box.querySelectorAll(".deha-contact").forEach(el=>{
     el.onclick=()=>{
-      openDehaRoom(el.dataset.room,el.dataset.name,el.dataset.sub,el.dataset.ini,el.dataset.photo);
+      openDehaRoom(el.dataset.room,el.dataset.name,el.dataset.sub,el.dataset.ini,el.dataset.photo,el.dataset.group==="1");
       $("dehaApp")?.classList.add("in-chat");
       drawDehaContacts();
     };
   });
 }
 
-function openDehaRoom(roomId,title,sub,ini,photo=""){
+function openGroupModal(){
+  const box=$("dehaGroupMembers");
+  if(!box)return;
+  if(!currentUser){toast("Sesi login berakhir.");return;}
+  if(!dehaUsers.length){
+    box.innerHTML='<div class="deha-empty">Belum ada pengguna lain untuk diundang.</div>';
+  }else{
+    box.innerHTML=dehaUsers.map(u=>{
+      const name=u.displayName||u.email||"Pengguna";
+      const ph=u.photoURL?`<img src="${esc(u.photoURL)}" style="width:26px;height:26px;border-radius:50%;object-fit:cover" alt="">`:`<span style="width:26px;height:26px;border-radius:50%;background:#e5f2ed;color:#17634f;display:grid;place-items:center;font-size:11px;font-weight:800">${esc(String(name).trim().slice(0,1).toUpperCase())}</span>`;
+      return `<label style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;cursor:pointer">
+        ${ph}
+        <span style="flex:1;min-width:0"><b style="display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(name)}</b>
+        <small style="color:#718096;font-size:11px">${esc(u.role||u.email||"Pengguna")}</small></span>
+        <input type="checkbox" class="deha-member-cb" value="${esc(u.id)}" style="width:18px;height:18px">
+      </label>`;
+    }).join("");
+  }
+  $("dehaGroupName").value="";
+  $("dehaGroupStatus").textContent="";
+  $("dehaGroupModal").classList.remove("hidden");
+}
+function closeGroupModal(){ $("dehaGroupModal")?.classList.add("hidden"); }
+async function createDehaGroup(e){
+  e.preventDefault();
+  if(!currentUser)return;
+  const name=$("dehaGroupName").value.trim();
+  const picked=[...document.querySelectorAll(".deha-member-cb:checked")].map(c=>c.value);
+  if(!name){$("dehaGroupStatus").textContent="Nama grup wajib diisi.";return;}
+  if(!picked.length){$("dehaGroupStatus").textContent="Pilih minimal satu anggota.";return;}
+  const btn=$("dehaGroupSubmit");
+  btn.disabled=true;
+  $("dehaGroupStatus").textContent="Membuat grup…";
+  try{
+    const ref=await addDoc(collection(db,"chat_groups"),{
+      name,
+      members:[currentUser.uid,...picked],
+      createdBy:currentUser.uid,
+      createdByName:currentUser.displayName||currentUser.email||"Pengguna",
+      createdAt:serverTimestamp(),
+      createdAtClient:new Date().toISOString()
+    });
+    await addDoc(collection(db,"chat_deha","group_"+ref.id,"messages"),{
+      text:`Grup "${name}" dibuat. Selamat berdiskusi!`,
+      senderUid:"system",
+      senderName:"Sistem",
+      senderRole:"system",
+      createdAt:serverTimestamp(),
+      createdAtClient:new Date().toISOString()
+    });
+    closeGroupModal();
+    toast("Grup berhasil dibuat");
+    await loadDehaGroups();
+    openDehaRoom("group_"+ref.id,name,picked.length+" anggota",String(name).trim().slice(0,1).toUpperCase(),"",true);
+    $("dehaApp")?.classList.add("in-chat");
+  }catch(err){
+    $("dehaGroupStatus").textContent="Gagal membuat grup: "+errorText(err);
+  }finally{
+    btn.disabled=false;
+  }
+}
+/* ==== NOTIFIKASI PESAN MASUK ==== */
+let dehaFirstLoad=true;
+let dehaUnreadTotal=0;
+function ensureNotifPermission(){
+  if(!("Notification" in window))return;
+  if(Notification.permission==="default"){
+    try{Notification.requestPermission();}catch(e){}
+  }
+}
+function pushDehaNotif(title,body){
+  dehaUnreadTotal++;
+  toast(`${title}: ${body}`);
+  document.title=`(${dehaUnreadTotal}) Chat Deha — SIDH`;
+  if(("Notification" in window)&&Notification.permission==="granted"&&document.hidden){
+    try{
+      const n=new Notification(title,{body,icon:"https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png",tag:"deha-msg"});
+      n.onclick=()=>{window.focus();n.close();};
+    }catch(e){}
+  }
+}
+function resetDehaTitle(){
+  if(dehaUnreadTotal>0){dehaUnreadTotal=0;document.title="SIDH — Sistem Informasi Darul Hikam";}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)resetDehaTitle();});
+function dehaTicksHTML(m,isMe){
+  if(!isMe)return "";
+  const others=arr=>(Array.isArray(arr)?arr:[]).filter(u=>u!==m.senderUid);
+  const read=others(m.readBy).length>0;
+  const delivered=others(m.deliveredTo).length>0;
+  const single=`<svg viewBox="0 0 24 16"><path d="M3 8.5l4.5 4.5L18 3"/></svg>`;
+  const double=`<svg viewBox="0 0 30 16"><path d="M2 8.5l4.5 4.5L16 3"/><path d="M12 8.5l4.5 4.5L26 3"/></svg>`;
+  if(read)return `<span class="tick read" title="Sudah dibaca">${double}</span>`;
+  if(delivered)return `<span class="tick delivered" title="Sudah diterima">${double}</span>`;
+  return `<span class="tick" title="Terkirim">${single}</span>`;
+}
+async function markDehaRead(snap){
+  if(!currentUser)return;
+  const batch=writeBatch(db);
+  let n=0;
+  snap.docs.forEach(d=>{
+    const m=d.data();
+    if(!m||m.senderUid===currentUser.uid||m.senderUid==="system")return;
+    const read=Array.isArray(m.readBy)?m.readBy:[];
+    const del=Array.isArray(m.deliveredTo)?m.deliveredTo:[];
+    if(!read.includes(currentUser.uid)||!del.includes(currentUser.uid)){
+      batch.update(d.ref,{readBy:arrayUnion(currentUser.uid),deliveredTo:arrayUnion(currentUser.uid)});
+      n++;
+    }
+  });
+  if(n){try{await batch.commit();}catch(e){console.warn("Gagal menandai dibaca",e);}}
+}
+function openGroupMenu(roomId,title){
+  const gid=String(roomId).replace(/^group_/,"");
+  const g=dehaGroups.find(x=>x.id===gid);
+  if(!g){toast("Data grup tidak ditemukan.");return;}
+  const isOwner=g.createdBy===currentUser?.uid||isAdmin();
+  const pilihan=isOwner
+    ? "Ketik angka:\n1. Keluar dari grup\n2. Hapus grup (permanen)"
+    : "Ketik angka:\n1. Keluar dari grup";
+  const jawab=prompt(`Kelola grup "${g.name}"\n\n${pilihan}`);
+  if(jawab==="1")leaveDehaGroup(gid,g.name);
+  else if(jawab==="2"&&isOwner)deleteDehaGroup(gid,g.name);
+}
+async function leaveDehaGroup(gid,name){
+  if(!currentUser)return;
+  if(!confirm(`Keluar dari grup "${name}"?`))return;
+  try{
+    const ref=doc(db,"chat_groups",gid);
+    const snap=await getDoc(ref);
+    if(!snap.exists()){toast("Grup sudah tidak ada.");return;}
+    const members=(snap.data().members||[]).filter(u=>u!==currentUser.uid);
+    await updateDoc(ref,{members});
+    toast("Anda keluar dari grup");
+    if($("dehaApp"))$("dehaApp").classList.remove("in-chat");
+    await loadDehaGroups();
+    openDehaRoom("umum","Grup Umum Darul Hikam","Semua pengguna aktif","DH");
+  }catch(err){toast("Gagal keluar grup: "+errorText(err));}
+}
+async function deleteDehaGroup(gid,name){
+  if(!currentUser)return;
+  if(!confirm(`Hapus grup "${name}" secara permanen? Semua pesan di dalamnya akan hilang.`))return;
+  try{
+    const msgs=await getDocs(collection(db,"chat_deha","group_"+gid,"messages"));
+    const batch=writeBatch(db);
+    msgs.docs.forEach(d=>batch.delete(d.ref));
+    batch.delete(doc(db,"chat_groups",gid));
+    await batch.commit();
+    toast("Grup dihapus");
+    if($("dehaApp"))$("dehaApp").classList.remove("in-chat");
+    await loadDehaGroups();
+    openDehaRoom("umum","Grup Umum Darul Hikam","Semua pengguna aktif","DH");
+  }catch(err){toast("Gagal menghapus grup: "+errorText(err));}
+}
+function openDehaRoom(roomId,title,sub,ini,photo="",isGroup=false){
   if(dehaUnsub){dehaUnsub();dehaUnsub=null;}
   dehaActiveRoom=roomId;dehaActiveTitle=title;dehaActiveAvatar=ini;
+  dehaActiveGroup=!!isGroup;
+  dehaFirstLoad=true;
   if($("dehaHeaderName"))$("dehaHeaderName").textContent=title;
   if($("dehaHeaderSub"))$("dehaHeaderSub").textContent=sub;
   if($("dehaHeaderAvatar"))$("dehaHeaderAvatar").innerHTML=photo?`<img src="${esc(photo)}" alt="">`:esc(ini);
+  const gMenu=$("dehaGroupMenu");
+  if(gMenu){
+    if(isGroup){
+      gMenu.style.display="block";
+      gMenu.onclick=()=>openGroupMenu(roomId,title);
+    }else{gMenu.style.display="none";gMenu.onclick=null;}
+  }
   const msgBox=$("dehaMessages");if(!msgBox)return;
   msgBox.innerHTML='<div class="deha-empty">Memuat pesan…</div>';
   try{
@@ -1219,13 +1613,37 @@ function openDehaRoom(roomId,title,sub,ini,photo=""){
       if(snap.empty){box.innerHTML='<div class="deha-empty">Belum ada pesan. Mulai percakapan sekarang!</div>';return;}
       box.innerHTML=snap.docs.map(d=>{
         const m=d.data(),isMe=m.senderUid===currentUser?.uid;
-        return `<div class="deha-msg ${isMe?"me":"other"}">
-          ${(!isMe&&roomId==="umum")?`<span class="sender-tag">${esc(m.senderName||"Pengguna")}</span>`:""}
-          <span>${esc(m.text||"")}</span>
-          <time>${esc(dehaFormatTime(m.createdAt||m.createdAtClient))}</time>
+        const att=m.attachment?`<div class="attachment"><div class="fic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div><div style="min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px">${esc(m.attachment)}</div><small style="opacity:.75">Berkas terlampir</small></div></div>`:"";
+        const img=m.image?`<img src="${esc(m.image)}" alt="Foto" style="display:block;max-width:100%;border-radius:10px;margin-bottom:5px" loading="lazy">`:"";
+        const av=(!isMe&&roomId==="umum"&&m.senderPhoto)?`<img class="sender-av" src="${esc(m.senderPhoto)}" alt="">`:"";
+        dehaFloatMsgs=snap.docs.map(dd=>{
+          const mm=dd.data();
+          return {text:mm.text||"",me:mm.senderUid===currentUser?.uid,time:dehaFormatTime(mm.createdAt||mm.createdAtClient)};
+        });
+        if(floatCtx==="deha")drawFloat();
+        return `<div class="deha-msg ${isMe?"me":"other"}" data-msgid="${esc(d.id)}">
+          ${(!isMe&&(isGroup||roomId==="umum"))?`<span class="sender-tag">${av}${esc(m.senderName||"Pengguna")}</span>`:""}
+          ${img}
+          ${m.image?"":`<span class="msg-text">${esc(m.text||"")}</span>`}
+          ${att}
+          <time>${esc(dehaFormatTime(m.createdAt||m.createdAtClient))}${dehaTicksHTML(m,isMe)}</time>
+          ${dehaActionsHTML(d.id)}
         </div>`;
       }).join("");
+      bindMsgActions(box);
+      markDehaRead(snap);
       box.scrollTop=box.scrollHeight;
+      if(!dehaFirstLoad){
+        snap.docChanges().forEach(ch=>{
+          if(ch.type!=="added")return;
+          const m=ch.doc.data();
+          if(!m||m.senderUid===currentUser?.uid||m.senderUid==="system")return;
+          const who=m.senderName||"Pengguna";
+          const txt=m.image?"mengirim foto":(m.text||"Pesan baru");
+          pushDehaNotif(who,String(txt).slice(0,90));
+        });
+      }
+      dehaFirstLoad=false;
     },err=>{
       if($("dehaMessages"))$("dehaMessages").innerHTML=`<div class="deha-empty">Gagal memuat pesan. Periksa Firestore Rules untuk koleksi <b>chat_deha</b>.<br><small>${esc(errorText(err))}</small></div>`;
     });
@@ -1238,18 +1656,24 @@ async function sendDehaMessage(e){
   e.preventDefault();
   const input=$("dehaInput"),btn=$("dehaSendBtn");
   const text=(input?.value||"").trim();
-  if(!text||!currentUser)return;
+  const file=dehaAttach||"";
+  if((!text&&!file)||!currentUser)return;
   btn.disabled=true;
   try{
     await addDoc(collection(db,"chat_deha",dehaActiveRoom,"messages"),{
       text,
+      attachment:file||null,
       senderUid:currentUser.uid,
       senderName:currentUser.displayName||currentUser.email||"Pengguna",
+      senderPhoto:currentUser.photoURL||null,
       senderRole:isAdmin()?"Admin Utama":currentRole,
+      readBy:[currentUser.uid],
+      deliveredTo:[currentUser.uid],
       createdAt:serverTimestamp(),
       createdAtClient:new Date().toISOString()
     });
     input.value="";
+    setDehaAttach("");
     input.focus();
   }catch(err){
     toast("Gagal mengirim pesan: "+errorText(err));
@@ -1258,19 +1682,146 @@ async function sendDehaMessage(e){
   }
 }
 
+/* ============ FITUR AKSI PESAN (Deha & Asisten AI) ============ */
+let dehaAttach="";
+function dehaActionsHTML(id){
+  return `<div class="msg-actions" data-id="${esc(id)}">
+    <button type="button" data-act="like" title="Suka"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.3a2 2 0 002-1.7l1.4-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg></button>
+    <button type="button" data-act="dislike" title="Tidak suka"><svg viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 003 3l4-9V2H5.7a2 2 0 00-2 1.7L2.3 12.7a2 2 0 002 2.3H10z"/><path d="M17 2h3a2 2 0 012 2v7a2 2 0 01-2 2h-3"/></svg></button>
+    <button type="button" data-act="share" title="Bagikan"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+    <button type="button" data-act="delete" title="Hapus pesan"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+  </div>`;
+}
+function bindMsgActions(box){
+  box.querySelectorAll(".msg-actions button").forEach(btn=>{
+    btn.onclick=()=>{
+      const wrap=btn.closest(".msg-actions");
+      const act=btn.dataset.act;
+      if(act==="like"||act==="dislike"){
+        const other=wrap.querySelector(act==="like"?'[data-act="dislike"]':'[data-act="like"]');
+        const on=btn.classList.contains(act==="like"?"on-like":"on-dislike");
+        btn.classList.remove("on-like","on-dislike");
+        other.classList.remove("on-like","on-dislike");
+        if(!on){btn.classList.add(act==="like"?"on-like":"on-dislike");toast(act==="like"?"Anda menyukai pesan ini":"Masukan diterima, terima kasih");}
+        else toast("Reaksi dibatalkan");
+      }else if(act==="share"){
+        const msg=btn.closest(".deha-msg");
+        const txt=msg.querySelector(".msg-text")?.innerText||"";
+        shareMessage(txt);
+      }else if(act==="delete"){
+        const msg=btn.closest(".deha-msg");
+        deleteDehaMsg(msg);
+      }
+    };
+  });
+}
+function shareMessage(txt){
+  if(!txt){toast("Tidak ada teks untuk dibagikan");return;}
+  if(navigator.share){navigator.share({title:"Darul Hikam",text:txt}).catch(()=>{});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(txt);toast("Pesan disalin untuk dibagikan");}
+  else toast("Fitur bagikan tidak didukung perangkat ini");
+}
+async function deleteDehaMsg(msgEl){
+  const id=msgEl.dataset.msgid;
+  if(!id||!dehaActiveRoom)return;
+  if(!confirm("Hapus pesan ini?"))return;
+  try{
+    await deleteDoc(doc(db,"chat_deha",dehaActiveRoom,"messages",id));
+    toast("Pesan dihapus");
+  }catch(err){toast("Gagal menghapus: "+errorText(err));}
+}
+function setDehaAttach(name){
+  dehaAttach=name||"";
+  const prev=$("dehaAttachPreview"),nm=$("dehaAttachName");
+  if(!prev)return;
+  if(dehaAttach){nm.textContent=dehaAttach;prev.classList.add("on");}
+  else{prev.classList.remove("on");nm.textContent="";}
+}
+async function sendDehaPhoto(file){
+  if(!currentUser||!dehaActiveRoom)return;
+  const cfg=window.SIDH_CLOUDINARY||{};
+  if(!cfg.cloudName){toast("Konfigurasi Cloudinary belum tersedia.");return;}
+  toast("Mengunggah foto…");
+  try{
+    const fd=new FormData();
+    fd.append("file",file);
+    fd.append("upload_preset",cfg.uploadPreset||"");
+    const res=await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/image/upload`,{method:"POST",body:fd});
+    const data=await res.json();
+    if(!res.ok||!data.secure_url)throw new Error(data.error?.message||"Unggah gagal");
+    await addDoc(collection(db,"chat_deha",dehaActiveRoom,"messages"),{
+      text:"📷 Foto",
+      image:data.secure_url,
+      senderUid:currentUser.uid,
+      senderName:currentUser.displayName||currentUser.email||"Pengguna",
+      senderPhoto:currentUser.photoURL||null,
+      senderRole:isAdmin()?"Admin Utama":currentRole,
+      readBy:[currentUser.uid],
+      deliveredTo:[currentUser.uid],
+      createdAt:serverTimestamp(),
+      createdAtClient:new Date().toISOString()
+    });
+    toast("Foto terkirim");
+  }catch(err){
+    toast("Gagal mengirim foto: "+(err.message||errorText(err)));
+  }
+}
+function setupDehaTools(){
+  const fileInput=$("dehaFileInput");
+  $("dehaAttachBtn").onclick=()=>fileInput.click();
+  const camInput=$("dehaCameraInput");
+  $("dehaCameraBtn").onclick=()=>camInput.click();
+  camInput.onchange=()=>{
+    if(camInput.files.length)sendDehaPhoto(camInput.files[0]);
+    camInput.value="";
+  };
+  fileInput.onchange=()=>{if(fileInput.files.length){setDehaAttach(fileInput.files[0].name);}fileInput.value="";};
+  $("dehaAttachClear").onclick=()=>setDehaAttach("");
+  const mic=$("dehaMicBtn");
+  mic.onclick=()=>{
+    if(!mic.classList.contains("rec")){
+      mic.classList.add("rec");
+      toast("Merekam... ketuk lagi untuk mengirim");
+    }else{
+      mic.classList.remove("rec");
+      if(currentUser){
+        addDoc(collection(db,"chat_deha",dehaActiveRoom,"messages"),{
+          text:"🎤 Pesan suara",
+          senderUid:currentUser.uid,
+          senderName:currentUser.displayName||currentUser.email||"Pengguna",
+          senderPhoto:currentUser.photoURL||null,
+          senderRole:isAdmin()?"Admin Utama":currentRole,
+          createdAt:serverTimestamp(),
+          createdAtClient:new Date().toISOString()
+        }).then(()=>toast("Pesan suara terkirim")).catch(e=>toast("Gagal: "+errorText(e)));
+      }
+    }
+  };
+}
+
 // ===================== MODUL ASISTEN AI (GOOGLE APPS SCRIPT) =====================
 const SIDH_AI_ENDPOINT="https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec";
+let aiAttach="";
+let aiSeq=0;
+const aiUid=()=>"ai"+(++aiSeq)+"-"+Date.now();
 let aiHistory=[
-  {role:"other",text:"Assalamu'alaikum! Saya Asisten AI Darul Hikam. Ada yang bisa saya bantu hari ini?",time:dehaFormatTime()}
+  {id:aiUid(),role:"other",text:"Assalamu'alaikum! Saya Asisten AI Darul Hikam. Ada yang bisa saya bantu hari ini?",time:dehaFormatTime()}
 ];
 
 function renderAsistenAI(){
   if(dehaUnsub){dehaUnsub();dehaUnsub=null;}
   $("topTitle").textContent="Asisten AI";
   $("content").innerHTML=`
-    <div class="eyebrow">ASISTEN CERDAS</div>
-    <h1 class="page-title">Asisten AI</h1>
+    <div class="ai-logo"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="Logo Pondok Pesantren Darul Hikam"></div>
+    <div class="eyebrow" style="text-align:center">ASISTEN CERDAS</div>
+    <h1 class="page-title" style="text-align:center">Asisten AI</h1>
     <p class="intro">Tanyakan informasi atau minta bantuan penulisan dengan Asisten AI Darul Hikam.</p>
+    <div class="ai-hero">
+      <div class="orb"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/><circle cx="12" cy="12" r="4.2"/></svg></div>
+      <div class="tag">Assalamu'alaikum</div>
+      <p>Pendamping cerdas Anda untuk informasi pesantren, akademik, dan layanan SIDH — kapan pun dibutuhkan.</p>
+      <div class="chips"><span class="chip">✦ Cepat &amp; Ramah</span><span class="chip">🔒 Privat</span><span class="chip">📚 Terpercaya</span></div>
+    </div>
     <div class="deha-app in-chat" id="aiApp">
       <aside class="deha-sidebar">
         <div class="deha-header">Topik Cepat</div>
@@ -1299,43 +1850,125 @@ function renderAsistenAI(){
           <button type="button" id="aiClearBtn" style="background:#ffffff22;border:0;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px">Bersihkan</button>
         </div>
         <div class="deha-messages" id="aiMessages"></div>
-        <form class="deha-composer" id="aiForm">
-          <input id="aiInput" type="text" placeholder="Tulis pertanyaan untuk Asisten AI..." autocomplete="off">
-          <button type="submit" id="aiSendBtn">Kirim</button>
+        <form class="deha-composer" id="aiForm" style="align-items:center">
+          <button type="button" class="icon-tool" id="aiAttachBtn" title="Lampirkan berkas">
+            <svg viewBox="0 0 24 24"><path d="M21.4 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <div class="composer-tools">
+            <div class="attach-preview" id="aiAttachPreview">
+              <span id="aiAttachName"></span>
+              <button type="button" id="aiAttachClear">×</button>
+            </div>
+            <div class="composer-bar">
+              <input id="aiInput" type="text" placeholder="Tulis pertanyaan untuk Asisten AI..." autocomplete="off">
+              <button type="submit" id="aiSendBtn">Kirim</button>
+            </div>
+          </div>
+          <button type="button" class="icon-tool" id="aiMicBtn" title="Rekam suara">
+            <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3"/></svg>
+          </button>
+          <input type="file" id="aiFileInput" hidden>
         </form>
       </section>
     </div>`;
 
   $("aiClearBtn").onclick=()=>{
-    aiHistory=[{role:"other",text:"Riwayat dibersihkan. Silakan ajukan pertanyaan baru.",time:dehaFormatTime()}];
+    aiHistory=[{id:aiUid(),role:"other",text:"Riwayat dibersihkan. Silakan ajukan pertanyaan baru.",time:dehaFormatTime()}];
     drawAiMessages();
   };
   $("content").querySelectorAll("[data-prompt]").forEach(el=>{
     el.onclick=()=>{$("aiInput").value=el.dataset.prompt;$("aiInput").focus();};
   });
   $("aiForm").onsubmit=sendAiMessage;
+  setupAiTools();
+  floatAttachAi();
   drawAiMessages();
 }
 
 function drawAiMessages(){
   const box=$("aiMessages");if(!box)return;
-  box.innerHTML=aiHistory.map(m=>`
-    <div class="deha-msg ${m.role}">
-      <span>${esc(m.text)}</span>
+  box.innerHTML=aiHistory.map(m=>{
+    const att=m.attachment?`<div class="attachment"><div class="fic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div><div style="min-width:0"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px">${esc(m.attachment)}</div><small style="opacity:.75">Berkas terlampir</small></div></div>`:"";
+    return `<div class="deha-msg ${m.role}" data-msgid="${esc(m.id)}">
+      <span class="msg-text">${esc(m.text)}</span>
+      ${att}
       <time>${esc(m.time||"")}</time>
-    </div>`).join("");
+      ${aiActionsHTML(m.id)}
+    </div>`;
+  }).join("");
+  bindAiActions(box);
   box.scrollTop=box.scrollHeight;
+  if(floatCtx==="ai")drawFloat();
+}
+function aiActionsHTML(id){
+  return `<div class="msg-actions" data-id="${esc(id)}">
+    <button type="button" data-act="like" title="Suka"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.3a2 2 0 002-1.7l1.4-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg></button>
+    <button type="button" data-act="dislike" title="Tidak suka"><svg viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 003 3l4-9V2H5.7a2 2 0 00-2 1.7L2.3 12.7a2 2 0 002 2.3H10z"/><path d="M17 2h3a2 2 0 012 2v7a2 2 0 01-2 2h-3"/></svg></button>
+    <button type="button" data-act="share" title="Bagikan"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+    <button type="button" data-act="delete" title="Hapus pesan"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+  </div>`;
+}
+function bindAiActions(box){
+  box.querySelectorAll(".msg-actions button").forEach(btn=>{
+    btn.onclick=()=>{
+      const wrap=btn.closest(".msg-actions"),act=btn.dataset.act;
+      if(act==="like"||act==="dislike"){
+        const other=wrap.querySelector(act==="like"?'[data-act="dislike"]':'[data-act="like"]');
+        const on=btn.classList.contains(act==="like"?"on-like":"on-dislike");
+        btn.classList.remove("on-like","on-dislike");other.classList.remove("on-like","on-dislike");
+        if(!on){btn.classList.add(act==="like"?"on-like":"on-dislike");toast(act==="like"?"Anda menyukai jawaban ini":"Masukan diterima, terima kasih");}
+        else toast("Reaksi dibatalkan");
+      }else if(act==="share"){
+        shareMessage(btn.closest(".deha-msg").querySelector(".msg-text")?.innerText||"");
+      }else if(act==="delete"){
+        const id=btn.closest(".deha-msg").dataset.msgid;
+        const msg=btn.closest(".deha-msg");
+        if(!confirm("Hapus pesan ini?"))return;
+        aiHistory=aiHistory.filter(x=>x.id!==id);
+        if(!aiHistory.length)aiHistory=[{id:aiUid(),role:"other",text:"Pesan telah dihapus.",time:dehaFormatTime()}];
+        drawAiMessages();
+        toast("Pesan dihapus");
+      }
+    };
+  });
+}
+function setAiAttach(name){
+  aiAttach=name||"";
+  const prev=$("aiAttachPreview"),nm=$("aiAttachName");
+  if(!prev)return;
+  if(aiAttach){nm.textContent=aiAttach;prev.classList.add("on");}
+  else{prev.classList.remove("on");nm.textContent="";}
+}
+function setupAiTools(){
+  const fileInput=$("aiFileInput");
+  $("aiAttachBtn").onclick=()=>fileInput.click();
+  fileInput.onchange=()=>{if(fileInput.files.length){setAiAttach(fileInput.files[0].name);}fileInput.value="";};
+  $("aiAttachClear").onclick=()=>setAiAttach("");
+  const mic=$("aiMicBtn");
+  mic.onclick=()=>{
+    if(!mic.classList.contains("rec")){mic.classList.add("rec");toast("Merekam... ketuk lagi untuk mengirim");}
+    else{
+      mic.classList.remove("rec");
+      aiHistory.push({id:aiUid(),role:"me",text:"🎤 Pesan suara",time:dehaFormatTime()});
+      drawAiMessages();
+      const idx=aiHistory.push({id:aiUid(),role:"other",text:"Saya sudah menerima pesan suara Anda. Silakan lanjutkan pertanyaan.",time:dehaFormatTime()})-1;
+      drawAiMessages();
+      toast("Pesan suara terkirim");
+    }
+  };
 }
 
 async function sendAiMessage(e){
   e.preventDefault();
   const input=$("aiInput"),btn=$("aiSendBtn");
   const prompt=(input?.value||"").trim();
-  if(!prompt)return;
-  aiHistory.push({role:"me",text:prompt,time:dehaFormatTime()});
+  const file=aiAttach||"";
+  if(!prompt&&!file)return;
+  aiHistory.push({id:aiUid(),role:"me",text:prompt||"📎 "+file,time:dehaFormatTime(),attachment:file||null});
   input.value="";
+  setAiAttach("");
   btn.disabled=true;
-  const typingIdx=aiHistory.push({role:"other",text:"Sedang memproses jawaban…",time:dehaFormatTime()})-1;
+  const typingIdx=aiHistory.push({id:aiUid(),role:"other",text:"Sedang memproses jawaban…",time:dehaFormatTime()})-1;
   drawAiMessages();
   try{
     let reply="";
@@ -1363,9 +1996,9 @@ async function sendAiMessage(e){
         reply=raw;
       }
     }
-    aiHistory[typingIdx]={role:"other",text:String(reply||"Tidak ada respons dari server AI."),time:dehaFormatTime()};
+    aiHistory[typingIdx]={id:aiHistory[typingIdx].id,role:"other",text:String(reply||"Tidak ada respons dari server AI."),time:dehaFormatTime()};
   }catch(err){
-    aiHistory[typingIdx]={role:"other",text:"Gagal menghubungi Asisten AI: "+(err.message||"Periksa deployment Web App Apps Script (pastikan akses 'Anyone')."),time:dehaFormatTime()};
+    aiHistory[typingIdx]={id:aiHistory[typingIdx].id,role:"other",text:"Gagal menghubungi Asisten AI: "+(err.message||"Periksa deployment Web App Apps Script (pastikan akses 'Anyone')."),time:dehaFormatTime()};
   }finally{
     btn.disabled=false;
     drawAiMessages();
@@ -1373,6 +2006,123 @@ async function sendAiMessage(e){
   }
 }  
   
+
+
+/* ================= KOTAK PESAN MENGAMBANG ================= */
+let floatCtx=null;          // 'ai' | 'deha'
+let dehaFloatMsgs=[];       // cache pesan deha untuk kotak mengambang
+let floatSeen=0;            // jumlah pesan terakhir yang sudah dilihat
+
+function floatEls(){
+  return {
+    fab:$("floatFab"),panel:$("floatPanel"),body:$("floatBody"),
+    title:$("floatTitle"),sub:$("floatSub"),av:$("floatAvatar")
+  };
+}
+function floatHide(){
+  floatCtx=null;
+  const e=floatEls();
+  if(e.fab)e.fab.classList.remove("show","hidden-while-open");
+  if(e.panel)e.panel.classList.remove("on");
+}
+function floatShow(ctx){
+  floatCtx=ctx;
+  const e=floatEls();
+  if(!e.fab||!e.panel)return;
+  e.fab.classList.add("show");
+  const isAi=ctx==="ai";
+  e.title.textContent=isAi?"Asisten Darul Hikam":"Deha";
+  e.sub.textContent=isAi?"Siap membantu":"Percakapan aktif";
+  const photo=currentUser?.photoURL;
+  e.av.innerHTML=photo?`<img src="${esc(photo)}" alt="">`:(isAi?"AI":"D");
+  drawFloat(true);
+}
+function floatMessages(){
+  if(floatCtx==="ai"){
+    return aiHistory.map(m=>({text:m.text,me:m.role==="me",time:m.time||""}));
+  }
+  return dehaFloatMsgs;
+}
+function drawFloat(reset=false){
+  const e=floatEls();
+  if(!e.body||!floatCtx)return;
+  const list=floatMessages();
+  if(!list.length){
+    e.body.innerHTML=`<div class="float-empty">Belum ada pesan.<br>Mulai percakapan dari sini.</div>`;
+  }else{
+    e.body.innerHTML=list.map(m=>`<div class="float-msg ${m.me?"me":""}">${esc(m.text||"")}<span class="f-time">${esc(m.time||"")}</span></div>`).join("");
+  }
+  e.body.scrollTop=e.body.scrollHeight;
+  // badge hanya saat panel tertutup
+  const badge=$("floatBadge");
+  if(badge){
+    const unseen=e.panel.classList.contains("on")?0:Math.max(0,list.length-floatSeen);
+    badge.textContent=unseen>9?"9+":String(unseen);
+    badge.style.display=unseen>0?"grid":"none";
+  }
+}
+function floatSend(e){
+  e.preventDefault();
+  const input=$("floatInput");
+  const text=(input?.value||"").trim();
+  if(!text)return;
+  input.value="";
+  if(floatCtx==="ai"&&$("aiInput")&&$("aiForm")){
+    $("aiInput").value=text;
+    $("aiForm").requestSubmit();
+  }else if(floatCtx==="deha"&&$("dehaInput")&&$("dehaForm")){
+    $("dehaInput").value=text;
+    $("dehaForm").requestSubmit();
+  }else{
+    toast("Buka modul Chat Deha atau Asisten AI terlebih dahulu.");
+  }
+}
+function setupFloatUI(){
+  const e=floatEls();
+  if(!e.fab)return;
+  // pindahkan ke <body> agar position:fixed tidak terpengaruh transform/scroll kontainer
+  if(e.fab.parentElement!==document.body)document.body.appendChild(e.fab);
+  if(e.panel.parentElement!==document.body)document.body.appendChild(e.panel);
+  const syncFab=()=>{
+    const open=e.panel.classList.contains("on");
+    e.fab.classList.toggle("hidden-while-open",open);
+  };
+  e.fab.onclick=()=>{
+    if(e.panel.classList.contains("on")){e.panel.classList.remove("on");drawFloat();}
+    else{e.panel.classList.add("on");floatSeen=floatMessages().length;drawFloat();e.body.scrollTop=e.body.scrollHeight;$("floatInput")?.focus();}
+    syncFab();
+  };
+  $("floatClose").onclick=()=>{e.panel.classList.remove("on");drawFloat();syncFab();};
+  window.__floatSyncFab=syncFab;
+  $("floatForm").onsubmit=floatSend;
+  $("floatAttach").onclick=()=>{
+    if(floatCtx==="ai")$("aiAttachBtn")?.click();
+    else if(floatCtx==="deha")$("dehaAttachBtn")?.click();
+    else toast("Buka modul chat terlebih dahulu.");
+  };
+  $("floatMic").onclick=()=>{
+    if(floatCtx==="ai")$("aiMicBtn")?.click();
+    else if(floatCtx==="deha")$("dehaMicBtn")?.click();
+    const b=$("floatMic");
+    b.classList.toggle("rec");
+    if(b.classList.contains("rec"))toast("Merekam... ketuk lagi untuk mengirim");
+  };
+  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){e.panel.classList.remove("on");drawFloat();syncFab();}});
+  syncFab();
+}
+setupFloatUI();
+
+/* sinkronisasi kotak mengambang dengan halaman chat */
+function floatAttachAi(){
+  floatShow("ai");
+  floatSeen=floatMessages().length;
+  drawFloat();
+}
+function floatAttachDeha(){
+  floatShow("deha");
+  floatSeen=floatMessages().length;
+  drawFloat();
+}
 
 window.SIDH_CLOUDINARY=cloudinaryConfig;
 </script>
