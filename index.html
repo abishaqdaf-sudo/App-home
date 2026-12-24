@@ -656,6 +656,11 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 .ai-hmodal .ai-go{justify-content:center;background:linear-gradient(135deg,#1f7a5a,#165240);border:0;color:#fff;margin-top:14px}
 .ai-hmodal .ai-go:hover{filter:brightness(1.08)}
 </style>
+<style id="ce-theme">
+.ai-prog{margin-top:10px;font-size:13px;font-weight:600;color:#9c3028}
+.ai-prog[hidden]{display:none}
+.ai-hmodal input.ai-sel{letter-spacing:.12em;font-weight:700;text-transform:uppercase}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -1886,7 +1891,42 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       if(navigator.vibrate)add(vibrateOn()?"📳 Getar: Aktif":"📴 Getar: Mati",()=>{localStorage.setItem("dh_chat_vibrate",vibrateOn()?"off":"on");if(vibrateOn())doVibrate();});
       if("Notification" in window&&Notification.permission==="default")add("🔔 Aktifkan notifikasi browser",async()=>{try{await Notification.requestPermission();}catch(_){}});
       const cb=document.createElement("button");cb.type="button";cb.className="tp-clear";cb.id="tp-clear";cb.textContent=isAdmin?"🧹 Bersihkan semua chat":"🧹 Hapus semua pesan saya";cb.onclick=clearChat;settingsEl.appendChild(cb);
+      const ab=document.createElement("button");ab.type="button";ab.className="tp-clear";ab.id="tp-clear-all";ab.textContent="🗑 Hapus SEMUA chat (semua percakapan)";ab.onclick=clearEverything;settingsEl.appendChild(ab);
     };
+    async function clearEverything(){
+      const ov=document.createElement("div");ov.className="ai-hmodal-ov";
+      ov.innerHTML=`<div class="ai-hmodal" role="dialog" aria-modal="true"><h3>🗑 Hapus semua chat</h3><p id="ce-desc">Menghitung pesan…</p>${isAdmin?`<label class="ai-lbl">Cakupan</label><select id="ce-scope" class="ai-sel"><option value="mine">Hanya pesan saya</option><option value="all">SEMUA pesan dari semua anggota</option></select>`:""}<label class="ai-lbl">Ketik <b>HAPUS</b> untuk melanjutkan</label><input id="ce-in" class="ai-sel" autocomplete="off" placeholder="HAPUS"><div id="ce-prog" class="ai-prog" hidden></div><button type="button" id="ce-go" class="danger" disabled>Hapus sekarang</button><button type="button" id="ce-x" class="cancel" style="justify-content:center">Batal</button></div>`;
+      document.body.appendChild(ov);
+      const q=s=>ov.querySelector(s),desc=q("#ce-desc"),go=q("#ce-go"),inp=q("#ce-in"),prog=q("#ce-prog"),sel=q("#ce-scope");
+      let refs=[],touched=[],loading=true,deleting=false,wasAll=false;
+      const close=()=>{if(!deleting)ov.remove();};
+      const upd=()=>{go.disabled=loading||deleting||!refs.length||inp.value.trim().toUpperCase()!=="HAPUS";};
+      async function load(){
+        loading=true;refs=[];touched=[];upd();desc.textContent="Menghitung pesan…";
+        const all=!!(isAdmin&&sel&&sel.value==="all");wasAll=all;
+        try{
+          const cols=[{col:collection(db,"chatMessages")},...rooms.map(r=>({col:collection(db,"chatRooms",r.id,"messages"),room:r.id}))];
+          const res=await Promise.all(cols.map(async c=>{const s=await getDocs(all?c.col:query(c.col,where("uid","==",user.uid)));return{...c,docs:s.docs};}));
+          refs=res.flatMap(r=>r.docs.map(d=>d.ref));touched=res.filter(r=>r.room&&r.docs.length).map(r=>r.room);
+          const nc=res.filter(r=>r.docs.length).length;
+          desc.innerHTML=refs.length?`<b>${refs.length}</b> pesan di <b>${nc}</b> percakapan akan dihapus permanen${all?" untuk <b>semua anggota</b>":" (hanya pesan Anda)"}. Percakapan, grup, dan anggotanya tetap ada. Tindakan ini tidak dapat dibatalkan.`:"Tidak ada pesan yang bisa dihapus.";
+        }catch(e){desc.textContent="Gagal menghitung pesan: "+e.message;refs=[];}
+        loading=false;upd();
+      }
+      ov.onclick=e=>{if(e.target===ov)close();};q("#ce-x").onclick=close;inp.oninput=upd;if(sel)sel.onchange=load;
+      go.onclick=async()=>{
+        deleting=true;upd();inp.disabled=true;if(sel)sel.disabled=true;prog.hidden=false;
+        let done=0,fail=0;
+        for(let i=0;i<refs.length;i+=20){
+          await Promise.all(refs.slice(i,i+20).map(r=>deleteDoc(r).then(()=>{done++;}).catch(()=>{fail++;})));
+          prog.textContent=`Menghapus… ${done+fail} / ${refs.length}`;
+        }
+        if(wasAll)await Promise.all(touched.map(id=>updateDoc(doc(db,"chatRooms",id),{lastText:"",lastMsgId:""}).catch(()=>{})));
+        deleting=false;ov.remove();
+        waToast(`${done} pesan dihapus${fail?`, ${fail} gagal`:""}`);
+      };
+      load();
+    }
     async function clearChat(){
       const what=isAdmin?"SEMUA pesan di ruang ini (hilang untuk seluruh anggota)":"semua pesan Anda";
       if(!await dhConfirm(`Hapus ${what}? Tindakan ini tidak dapat dibatalkan.`))return;
