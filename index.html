@@ -560,6 +560,15 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 .wa-pf-l{padding:10px 2px;border-bottom:1px solid #f0f2f5}.wa-pf-l small{display:block;color:#008069;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.wa-pf-l b{font-weight:500;font-size:14.5px;word-break:break-word}
 .tp-app.wa .tp-avatar[data-uid]{cursor:pointer}
 </style>
+<style id="wa-cam-theme">
+.wa-cam video,.wa-cam .wa-cam-prev{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.wa-cam video.mirror{transform:scaleX(-1)}
+.wa-cam [hidden]{display:none!important}
+.wa-cam-err{position:absolute;left:16px;right:16px;top:40%;background:rgba(0,0,0,.75);color:#fff;padding:16px;border-radius:12px;text-align:center;font:14px/1.5 Inter,sans-serif}
+.wa-cam-bar button.wide{width:auto;height:46px;border-radius:24px;padding:0 22px;font:700 15px Inter,sans-serif}
+.wa-cam-bar button.ok{background:#00a884}
+.tp-app.wa .wa-cambtn{font-size:20px}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -1409,14 +1418,14 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     if(profile.role==="pengurus"&&profile.status!=="active"){await signOut(auth);setHash("#/login");return;}
     const isAdmin=profile.role==="admin",myName=profile.name||user.displayName||user.email||"Anggota";
     const CLOUD="q9sknwmd",PRESET="sistem_informasi",MAXB=10*1024*1024;
-    root.innerHTML=`<div class="tp-app wa" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">💬 Chat Pengurus</div><button class="tp-newchat" id="tp-back" type="button">← Kembali ke Dashboard</button><input id="wa-search" class="wa-search" placeholder="Cari nama anggota…" autocomplete="off"><button type="button" class="wa-newgroup" id="wa-newgroup">👥 Buat grup baru</button><div class="tp-history-title">PERCAKAPAN</div><div id="wa-convs"></div><div class="tp-history-title">KONTAK PENGURUS</div><div id="tp-people" class="tp-people"></div><div class="tp-side-bottom"><hr><div class="tp-toggles" id="tp-settings"></div>Administrasi Darul Hikam<br>Chat Anggota</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><span class="wa-hav" id="wa-hav">💬</span><div class="wa-ht"><strong id="wa-title">Ruang Pengurus</strong><span class="tp-status" id="chat-count">Menghubungkan…</span></div><button type="button" id="wa-info" class="wa-info" hidden title="Info grup" aria-label="Info grup">ⓘ</button></div><section class="tp-messages" id="chat-list"><div class="tp-content" id="tp-content"><p class="tp-empty">Memuat pesan…</p></div></section><button type="button" id="wa-down" class="tp-down" hidden aria-label="Ke pesan terbaru">↓</button><div id="chat-msg" class="tp-err" hidden></div><div class="tp-input-area"><div id="wa-reply" class="wa-replybar" hidden></div><div id="wa-stage" class="tp-stage" hidden></div><form id="chat-form" class="tp-input-box"><input type="file" id="wa-file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.odt,.ods" multiple hidden><input type="file" id="wa-photo" accept="image/*" multiple hidden><button type="button" class="tp-attach" id="wa-emoji" aria-label="Emoji" title="Emoji">😊</button><button type="button" class="tp-attach" id="wa-attach" aria-label="Lampirkan" title="Lampirkan">＋</button><textarea id="chat-input" rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><div class="wa-recbar" id="wa-rec" hidden><button type="button" id="wa-rec-cancel" aria-label="Batalkan rekaman">🗑</button><i class="wa-recdot"></i><b id="wa-rec-time">0:00</b><span>Merekam suara…</span></div><button type="button" class="tp-attach wa-mic" id="wa-mic" aria-label="Rekam suara" title="Rekam suara">🎤</button><button class="tp-send" id="chat-send" type="submit" aria-label="Kirim" hidden>➤</button></form><div class="tp-note">Chat Anggota Darul Hikam • Pesan terlihat oleh seluruh admin dan pengurus aktif.</div></div></main></div>`;
+    root.innerHTML=`<div class="tp-app wa" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">💬 Chat Pengurus</div><button class="tp-newchat" id="tp-back" type="button">← Kembali ke Dashboard</button><input id="wa-search" class="wa-search" placeholder="Cari nama anggota…" autocomplete="off"><button type="button" class="wa-newgroup" id="wa-newgroup">👥 Buat grup baru</button><div class="tp-history-title">PERCAKAPAN</div><div id="wa-convs"></div><div class="tp-history-title">KONTAK PENGURUS</div><div id="tp-people" class="tp-people"></div><div class="tp-side-bottom"><hr><div class="tp-toggles" id="tp-settings"></div>Administrasi Darul Hikam<br>Chat Anggota</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><span class="wa-hav" id="wa-hav">💬</span><div class="wa-ht"><strong id="wa-title">Ruang Pengurus</strong><span class="tp-status" id="chat-count">Menghubungkan…</span></div><button type="button" id="wa-info" class="wa-info" hidden title="Info grup" aria-label="Info grup">ⓘ</button></div><section class="tp-messages" id="chat-list"><div class="tp-content" id="tp-content"><p class="tp-empty">Memuat pesan…</p></div></section><button type="button" id="wa-down" class="tp-down" hidden aria-label="Ke pesan terbaru">↓</button><div id="chat-msg" class="tp-err" hidden></div><div class="tp-input-area"><div id="wa-reply" class="wa-replybar" hidden></div><div id="wa-stage" class="tp-stage" hidden></div><form id="chat-form" class="tp-input-box"><input type="file" id="wa-file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.odt,.ods" multiple hidden><input type="file" id="wa-photo" accept="image/*" multiple hidden><button type="button" class="tp-attach" id="wa-emoji" aria-label="Emoji" title="Emoji">😊</button><button type="button" class="tp-attach" id="wa-attach" aria-label="Lampirkan" title="Lampirkan">＋</button><textarea id="chat-input" rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><div class="wa-recbar" id="wa-rec" hidden><button type="button" id="wa-rec-cancel" aria-label="Batalkan rekaman">🗑</button><i class="wa-recdot"></i><b id="wa-rec-time">0:00</b><span>Merekam suara…</span></div><button type="button" class="tp-attach wa-cambtn" id="wa-cam" aria-label="Kamera" title="Ambil foto dengan kamera">📷</button><button type="button" class="tp-attach wa-mic" id="wa-mic" aria-label="Rekam suara" title="Rekam suara">🎤</button><button class="tp-send" id="chat-send" type="submit" aria-label="Kirim" hidden>➤</button></form><div class="tp-note">Chat Anggota Darul Hikam • Pesan terlihat oleh seluruh admin dan pengurus aktif.</div></div></main></div>`;
     document.getElementById("tp-back").onclick=()=>setHash("#/dashboard");
     const sidebarEl=document.getElementById("tp-sidebar"),overlayEl=document.getElementById("tp-overlay");
     const toggleSide=()=>{sidebarEl.classList.toggle("open");overlayEl.classList.toggle("show");};
     document.getElementById("tp-menu").onclick=toggleSide;overlayEl.onclick=toggleSide;
     const content=document.getElementById("tp-content"),list=document.getElementById("chat-list"),input=document.getElementById("chat-input"),msgBox=document.getElementById("chat-msg"),stageEl=document.getElementById("wa-stage"),fileInput=document.getElementById("wa-file"),sendBtn=document.getElementById("chat-send"),downBtn=document.getElementById("wa-down");
-    let recording=false;const micBtn=document.getElementById("wa-mic"),photoInput=document.getElementById("wa-photo");
-    const updSend=()=>{const has=!!input.value.trim()||(staged&&staged.length>0);sendBtn.classList.remove("idle");if(recording){sendBtn.hidden=false;micBtn.hidden=true;return;}sendBtn.hidden=!has;micBtn.hidden=has;};
+    let recording=false;const camBtn=document.getElementById("wa-cam"),micBtn=document.getElementById("wa-mic"),photoInput=document.getElementById("wa-photo");
+    const updSend=()=>{const has=!!input.value.trim()||(staged&&staged.length>0);sendBtn.classList.remove("idle");camBtn.hidden=has||recording;if(recording){sendBtn.hidden=false;micBtn.hidden=true;return;}sendBtn.hidden=!has;micBtn.hidden=has;};
     const showErr=t=>{msgBox.textContent=t;msgBox.hidden=!t;};
     // pengaturan di sidebar
     const settingsEl=document.getElementById("tp-settings");
@@ -1740,16 +1749,40 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     };
     // kamera
     async function openCamera(){
-      if(!navigator.mediaDevices?.getUserMedia){photoInput.setAttribute("capture","environment");photoInput.click();return;}
-      let facing="environment",stream=null;
+      if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+        showErr("Kamera langsung membutuhkan HTTPS. Memakai kamera bawaan perangkat.");
+        photoInput.setAttribute("capture","environment");photoInput.click();setTimeout(()=>photoInput.removeAttribute("capture"),1500);return;
+      }
+      let facing="environment",stream=null,shot=null,shotUrl="";
       const ov=document.createElement("div");ov.className="wa-cam";
-      ov.innerHTML='<video autoplay playsinline muted></video><div class="wa-cam-bar"><button type="button" id="cam-close" aria-label="Tutup">✕</button><button type="button" id="cam-shot" aria-label="Ambil foto"></button><button type="button" id="cam-flip" aria-label="Ganti kamera">⟲</button></div>';
-      document.body.appendChild(ov);const v=ov.querySelector("video");
-      const stop=()=>{stream?.getTracks().forEach(t=>t.stop());ov.remove();};
-      const start=async()=>{stream?.getTracks().forEach(t=>t.stop());try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});v.srcObject=stream;}catch(e){stop();showErr("Kamera tidak dapat diakses: "+e.message);}};
-      ov.querySelector("#cam-close").onclick=stop;
-      ov.querySelector("#cam-flip").onclick=()=>{facing=facing==="environment"?"user":"environment";start();};
-      ov.querySelector("#cam-shot").onclick=()=>{const c=document.createElement("canvas");c.width=v.videoWidth||1280;c.height=v.videoHeight||720;c.getContext("2d").drawImage(v,0,0,c.width,c.height);c.toBlob(b=>{if(b)stageFiles([new File([b],`foto-${Date.now()}.jpg`,{type:"image/jpeg"})]);stop();},"image/jpeg",.9);};
+      ov.innerHTML='<video autoplay playsinline muted></video><img class="wa-cam-prev" alt="Pratinjau foto" hidden><div class="wa-cam-err" hidden></div><div class="wa-cam-bar" id="cb-live"><button type="button" id="cam-close" aria-label="Tutup">✕</button><button type="button" id="cam-shot" aria-label="Ambil foto"></button><button type="button" id="cam-flip" aria-label="Ganti kamera">⟲</button></div><div class="wa-cam-bar" id="cb-prev" hidden><button type="button" class="wide" id="cam-retake">↺ Ulangi</button><button type="button" class="wide ok" id="cam-use">✓ Gunakan foto</button></div>';
+      document.body.appendChild(ov);
+      const q=s=>ov.querySelector(s),v=q("video"),prev=q(".wa-cam-prev"),errEl=q(".wa-cam-err");
+      const stop=()=>{stream?.getTracks().forEach(t=>t.stop());if(shotUrl)URL.revokeObjectURL(shotUrl);ov.remove();};
+      const start=async()=>{
+        stream?.getTracks().forEach(t=>t.stop());errEl.hidden=true;
+        try{
+          stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}},audio:false});
+          v.srcObject=stream;v.classList.toggle("mirror",facing==="user");
+        }catch(e){
+          errEl.textContent=e.name==="NotAllowedError"?"Izin kamera ditolak. Aktifkan izin kamera untuk situs ini di pengaturan browser, lalu coba lagi.":e.name==="NotFoundError"?"Kamera tidak ditemukan di perangkat ini.":"Kamera tidak dapat diakses: "+e.message;
+          errEl.hidden=false;
+        }
+      };
+      q("#cam-close").onclick=stop;
+      q("#cam-flip").onclick=()=>{facing=facing==="environment"?"user":"environment";start();};
+      q("#cam-shot").onclick=()=>{
+        if(!v.videoWidth){return;}
+        const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+        const g=c.getContext("2d");if(facing==="user"){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(v,0,0,c.width,c.height);
+        c.toBlob(b=>{
+          if(!b)return;shot=new File([b],`foto-${Date.now()}.jpg`,{type:"image/jpeg"});shotUrl=URL.createObjectURL(b);
+          prev.src=shotUrl;prev.hidden=false;v.hidden=true;q("#cb-live").hidden=true;q("#cb-prev").hidden=false;
+        },"image/jpeg",.92);
+      };
+      q("#cam-retake").onclick=()=>{if(shotUrl)URL.revokeObjectURL(shotUrl);shotUrl="";shot=null;prev.hidden=true;v.hidden=false;q("#cb-live").hidden=false;q("#cb-prev").hidden=true;};
+      q("#cam-use").onclick=()=>{if(shot)stageFiles([shot]);stop();};
+      ov.addEventListener("keydown",e=>{if(e.key==="Escape")stop();});
       start();
     }
     // rekam suara
@@ -1783,7 +1816,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       }catch(e){showErr("Gagal mengirim suara: "+e.message);}
       finally{sending=false;}
     }
-    micBtn.onclick=startRec;document.getElementById("wa-rec-cancel").onclick=()=>stopRec(true);
+    camBtn.onclick=openCamera;micBtn.onclick=startRec;document.getElementById("wa-rec-cancel").onclick=()=>stopRec(true);
     // sedang mengetik
     const subEl=document.getElementById("chat-count");let baseSub="",typingUnsub=null,typingData={},typingStopT=null,lastTypingW=0;
     const typingId=c=>c.kind==="all"?"general":c.id;
