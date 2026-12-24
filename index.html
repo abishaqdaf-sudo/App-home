@@ -613,6 +613,20 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 .ai-hmodal button.cancel{justify-content:center;background:#fff}
 @media(hover:none){.tp-hitem button{opacity:1}}
 </style>
+<style id="ai-search-theme">
+.ai-search{display:flex;align-items:center;gap:8px;margin:8px 0 4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:0 10px}
+.ai-search:focus-within{background:rgba(255,255,255,.16);border-color:#c8a85c}
+.ai-search span{font-size:13px;opacity:.8}
+.ai-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:#fff;font:inherit;font-size:13px;padding:10px 0}
+.ai-search input::placeholder{color:#8fb0a2}
+.ai-search input::-webkit-search-cancel-button{display:none}
+.ai-search button{border:0;background:rgba(255,255,255,.14);color:#fff;width:22px;height:22px;border-radius:50%;font-size:11px;cursor:pointer}
+.ai-search-info{font-size:11.5px;color:#8fb0a2;padding:2px 4px 4px}
+.ai-ht{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.ai-hs{display:block;margin-top:2px;font-size:11.5px;color:#a9c0b5;overflow:hidden;text-overflow:ellipsis}
+.tp-sidebar mark{background:#e8d6a0;color:#15301f;border-radius:3px;padding:0 1px}
+.tp-bubble mark{background:#fde68a;color:#102c25;border-radius:3px;padding:0 1px}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -1265,13 +1279,14 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     let convs=[];try{convs=JSON.parse(localStorage.getItem(KEY)||"[]");}catch(_){convs=[];}
     let current=null,busy=false;
     const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(convs.slice(0,30)));}catch(_){}};
-    root.innerHTML=`<div class="tp-app" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">🤖 Darul Hikam AI</div><button class="tp-newchat" id="ai-new" type="button">＋ Percakapan Baru</button><button class="tp-ghost" id="tp-back" type="button">← Kembali ke Dashboard</button><div class="tp-history-title">RIWAYAT PERCAKAPAN</div><div id="ai-history"></div><div class="tp-side-bottom"><button class="tp-clear" id="ai-clearall" type="button">🧹 Bersihkan semua riwayat</button><hr>Administrasi Darul Hikam<br>Asisten AI</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><strong>Asisten AI</strong><span class="tp-status">● Siap membantu</span><button class="ai-hbtn" id="ai-share" type="button" title="Bagikan percakapan">📤 Bagikan</button><button class="tp-hdr-btn" id="ai-clear" type="button" title="Hapus percakapan ini">🗑 Hapus percakapan</button></div><section class="tp-messages" id="ai-messages"><div class="tp-content" id="ai-content"></div></section><div class="tp-input-area"><div id="ai-stage" class="ai-stage" hidden></div><div class="tp-input-box"><input type="file" id="ai-file" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md,.json"><button type="button" class="tp-attach" id="ai-attach" aria-label="Unggah file atau gambar" title="Unggah file / gambar">＋</button><textarea id="ai-prompt" rows="1" placeholder="Tulis pertanyaan Anda..."></textarea><button type="button" class="tp-attach ai-mic" id="ai-mic" aria-label="Dikte suara" title="Dikte suara">🎤</button><button class="tp-send" id="ai-send" type="button" aria-label="Kirim">➤</button></div><div class="tp-note">Asisten AI Darul Hikam • Periksa kembali informasi penting.</div></div></main></div>`;
+    root.innerHTML=`<div class="tp-app" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">🤖 Darul Hikam AI</div><button class="tp-newchat" id="ai-new" type="button">＋ Percakapan Baru</button><button class="tp-ghost" id="tp-back" type="button">← Kembali ke Dashboard</button><div class="tp-history-title">RIWAYAT PERCAKAPAN</div><div class="ai-search"><span aria-hidden="true">🔍</span><input id="ai-search" type="search" placeholder="Cari riwayat chat…  (Ctrl+K)" autocomplete="off" aria-label="Cari riwayat chat"><button type="button" id="ai-search-x" aria-label="Hapus pencarian" hidden>✕</button></div><div id="ai-search-info" class="ai-search-info" hidden></div><div id="ai-history"></div><div class="tp-side-bottom"><button class="tp-clear" id="ai-clearall" type="button">🧹 Bersihkan semua riwayat</button><hr>Administrasi Darul Hikam<br>Asisten AI</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><strong>Asisten AI</strong><span class="tp-status">● Siap membantu</span><button class="ai-hbtn" id="ai-share" type="button" title="Bagikan percakapan">📤 Bagikan</button><button class="tp-hdr-btn" id="ai-clear" type="button" title="Hapus percakapan ini">🗑 Hapus percakapan</button></div><section class="tp-messages" id="ai-messages"><div class="tp-content" id="ai-content"></div></section><div class="tp-input-area"><div id="ai-stage" class="ai-stage" hidden></div><div class="tp-input-box"><input type="file" id="ai-file" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md,.json"><button type="button" class="tp-attach" id="ai-attach" aria-label="Unggah file atau gambar" title="Unggah file / gambar">＋</button><textarea id="ai-prompt" rows="1" placeholder="Tulis pertanyaan Anda..."></textarea><button type="button" class="tp-attach ai-mic" id="ai-mic" aria-label="Dikte suara" title="Dikte suara">🎤</button><button class="tp-send" id="ai-send" type="button" aria-label="Kirim">➤</button></div><div class="tp-note">Asisten AI Darul Hikam • Periksa kembali informasi penting.</div></div></main></div>`;
     const sidebarEl=document.getElementById("tp-sidebar"),overlayEl=document.getElementById("tp-overlay");
     const toggleSide=()=>{sidebarEl.classList.toggle("open");overlayEl.classList.toggle("show");};
     const closeSide=()=>{sidebarEl.classList.remove("open");overlayEl.classList.remove("show");};
     document.getElementById("tp-menu").onclick=toggleSide;overlayEl.onclick=toggleSide;
     document.getElementById("tp-back").onclick=()=>setHash("#/dashboard");
     const box=document.getElementById("ai-messages"),content=document.getElementById("ai-content"),prompt=document.getElementById("ai-prompt"),sendBtn=document.getElementById("ai-send"),hist=document.getElementById("ai-history");
+    const searchEl=document.getElementById("ai-search"),searchX=document.getElementById("ai-search-x"),searchInfo=document.getElementById("ai-search-info");
     const scrollDown=()=>{box.scrollTop=box.scrollHeight;};
     function welcome(){
       content.innerHTML=`<div class="tp-welcome"><div class="tp-robot">🤖</div><h2>Assalamu'alaikum!</h2><p>Saya Asisten AI Darul Hikam.<br>Ada yang bisa saya bantu hari ini?</p><div class="tp-suggestions">${suggestions.map(t=>`<button type="button" class="tp-suggestion">${escapeHtml(t)}</button>`).join("")}</div></div>`;
@@ -1380,16 +1395,53 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       if(current===conv.id)renderConv(conv);
       busy=false;sendBtn.disabled=false;prompt.focus();renderHistory();
     }
+    const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    const markHtml=(text,q)=>{
+      if(!q)return escapeHtml(text);
+      return String(text).split(new RegExp("("+reEsc(q)+")","ig")).map(p=>p.toLowerCase()===q.toLowerCase()?`<mark>${escapeHtml(p)}</mark>`:escapeHtml(p)).join("");
+    };
+    const snippet=(text,q)=>{
+      const t=String(text||"").replace(/\s+/g," "),i=t.toLowerCase().indexOf(q);if(i<0)return "";
+      const s=Math.max(0,i-24),e=Math.min(t.length,i+q.length+48);
+      return (s>0?"…":"")+markHtml(t.slice(s,e),q)+(e<t.length?"…":"");
+    };
+    function findIn(c,q){
+      if(!q)return{ok:true,snip:""};
+      if(String(c.title||"").toLowerCase().includes(q)){const m0=c.messages.find(m=>String(m.text||"").toLowerCase().includes(q));return{ok:true,snip:m0?snippet(m0.text,q):""};}
+      const m=c.messages.find(m=>String(m.text||"").toLowerCase().includes(q)||(m.files||[]).some(f=>String(f.name||"").toLowerCase().includes(q)));
+      if(!m)return{ok:false};
+      return{ok:true,snip:String(m.text||"").toLowerCase().includes(q)?snippet(m.text,q):"📎 "+markHtml((m.files||[]).find(f=>String(f.name||"").toLowerCase().includes(q)).name,q)};
+    }
+    function highlightIn(q){
+      if(!q)return;let first=null;
+      content.querySelectorAll(".tp-text").forEach(el=>{
+        if(el.textContent.toLowerCase().includes(q)){el.innerHTML=markHtml(el.textContent,q);if(!first)first=el.querySelector("mark");}
+      });
+      if(first)first.scrollIntoView({block:"center",behavior:"smooth"});
+    }
     function renderHistory(){
-      hist.innerHTML="";
-      convs.forEach(c=>{
+      const q=searchEl.value.trim().toLowerCase();
+      searchX.hidden=!q;hist.innerHTML="";
+      const rows=convs.map(c=>({c,r:findIn(c,q)})).filter(x=>x.r.ok);
+      if(q){searchInfo.hidden=false;searchInfo.textContent=rows.length?`${rows.length} percakapan cocok`:`Tidak ada hasil untuk “${searchEl.value.trim()}”`;}
+      else searchInfo.hidden=true;
+      rows.forEach(({c,r})=>{
         const row=document.createElement("div");row.className="tp-hitem"+(c.id===current?" active":"");
-        const t=document.createElement("span");t.textContent="💬 "+c.title;row.appendChild(t);
+        const t=document.createElement("span");
+        t.innerHTML=`<b class="ai-ht">💬 ${markHtml(c.title,q)}</b>${r.snip?`<small class="ai-hs">${r.snip}</small>`:""}`;row.appendChild(t);
         const x=document.createElement("button");x.type="button";x.textContent="✕";x.title="Hapus percakapan";x.onclick=e=>{e.stopPropagation();if(busy)return;removeConvs(v=>v.id===c.id,"");};row.appendChild(x);
-        row.onclick=()=>{if(busy)return;current=c.id;renderConv(c);renderHistory();closeSide();};
+        row.onclick=()=>{if(busy)return;current=c.id;renderConv(c);renderHistory();closeSide();highlightIn(q);};
         hist.appendChild(row);
       });
     }
+    searchEl.oninput=renderHistory;
+    searchX.onclick=()=>{searchEl.value="";renderHistory();searchEl.focus();};
+    searchEl.onkeydown=e=>{if(e.key==="Escape"){searchEl.value="";renderHistory();searchEl.blur();}};
+    const onFindKey=e=>{
+      if(!document.getElementById("ai-search")){document.removeEventListener("keydown",onFindKey);return;}
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();sidebarEl.classList.add("open");overlayEl.classList.add("show");searchEl.focus();searchEl.select();}
+    };
+    document.addEventListener("keydown",onFindKey);
     function newChat(){if(busy)return;current=null;welcome();renderHistory();closeSide();prompt.focus();}
     document.getElementById("ai-new").onclick=newChat;
     // ===== Hapus riwayat =====
