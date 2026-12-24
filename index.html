@@ -627,6 +627,17 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 .tp-sidebar mark{background:#e8d6a0;color:#15301f;border-radius:3px;padding:0 1px}
 .tp-bubble mark{background:#fde68a;color:#102c25;border-radius:3px;padding:0 1px}
 </style>
+<style id="ai-date-theme">
+.ai-dates{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 4px}
+.ai-dates button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#cfe0d6;border-radius:14px;padding:5px 10px;font:inherit;font-size:11.5px;cursor:pointer;transition:.15s}
+.ai-dates button:hover{background:rgba(255,255,255,.15)}
+.ai-dates button.on{background:#e8d6a0;border-color:#e8d6a0;color:#15301f;font-weight:700}
+.ai-range{display:flex;gap:6px;margin:2px 0 6px}
+.ai-range label{flex:1;margin:0;font-size:10.5px;color:#8fb0a2;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.ai-range input{display:block;width:100%;margin-top:3px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:6px 6px;font:inherit;font-size:12px;color-scheme:dark}
+.ai-range[hidden]{display:none}
+.ai-hd{display:block;font-size:10.5px;color:#8fb0a2;margin-top:1px}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -1279,7 +1290,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     let convs=[];try{convs=JSON.parse(localStorage.getItem(KEY)||"[]");}catch(_){convs=[];}
     let current=null,busy=false;
     const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(convs.slice(0,30)));}catch(_){}};
-    root.innerHTML=`<div class="tp-app" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">🤖 Darul Hikam AI</div><button class="tp-newchat" id="ai-new" type="button">＋ Percakapan Baru</button><button class="tp-ghost" id="tp-back" type="button">← Kembali ke Dashboard</button><div class="tp-history-title">RIWAYAT PERCAKAPAN</div><div class="ai-search"><span aria-hidden="true">🔍</span><input id="ai-search" type="search" placeholder="Cari riwayat chat…  (Ctrl+K)" autocomplete="off" aria-label="Cari riwayat chat"><button type="button" id="ai-search-x" aria-label="Hapus pencarian" hidden>✕</button></div><div id="ai-search-info" class="ai-search-info" hidden></div><div id="ai-history"></div><div class="tp-side-bottom"><button class="tp-clear" id="ai-clearall" type="button">🧹 Bersihkan semua riwayat</button><hr>Administrasi Darul Hikam<br>Asisten AI</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><strong>Asisten AI</strong><span class="tp-status">● Siap membantu</span><button class="ai-hbtn" id="ai-share" type="button" title="Bagikan percakapan">📤 Bagikan</button><button class="tp-hdr-btn" id="ai-clear" type="button" title="Hapus percakapan ini">🗑 Hapus percakapan</button></div><section class="tp-messages" id="ai-messages"><div class="tp-content" id="ai-content"></div></section><div class="tp-input-area"><div id="ai-stage" class="ai-stage" hidden></div><div class="tp-input-box"><input type="file" id="ai-file" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md,.json"><button type="button" class="tp-attach" id="ai-attach" aria-label="Unggah file atau gambar" title="Unggah file / gambar">＋</button><textarea id="ai-prompt" rows="1" placeholder="Tulis pertanyaan Anda..."></textarea><button type="button" class="tp-attach ai-mic" id="ai-mic" aria-label="Dikte suara" title="Dikte suara">🎤</button><button class="tp-send" id="ai-send" type="button" aria-label="Kirim">➤</button></div><div class="tp-note">Asisten AI Darul Hikam • Periksa kembali informasi penting.</div></div></main></div>`;
+    root.innerHTML=`<div class="tp-app" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">🤖 Darul Hikam AI</div><button class="tp-newchat" id="ai-new" type="button">＋ Percakapan Baru</button><button class="tp-ghost" id="tp-back" type="button">← Kembali ke Dashboard</button><div class="tp-history-title">RIWAYAT PERCAKAPAN</div><div class="ai-search"><span aria-hidden="true">🔍</span><input id="ai-search" type="search" placeholder="Cari riwayat chat…  (Ctrl+K)" autocomplete="off" aria-label="Cari riwayat chat"><button type="button" id="ai-search-x" aria-label="Hapus pencarian" hidden>✕</button></div><div class="ai-dates" id="ai-dates" role="group" aria-label="Filter tanggal"><button type="button" data-d="all" class="on">Semua</button><button type="button" data-d="today">Hari ini</button><button type="button" data-d="7">7 hari</button><button type="button" data-d="30">30 hari</button><button type="button" data-d="custom">📅 Pilih</button></div><div class="ai-range" id="ai-range" hidden><label>Dari<input type="date" id="ai-from"></label><label>Sampai<input type="date" id="ai-to"></label></div><div id="ai-search-info" class="ai-search-info" hidden></div><div id="ai-history"></div><div class="tp-side-bottom"><button class="tp-clear" id="ai-clearall" type="button">🧹 Bersihkan semua riwayat</button><hr>Administrasi Darul Hikam<br>Asisten AI</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><strong>Asisten AI</strong><span class="tp-status">● Siap membantu</span><button class="ai-hbtn" id="ai-share" type="button" title="Bagikan percakapan">📤 Bagikan</button><button class="tp-hdr-btn" id="ai-clear" type="button" title="Hapus percakapan ini">🗑 Hapus percakapan</button></div><section class="tp-messages" id="ai-messages"><div class="tp-content" id="ai-content"></div></section><div class="tp-input-area"><div id="ai-stage" class="ai-stage" hidden></div><div class="tp-input-box"><input type="file" id="ai-file" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md,.json"><button type="button" class="tp-attach" id="ai-attach" aria-label="Unggah file atau gambar" title="Unggah file / gambar">＋</button><textarea id="ai-prompt" rows="1" placeholder="Tulis pertanyaan Anda..."></textarea><button type="button" class="tp-attach ai-mic" id="ai-mic" aria-label="Dikte suara" title="Dikte suara">🎤</button><button class="tp-send" id="ai-send" type="button" aria-label="Kirim">➤</button></div><div class="tp-note">Asisten AI Darul Hikam • Periksa kembali informasi penting.</div></div></main></div>`;
     const sidebarEl=document.getElementById("tp-sidebar"),overlayEl=document.getElementById("tp-overlay");
     const toggleSide=()=>{sidebarEl.classList.toggle("open");overlayEl.classList.toggle("show");};
     const closeSide=()=>{sidebarEl.classList.remove("open");overlayEl.classList.remove("show");};
@@ -1395,6 +1406,22 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       if(current===conv.id)renderConv(conv);
       busy=false;sendBtn.disabled=false;prompt.focus();renderHistory();
     }
+    let dateMode="all",dFrom="",dTo="";
+    const convTs=c=>c.ts||Number(c.id)||0;
+    const dayStart=(off=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-off);return d.getTime();};
+    function dateOk(c){
+      const t=convTs(c);
+      if(dateMode==="today")return t>=dayStart(0);
+      if(dateMode==="7")return t>=dayStart(6);
+      if(dateMode==="30")return t>=dayStart(29);
+      if(dateMode==="custom"){
+        if(dFrom&&t<new Date(dFrom+"T00:00:00").getTime())return false;
+        if(dTo&&t>new Date(dTo+"T23:59:59.999").getTime())return false;
+      }
+      return true;
+    }
+    const dateLabel=()=>({all:"",today:"hari ini","7":"7 hari terakhir","30":"30 hari terakhir",custom:(dFrom||dTo)?`${dFrom||"…"} s/d ${dTo||"…"}`:"rentang tanggal"}[dateMode]);
+    const fmtD=c=>new Date(convTs(c)).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
     const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
     const markHtml=(text,q)=>{
       if(!q)return escapeHtml(text);
@@ -1422,19 +1449,29 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     function renderHistory(){
       const q=searchEl.value.trim().toLowerCase();
       searchX.hidden=!q;hist.innerHTML="";
-      const rows=convs.map(c=>({c,r:findIn(c,q)})).filter(x=>x.r.ok);
-      if(q){searchInfo.hidden=false;searchInfo.textContent=rows.length?`${rows.length} percakapan cocok`:`Tidak ada hasil untuk “${searchEl.value.trim()}”`;}
-      else searchInfo.hidden=true;
+      const rows=convs.map(c=>({c,r:findIn(c,q)})).filter(x=>x.r.ok&&dateOk(x.c));
+      if(q||dateMode!=="all"){
+        searchInfo.hidden=false;const dl=dateLabel();
+        searchInfo.textContent=rows.length?`${rows.length} percakapan${q?" cocok":""}${dl?" · "+dl:""}`:`Tidak ada hasil${q?` untuk “${searchEl.value.trim()}”`:""}${dl?" · "+dl:""}`;
+      }else searchInfo.hidden=true;
       rows.forEach(({c,r})=>{
         const row=document.createElement("div");row.className="tp-hitem"+(c.id===current?" active":"");
         const t=document.createElement("span");
-        t.innerHTML=`<b class="ai-ht">💬 ${markHtml(c.title,q)}</b>${r.snip?`<small class="ai-hs">${r.snip}</small>`:""}`;row.appendChild(t);
+        t.innerHTML=`<b class="ai-ht">💬 ${markHtml(c.title,q)}</b><small class="ai-hd">${fmtD(c)}</small>${r.snip?`<small class="ai-hs">${r.snip}</small>`:""}`;row.appendChild(t);
         const x=document.createElement("button");x.type="button";x.textContent="✕";x.title="Hapus percakapan";x.onclick=e=>{e.stopPropagation();if(busy)return;removeConvs(v=>v.id===c.id,"");};row.appendChild(x);
         row.onclick=()=>{if(busy)return;current=c.id;renderConv(c);renderHistory();closeSide();highlightIn(q);};
         hist.appendChild(row);
       });
     }
     searchEl.oninput=renderHistory;
+    const datesEl=document.getElementById("ai-dates"),rangeEl=document.getElementById("ai-range"),fromEl=document.getElementById("ai-from"),toEl=document.getElementById("ai-to");
+    datesEl.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{
+      dateMode=b.dataset.d;datesEl.querySelectorAll("[data-d]").forEach(x=>x.classList.toggle("on",x===b));
+      rangeEl.hidden=dateMode!=="custom";if(dateMode!=="custom"){dFrom="";dTo="";fromEl.value="";toEl.value="";}
+      renderHistory();
+    });
+    fromEl.onchange=()=>{dFrom=fromEl.value;if(dTo&&dFrom>dTo){dTo=dFrom;toEl.value=dTo;}toEl.min=dFrom;renderHistory();};
+    toEl.onchange=()=>{dTo=toEl.value;if(dFrom&&dTo<dFrom){dFrom=dTo;fromEl.value=dFrom;}fromEl.max=dTo;renderHistory();};
     searchX.onclick=()=>{searchEl.value="";renderHistory();searchEl.focus();};
     searchEl.onkeydown=e=>{if(e.key==="Escape"){searchEl.value="";renderHistory();searchEl.blur();}};
     const onFindKey=e=>{
