@@ -520,6 +520,46 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 @keyframes waflash{0%,70%{box-shadow:0 0 0 3px rgba(0,168,132,.6)}100%{box-shadow:0 1px .5px rgba(11,20,26,.13)}}
 .tp-app.wa .tp-msg.wa-flash .tp-bubble{animation:waflash 1.5s}
 </style>
+<style id="wa-feature-theme">
+.tp-app.wa [hidden]{display:none!important}
+.tp-app.wa .tp-status.typing{color:#00a884;font-style:italic;font-weight:600}
+.tp-app.wa .wa-mic{font-size:20px}
+.tp-app.wa .tp-emoji,.tp-app.wa #wa-emoji{font-size:21px}
+.tp-app.wa .wa-recbar{flex:1;display:flex;align-items:center;gap:10px;padding:0 6px;color:#111b21;font-size:14px}
+.tp-app.wa .wa-recbar button{border:0;background:none;font-size:20px;cursor:pointer;color:#b3261e}
+.tp-app.wa .wa-recdot{width:10px;height:10px;border-radius:50%;background:#e53935;animation:warec 1s infinite}
+@keyframes warec{50%{opacity:.2}}
+.tp-app.wa .wa-fwd{font-size:12px;color:#667781;font-style:italic;margin-bottom:2px}
+.tp-app.wa .wa-voice{display:flex;align-items:center;gap:8px;min-width:230px}
+.tp-app.wa .wa-voice audio{height:38px;max-width:250px;width:100%}
+.tp-app.wa .wa-voice small{color:#667781;font-size:11px;white-space:nowrap}
+.tp-app.wa .wa-reacts{clear:both;display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tp-app.wa .wa-react{border:1px solid #e1e5e8;background:#fff;border-radius:12px;padding:1px 7px;font-size:13px;cursor:pointer;line-height:1.5}
+.tp-app.wa .wa-react.me{background:#d9fdd3;border-color:#00a884}
+.tp-app.wa .wa-rbtn{font-size:15px;font-weight:700}
+.wa-pop{position:fixed;z-index:30000;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(11,20,26,.28);padding:6px;font-family:Inter,"Segoe UI",sans-serif;max-width:92vw}
+.wa-msgmenu{min-width:190px;display:flex;flex-direction:column}
+.wa-msgmenu>button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;color:#111b21;cursor:pointer}
+.wa-msgmenu>button:hover{background:#f0f2f5}.wa-msgmenu>button.danger{color:#b3261e}
+.wa-rxbar{display:flex;gap:2px;padding:2px 2px 6px;border-bottom:1px solid #f0f2f5;margin-bottom:4px}
+.wa-rxbar button{border:0;background:none;font-size:22px;border-radius:50%;width:36px;height:36px;cursor:pointer;transition:.12s}
+.wa-rxbar button:hover{background:#f0f2f5;transform:scale(1.15)}.wa-rxbar button.on{background:#d9fdd3}
+.wa-emo{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:min(340px,86vw);max-height:230px;overflow-y:auto}
+.wa-emo button{border:0;background:none;font-size:22px;border-radius:8px;padding:5px;cursor:pointer}.wa-emo button:hover{background:#f0f2f5}
+.wa-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111b21;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;z-index:40000;font-family:Inter,sans-serif}
+.wa-cam{position:fixed;inset:0;background:#000;z-index:25000;display:flex;flex-direction:column}
+.wa-cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.wa-cam-bar{display:flex;justify-content:space-around;align-items:center;padding:18px 10px calc(18px + env(safe-area-inset-bottom));background:rgba(0,0,0,.6)}
+.wa-cam-bar button{border:0;color:#fff;background:rgba(255,255,255,.18);width:48px;height:48px;border-radius:50%;font-size:20px;cursor:pointer}
+.wa-cam-bar #cam-shot{width:68px;height:68px;background:#fff;border:5px solid rgba(255,255,255,.5);background-clip:padding-box}
+.wa-fw{display:flex;align-items:center;gap:11px;padding:9px 12px;cursor:pointer;border-bottom:1px solid #f0f2f5}.wa-fw:hover{background:#f5f6f6}
+.wa-pf{text-align:center;padding:26px 20px 8px;background:#f0f2f5}
+.wa-pf-av{width:140px;height:140px;margin:0 auto 12px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font-size:56px;font-weight:700;box-shadow:0 6px 20px rgba(11,20,26,.2)}
+.wa-pf-av img{width:100%;height:100%;object-fit:cover}
+.wa-pf h2{margin:0;font-size:22px}.wa-pf p{margin:4px 0 10px;color:#667781;font-size:14px}
+.wa-pf-l{padding:10px 2px;border-bottom:1px solid #f0f2f5}.wa-pf-l small{display:block;color:#008069;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.wa-pf-l b{font-weight:500;font-size:14.5px;word-break:break-word}
+.tp-app.wa .tp-avatar[data-uid]{cursor:pointer}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -527,7 +567,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp, onSnapshot, orderBy, limit, increment, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp, onSnapshot, orderBy, limit, increment, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyATbCfy5VAvqgBLMUiaNbUW04Vqe9oiyBs",
@@ -1369,13 +1409,14 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     if(profile.role==="pengurus"&&profile.status!=="active"){await signOut(auth);setHash("#/login");return;}
     const isAdmin=profile.role==="admin",myName=profile.name||user.displayName||user.email||"Anggota";
     const CLOUD="q9sknwmd",PRESET="sistem_informasi",MAXB=10*1024*1024;
-    root.innerHTML=`<div class="tp-app wa" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">💬 Chat Pengurus</div><button class="tp-newchat" id="tp-back" type="button">← Kembali ke Dashboard</button><input id="wa-search" class="wa-search" placeholder="Cari nama anggota…" autocomplete="off"><button type="button" class="wa-newgroup" id="wa-newgroup">👥 Buat grup baru</button><div class="tp-history-title">PERCAKAPAN</div><div id="wa-convs"></div><div class="tp-history-title">KONTAK PENGURUS</div><div id="tp-people" class="tp-people"></div><div class="tp-side-bottom"><hr><div class="tp-toggles" id="tp-settings"></div>Administrasi Darul Hikam<br>Chat Anggota</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><span class="wa-hav" id="wa-hav">💬</span><div class="wa-ht"><strong id="wa-title">Ruang Pengurus</strong><span class="tp-status" id="chat-count">Menghubungkan…</span></div><button type="button" id="wa-info" class="wa-info" hidden title="Info grup" aria-label="Info grup">ⓘ</button></div><section class="tp-messages" id="chat-list"><div class="tp-content" id="tp-content"><p class="tp-empty">Memuat pesan…</p></div></section><button type="button" id="wa-down" class="tp-down" hidden aria-label="Ke pesan terbaru">↓</button><div id="chat-msg" class="tp-err" hidden></div><div class="tp-input-area"><div id="wa-reply" class="wa-replybar" hidden></div><div id="wa-stage" class="tp-stage" hidden></div><form id="chat-form" class="tp-input-box"><input type="file" id="wa-file" accept="image/*,application/pdf" multiple hidden><button type="button" class="tp-attach" id="wa-attach" aria-label="Lampirkan gambar atau PDF" title="Lampirkan gambar / PDF">＋</button><textarea id="chat-input" rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><button class="tp-send idle" id="chat-send" type="submit" aria-label="Kirim">➤</button></form><div class="tp-note">Chat Anggota Darul Hikam • Pesan terlihat oleh seluruh admin dan pengurus aktif.</div></div></main></div>`;
+    root.innerHTML=`<div class="tp-app wa" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">💬 Chat Pengurus</div><button class="tp-newchat" id="tp-back" type="button">← Kembali ke Dashboard</button><input id="wa-search" class="wa-search" placeholder="Cari nama anggota…" autocomplete="off"><button type="button" class="wa-newgroup" id="wa-newgroup">👥 Buat grup baru</button><div class="tp-history-title">PERCAKAPAN</div><div id="wa-convs"></div><div class="tp-history-title">KONTAK PENGURUS</div><div id="tp-people" class="tp-people"></div><div class="tp-side-bottom"><hr><div class="tp-toggles" id="tp-settings"></div>Administrasi Darul Hikam<br>Chat Anggota</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><span class="wa-hav" id="wa-hav">💬</span><div class="wa-ht"><strong id="wa-title">Ruang Pengurus</strong><span class="tp-status" id="chat-count">Menghubungkan…</span></div><button type="button" id="wa-info" class="wa-info" hidden title="Info grup" aria-label="Info grup">ⓘ</button></div><section class="tp-messages" id="chat-list"><div class="tp-content" id="tp-content"><p class="tp-empty">Memuat pesan…</p></div></section><button type="button" id="wa-down" class="tp-down" hidden aria-label="Ke pesan terbaru">↓</button><div id="chat-msg" class="tp-err" hidden></div><div class="tp-input-area"><div id="wa-reply" class="wa-replybar" hidden></div><div id="wa-stage" class="tp-stage" hidden></div><form id="chat-form" class="tp-input-box"><input type="file" id="wa-file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.odt,.ods" multiple hidden><input type="file" id="wa-photo" accept="image/*" multiple hidden><button type="button" class="tp-attach" id="wa-emoji" aria-label="Emoji" title="Emoji">😊</button><button type="button" class="tp-attach" id="wa-attach" aria-label="Lampirkan" title="Lampirkan">＋</button><textarea id="chat-input" rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><div class="wa-recbar" id="wa-rec" hidden><button type="button" id="wa-rec-cancel" aria-label="Batalkan rekaman">🗑</button><i class="wa-recdot"></i><b id="wa-rec-time">0:00</b><span>Merekam suara…</span></div><button type="button" class="tp-attach wa-mic" id="wa-mic" aria-label="Rekam suara" title="Rekam suara">🎤</button><button class="tp-send" id="chat-send" type="submit" aria-label="Kirim" hidden>➤</button></form><div class="tp-note">Chat Anggota Darul Hikam • Pesan terlihat oleh seluruh admin dan pengurus aktif.</div></div></main></div>`;
     document.getElementById("tp-back").onclick=()=>setHash("#/dashboard");
     const sidebarEl=document.getElementById("tp-sidebar"),overlayEl=document.getElementById("tp-overlay");
     const toggleSide=()=>{sidebarEl.classList.toggle("open");overlayEl.classList.toggle("show");};
     document.getElementById("tp-menu").onclick=toggleSide;overlayEl.onclick=toggleSide;
     const content=document.getElementById("tp-content"),list=document.getElementById("chat-list"),input=document.getElementById("chat-input"),msgBox=document.getElementById("chat-msg"),stageEl=document.getElementById("wa-stage"),fileInput=document.getElementById("wa-file"),sendBtn=document.getElementById("chat-send"),downBtn=document.getElementById("wa-down");
-    const updSend=()=>sendBtn.classList.toggle("idle",!input.value.trim()&&!(staged&&staged.length));
+    let recording=false;const micBtn=document.getElementById("wa-mic"),photoInput=document.getElementById("wa-photo");
+    const updSend=()=>{const has=!!input.value.trim()||(staged&&staged.length>0);sendBtn.classList.remove("idle");if(recording){sendBtn.hidden=false;micBtn.hidden=true;return;}sendBtn.hidden=!has;micBtn.hidden=has;};
     const showErr=t=>{msgBox.textContent=t;msgBox.hidden=!t;};
     // pengaturan di sidebar
     const settingsEl=document.getElementById("tp-settings");
@@ -1417,9 +1458,13 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       o.onclick=e=>{if(e.target.tagName!=="A")close();};document.addEventListener("keydown",esc);document.body.appendChild(o);
     }
     // lampiran
+    const extOf=n=>(String(n||"file").split(".").pop()||"FILE").slice(0,4).toUpperCase();
+    const ftype=f=>f.type.startsWith("image/")?"image":f.type==="application/pdf"?"pdf":f.type.startsWith("audio/")?"audio":"file";
+    const fmtDur=s=>{s=Math.max(0,Math.round(Number(s)||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+    function previewOf(m){return m.text||(m.fileUrl?(m.fileType==="audio"?"🎤 Pesan suara":(m.fileType==="image"||!m.fileType)?"📷 Foto":"📄 "+(m.fileName||"Dokumen")):"");}
     let replyTo=null;const replyBar=document.getElementById("wa-reply");
     function setReply(m){
-      replyTo=m?{id:m.id,uid:m.uid||"",name:m.name||"Anggota",text:String(m.text||(m.fileUrl?(m.fileType==="pdf"?"📄 "+(m.fileName||"Dokumen"):"📷 Foto"):"")).slice(0,120)}:null;
+      replyTo=m?{id:m.id,uid:m.uid||"",name:m.name||"Anggota",text:String(previewOf(m)).slice(0,120)}:null;
       if(!replyTo){replyBar.hidden=true;replyBar.innerHTML="";return;}
       const col=colorOf(replyTo.uid||replyTo.name);
       replyBar.hidden=false;
@@ -1432,7 +1477,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       setTimeout(updSend,0);
       if(!staged.length){stageEl.hidden=true;stageEl.innerHTML="";return;}
       stageEl.hidden=false;
-      stageEl.innerHTML=`<div class="wa-strip">${staged.map((s,i)=>`<div class="wa-thumb">${s.preview?`<img src="${escapeHtml(s.preview)}" alt="">`:'<span class="tp-file-ic">PDF</span>'}${sending?"":`<button type="button" data-un="${i}" aria-label="Hapus lampiran">✕</button>`}${s.p!=null?`<i class="wa-tprog">${s.p>=100?"✓":s.p+"%"}</i>`:""}<small>${escapeHtml(fmtSize(s.file.size))}</small></div>`).join("")}${sending||staged.length>=MAXN?"":'<button type="button" class="wa-addmore" id="wa-more" aria-label="Tambah lampiran">＋</button>'}</div>`;
+      stageEl.innerHTML=`<div class="wa-strip">${staged.map((s,i)=>`<div class="wa-thumb">${s.preview?`<img src="${escapeHtml(s.preview)}" alt="">`:'<span class="tp-file-ic">${escapeHtml(extOf(s.file.name))}</span>'}${sending?"":`<button type="button" data-un="${i}" aria-label="Hapus lampiran">✕</button>`}${s.p!=null?`<i class="wa-tprog">${s.p>=100?"✓":s.p+"%"}</i>`:""}<small>${escapeHtml(fmtSize(s.file.size))}</small></div>`).join("")}${sending||staged.length>=MAXN?"":'<button type="button" class="wa-addmore" id="wa-more" aria-label="Tambah lampiran">＋</button>'}</div>`;
       stageEl.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{const s=staged.splice(Number(b.dataset.un),1)[0];if(s?.preview)URL.revokeObjectURL(s.preview);renderStage();});
       const more=document.getElementById("wa-more");if(more)more.onclick=()=>fileInput.click();
     };
@@ -1441,14 +1486,14 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       const arr=[...(files||[])];if(!arr.length)return;
       for(const f of arr){
         if(staged.length>=MAXN){showErr(`Maksimal ${MAXN} lampiran sekali kirim.`);break;}
-        if(!(f.type.startsWith("image/")||f.type==="application/pdf")){showErr("Hanya gambar atau PDF yang dapat dilampirkan.");continue;}
+        if(!(f.type.startsWith("image/")||f.type==="application/pdf"||/\.(pdf|docx?|xlsx?|pptx?|txt|csv|zip|rar|odt|ods)$/i.test(f.name))){showErr(`${f.name}: jenis file tidak didukung.`);continue;}
         if(f.size>MAXB){showErr(`${f.name}: ukuran maksimal 10 MB.`);continue;}
         staged.push({file:f,preview:f.type.startsWith("image/")?URL.createObjectURL(f):"",p:null});
       }
       fileInput.value="";renderStage();input.focus();
     }
     const clearStage=()=>{staged.forEach(s=>s.preview&&URL.revokeObjectURL(s.preview));staged=[];fileInput.value="";renderStage();};
-    document.getElementById("wa-attach").onclick=()=>fileInput.click();
+    photoInput.onchange=()=>{stageFiles(photoInput.files);photoInput.value="";};
     fileInput.onchange=()=>stageFiles(fileInput.files);
     input.addEventListener("paste",e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==="file"&&i.type.startsWith("image/")).map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();stageFiles(fs);}});
     const wrap=document.getElementById("tp-app");
@@ -1479,10 +1524,10 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     chatUnsub=onSnapshot(query(msgCol(cur),orderBy("createdAt","desc"),limit(100)),snap=>{
       if(conv!==cur)return;
       const rows=snap.docs.map(d=>{const x=d.data();return {id:d.id,...x,uid:x.uid||x.senderId,name:x.name||x.senderName};}).reverse();
-      if(cur.kind!=="all")markRead(snap.docs);
+      markRead(snap.docs);
       const atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<120;
       const lastMine=rows.length&&rows[rows.length-1].uid===user.uid;
-      if(cur.kind==="all")document.getElementById("chat-count").textContent=`${new Set(rows.map(r=>r.uid)).size} anggota aktif · ${rows.length} pesan`;
+      if(cur.kind==="all")setSub(`${new Set(rows.map(r=>r.uid)).size} anggota aktif · ${rows.length} pesan`);
       
       let html="",prev=null,prevDay="";
       rows.forEach(m=>{
@@ -1491,22 +1536,32 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
         const first=!prev||prev.uid!==m.uid;prev=m;
         let att="";
         if(okUrl(m.fileUrl)){
-          if(m.fileType==="pdf")att=`<a class="tp-file" href="${escapeHtml(m.fileUrl)}" target="_blank" rel="noopener"><span class="tp-file-ic">PDF</span><span class="tp-file-meta"><b>${escapeHtml(m.fileName||"Dokumen.pdf")}</b><small>${fmtSize(m.fileSize)} · Ketuk untuk membuka</small></span></a>`;
+          if(m.fileType==="audio")att=`<div class="wa-voice"><audio controls preload="metadata" src="${escapeHtml(m.fileUrl)}"></audio>${m.fileDur?`<small>🎤 ${fmtDur(m.fileDur)}</small>`:""}</div>`;
+          else if(m.fileType==="pdf"||m.fileType==="file")att=`<a class="tp-file" href="${escapeHtml(m.fileUrl)}" target="_blank" rel="noopener"><span class="tp-file-ic" style="background:${m.fileType==="pdf"?"#ef4444":"#475569"}">${m.fileType==="pdf"?"PDF":escapeHtml(extOf(m.fileName))}</span><span class="tp-file-meta"><b>${escapeHtml(m.fileName||"Dokumen")}</b><small>${fmtSize(m.fileSize)} · Ketuk untuk membuka</small></span></a>`;
           else att=`<a class="tp-imgwrap" href="${escapeHtml(m.fileUrl)}" data-lightbox="${escapeHtml(m.fileUrl)}"><img class="tp-img" loading="lazy" src="${escapeHtml(thumb(m.fileUrl))}" alt="${escapeHtml(m.fileName||"Gambar")}"></a>`;
         }
         const delBtn=(mine||isAdmin)?`<button type="button" class="tp-del" data-del="${escapeHtml(m.id)}" title="Hapus pesan" aria-label="Hapus pesan">🗑</button>`:"";
-        const tick=mine?(!m.createdAt?.toDate?'<i class="wa-tick sent">🕓</i>':(cur.kind!=="all"?(othersRead(m,cur)?'<i class="wa-tick read">✓✓</i>':'<i class="wa-tick sent">✓✓</i>'):'<i class="wa-tick sent">✓</i>')):"";
+        let tick="";
+        if(mine){
+          if(!m.createdAt?.toDate)tick='<i class="wa-tick sent">🕓</i>';
+          else{const os=recipientsOf(cur),rd=m.readBy||[],dl=m.deliveredTo||[];
+            tick=(os.length&&os.every(u=>rd.includes(u)))?'<i class="wa-tick read" title="Dibaca">✓✓</i>':(os.some(u=>dl.includes(u)||rd.includes(u))?'<i class="wa-tick sent" title="Diterima">✓✓</i>':'<i class="wa-tick sent" title="Terkirim">✓</i>');}
+        }
+        const rx=m.reactions||{},agg={};Object.entries(rx).forEach(([u,e])=>{if(e)(agg[e]=agg[e]||[]).push(u);});
+        const reacts=Object.keys(agg).length?`<div class="wa-reacts">${Object.entries(agg).map(([e,us])=>`<button type="button" class="wa-react ${us.includes(user.uid)?"me":""}" data-rx="${escapeHtml(m.id)}" data-e="${escapeHtml(e)}" title="${escapeHtml(us.map(u=>u===user.uid?"Anda":personName(u)).join(", "))}">${escapeHtml(e)}${us.length>1?" "+us.length:""}</button>`).join("")}</div>`:"";
         const sender=(!mine&&first&&cur.kind!=="dm")?`<div class="wa-sender" style="color:${colorOf(m.uid)}">${escapeHtml(m.name||"Anggota")}${m.role==="admin"?"<em>Admin</em>":""}</div>`:"";
         const rp=m.replyTo,rcol=rp?colorOf(rp.uid||rp.name):"";
         const quote=rp?`<div class="wa-quote" data-goto="${escapeHtml(rp.id||"")}" style="border-left-color:${rcol}"><b style="color:${rcol}">${escapeHtml(rp.uid===user.uid?"Anda":(rp.name||"Anggota"))}</b><span>${escapeHtml(rp.text||"")}</span></div>`:"";
-        const rbtn=`<button type="button" class="wa-rbtn" data-reply="${escapeHtml(m.id)}" title="Balas" aria-label="Balas">↩</button>`;
-        const bubble=`<div class="tp-bubble">${rbtn}${sender}${quote}${att}${m.text?`<span class="tp-text">${escapeHtml(m.text)}</span>`:""}<span class="wa-meta">${delBtn}${escapeHtml(fmtTime(m.createdAt))}${tick}</span></div>`;
+        const rbtn=`<button type="button" class="wa-rbtn" data-menu="${escapeHtml(m.id)}" title="Menu pesan" aria-label="Menu pesan">⌄</button>`;
+        const bubble=`<div class="tp-bubble">${rbtn}${sender}${m.forwarded?'<div class="wa-fwd">↪ Diteruskan</div>':""}${quote}${att}${m.text?`<span class="tp-text">${escapeHtml(m.text)}</span>`:""}<span class="wa-meta">${delBtn}${escapeHtml(fmtTime(m.createdAt))}${tick}</span>${reacts}</div>`;
         if(mine)html+=`<div class="tp-msg user ${first?"first":""}" data-mid="${escapeHtml(m.id)}"><div class="tp-body">${bubble}</div></div>`;
-        else html+=`<div class="tp-msg ai ${first?"first":""}" data-mid="${escapeHtml(m.id)}">${first?`<div class="tp-avatar" style="background:${colorOf(m.uid)}" title="${escapeHtml(m.name||"Anggota")}">${avInner(m.uid,m.name)}</div>`:'<div class="tp-avatar ghost"></div>'}<div class="tp-body">${bubble}</div></div>`;
+        else html+=`<div class="tp-msg ai ${first?"first":""}" data-mid="${escapeHtml(m.id)}">${first?`<div class="tp-avatar" data-uid="${escapeHtml(m.uid)}" style="background:${colorOf(m.uid)}" title="${escapeHtml(m.name||"Anggota")}">${avInner(m.uid,m.name)}</div>`:'<div class="tp-avatar ghost"></div>'}<div class="tp-body">${bubble}</div></div>`;
       });
       content.innerHTML=html||'<div class="tp-welcome"><div class="tp-robot">💬</div><h2>Assalamu\'alaikum!</h2><p>Belum ada pesan di '+(cur.kind==="all"?"ruang pengurus":"percakapan ini")+'.<br>Mulai percakapan atau lampirkan gambar dan PDF.</p></div>';
       content.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!await dhConfirm("Hapus pesan ini?"))return;try{await deleteDoc(doc(msgCol(),b.dataset.del));}catch(e){showErr("Gagal menghapus: "+e.message);}});
-      content.querySelectorAll("[data-reply]").forEach(b=>b.onclick=e=>{e.stopPropagation();const m=rows.find(x=>x.id===b.dataset.reply);if(m)setReply(m);});
+      content.querySelectorAll("[data-menu]").forEach(b=>b.onclick=e=>{e.stopPropagation();const m=rows.find(x=>x.id===b.dataset.menu);if(m)openMsgMenu(m,b);});
+      content.querySelectorAll("[data-rx]").forEach(b=>b.onclick=e=>{e.stopPropagation();const m=rows.find(x=>x.id===b.dataset.rx);if(m)react(m,b.dataset.e);});
+      content.querySelectorAll(".tp-avatar[data-uid]").forEach(a=>a.onclick=()=>showProfile(a.dataset.uid));
       content.querySelectorAll(".tp-msg").forEach(el=>el.ondblclick=e=>{if(e.target.closest("a,button"))return;const m=rows.find(x=>x.id===el.dataset.mid);if(m)setReply(m);});
       content.querySelectorAll("[data-goto]").forEach(q=>q.onclick=e=>{e.stopPropagation();const t=content.querySelector(`[data-mid="${CSS.escape(q.dataset.goto)}"]`);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("wa-flash");setTimeout(()=>t.classList.remove("wa-flash"),1500);}else showErr("Pesan asli tidak ada di riwayat yang dimuat.");});
       content.querySelectorAll("[data-lightbox]").forEach(a=>a.onclick=e=>{e.preventDefault();openLightbox(a.dataset.lightbox);});
@@ -1518,14 +1573,17 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     let sending=false;
     const send=async()=>{
       if(sending)return;
+      if(recording){stopRec(false);return;}
+      typingStop();
       const text=input.value.trim();if(!text&&!staged.length)return;const c=conv;
       sending=true;sendBtn.disabled=true;input.disabled=true;showErr("");
-      const items=[...staged];let sent=0;const rep0=replyTo;
+      const items=[...staged];let sent=0,lastId="";const rep0=replyTo;
       const post=async(extra,caption,rep)=>{
         const payload={uid:user.uid,name:myName,role:profile.role,text:caption,createdAt:serverTimestamp(),...extra};
         if(rep)payload.replyTo=rep;
+        payload.readBy=[user.uid];payload.deliveredTo=[user.uid];
         if(c.kind!=="all"){payload.senderId=user.uid;payload.senderName=myName;payload.readBy=[user.uid];}
-        await addDoc(msgCol(c),payload);
+        const ref=await addDoc(msgCol(c),payload);lastId=ref.id;
       };
       try{
         if(!items.length){await post({},text,rep0);sent=1;}
@@ -1534,13 +1592,13 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
           const f=await prepFile(it.file);
           const r=await uploadFile(f,p=>{it.p=p;renderStage();});
           it.p=100;renderStage();
-          await post({fileUrl:r.secure_url,fileName:it.file.name.slice(0,120),fileType:it.file.type==="application/pdf"?"pdf":"image",fileSize:Number(r.bytes||f.size)||0},i===0?text:"",i===0?rep0:null);
+          await post({fileUrl:r.secure_url,fileName:it.file.name.slice(0,120),fileType:ftype(it.file),fileSize:Number(r.bytes||f.size)||0},i===0?text:"",i===0?rep0:null);
           sent++;
         }
         if(c.kind!=="all"){
-          const imgs=items.filter(x=>x.file.type!=="application/pdf").length;
+          const imgs=items.filter(x=>ftype(x.file)==="image").length;
           const preview=(text||(items.length?(imgs?(imgs>1?`📷 ${imgs} foto`:"📷 Foto"):"📄 Dokumen"):"")).slice(0,80);
-          const upd={lastText:preview,lastAt:serverTimestamp(),lastSender:user.uid,lastSenderName:myName};
+          const upd={lastText:preview,lastAt:serverTimestamp(),lastSender:user.uid,lastSenderName:myName,lastMsgId:lastId};
           const rm=rooms.find(x=>x.id===c.id);
           (rm?.members||[c.other]).filter(u=>u&&u!==user.uid).forEach(u=>{upd[`unread.${u}`]=increment(1);});
           await updateDoc(doc(db,"chatRooms",c.id),upd);
@@ -1555,7 +1613,8 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     };
     document.getElementById("chat-form").onsubmit=e=>{e.preventDefault();send();};
     const desktop=window.matchMedia("(pointer:fine)").matches;
-    input.oninput=()=>{updSend();input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px";};
+    input.addEventListener("blur",()=>typingStop());
+    input.oninput=()=>{updSend();if(input.value.trim())typingPing();input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px";};
     input.onkeydown=e=>{if(e.key==="Escape"&&replyTo){setReply(null);return;}if(desktop&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}};
     if(desktop)input.focus();
     // ===== Chat pribadi antar anggota =====
@@ -1569,11 +1628,16 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     const roomTitle=r=>{if(r.type==="group")return r.name||"Grup";const o=roomOther(r);return people[o]?.name||r.names?.[o]||"Anggota";};
     const ini=n=>String(n||"A").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"A";
     const searchEl=document.getElementById("wa-search");
+    let lastDocs=null;
     function markRead(docs){
-      docs.forEach(d=>{const x=d.data();if((x.senderId||x.uid)!==user.uid&&!(x.readBy||[]).includes(user.uid))updateDoc(d.ref,{readBy:arrayUnion(user.uid)}).catch(()=>{});});
+      lastDocs=docs;if(document.hidden)return;
+      let n=0;const lim=Date.now()-2*864e5;
+      docs.forEach(d=>{const x=d.data();if(n>=40||(x.senderId||x.uid)===user.uid||(x.readBy||[]).includes(user.uid))return;const t=x.createdAt?.toMillis?x.createdAt.toMillis():0;if(!t||t<lim)return;n++;updateDoc(d.ref,{readBy:arrayUnion(user.uid),deliveredTo:arrayUnion(user.uid)}).catch(()=>{});});
       const r=rooms.find(r=>r.id===conv.id);
-      if(r&&Number(r.unread?.[user.uid]||0)>0)updateDoc(doc(db,"chatRooms",conv.id),{[`unread.${user.uid}`]:0}).catch(()=>{});
+      if(conv.kind!=="all"&&r&&Number(r.unread?.[user.uid]||0)>0)updateDoc(doc(db,"chatRooms",conv.id),{[`unread.${user.uid}`]:0}).catch(()=>{});
     }
+    const onVis=()=>{if(!document.getElementById("tp-app")){document.removeEventListener("visibilitychange",onVis);return;}if(!document.hidden&&lastDocs)markRead(lastDocs);};
+    document.addEventListener("visibilitychange",onVis);
     function renderSide(){
       const term=(searchEl.value||"").trim().toLowerCase();
       const item=(av,bg,name,last,time,badge,attrs,active)=>`<div class="wa-conv ${active?"active":""}" ${attrs}><span class="wa-cav" style="background:${bg}">${av}</span><div class="wa-cb"><div class="wa-r"><b class="wa-cn">${escapeHtml(name)}</b><span class="wa-ct">${time||""}</span></div><div class="wa-r"><span class="wa-cl">${escapeHtml(last||"")}</span>${badge>0?`<i class="wa-bd">${badge}</i>`:""}</div></div></div>`;
@@ -1589,12 +1653,182 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       document.querySelectorAll("#wa-convs [data-room]").forEach(e=>e.onclick=()=>{const r=rooms.find(x=>x.id===e.dataset.room);if(r)openConv(convOf(r));});
       document.querySelectorAll("#tp-people [data-person]").forEach(e=>e.onclick=()=>startDm(e.dataset.person));
     }
+    // ===== Fitur lanjutan: menu pesan, reaksi, salin, teruskan, emoji, kamera, suara, mengetik, profil =====
+    const recipientsOf=c=>c.kind==="all"?Object.keys(people).filter(u=>u!==user.uid):((rooms.find(x=>x.id===c.id)?.members)||[]).filter(u=>u!==user.uid);
+    const waToast=t=>{const e=document.createElement("div");e.className="wa-toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2000);};
+    let popEl=null;
+    const popOut=e=>{if(popEl&&!popEl.contains(e.target))closePop();};
+    function closePop(){if(popEl){popEl.remove();popEl=null;document.removeEventListener("mousedown",popOut,true);}}
+    function openPop(html,anchor,cls){
+      closePop();popEl=document.createElement("div");popEl.className="wa-pop "+(cls||"");popEl.innerHTML=html;document.body.appendChild(popEl);
+      const r=anchor.getBoundingClientRect(),w=popEl.offsetWidth,h=popEl.offsetHeight;
+      const left=Math.min(Math.max(8,r.left),innerWidth-w-8);let top=r.top-h-8;if(top<8)top=Math.min(r.bottom+8,innerHeight-h-8);
+      popEl.style.left=left+"px";popEl.style.top=top+"px";
+      setTimeout(()=>document.addEventListener("mousedown",popOut,true),0);return popEl;
+    }
+    async function copyText(t){
+      try{await navigator.clipboard.writeText(t);}catch(_){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(__){}ta.remove();}
+      waToast("Disalin ke clipboard");
+    }
+    async function react(m,e){
+      const mineE=m.reactions?.[user.uid];
+      try{await updateDoc(doc(msgCol(),m.id),{[`reactions.${user.uid}`]:mineE===e?deleteField():e});}catch(err){showErr("Gagal memberi reaksi: "+err.message);}
+    }
+    async function delMsg(id){if(!await dhConfirm("Hapus pesan ini?"))return;try{await deleteDoc(doc(msgCol(),id));}catch(e){showErr("Gagal menghapus: "+e.message);}}
+    function openMsgMenu(m,anchor){
+      const mine=m.uid===user.uid,canShare=!!navigator.share;
+      const p=openPop(`<div class="wa-rxbar">${["👍","👎","❤️","😂","😮","🙏"].map(e=>`<button type="button" data-e="${e}" class="${m.reactions?.[user.uid]===e?"on":""}" title="${e==="👍"?"Suka":e==="👎"?"Tidak suka":"Reaksi"}">${e}</button>`).join("")}</div>
+        <button type="button" data-a="reply">↩ Balas</button><button type="button" data-a="copy">📋 Salin${m.text?"":" tautan"}</button><button type="button" data-a="fwd">↪ Teruskan</button>${canShare?'<button type="button" data-a="share">📤 Bagikan</button>':""}${(mine||isAdmin)?'<button type="button" data-a="del" class="danger">🗑 Hapus</button>':""}`,anchor,"wa-msgmenu");
+      p.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{closePop();react(m,b.dataset.e);});
+      p.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{
+        const a=b.dataset.a;closePop();
+        if(a==="reply")setReply(m);
+        else if(a==="copy")copyText(m.text||m.fileUrl||"");
+        else if(a==="fwd")openForward(m);
+        else if(a==="share")navigator.share({title:"Darul Hikam",text:m.text||"",url:okUrl(m.fileUrl)?m.fileUrl:undefined}).catch(()=>{});
+        else if(a==="del")delMsg(m.id);
+      });
+    }
+    async function postMsg(c,extra,caption,rep){
+      const payload={uid:user.uid,name:myName,role:profile.role,text:caption,createdAt:serverTimestamp(),readBy:[user.uid],deliveredTo:[user.uid],...extra};
+      if(rep)payload.replyTo=rep;
+      if(c.kind!=="all"){payload.senderId=user.uid;payload.senderName=myName;}
+      return addDoc(msgCol(c),payload);
+    }
+    async function bumpRoom(c,preview,msgId){
+      const upd={lastText:String(preview).slice(0,80),lastAt:serverTimestamp(),lastSender:user.uid,lastSenderName:myName,lastMsgId:msgId||""};
+      const rm=rooms.find(x=>x.id===c.id);(rm?.members||[c.other]).filter(u=>u&&u!==user.uid).forEach(u=>{upd[`unread.${u}`]=increment(1);});
+      await updateDoc(doc(db,"chatRooms",c.id),upd);
+    }
+    function openForward(m){
+      const ov=document.createElement("div");ov.className="wa-modal-ov";
+      const have=new Set(rooms.filter(r=>r.type!=="group").map(roomOther));
+      const row=(av,bg,name,sub,attr)=>`<div class="wa-fw" ${attr}><span class="wa-cav sm" style="background:${bg}">${av}</span><span class="wa-mn">${escapeHtml(name)}<small>${escapeHtml(sub)}</small></span></div>`;
+      const list=[row("👥","#00a884","Ruang Pengurus","Semua pengurus",'data-t="all"'),
+        ...rooms.map(r=>row(r.type==="group"?"👥":avInner(roomOther(r),roomTitle(r)),r.type==="group"?colorOf(r.id):colorOf(roomOther(r)),roomTitle(r),r.type==="group"?"Grup":"Chat pribadi",`data-t="room" data-id="${escapeHtml(r.id)}"`)),
+        ...Object.values(people).filter(p=>p.id!==user.uid&&!have.has(p.id)).map(p=>row(avInner(p.id,p.name),colorOf(p.id),p.name||p.email,p.role==="admin"?"Admin":(p.position||"Pengurus"),`data-t="person" data-id="${escapeHtml(p.id)}"`))];
+      ov.innerHTML=`<div class="wa-modal"><h3>Teruskan ke…</h3><div class="wa-mb"><div class="wa-mlist" style="max-height:55vh">${list.join("")}</div><div class="tp-err" id="fw-err" hidden></div></div><div class="wa-mf"><span style="flex:1"></span><button type="button" id="fw-close">Batal</button></div></div>`;
+      document.body.appendChild(ov);const close=()=>ov.remove();
+      ov.onclick=e=>{if(e.target===ov)close();};ov.querySelector("#fw-close").onclick=close;
+      ov.querySelectorAll(".wa-fw").forEach(el=>el.onclick=async()=>{
+        try{await forwardTo({type:el.dataset.t,id:el.dataset.id},m);close();waToast("Pesan diteruskan");}
+        catch(e){const er=ov.querySelector("#fw-err");er.textContent="Gagal meneruskan: "+e.message;er.hidden=false;}
+      });
+    }
+    async function forwardTo(t,m){
+      let c;
+      if(t.type==="all")c={kind:"all"};
+      else if(t.type==="room")c=convOf(rooms.find(x=>x.id===t.id));
+      else{const id=[user.uid,t.id].sort().join("_");await setDoc(doc(db,"chatRooms",id),{type:"direct",members:[user.uid,t.id].sort(),names:{[user.uid]:myName,[t.id]:personName(t.id)}},{merge:true});c={kind:"dm",id,other:t.id};}
+      const extra={forwarded:true};["fileUrl","fileName","fileType","fileSize","fileDur"].forEach(k=>{if(m[k]!=null)extra[k]=m[k];});
+      const ref=await postMsg(c,extra,m.text||"",null);
+      if(c.kind!=="all")await bumpRoom(c,previewOf(m),ref.id);
+    }
+    // emoji
+    const EMO=["😀","😁","😂","🤣","😊","😍","😘","😎","🤔","😢","😭","😡","😴","🤗","😇","🥰","😅","😉","🙂","😮","😱","🤝","👍","👎","👏","🙏","💪","🙌","👌","✌️","🤲","👋","❤️","💚","💔","🔥","🎉","✨","🌟","✅","❌","⚠️","📌","📎","📷","🎤","📄","📅","⏰","🕌","📖","🌙","☀️","⭐","🌹","🍽️","☕","🎁","💯","🚀"];
+    document.getElementById("wa-emoji").onclick=e=>{
+      const p=openPop(`<div class="wa-emo">${EMO.map(x=>`<button type="button">${x}</button>`).join("")}</div>`,e.currentTarget,"wa-emopop");
+      p.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+        const s=input.selectionStart??input.value.length,t=input.selectionEnd??s;
+        input.value=input.value.slice(0,s)+b.textContent+input.value.slice(t);const q=s+b.textContent.length;input.focus();input.setSelectionRange(q,q);input.dispatchEvent(new Event("input"));
+      });
+    };
+    // menu lampiran
+    document.getElementById("wa-attach").onclick=e=>{
+      const p=openPop('<button type="button" data-a="cam">📷 Kamera</button><button type="button" data-a="photo">🖼️ Foto</button><button type="button" data-a="doc">📄 Dokumen / file</button>',e.currentTarget,"wa-msgmenu");
+      p.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;closePop();if(a==="cam")openCamera();else if(a==="photo")photoInput.click();else fileInput.click();});
+    };
+    // kamera
+    async function openCamera(){
+      if(!navigator.mediaDevices?.getUserMedia){photoInput.setAttribute("capture","environment");photoInput.click();return;}
+      let facing="environment",stream=null;
+      const ov=document.createElement("div");ov.className="wa-cam";
+      ov.innerHTML='<video autoplay playsinline muted></video><div class="wa-cam-bar"><button type="button" id="cam-close" aria-label="Tutup">✕</button><button type="button" id="cam-shot" aria-label="Ambil foto"></button><button type="button" id="cam-flip" aria-label="Ganti kamera">⟲</button></div>';
+      document.body.appendChild(ov);const v=ov.querySelector("video");
+      const stop=()=>{stream?.getTracks().forEach(t=>t.stop());ov.remove();};
+      const start=async()=>{stream?.getTracks().forEach(t=>t.stop());try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});v.srcObject=stream;}catch(e){stop();showErr("Kamera tidak dapat diakses: "+e.message);}};
+      ov.querySelector("#cam-close").onclick=stop;
+      ov.querySelector("#cam-flip").onclick=()=>{facing=facing==="environment"?"user":"environment";start();};
+      ov.querySelector("#cam-shot").onclick=()=>{const c=document.createElement("canvas");c.width=v.videoWidth||1280;c.height=v.videoHeight||720;c.getContext("2d").drawImage(v,0,0,c.width,c.height);c.toBlob(b=>{if(b)stageFiles([new File([b],`foto-${Date.now()}.jpg`,{type:"image/jpeg"})]);stop();},"image/jpeg",.9);};
+      start();
+    }
+    // rekam suara
+    const recBar=document.getElementById("wa-rec"),recTime=document.getElementById("wa-rec-time"),emojiBtn=document.getElementById("wa-emoji"),attachBtn=document.getElementById("wa-attach");
+    let recorder=null,recChunks=[],recStart=0,recTimer=null,recStream=null,recCancel=false;
+    function setRecUI(on){recBar.hidden=!on;[emojiBtn,attachBtn,input].forEach(x=>x.hidden=on);if(on)recTime.textContent="0:00";updSend();}
+    async function startRec(){
+      if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){showErr("Perekaman suara tidak didukung di browser ini.");return;}
+      try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){showErr("Izin mikrofon ditolak atau mikrofon tidak tersedia.");return;}
+      const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+      recChunks=[];recCancel=false;recorder=new MediaRecorder(recStream,mt?{mimeType:mt}:undefined);
+      recorder.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data);};
+      recorder.onstop=async()=>{
+        recStream.getTracks().forEach(t=>t.stop());clearInterval(recTimer);
+        const dur=Math.round((Date.now()-recStart)/1000);recording=false;setRecUI(false);
+        if(recCancel||dur<1||!recChunks.length)return;
+        const type=(recorder.mimeType||mt||"audio/webm").split(";")[0],ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";
+        await sendVoice(new File(recChunks,`suara-${Date.now()}.${ext}`,{type}),dur);
+      };
+      recorder.start();recStart=Date.now();recording=true;setRecUI(true);
+      recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);recTime.textContent=fmtDur(s);if(s>=300)stopRec(false);},300);
+    }
+    function stopRec(cancel){recCancel=!!cancel;if(recorder&&recorder.state!=="inactive")recorder.stop();else{recording=false;setRecUI(false);}}
+    async function sendVoice(file,dur){
+      const c=conv;sending=true;waToast("Mengirim pesan suara…");
+      try{
+        const r=await uploadFile(file,()=>{});
+        const ref=await postMsg(c,{fileUrl:r.secure_url,fileName:file.name,fileType:"audio",fileSize:Number(r.bytes||file.size)||0,fileDur:dur},"",replyTo);
+        if(c.kind!=="all")await bumpRoom(c,"🎤 Pesan suara",ref.id);
+        setReply(null);
+      }catch(e){showErr("Gagal mengirim suara: "+e.message);}
+      finally{sending=false;}
+    }
+    micBtn.onclick=startRec;document.getElementById("wa-rec-cancel").onclick=()=>stopRec(true);
+    // sedang mengetik
+    const subEl=document.getElementById("chat-count");let baseSub="",typingUnsub=null,typingData={},typingStopT=null,lastTypingW=0;
+    const typingId=c=>c.kind==="all"?"general":c.id;
+    function renderTyping(){
+      const now=Date.now();
+      const who=Object.entries(typingData).filter(([u,t])=>u!==user.uid&&t&&t.toMillis&&now-t.toMillis()<9000).map(([u])=>personName(u).split(" ")[0]);
+      if(who.length){subEl.textContent=conv.kind==="dm"?"sedang mengetik…":`${who.slice(0,2).join(", ")}${who.length>2?" dkk.":""} sedang mengetik…`;subEl.classList.add("typing");}
+      else{subEl.textContent=baseSub;subEl.classList.remove("typing");}
+    }
+    function setSub(t){baseSub=t;renderTyping();}
+    function watchTyping(){
+      if(typingUnsub){typingUnsub();typingUnsub=null;}typingData={};
+      typingUnsub=onSnapshot(doc(db,"chatTyping",typingId(conv)),s=>{typingData=s.data()||{};renderTyping();},()=>{});
+    }
+    function typingPing(){
+      const now=Date.now();
+      if(now-lastTypingW>2500){lastTypingW=now;setDoc(doc(db,"chatTyping",typingId(conv)),{[user.uid]:serverTimestamp()},{merge:true}).catch(()=>{});}
+      clearTimeout(typingStopT);typingStopT=setTimeout(typingStop,4500);
+    }
+    function typingStop(){
+      clearTimeout(typingStopT);if(!lastTypingW)return;lastTypingW=0;
+      setDoc(doc(db,"chatTyping",typingId(conv)),{[user.uid]:null},{merge:true}).catch(()=>{});
+    }
+    const typingTick=setInterval(()=>{if(!document.getElementById("tp-app")){clearInterval(typingTick);if(typingUnsub)typingUnsub();return;}renderTyping();},2000);
+    // profil kontak
+    function showProfile(id){
+      const p=people[id];if(!p)return;
+      const u=p.photoUrl,big=isCloudUrl(u)?`<img src="${escapeHtml(u.replace("/image/upload/","/image/upload/c_fill,g_face,w_400,h_400,q_auto,f_auto/"))}" alt="Foto ${escapeHtml(p.name||"")}">`:`<span>${escapeHtml(ini(p.name))}</span>`;
+      const ov=document.createElement("div");ov.className="wa-modal-ov";
+      const line=(k,v)=>v?`<div class="wa-pf-l"><small>${k}</small><b>${escapeHtml(v)}</b></div>`:"";
+      ov.innerHTML=`<div class="wa-modal"><div class="wa-pf"><div class="wa-pf-av" style="background:${colorOf(id)}">${big}</div><h2>${escapeHtml(p.name||"Anggota")}</h2><p>${escapeHtml(p.role==="admin"?"Admin":(p.position||"Pengurus"))}</p></div><div class="wa-mb">${line("Email",p.email)}${line("Telepon",p.phone)}${line("Alamat",p.address)}${line("Tentang",p.bio)}</div><div class="wa-mf"><span style="flex:1"></span><button type="button" id="pf-close">Tutup</button>${id!==user.uid?'<button type="button" class="wa-ok" id="pf-chat">Kirim pesan</button>':""}</div></div>`;
+      document.body.appendChild(ov);const close=()=>ov.remove();
+      ov.onclick=e=>{if(e.target===ov)close();};ov.querySelector("#pf-close").onclick=close;
+      const bt=ov.querySelector("#pf-chat");if(bt)bt.onclick=()=>{close();startDm(id);};
+    }
+    document.querySelector(".tp-header .wa-hav").onclick=document.querySelector(".tp-header .wa-ht").onclick=()=>{
+      if(conv.kind==="dm")showProfile(conv.other);else if(conv.kind==="group"){const r=rooms.find(x=>x.id===conv.id);if(r)groupModal(r);}
+    };
+    document.querySelector(".tp-header .wa-hav").style.cursor=document.querySelector(".tp-header .wa-ht").style.cursor="pointer";
     function setHeader(){
       const c=conv,all=c.kind==="all",grp=c.kind==="group",room=grp?rooms.find(x=>x.id===c.id):null;
       const t=all?"Ruang Pengurus":grp?(room?.name||"Grup"):personName(c.other);
       document.getElementById("wa-title").textContent=t;
       const hav=document.getElementById("wa-hav");hav.innerHTML=all?"💬":grp?"👥":avInner(c.other,t);hav.style.background=all?"#00a884":grp?colorOf(c.id):colorOf(c.other);
-      if(!all)document.getElementById("chat-count").textContent=grp?`${room?.members?.length||0} anggota`:(people[c.other]?.role==="admin"?"Admin":(people[c.other]?.position||"Pengurus"));
+      if(!all)setSub(grp?`${room?.members?.length||0} anggota`:(people[c.other]?.role==="admin"?"Admin":(people[c.other]?.position||"Pengurus")));
       input.placeholder=all?"Ketik pesan untuk semua pengurus":grp?"Ketik pesan ke grup "+t:"Ketik pesan untuk "+t;
       document.getElementById("wa-info").hidden=!grp;
     }
@@ -1634,8 +1868,8 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     document.getElementById("wa-newgroup").onclick=()=>groupModal(null);
     document.getElementById("wa-info").onclick=()=>{const r=rooms.find(x=>x.id===conv.id);if(r)groupModal(r);};
     function openConv(c){
-      conv=c;setReply(null);
-      if(c.kind==="all")document.getElementById("chat-count").textContent="Menghubungkan…";
+      typingStop();if(recording)stopRec(true);conv=c;setReply(null);watchTyping();
+      if(c.kind==="all")setSub("Menghubungkan…");
       setHeader();
       sidebarEl.classList.remove("open");overlayEl.classList.remove("show");
       renderSide();buildMenu();subscribe();
@@ -1779,7 +2013,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     notifyUid=user.uid;chatFirst=true;
     notifyUnsub=onSnapshot(query(collection(db,"chatMessages"),orderBy("createdAt","desc"),limit(50)),snap=>{
       chatRows=snap.docs.map(d=>{const x=d.data();return {uid:x.uid,ms:x.createdAt?.toMillis?x.createdAt.toMillis():0};}).filter(m=>m.ms>0);
-      if(!chatFirst){snap.docChanges().forEach(ch=>{if(ch.type==="added"){const m=ch.doc.data();if(m.uid!==user.uid&&m.createdAt){playBeep();doVibrate();if(!chatOnRoute())showChatToast(m);}}});}
+      if(!chatFirst){snap.docChanges().forEach(ch=>{if(ch.type==="added"){const m=ch.doc.data();if(m.uid!==user.uid&&m.createdAt){if(!(m.deliveredTo||[]).includes(user.uid))updateDoc(ch.doc.ref,{deliveredTo:arrayUnion(user.uid)}).catch(()=>{});playBeep();doVibrate();if(!chatOnRoute())showChatToast(m);}}});}
       else if(!localStorage.getItem(chatReadKey(user.uid))){localStorage.setItem(chatReadKey(user.uid),String(chatRows.reduce((n,m)=>Math.max(n,m.ms),0)));}
       chatFirst=false;recomputeChatUnread();
     },()=>{});
@@ -1789,7 +2023,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       snap.docs.forEach(d=>{const x=d.data();dmUnread+=Number(x.unread?.[user.uid]||0);});
       if(!dmFirst){snap.docChanges().forEach(ch=>{
         if(ch.type==="removed")return;const x=ch.doc.data(),ms=x.lastAt?.toMillis?x.lastAt.toMillis():0;
-        if(ms>(dmLast[ch.doc.id]||0)&&x.lastSender&&x.lastSender!==user.uid&&Number(x.unread?.[user.uid]||0)>0){playBeep();doVibrate();if(!chatOnRoute())showChatToast({name:x.type==="group"?`${x.name||"Grup"} · ${x.lastSenderName||""}`:(x.names?.[x.lastSender]||"Pesan pribadi"),text:x.lastText||""});}
+        if(ms>(dmLast[ch.doc.id]||0)&&x.lastSender&&x.lastSender!==user.uid&&Number(x.unread?.[user.uid]||0)>0){if(x.lastMsgId)updateDoc(doc(db,"chatRooms",ch.doc.id,"messages",x.lastMsgId),{deliveredTo:arrayUnion(user.uid)}).catch(()=>{});playBeep();doVibrate();if(!chatOnRoute())showChatToast({name:x.type==="group"?`${x.name||"Grup"} · ${x.lastSenderName||""}`:(x.names?.[x.lastSender]||"Pesan pribadi"),text:x.lastText||""});}
       });}
       snap.docs.forEach(d=>{const t=d.data().lastAt;dmLast[d.id]=t?.toMillis?t.toMillis():(dmLast[d.id]||0);});
       dmFirst=false;applyChatBadge();
