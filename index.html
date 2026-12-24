@@ -122,7 +122,7 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
 .deha-composer button:disabled{opacity:.6;cursor:wait}
 .deha-empty{margin:auto;text-align:center;color:#486581;font-size:13px;padding:24px}
 
-@media(max-width:700px){
+  @media(max-width:700px){
   .deha-app{height:calc(100dvh - 90px);min-height:650px}
 }
   .deha-sidebar{width:100%}
@@ -135,6 +135,9 @@ h1{font-size:23px;margin:0 0 6px}.muted{color:var(--muted)}.login-card p{font-si
   
   
   
+
+/* Hilangkan tombol menu mengambang di kanan bawah pada tampilan HP */
+@media(max-width:650px){.mobile-sidebar-toggle{display:none!important}}
 </style>
 </head>
 <body>
