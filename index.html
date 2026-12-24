@@ -467,6 +467,33 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 .tp-app.wa .wa-bd{font-style:normal;background:#00a884;color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;padding:0 6px;display:grid;place-items:center;flex:0 0 auto}
 .tp-app.wa .wa-tick.read{color:#53bdeb}
 </style>
+<style id="wa-group-theme">
+.tp-app.wa .wa-newgroup{display:block;width:calc(100% - 24px);margin:2px 12px 6px;padding:10px;border:0;border-radius:8px;background:#d9fdd3;color:#008069;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+.tp-app.wa .wa-newgroup:hover{background:#c8f5c0}
+.tp-app.wa .wa-info{margin-left:auto;width:38px;height:38px;border-radius:50%;border:0;background:none;font-size:20px;color:#54656f;cursor:pointer}
+.tp-app.wa .wa-info:hover{background:#e2e5e7}
+.wa-modal-ov{position:fixed;inset:0;z-index:20000;background:rgba(11,20,26,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,"Segoe UI",sans-serif}
+.wa-modal{width:100%;max-width:440px;max-height:88vh;background:#fff;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(11,20,26,.35);color:#111b21}
+.wa-modal h3{margin:0;background:#008069;color:#fff;padding:16px 20px;font-size:17px;font-weight:600}
+.wa-mb{padding:14px 18px;overflow-y:auto;flex:1}
+.wa-mb label{display:block;font-size:12px;font-weight:700;color:#008069;margin:12px 0 6px}
+.wa-mb #wg-name{width:100%;border:0;border-bottom:2px solid #00a884;padding:9px 2px;font:inherit;font-size:15px;outline:none;background:none}
+.wa-mlist{border:1px solid #e9edef;border-radius:10px;max-height:300px;overflow-y:auto}
+.wa-mb .wa-mrow{display:flex;align-items:center;gap:11px;padding:9px 12px;margin:0;color:#111b21;font-size:14px;font-weight:500;cursor:pointer;border-bottom:1px solid #f0f2f5}
+.wa-mrow:hover{background:#f5f6f6}.wa-mrow input{width:18px;height:18px;accent-color:#00a884}
+.wa-mn small{display:block;color:#667781;font-size:11.5px;font-weight:400}
+.wa-cav.sm{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.wa-mf{display:flex;gap:8px;padding:12px 16px;background:#f0f2f5}
+.wa-mf button{border:0;border-radius:20px;padding:10px 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#fff;color:#41525d}
+.wa-mf .wa-ok{background:#00a884;color:#fff}.wa-mf .wa-danger{background:#fdecea;color:#b3261e}.wa-mf button:disabled{opacity:.6}
+.wa-modal .tp-err{margin:10px 0 0;max-width:none;width:auto;background:#fde6e2;color:#9c3028;font-size:12.5px;padding:9px 14px;border-radius:10px}
+</style>
+<style id="wa-photo-theme">
+.tp-app.wa .tp-avatar,.tp-app.wa .wa-cav,.tp-app.wa .wa-hav,.wa-cav.sm{overflow:hidden}
+.tp-app.wa .tp-avatar img,.tp-app.wa .wa-cav img,.tp-app.wa .wa-hav img,.wa-cav.sm img{width:100%;height:100%;object-fit:cover;display:block}
+.tp-app.wa .tp-avatar{align-self:flex-start}
+@media(max-width:700px){.tp-app.wa .tp-avatar{display:grid;flex:0 0 28px;width:28px;height:28px;font-size:11px}.tp-app.wa .tp-avatar.ghost{background:none}.tp-app.wa .tp-msg{gap:6px}.tp-app.wa .tp-body{max-width:80%}}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -474,7 +501,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp, onSnapshot, orderBy, limit, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp, onSnapshot, orderBy, limit, increment, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyATbCfy5VAvqgBLMUiaNbUW04Vqe9oiyBs",
@@ -1316,7 +1343,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     if(profile.role==="pengurus"&&profile.status!=="active"){await signOut(auth);setHash("#/login");return;}
     const isAdmin=profile.role==="admin",myName=profile.name||user.displayName||user.email||"Anggota";
     const CLOUD="q9sknwmd",PRESET="sistem_informasi",MAXB=10*1024*1024;
-    root.innerHTML=`<div class="tp-app wa" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">💬 Chat Pengurus</div><button class="tp-newchat" id="tp-back" type="button">← Kembali ke Dashboard</button><input id="wa-search" class="wa-search" placeholder="Cari nama anggota…" autocomplete="off"><div class="tp-history-title">PERCAKAPAN</div><div id="wa-convs"></div><div class="tp-history-title">KONTAK PENGURUS</div><div id="tp-people" class="tp-people"></div><div class="tp-side-bottom"><hr><div class="tp-toggles" id="tp-settings"></div>Administrasi Darul Hikam<br>Chat Anggota</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><span class="wa-hav" id="wa-hav">💬</span><div class="wa-ht"><strong id="wa-title">Ruang Pengurus</strong><span class="tp-status" id="chat-count">Menghubungkan…</span></div></div><section class="tp-messages" id="chat-list"><div class="tp-content" id="tp-content"><p class="tp-empty">Memuat pesan…</p></div></section><button type="button" id="wa-down" class="tp-down" hidden aria-label="Ke pesan terbaru">↓</button><div id="chat-msg" class="tp-err" hidden></div><div class="tp-input-area"><div id="wa-stage" class="tp-stage" hidden></div><form id="chat-form" class="tp-input-box"><input type="file" id="wa-file" accept="image/*,application/pdf" hidden><button type="button" class="tp-attach" id="wa-attach" aria-label="Lampirkan gambar atau PDF" title="Lampirkan gambar / PDF">＋</button><textarea id="chat-input" rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><button class="tp-send idle" id="chat-send" type="submit" aria-label="Kirim">➤</button></form><div class="tp-note">Chat Anggota Darul Hikam • Pesan terlihat oleh seluruh admin dan pengurus aktif.</div></div></main></div>`;
+    root.innerHTML=`<div class="tp-app wa" id="tp-app"><aside class="tp-sidebar" id="tp-sidebar"><div class="tp-logo">💬 Chat Pengurus</div><button class="tp-newchat" id="tp-back" type="button">← Kembali ke Dashboard</button><input id="wa-search" class="wa-search" placeholder="Cari nama anggota…" autocomplete="off"><button type="button" class="wa-newgroup" id="wa-newgroup">👥 Buat grup baru</button><div class="tp-history-title">PERCAKAPAN</div><div id="wa-convs"></div><div class="tp-history-title">KONTAK PENGURUS</div><div id="tp-people" class="tp-people"></div><div class="tp-side-bottom"><hr><div class="tp-toggles" id="tp-settings"></div>Administrasi Darul Hikam<br>Chat Anggota</div></aside><div class="tp-overlay" id="tp-overlay"></div><main class="tp-main"><div class="tp-header"><button class="tp-menu" id="tp-menu" type="button" aria-label="Menu">☰</button><span class="wa-hav" id="wa-hav">💬</span><div class="wa-ht"><strong id="wa-title">Ruang Pengurus</strong><span class="tp-status" id="chat-count">Menghubungkan…</span></div><button type="button" id="wa-info" class="wa-info" hidden title="Info grup" aria-label="Info grup">ⓘ</button></div><section class="tp-messages" id="chat-list"><div class="tp-content" id="tp-content"><p class="tp-empty">Memuat pesan…</p></div></section><button type="button" id="wa-down" class="tp-down" hidden aria-label="Ke pesan terbaru">↓</button><div id="chat-msg" class="tp-err" hidden></div><div class="tp-input-area"><div id="wa-stage" class="tp-stage" hidden></div><form id="chat-form" class="tp-input-box"><input type="file" id="wa-file" accept="image/*,application/pdf" hidden><button type="button" class="tp-attach" id="wa-attach" aria-label="Lampirkan gambar atau PDF" title="Lampirkan gambar / PDF">＋</button><textarea id="chat-input" rows="1" maxlength="1000" placeholder="Ketik pesan"></textarea><button class="tp-send idle" id="chat-send" type="submit" aria-label="Kirim">➤</button></form><div class="tp-note">Chat Anggota Darul Hikam • Pesan terlihat oleh seluruh admin dan pengurus aktif.</div></div></main></div>`;
     document.getElementById("tp-back").onclick=()=>setHash("#/dashboard");
     const sidebarEl=document.getElementById("tp-sidebar"),overlayEl=document.getElementById("tp-overlay");
     const toggleSide=()=>{sidebarEl.classList.toggle("open");overlayEl.classList.toggle("show");};
@@ -1412,7 +1439,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     chatUnsub=onSnapshot(query(msgCol(cur),orderBy("createdAt","desc"),limit(100)),snap=>{
       if(conv!==cur)return;
       const rows=snap.docs.map(d=>{const x=d.data();return {id:d.id,...x,uid:x.uid||x.senderId,name:x.name||x.senderName};}).reverse();
-      if(cur.kind==="dm")markRead(snap.docs);
+      if(cur.kind!=="all")markRead(snap.docs);
       const atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<120;
       const lastMine=rows.length&&rows[rows.length-1].uid===user.uid;
       if(cur.kind==="all")document.getElementById("chat-count").textContent=`${new Set(rows.map(r=>r.uid)).size} anggota aktif · ${rows.length} pesan`;
@@ -1428,11 +1455,11 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
           else att=`<a class="tp-imgwrap" href="${escapeHtml(m.fileUrl)}" data-lightbox="${escapeHtml(m.fileUrl)}"><img class="tp-img" loading="lazy" src="${escapeHtml(thumb(m.fileUrl))}" alt="${escapeHtml(m.fileName||"Gambar")}"></a>`;
         }
         const delBtn=(mine||isAdmin)?`<button type="button" class="tp-del" data-del="${escapeHtml(m.id)}" title="Hapus pesan" aria-label="Hapus pesan">🗑</button>`:"";
-        const tick=mine?(!m.createdAt?.toDate?'<i class="wa-tick sent">🕓</i>':(cur.kind==="dm"?((m.readBy||[]).some(u=>u!==user.uid)?'<i class="wa-tick read">✓✓</i>':'<i class="wa-tick sent">✓✓</i>'):'<i class="wa-tick sent">✓</i>')):"";
-        const sender=(!mine&&first&&cur.kind==="all")?`<div class="wa-sender" style="color:${colorOf(m.uid)}">${escapeHtml(m.name||"Anggota")}${m.role==="admin"?"<em>Admin</em>":""}</div>`:"";
+        const tick=mine?(!m.createdAt?.toDate?'<i class="wa-tick sent">🕓</i>':(cur.kind!=="all"?(othersRead(m,cur)?'<i class="wa-tick read">✓✓</i>':'<i class="wa-tick sent">✓✓</i>'):'<i class="wa-tick sent">✓</i>')):"";
+        const sender=(!mine&&first&&cur.kind!=="dm")?`<div class="wa-sender" style="color:${colorOf(m.uid)}">${escapeHtml(m.name||"Anggota")}${m.role==="admin"?"<em>Admin</em>":""}</div>`:"";
         const bubble=`<div class="tp-bubble">${sender}${att}${m.text?`<span class="tp-text">${escapeHtml(m.text)}</span>`:""}<span class="wa-meta">${delBtn}${escapeHtml(fmtTime(m.createdAt))}${tick}</span></div>`;
         if(mine)html+=`<div class="tp-msg user ${first?"first":""}"><div class="tp-body">${bubble}</div></div>`;
-        else html+=`<div class="tp-msg ai ${first?"first":""}">${first?`<div class="tp-avatar" style="background:${colorOf(m.uid)}">${escapeHtml(String(m.name||"A").trim().charAt(0).toUpperCase()||"A")}</div>`:'<div class="tp-avatar ghost"></div>'}<div class="tp-body">${bubble}</div></div>`;
+        else html+=`<div class="tp-msg ai ${first?"first":""}">${first?`<div class="tp-avatar" style="background:${colorOf(m.uid)}" title="${escapeHtml(m.name||"Anggota")}">${avInner(m.uid,m.name)}</div>`:'<div class="tp-avatar ghost"></div>'}<div class="tp-body">${bubble}</div></div>`;
       });
       content.innerHTML=html||'<div class="tp-welcome"><div class="tp-robot">💬</div><h2>Assalamu\'alaikum!</h2><p>Belum ada pesan di '+(cur.kind==="all"?"ruang pengurus":"percakapan ini")+'.<br>Mulai percakapan atau lampirkan gambar dan PDF.</p></div>';
       content.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!await dhConfirm("Hapus pesan ini?"))return;try{await deleteDoc(doc(msgCol(),b.dataset.del));}catch(e){showErr("Gagal menghapus: "+e.message);}});
@@ -1456,11 +1483,14 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
           filePart={fileUrl:r.secure_url,fileName:staged.file.name.slice(0,120),fileType:staged.file.type==="application/pdf"?"pdf":"image",fileSize:Number(r.bytes||f.size)||0};
         }
         const payload={uid:user.uid,name:myName,role:profile.role,text,createdAt:serverTimestamp(),...filePart};
-        if(c.kind==="dm"){payload.senderId=user.uid;payload.senderName=myName;payload.readBy=[user.uid];}
+        if(c.kind!=="all"){payload.senderId=user.uid;payload.senderName=myName;payload.readBy=[user.uid];}
         await addDoc(msgCol(c),payload);
-        if(c.kind==="dm"){
+        if(c.kind!=="all"){
           const preview=(text||(filePart.fileType==="pdf"?"📄 Dokumen":"📷 Foto")).slice(0,80);
-          await updateDoc(doc(db,"chatRooms",c.id),{lastText:preview,lastAt:serverTimestamp(),lastSender:user.uid,[`unread.${c.other}`]:increment(1)});
+          const upd={lastText:preview,lastAt:serverTimestamp(),lastSender:user.uid,lastSenderName:myName};
+          const rm=rooms.find(x=>x.id===c.id);
+          (rm?.members||[c.other]).filter(u=>u&&u!==user.uid).forEach(u=>{upd[`unread.${u}`]=increment(1);});
+          await updateDoc(doc(db,"chatRooms",c.id),upd);
         }
         input.value="";input.style.height="";if(staged?.preview)URL.revokeObjectURL(staged.preview);staged=null;fileInput.value="";renderStage();
       }catch(e){showErr("Gagal mengirim: "+e.message);renderStage();}
@@ -1473,10 +1503,13 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     if(desktop)input.focus();
     // ===== Chat pribadi antar anggota =====
     let conv={kind:"all"},people={},rooms=[];
-    const msgCol=(c=conv)=>c.kind==="dm"?collection(db,"chatRooms",c.id,"messages"):collection(db,"chatMessages");
+    const msgCol=(c=conv)=>c.kind!=="all"?collection(db,"chatRooms",c.id,"messages"):collection(db,"chatMessages");
     const personName=id=>people[id]?.name||people[id]?.email||"Anggota";
+    const avInner=(id,name)=>{const u=people[id]?.photoUrl;if(isCloudUrl(u))return `<img src="${escapeHtml(u.replace("/image/upload/","/image/upload/c_fill,g_face,w_96,h_96,q_auto,f_auto/"))}" alt="${escapeHtml(name||"Foto")}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${escapeHtml(ini(name))}'))">`;return escapeHtml(ini(name));};
+    const convOf=r=>r.type==="group"?{kind:"group",id:r.id}:{kind:"dm",id:r.id,other:roomOther(r)};
+    const othersRead=(m,c)=>{const r=rooms.find(x=>x.id===c.id);const os=(r?.members||[]).filter(u=>u!==user.uid);return os.length>0&&os.every(u=>(m.readBy||[]).includes(u));};
     const roomOther=r=>(r.members||[]).find(u=>u!==user.uid);
-    const roomTitle=r=>{const o=roomOther(r);return people[o]?.name||r.names?.[o]||"Anggota";};
+    const roomTitle=r=>{if(r.type==="group")return r.name||"Grup";const o=roomOther(r);return people[o]?.name||r.names?.[o]||"Anggota";};
     const ini=n=>String(n||"A").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"A";
     const searchEl=document.getElementById("wa-search");
     function markRead(docs){
@@ -1490,22 +1523,63 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       let h="";
       if(!term||"ruang pengurus".includes(term))h+=item("👥","#00a884","Ruang Pengurus","Semua admin & pengurus","",0,'data-all="1"',conv.kind==="all");
       const sorted=[...rooms].sort((a,b)=>(b.lastAt?.seconds||0)-(a.lastAt?.seconds||0)).filter(r=>roomTitle(r).toLowerCase().includes(term));
-      h+=sorted.map(r=>{const t=roomTitle(r),d=r.lastAt?.toDate?.();return item(escapeHtml(ini(t)),colorOf(roomOther(r)),t,(r.lastSender===user.uid?"Anda: ":"")+(r.lastText||"Belum ada pesan"),d?fmtTime(r.lastAt):"",Number(r.unread?.[user.uid]||0),`data-room="${escapeHtml(r.id)}"`,conv.kind==="dm"&&conv.id===r.id);}).join("");
+      h+=sorted.map(r=>{const t=roomTitle(r),d=r.lastAt?.toDate?.();return item((r.type==="group"?"👥":avInner(roomOther(r),t)),colorOf(r.type==="group"?r.id:roomOther(r)),t,(r.lastSender===user.uid?"Anda: ":(r.type==="group"&&r.lastSenderName?String(r.lastSenderName).split(" ")[0]+": ":""))+(r.lastText||"Belum ada pesan"),d?fmtTime(r.lastAt):"",Number(r.unread?.[user.uid]||0),`data-room="${escapeHtml(r.id)}"`,conv.kind!=="all"&&conv.id===r.id);}).join("");
       document.getElementById("wa-convs").innerHTML=h;
-      const have=new Set(rooms.map(roomOther));
+      const have=new Set(rooms.filter(r=>r.type!=="group").map(roomOther));
       const contacts=Object.values(people).filter(p=>p.id!==user.uid&&!have.has(p.id)&&String(p.name||p.email||"").toLowerCase().includes(term)).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));
-      document.getElementById("tp-people").innerHTML=contacts.map(p=>item(escapeHtml(ini(p.name)),colorOf(p.id),p.name||p.email,p.role==="admin"?"Admin":(p.position||"Pengurus"),"",0,`data-person="${escapeHtml(p.id)}"`,false)).join("")||'<div class="tp-person muted">Tidak ada kontak lain</div>';
+      document.getElementById("tp-people").innerHTML=contacts.map(p=>item(avInner(p.id,p.name),colorOf(p.id),p.name||p.email,p.role==="admin"?"Admin":(p.position||"Pengurus"),"",0,`data-person="${escapeHtml(p.id)}"`,false)).join("")||'<div class="tp-person muted">Tidak ada kontak lain</div>';
       document.querySelectorAll("#wa-convs [data-all]").forEach(e=>e.onclick=()=>openConv({kind:"all"}));
-      document.querySelectorAll("#wa-convs [data-room]").forEach(e=>e.onclick=()=>{const r=rooms.find(x=>x.id===e.dataset.room);if(r)openConv({kind:"dm",id:r.id,other:roomOther(r)});});
+      document.querySelectorAll("#wa-convs [data-room]").forEach(e=>e.onclick=()=>{const r=rooms.find(x=>x.id===e.dataset.room);if(r)openConv(convOf(r));});
       document.querySelectorAll("#tp-people [data-person]").forEach(e=>e.onclick=()=>startDm(e.dataset.person));
     }
+    function setHeader(){
+      const c=conv,all=c.kind==="all",grp=c.kind==="group",room=grp?rooms.find(x=>x.id===c.id):null;
+      const t=all?"Ruang Pengurus":grp?(room?.name||"Grup"):personName(c.other);
+      document.getElementById("wa-title").textContent=t;
+      const hav=document.getElementById("wa-hav");hav.innerHTML=all?"💬":grp?"👥":avInner(c.other,t);hav.style.background=all?"#00a884":grp?colorOf(c.id):colorOf(c.other);
+      if(!all)document.getElementById("chat-count").textContent=grp?`${room?.members?.length||0} anggota`:(people[c.other]?.role==="admin"?"Admin":(people[c.other]?.position||"Pengurus"));
+      input.placeholder=all?"Ketik pesan untuk semua pengurus":grp?"Ketik pesan ke grup "+t:"Ketik pesan untuk "+t;
+      document.getElementById("wa-info").hidden=!grp;
+    }
+    function groupModal(room){
+      const edit=!!room,canEdit=!edit||room.createdBy===user.uid||isAdmin;
+      const hidden=(room?.members||[]).filter(u=>u!==user.uid&&!people[u]);
+      const sel=new Set(edit?room.members:[]);
+      const others=Object.values(people).filter(p=>p.id!==user.uid).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));
+      const ov=document.createElement("div");ov.className="wa-modal-ov";
+      ov.innerHTML=`<div class="wa-modal" role="dialog" aria-modal="true"><h3>${edit?"Info grup":"Buat grup baru"}</h3><div class="wa-mb"><label>Nama grup</label><input id="wg-name" maxlength="60" placeholder="Contoh: Panitia PPDB" value="${escapeHtml(room?.name||"")}" ${canEdit?"":"disabled"}><label>Anggota <span id="wg-count"></span></label><div class="wa-mlist">${others.map(p=>`<label class="wa-mrow"><input type="checkbox" value="${escapeHtml(p.id)}" ${sel.has(p.id)?"checked":""} ${canEdit?"":"disabled"}><span class="wa-cav sm" style="background:${colorOf(p.id)}">${avInner(p.id,p.name)}</span><span class="wa-mn">${escapeHtml(p.name||p.email)}<small>${escapeHtml(p.role==="admin"?"Admin":(p.position||"Pengurus"))}</small></span></label>`).join("")||'<p class="tp-empty">Belum ada kontak lain.</p>'}</div><div id="wg-err" class="tp-err" hidden></div></div><div class="wa-mf">${edit&&room.createdBy!==user.uid?'<button type="button" class="wa-danger" id="wg-leave">Keluar grup</button>':""}<span style="flex:1"></span><button type="button" id="wg-close">Tutup</button>${canEdit?`<button type="button" class="wa-ok" id="wg-save">${edit?"Simpan":"Buat grup"}</button>`:""}</div></div>`;
+      document.body.appendChild(ov);
+      const q=s=>ov.querySelector(s),close=()=>ov.remove(),err=t=>{const e=q("#wg-err");e.textContent=t;e.hidden=!t;};
+      const upCount=()=>{q("#wg-count").textContent=`(${ov.querySelectorAll('.wa-mlist input:checked').length+1} dipilih termasuk Anda)`;};
+      ov.querySelectorAll(".wa-mlist input").forEach(c=>c.onchange=upCount);upCount();
+      ov.onclick=e=>{if(e.target===ov)close();};q("#wg-close").onclick=close;
+      const lv=q("#wg-leave");if(lv)lv.onclick=async()=>{
+        if(!await dhConfirm("Keluar dari grup ini?"))return;
+        try{await updateDoc(doc(db,"chatRooms",room.id),{members:arrayRemove(user.uid)});close();openConv({kind:"all"});}catch(e){err("Gagal keluar: "+e.message);}
+      };
+      const sv=q("#wg-save");if(sv)sv.onclick=async()=>{
+        const name=q("#wg-name").value.trim(),ids=[...ov.querySelectorAll(".wa-mlist input:checked")].map(c=>c.value);
+        if(!name){err("Nama grup wajib diisi.");return;}
+        if(!ids.length){err("Pilih minimal satu anggota.");return;}
+        const members=[...new Set([user.uid,...ids,...hidden])];
+        const names={...(room?.names||{}),[user.uid]:myName};ids.forEach(u=>{names[u]=personName(u);});
+        sv.disabled=true;err("");
+        try{
+          if(edit){await updateDoc(doc(db,"chatRooms",room.id),{name,members,names});close();}
+          else{
+            const ref=doc(collection(db,"chatRooms"));
+            await setDoc(ref,{type:"group",name,members,names,createdBy:user.uid,createdAt:serverTimestamp(),lastAt:serverTimestamp(),lastText:"Grup dibuat",lastSender:user.uid,lastSenderName:myName});
+            close();openConv({kind:"group",id:ref.id});
+          }
+        }catch(e){err("Gagal menyimpan grup: "+e.message);sv.disabled=false;}
+      };
+    }
+    document.getElementById("wa-newgroup").onclick=()=>groupModal(null);
+    document.getElementById("wa-info").onclick=()=>{const r=rooms.find(x=>x.id===conv.id);if(r)groupModal(r);};
     function openConv(c){
       conv=c;
-      const all=c.kind==="all",t=all?"Ruang Pengurus":personName(c.other);
-      document.getElementById("wa-title").textContent=t;
-      const hav=document.getElementById("wa-hav");hav.textContent=all?"💬":ini(t);hav.style.background=all?"#00a884":colorOf(c.other);
-      document.getElementById("chat-count").textContent=all?"Menghubungkan…":(people[c.other]?.role==="admin"?"Admin":(people[c.other]?.position||"Pengurus"));
-      input.placeholder=all?"Ketik pesan untuk semua pengurus":"Ketik pesan untuk "+t;
+      if(c.kind==="all")document.getElementById("chat-count").textContent="Menghubungkan…";
+      setHeader();
       sidebarEl.classList.remove("open");overlayEl.classList.remove("show");
       renderSide();buildMenu();subscribe();
     }
@@ -1520,9 +1594,10 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     if(roomsUnsub){roomsUnsub();roomsUnsub=null;}
     roomsUnsub=onSnapshot(query(collection(db,"chatRooms"),where("members","array-contains",user.uid)),snap=>{
       rooms=snap.docs.map(d=>({id:d.id,...d.data()}));renderSide();
+      if(conv.kind==="group"){if(rooms.some(x=>x.id===conv.id))setHeader();else openConv({kind:"all"});}
       if(conv.kind==="dm"){const r=rooms.find(x=>x.id===conv.id);if(r&&Number(r.unread?.[user.uid]||0)>0)updateDoc(doc(db,"chatRooms",conv.id),{[`unread.${user.uid}`]:0}).catch(()=>{});}
     },e=>showErr("Daftar percakapan gagal dimuat: "+e.message));
-    getDocs(collection(db,"userProfiles")).then(s=>{s.forEach(d=>{const x=d.data();if(["admin","pengurus"].includes(x.role)&&x.status!=="inactive")people[d.id]={id:d.id,...x};});renderSide();}).catch(e=>showErr("Daftar kontak gagal dimuat: "+e.message));
+    getDocs(collection(db,"userProfiles")).then(s=>{s.forEach(d=>{const x=d.data();if(["admin","pengurus"].includes(x.role)&&x.status!=="inactive")people[d.id]={id:d.id,...x};});renderSide();setHeader();subscribe();}).catch(e=>showErr("Daftar kontak gagal dimuat: "+e.message));
     openConv({kind:"all"});
   }
 
@@ -1657,7 +1732,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       snap.docs.forEach(d=>{const x=d.data();dmUnread+=Number(x.unread?.[user.uid]||0);});
       if(!dmFirst){snap.docChanges().forEach(ch=>{
         if(ch.type==="removed")return;const x=ch.doc.data(),ms=x.lastAt?.toMillis?x.lastAt.toMillis():0;
-        if(ms>(dmLast[ch.doc.id]||0)&&x.lastSender&&x.lastSender!==user.uid&&Number(x.unread?.[user.uid]||0)>0){playBeep();doVibrate();if(!chatOnRoute())showChatToast({name:x.names?.[x.lastSender]||"Pesan pribadi",text:x.lastText||""});}
+        if(ms>(dmLast[ch.doc.id]||0)&&x.lastSender&&x.lastSender!==user.uid&&Number(x.unread?.[user.uid]||0)>0){playBeep();doVibrate();if(!chatOnRoute())showChatToast({name:x.type==="group"?`${x.name||"Grup"} · ${x.lastSenderName||""}`:(x.names?.[x.lastSender]||"Pesan pribadi"),text:x.lastText||""});}
       });}
       snap.docs.forEach(d=>{const t=d.data().lastAt;dmLast[d.id]=t?.toMillis?t.toMillis():(dmLast[d.id]||0);});
       dmFirst=false;applyChatBadge();
