@@ -723,6 +723,9 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
 .tp-app.wa .tp-msg.user .wa-deleted{background:#eaf7e6!important}
 .tp-app.wa .wa-deleted .tp-text{font-style:italic;font-size:13.5px}
 </style>
+<style id="wa-edit-theme">
+.tp-app.wa .wa-edited{font-style:normal;font-size:10.5px;color:#8696a0;margin-right:3px}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -2024,7 +2027,31 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     const fmtDur=s=>{s=Math.max(0,Math.round(Number(s)||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
     function previewOf(m){return m.text||(m.fileUrl?(m.fileType==="audio"?"🎤 Pesan suara":(m.fileType==="image"||!m.fileType)?"📷 Foto":"📄 "+(m.fileName||"Dokumen")):"");}
     let replyTo=null;const replyBar=document.getElementById("wa-reply");
+    let editing=null;const EDIT_MS=24*3600*1000;
+    const canEditMsg=m=>m.uid===user.uid&&!m.deleted&&m.fileType!=="audio"&&m.createdAt?.toMillis&&(Date.now()-m.createdAt.toMillis())<EDIT_MS;
+    function cancelEdit(){editing=null;replyBar.hidden=true;replyBar.innerHTML="";input.value="";input.style.height="";updSend();}
+    function setEdit(m){
+      if(!canEditMsg(m)){showErr("Pesan ini sudah tidak dapat diedit (batas 24 jam).");return;}
+      clearStage();setReply(null);editing=m;
+      replyBar.hidden=false;
+      replyBar.innerHTML=`<div class="wa-rq" style="border-left-color:#f59e0b"><b style="color:#b45309">✏️ Edit pesan</b><span>${escapeHtml(m.text||previewOf(m))}</span></div><button type="button" id="wa-rx" aria-label="Batal edit">✕</button>`;
+      document.getElementById("wa-rx").onclick=cancelEdit;
+      input.value=m.text||"";input.dispatchEvent(new Event("input"));input.focus();input.setSelectionRange(input.value.length,input.value.length);
+    }
+    async function saveEdit(){
+      const m=editing,text=input.value.trim();
+      if(!text&&!m.fileUrl){showErr("Pesan tidak boleh kosong. Gunakan Hapus untuk menghapus pesan.");return;}
+      if(text===(m.text||"")){cancelEdit();return;}
+      sending=true;sendBtn.disabled=true;showErr("");
+      try{
+        await updateDoc(doc(msgCol(),m.id),{text,edited:true,editedAt:serverTimestamp()});
+        if(conv.kind!=="all"){const r=rooms.find(x=>x.id===conv.id);if(r&&r.lastMsgId===m.id)updateDoc(doc(db,"chatRooms",conv.id),{lastText:text.slice(0,80)}).catch(()=>{});}
+        cancelEdit();waToast("Pesan diedit");
+      }catch(e){showErr("Gagal mengedit pesan: "+e.message);}
+      finally{sending=false;sendBtn.disabled=false;}
+    }
     function setReply(m){
+      if(editing)cancelEdit();
       replyTo=m?{id:m.id,uid:m.uid||"",name:m.name||"Anggota",text:String(previewOf(m)).slice(0,120)}:null;
       if(!replyTo){replyBar.hidden=true;replyBar.innerHTML="";return;}
       const col=colorOf(replyTo.uid||replyTo.name);
@@ -2117,7 +2144,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
         const rp=m.replyTo,rcol=rp?colorOf(rp.uid||rp.name):"";
         const quote=rp?`<div class="wa-quote" data-goto="${escapeHtml(rp.id||"")}" style="border-left-color:${rcol}"><b style="color:${rcol}">${escapeHtml(rp.uid===user.uid?"Anda":(rp.name||"Anggota"))}</b><span>${escapeHtml(rp.text||"")}</span></div>`:"";
         const rbtn=`<button type="button" class="wa-rbtn" data-menu="${escapeHtml(m.id)}" title="Menu pesan" aria-label="Menu pesan">⌄</button>`;
-        const bubble=m.deleted?`<div class="tp-bubble wa-deleted">${rbtn}${sender}<span class="tp-text">🚫 ${mine?"Anda menghapus pesan ini":(m.deletedBy&&m.deletedBy!==m.uid?"Pesan ini dihapus oleh admin":"Pesan ini telah dihapus")}</span><span class="wa-meta">${escapeHtml(fmtTime(m.createdAt))}</span></div>`:`<div class="tp-bubble">${rbtn}${sender}${m.forwarded?'<div class="wa-fwd">↪ Diteruskan</div>':""}${quote}${att}${m.text?`<span class="tp-text">${escapeHtml(m.text)}</span>`:""}<span class="wa-meta">${delBtn}${escapeHtml(fmtTime(m.createdAt))}${tick}</span>${reacts}</div>`;
+        const bubble=m.deleted?`<div class="tp-bubble wa-deleted">${rbtn}${sender}<span class="tp-text">🚫 ${mine?"Anda menghapus pesan ini":(m.deletedBy&&m.deletedBy!==m.uid?"Pesan ini dihapus oleh admin":"Pesan ini telah dihapus")}</span><span class="wa-meta">${escapeHtml(fmtTime(m.createdAt))}</span></div>`:`<div class="tp-bubble">${rbtn}${sender}${m.forwarded?'<div class="wa-fwd">↪ Diteruskan</div>':""}${quote}${att}${m.text?`<span class="tp-text">${escapeHtml(m.text)}</span>`:""}<span class="wa-meta">${m.edited?`<em class="wa-edited" title="Diedit ${escapeHtml(m.editedAt?.toDate?fmtTime(m.editedAt):"")}">diedit</em>`:""}${delBtn}${escapeHtml(fmtTime(m.createdAt))}${tick}</span>${reacts}</div>`;
         if(mine)html+=`<div class="tp-msg user ${first?"first":""}" data-mid="${escapeHtml(m.id)}"><div class="tp-body">${bubble}</div></div>`;
         else html+=`<div class="tp-msg ai ${first?"first":""}" data-mid="${escapeHtml(m.id)}">${first?`<div class="tp-avatar" data-uid="${escapeHtml(m.uid)}" style="background:${colorOf(m.uid)}" title="${escapeHtml(m.name||"Anggota")}">${avInner(m.uid,m.name)}</div>`:'<div class="tp-avatar ghost"></div>'}<div class="tp-body">${bubble}</div></div>`;
       });
@@ -2146,6 +2173,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     const send=async()=>{
       if(sending)return;
       if(recording){stopRec(false);return;}
+      if(editing){saveEdit();return;}
       typingStop();
       const text=input.value.trim();if(!text&&!staged.length)return;const c=conv;
       sending=true;sendBtn.disabled=true;input.disabled=true;showErr("");
@@ -2187,7 +2215,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
     const desktop=window.matchMedia("(pointer:fine)").matches;
     input.addEventListener("blur",()=>typingStop());
     input.oninput=()=>{updSend();if(input.value.trim())typingPing();input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px";};
-    input.onkeydown=e=>{if(e.key==="Escape"&&replyTo){setReply(null);return;}if(desktop&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}};
+    input.onkeydown=e=>{if(e.key==="Escape"&&(replyTo||editing)){if(editing)cancelEdit();else setReply(null);return;}if(desktop&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}};
     if(desktop)input.focus();
     // ===== Chat pribadi antar anggota =====
     let conv={kind:"all"},people={},rooms=[];
@@ -2389,7 +2417,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       if(m.deleted){const p0=openPop('<button type="button" data-a="del">🗑 Hapus untuk saya</button>',anchor,"wa-msgmenu");p0.querySelector("[data-a]").onclick=()=>{closePop();deleteDialog(m);};return;}
       const mine=m.uid===user.uid,canShare=!!navigator.share;
       const p=openPop(`<div class="wa-rxbar">${["👍","👎","❤️","😂","😮","🙏"].map(e=>`<button type="button" data-e="${e}" class="${m.reactions?.[user.uid]===e?"on":""}" title="${e==="👍"?"Suka":e==="👎"?"Tidak suka":"Reaksi"}">${e}</button>`).join("")}<button type="button" data-more="1" class="wa-rxmore" title="Reaksi lainnya" aria-label="Reaksi lainnya">＋</button></div>
-        <button type="button" data-a="reply">↩ Balas</button><button type="button" data-a="copy">📋 Salin${m.text?"":" tautan"}</button><button type="button" data-a="fwd">↪ Teruskan</button>${mine?'<button type="button" data-a="info">ⓘ Info pesan</button>':""}${Object.values(m.reactions||{}).some(Boolean)?'<button type="button" data-a="rxlist">😊 Lihat reaksi</button>':""}${canShare?'<button type="button" data-a="share">📤 Bagikan</button>':""}<button type="button" data-a="del" class="danger">🗑 Hapus</button>`,anchor,"wa-msgmenu");
+        <button type="button" data-a="reply">↩ Balas</button>${canEditMsg(m)?'<button type="button" data-a="edit">✏️ Edit</button>':""}<button type="button" data-a="copy">📋 Salin${m.text?"":" tautan"}</button><button type="button" data-a="fwd">↪ Teruskan</button>${mine?'<button type="button" data-a="info">ⓘ Info pesan</button>':""}${Object.values(m.reactions||{}).some(Boolean)?'<button type="button" data-a="rxlist">😊 Lihat reaksi</button>':""}${canShare?'<button type="button" data-a="share">📤 Bagikan</button>':""}<button type="button" data-a="del" class="danger">🗑 Hapus</button>`,anchor,"wa-msgmenu");
       p.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{closePop();react(m,b.dataset.e);});
       p.querySelector("[data-more]").onclick=()=>{
         closePop();
@@ -2399,6 +2427,7 @@ position:fixed;inset:0;z-index:50;display:flex;height:100vh;height:100dvh;overfl
       p.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{
         const a=b.dataset.a;closePop();
         if(a==="reply")setReply(m);
+        else if(a==="edit")setEdit(m);
         else if(a==="copy")copyText(m.text||m.fileUrl||"");
         else if(a==="fwd")openForward(m);
         else if(a==="rxlist")showReactions(m);
