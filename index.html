@@ -215,9 +215,9 @@
 
             <!-- Tulisan Arab Utama Gaya Diwani Jali -->
             <h1>                
-              
-            <center>      <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/files/1797162035202-2fa4bd4c-f38d-4b63-ba9b-13c05eb1bf7c.png' style='max-width: 70%; height: auto;'/> </center>       
-
+                <center>
+                    <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/files/1797162035202-2fa4bd4c-f38d-4b63-ba9b-13c05eb1bf7c.png' style='max-width: 70%; height: auto;'/>
+                </center>
             </h1>
 
             <!-- Nama Latin & Motto Pesantren -->
@@ -234,12 +234,8 @@
     <nav class="sticky top-0 z-40 bg-emeraldDark/95 backdrop-blur-md border-b border-goldAccent/40 shadow-lg">
         <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-14 gap-2">
-                <!-- Daftar Menu Horizontal (Scrollable di layar kecil agar tidak terpotong) -->
-                <div id="horizontal-nav-list" class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar py-1 flex-1 min-w-0">
-                    <!-- Diisi secara dinamis via JavaScript -->
-                </div>
+                <div id="horizontal-nav-list" class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar py-1 flex-1 min-w-0"></div>
 
-                <!-- Tombol Login / Panel Admin di Kanan Menu Horizontal -->
                 <div class="pl-2 shrink-0 relative z-10">
                     <button type="button" onclick="navigateTo('admin')" id="top-admin-btn" class="px-3.5 py-2 rounded-xl bg-goldAccent hover:bg-goldLight text-emeraldDark font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                         <i class="fa-solid fa-lock"></i>
@@ -250,13 +246,11 @@
         </div>
     </nav>
 
-    <!-- ==================== NOTIFIKASI TOAST (PENGGANTI ALERT) ==================== -->
+    <!-- ==================== NOTIFIKASI TOAST ==================== -->
     <div id="toast-container" class="fixed bottom-24 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- ==================== KONTEN UTAMA DINAMIS ==================== -->
-    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-        <!-- Konten akan dirender secara dinamis sesuai menu yang aktif -->
-    </main>
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10"></main>
 
     <!-- ==================== MODAL DETAIL ARTIKEL / POSTINGAN ==================== -->
     <div id="article-modal" class="fixed inset-0 z-50 hidden pointer-events-none items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
@@ -267,9 +261,7 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <div id="modal-body" class="p-6 sm:p-8 overflow-y-auto space-y-4">
-                <!-- Isi detail artikel -->
-            </div>
+            <div id="modal-body" class="p-6 sm:p-8 overflow-y-auto space-y-4"></div>
             <div class="p-4 bg-ivoryBg border-t border-slate-200 flex justify-end">
                 <button type="button" onclick="closeArticleModal()" class="px-5 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm transition">
                     Tutup Bacaan
@@ -320,7 +312,6 @@
 
     <!-- ==================== SCRIPT LOGIKA APLIKASI & STORAGE ==================== -->
     <script>
-        // 1. KONFIGURASI MENU UTAMA PESANTREN
         const MENU_ITEMS = [
             { id: 'beranda', label: 'Beranda', icon: 'fa-house' },
             { id: 'profil', label: 'Profil Ma\'had', icon: 'fa-mosque' },
@@ -331,7 +322,6 @@
             { id: 'kontak', label: 'Kontak', icon: 'fa-address-book' }
         ];
 
-        // Kategori yang dapat dipilih admin saat membuat postingan
         const POST_CATEGORIES = [
             { id: 'pendaftaran', label: 'Pendaftaran Santri' },
             { id: 'sistem-pendidikan', label: 'Sistem Pendidikan' },
@@ -340,25 +330,27 @@
             { id: 'berita', label: 'Berita & Pengumuman' }
         ];
 
-        // Firebase khusus Website Darul Hikam
+        // Konfigurasi Proyek Firebase Baru (pkbm-cc711)
         const firebaseConfig = {
-            apiKey: "AIzaSyAEeGdlLEEbu-PVr9HaXLbNZHRJeOJmExg",
-            authDomain: "darul-hikam-website.firebaseapp.com",
-            projectId: "darul-hikam-website",
-            storageBucket: "darul-hikam-website.firebasestorage.app",
-            messagingSenderId: "658003464339",
-            appId: "1:658003464339:web:3f31fbe028ff559ef8fd66",
-            measurementId: "G-JNNQSRPRPD"
+            apiKey: "AIzaSyAP4pU5P5wVbl0MFUAfRepaYYllrWeLOfU",
+            authDomain: "pkbm-cc711.firebaseapp.com",
+            projectId: "pkbm-cc711",
+            storageBucket: "pkbm-cc711.firebasestorage.app",
+            messagingSenderId: "337726287814",
+            appId: "1:337726287814:web:9192a91a70ad5a21748cc7",
+            measurementId: "G-PGPV165T4E"
         };
+
+        // Administrator Utama
         const DH_ADMINS = ["abishaqdaf@gmail.com"];
+
         let dhAuth = null;
         let dhDb = null;
         let dhGoogleProvider = null;
         const POSTS_COLLECTION = 'darul_hikam_posts';
-
+        const ACCESS_REQUESTS_COLLECTION = 'darul_hikam_access_requests';
         const STORAGE_KEY_POSTS = 'darul_hikam_posts_v1';
 
-        // 2. DATA AWAL (SEED DATA) BERKUALITAS UNTUK SETIAP MENU
         const DEFAULT_POSTS = [
             {
                 id: 'post-1',
@@ -378,7 +370,7 @@
                 author: 'Bagian Kurikulum & Pengajaran',
                 image: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=900&q=80',
                 summary: 'Sistem pendidikan berjenjang dengan metode Sorogan, Bandongan, Muhafadzah (hafalan nadhom), dan Musyawarah Bahtsul Masail.',
-                content: `Sistem pendidikan di المعهد الاسلامي السلفى دارالحكم memadukan tradisi keilmuan pesantren salaf murni dengan kedisiplinan manajemen modern.\n\nJENJANG PENDIDIKAN:\n1. Marhalah I'dadiyah (Persiapan 1 Tahun): Fokus pemantapan baca tulis Al-Qur'an (Tajwid), Imla', dan dasar-dasar Nahwu Shorof.\n2. Marhalah Ula (3 Tahun): Kajian dasar kitab Jurumiyah, Safinatun Najah, Aqidatul Awam, dan Nashaihul Ibad.\n3. Marhalah Wustha (3 Tahun): Pendalaman Alfiyah Ibnu Malik, Fathul Qarib, Riyadlus Shalihin, dan Tafsir Jalalain.\n4. Marhalah Ulya (3 Tahun): Kajian kitab tingkat lanjut seperti Fathul Mu'in, Kifayatul Akhyar, Jauharul Maknun, dan pelatihan Bahtsul Masail.\n\nMETODE PEMBELAJARAN:\n- Sorogan: Setoran bacaan kitab kuning secara individual di hadapan ustadz.\n- Bandongan (Wetonan): Pengajian kitab langsung oleh Kyai/Masyayikh.\n- Muhafadzah: Setoran hafalan nadhom (Aqidatul Awam, Imrithi, Alfiyah Ibnu Malik).`
+                content: `Sistem pendidikan di المعهد الاسلامي السلفى دارالحكم memadukan tradisi keilmuan pesantren salaf murni dengan kedisiplinan manajemen modern.\n\nJENJANG PENDIDIKAN:\n1. Marhalah I'dadiyah (Persiapan 1 Tahun): Fokus pemantapan baca tulis Al-Qur'an (Tajwid), Imla', dan dasar-dasar Nahwu Shorof.\n2. Marhalah Ula (3 Tahun): Kajian dasar kitab Jurumiyah, Safinatun Najah, Aqidatul Awam, dan Nashaihul Ibad.\n3. Marhalah Wustha (3 Tahun): Pendalaman Alfiyah Ibnu Malik, Fathul Qarib, Riyadlus Shalihin, dan Tafsir Jalalain.\n4. Marhalah Ulya (3 Tahun): Kajian kitab tingkat lanjut seperti Fathul Mu'in, Kifayatul Akhyar, Jauharul Maknun, dan pelatihan Bahtsul Masail.`
             },
             {
                 id: 'post-3',
@@ -388,7 +380,7 @@
                 author: 'Sekretariat Ma\'had',
                 image: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=900&q=80',
                 summary: 'Mengenal lebih dekat perjalanan berdirinya المعهد الاسلامي السلفى دارالحكم sebagai benteng akidah Ahlussunnah wal Jama\'ah.',
-                content: `Al-Ma'had Al-Islami As-Salafi Darul Hikam didirikan atas dasar semangat menjaga kemurnian ajaran Islam sesuai pemahaman Salafus Shalih dengan sanad keilmuan yang bersambung hingga Rasulullah Shallallahu 'alaihi wa sallam.\n\nVISI MA'HAD:\n"Terwujudnya generasi muslim yang faqih fiddin, teguh memegang akidah Ahlussunnah wal Jama'ah, berakhlakul karimah, serta mandiri dalam berkhidmat kepada umat."\n\nMISI MA'HAD:\n1. Menyelenggarakan pengajaran kitab-kitab turats (kitab kuning) secara sistematis dan mendalam.\n2. Membiasakan santri dalam kehidupan ubudiyah sehari-hari (sholat berjamaah, qiyamul lail, dan dzikir).\n3. Menanamkan adab dan akhlak terhadap guru, orang tua, dan sesama sebelum mempelajari ilmu.\n4. Melatih kemandirian dan kesederhanaan hidup di lingkungan asrama pesantren.`
+                content: `Al-Ma'had Al-Islami As-Salafi Darul Hikam didirikan atas dasar semangat menjaga kemurnian ajaran Islam sesuai pemahaman Salafus Shalih dengan sanad keilmuan yang bersambung hingga Rasulullah Shallallahu 'alaihi wa sallam.\n\nVISI MA'HAD:\n"Terwujudnya generasi muslim yang faqih fiddin, teguh memegang akidah Ahlussunnah wal Jama'ah, berakhlakul karimah, serta mandiri dalam berkhidmat kepada umat."`
             },
             {
                 id: 'post-4',
@@ -398,7 +390,7 @@
                 author: 'Dewan Asatidz',
                 image: 'https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=900&q=80',
                 summary: 'Daftar kajian kitab tafsir, hadits, fikih, dan tasawuf yang dilaksanakan ba\'da Subuh, ba\'da Ashar, dan ba\'da Isya.',
-                content: `Berikut adalah jadwal pengajian bandongan kitab turats yang wajib diikuti oleh seluruh santri mukim dan terbuka bagi masyarakat sekitar:\n\n1. Ba'da Shalat Subuh:\n   - Kitab: Riyadlus Shalihin & Tafsir Al-Qur'an Al-'Adzim\n   - Tempat: Masjid Jami' Darul Hikam\n\n2. Ba'da Shalat Ashar:\n   - Kitab: Fathul Qarib Al-Mujib & Kifayatul Akhyar (Fikih Syafi'i)\n   - Tempat: Aula Utama Ma'had\n\n3. Ba'da Shalat Maghrib:\n   - Pengajian Al-Qur'an Bin-Nadhor & Bil-Ghoib (Tahfidz)\n\n4. Ba'da Shalat Isya:\n   - Kitab: Ta'limul Muta'allim & Bidayatul Hidayah (Adab & Akhlak)`
+                content: `Jadwal pengajian bandongan kitab turats:\n\n1. Ba'da Shalat Subuh: Riyadlus Shalihin & Tafsir Al-Qur'an Al-'Adzim\n2. Ba'da Shalat Ashar: Fathul Qarib Al-Mujib & Kifayatul Akhyar\n3. Ba'da Shalat Maghrib: Pengajian Al-Qur'an & Tahfidz\n4. Ba'da Shalat Isya: Ta'limul Muta'allim & Bidayatul Hidayah`
             },
             {
                 id: 'post-5',
@@ -408,11 +400,10 @@
                 author: 'Media Darul Hikam',
                 image: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=900&q=80',
                 summary: 'Rangkaian kegiatan lomba baca kitab kuning antar asrama dalam rangka menyemarakkan Haul Masyayikh dan Akhirussanah.',
-                content: `Dalam rangka menumbuhkan semangat kompetisi ilmiah di kalangan santri, pengurus bagian pendidikan menyelenggarakan Musabaqah Qira'atil Kutub (MQK) tingkat internal Ma'had.\n\nCabang perlombaan meliputi:\n- Musabaqah Qira'atil Kutub (Fathul Qarib & Fathul Mu'in)\n- Musabaqah Hifdzil Nadhom (Alfiyah Ibnu Malik 1000 Bait)\n- Cerdas Cermat Nahwu Shorof\n- Khitobah Bahasa Arab dan Bahasa Indonesia\n\nAcara puncak akan ditutup dengan Pengajian Akbar dan Doa Bersama wali santri pada akhir bulan ini.`
+                content: `Musabaqah Qira'atil Kutub (MQK) tingkat internal Ma'had mencakup:\n- Qira'atil Kutub (Fathul Qarib & Fathul Mu'in)\n- Hifdzil Nadhom (Alfiyah Ibnu Malik)\n- Cerdas Cermat Nahwu Shorof\n- Khitobah Bahasa Arab dan Bahasa Indonesia`
             }
         ];
 
-        // 3. STATE APLIKASI
         let state = {
             currentTab: 'beranda',
             posts: [],
@@ -423,13 +414,11 @@
             searchQuery: ''
         };
 
-        // 4. FIRESTORE: DATA POSTINGAN TERPUSAT
         function initStorage() {
             try {
                 const savedPosts = localStorage.getItem(STORAGE_KEY_POSTS);
                 state.posts = savedPosts ? JSON.parse(savedPosts) : [...DEFAULT_POSTS];
             } catch (e) {
-                console.error('Gagal membaca cadangan browser:', e);
                 state.posts = [...DEFAULT_POSTS];
             }
             state.isAdminLoggedIn = false;
@@ -437,7 +426,7 @@
 
         function savePostsToStorage() {
             try { localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(state.posts)); }
-            catch (e) { console.warn('Cadangan lokal tidak dapat disimpan:', e); }
+            catch (e) {}
         }
 
         function sortPosts(posts) {
@@ -490,7 +479,6 @@
             await dhDb.collection(POSTS_COLLECTION).doc(String(postId)).delete();
         }
 
-        // 5. NOTIFIKASI TOAST (PENGGANTI ALERT)
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -504,9 +492,7 @@
             `;
 
             container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
 
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
@@ -514,7 +500,6 @@
             }, 3500);
         }
 
-        // 6. KONTROL MENU SAMPING (SIDEBAR DRAWER KELUAR-MASUK)
         function toggleSidebar(open) {
             const sidebar = document.getElementById('left-sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -528,13 +513,10 @@
             } else {
                 sidebar.classList.add('-translate-x-full');
                 backdrop.classList.add('opacity-0', 'pointer-events-none');
-                setTimeout(() => {
-                    backdrop.classList.add('hidden');
-                }, 300);
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
             }
         }
 
-        // 7. RENDER NAVIGASI HORIZONTAL & SAMPING
         function renderNavigations() {
             const horizontalNav = document.getElementById('horizontal-nav-list');
             const sidebarNav = document.getElementById('sidebar-nav-list');
@@ -580,7 +562,6 @@
             }
         }
 
-        // 8. NAVIGASI HALAMAN
         function navigateTo(tabId) {
             state.currentTab = tabId;
             state.editingPostId = null;
@@ -590,27 +571,17 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // 9. RENDER KONTEN UTAMA BERDASARKAN MENU
         function renderMainContent() {
             const main = document.getElementById('main-content');
-
-            if (state.currentTab === 'beranda') {
-                renderHomePage(main);
-            } else if (state.currentTab === 'kontak') {
-                renderContactPage(main);
-            } else if (state.currentTab === 'admin') {
-                renderAdminPage(main);
-            } else {
-                renderCategoryPage(main, state.currentTab);
-            }
+            if (state.currentTab === 'beranda') renderHomePage(main);
+            else if (state.currentTab === 'kontak') renderContactPage(main);
+            else if (state.currentTab === 'admin') renderAdminPage(main);
+            else renderCategoryPage(main, state.currentTab);
         }
 
-        // 10. HALAMAN BERANDA
         function renderHomePage(container) {
             const latestPosts = state.posts.slice(0, 6);
-
             container.innerHTML = `
-                <!-- Hero Banner Sambutan -->
                 <section class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-goldAccent/30 mb-10 relative overflow-hidden">
                     <div class="absolute top-0 right-0 w-40 h-40 bg-goldAccent/10 rounded-bl-full pointer-events-none"></div>
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -623,7 +594,7 @@
                                 Mencetak Generasi Berilmu Amaliyah, Beramal Ilmiyah, & Berakhlak Salafiyah
                             </h2>
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                                Selamat datang di portal resmi <strong class="text-emeraldDeep">المعهد الاسلامي السلفى دارالحكم (Al-Ma'had Al-Islami As-Salafi Darul Hikam)</strong>. Kami berkomitmen menjaga tradisi pengkajian kitab-kitab kuning (turats) klasik dengan metode sorogan dan bandongan serta pembinaan karakter santri yang beradab.
+                                Selamat datang di portal resmi <strong class="text-emeraldDeep">المعهد الاسلامي السلفى دارالحكم (Sekolah PKBM Darul Hikam)</strong>. Kami berkomitmen menjaga tradisi pengkajian kitab-kitab kuning (turats) klasik dengan metode sorogan dan bandongan serta pembinaan karakter santri yang beradab.
                             </p>
                             <div class="pt-2 flex flex-wrap gap-3">
                                 <button type="button" onclick="navigateTo('pendaftaran')" class="px-6 py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm shadow-md transition flex items-center gap-2 cursor-pointer">
@@ -637,7 +608,6 @@
                             </div>
                         </div>
 
-                        <!-- Kartu Kutipan Arab / Mahfudzot -->
                         <div class="lg:col-span-4 bg-emeraldDeep text-white rounded-2xl p-6 border-2 border-goldAccent/50 shadow-lg text-center space-y-3">
                             <p class="text-xs uppercase tracking-widest text-goldLight font-semibold">Mutiara Hikmah Salaf</p>
                             <p dir="rtl" class="font-arabicBody text-2xl sm:text-3xl text-goldLight leading-loose">
@@ -651,7 +621,6 @@
                     </div>
                 </section>
 
-                <!-- Kartu Pintasan Pilar Pendidikan -->
                 <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
                     <div onclick="navigateTo('sistem-pendidikan')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-goldAccent shadow-xs hover:shadow-md transition group">
                         <div class="w-12 h-12 rounded-xl bg-emeraldDeep/10 text-emeraldDeep group-hover:bg-emeraldDeep group-hover:text-goldLight flex items-center justify-center text-xl mb-3 transition">
@@ -686,7 +655,6 @@
                     </div>
                 </section>
 
-                <!-- Daftar Informasi & Postingan Terbaru dari Semua Menu -->
                 <section>
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                         <div>
@@ -702,7 +670,6 @@
             `;
         }
 
-        // 11. HALAMAN KATEGORI MENU (PENDAFTARAN, SISTEM PENDIDIKAN, PROFIL, DLL)
         function renderCategoryPage(container, categoryId) {
             const menuObj = MENU_ITEMS.find(m => m.id === categoryId) || { label: 'Informasi', icon: 'fa-folder-open' };
             const filteredPosts = state.posts.filter(p => p.category === categoryId);
@@ -732,7 +699,7 @@
                         </div>
                         <div>
                             <h2 class="text-2xl sm:text-3xl font-bold text-emeraldDeep">${menuObj.label}</h2>
-                            <p class="text-xs sm:text-sm text-slate-500">المعهد الاسلامي السلفى دارالحكم • Al-Ma'had Al-Islami As-Salafi Darul Hikam</p>
+                            <p class="text-xs sm:text-sm text-slate-500">المعهد الاسلامي السلفى دارالحكم • Sekolah PKBM Darul Hikam</p>
                         </div>
                     </div>
                     <span class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emeraldDeep/10 text-emeraldDeep self-start sm:self-auto">
@@ -756,7 +723,6 @@
             `;
         }
 
-        // 12. KOMPONEN KARTU POSTINGAN
         function renderPostCard(post) {
             const catObj = POST_CATEGORIES.find(c => c.id === post.category);
             const catLabel = catObj ? catObj.label : post.category;
@@ -792,13 +758,12 @@
             `;
         }
 
-        // 13. MODAL BACA ARTIKEL LENGKAP
         function openArticleModal(postId) {
             const post = state.posts.find(p => p.id === postId);
             if (!post) return;
 
             const catObj = POST_CATEGORIES.find(c => c.id === post.category);
-            const fallbackImg = `https://placehold.co/900x450/0f3d2e/e5c158?text=Al-Ma'had+Darul+Hikam`;
+            const fallbackImg = `https://placehold.co/900x450/0f3d2e/e5c158?text=PKBM+Darul+Hikam`;
             const imgSrc = post.image && post.image.trim() !== '' ? post.image : fallbackImg;
 
             document.getElementById('modal-category-badge').textContent = catObj ? catObj.label : post.category;
@@ -829,7 +794,6 @@
             modal.classList.remove('flex');
         }
 
-        // 14. HALAMAN KONTAK PESANTREN
         function renderContactPage(container) {
             container.innerHTML = `
                 <div class="max-w-4xl mx-auto">
@@ -907,7 +871,7 @@
             showToast('Jazakumullahu Khairan! Pesan Anda telah dicatat oleh Sekretariat Ma\'had.');
         }
 
-        // 15. LEMBAR ADMINISTRATOR (LOGIN EMAIL & DASHBOARD POSTING)
+        // 15. LEMBAR ADMINISTRATOR & PENGAJUAN HAK AKSES MENURUT JABATAN
         function renderAdminPage(container) {
             if (!state.isAdminLoggedIn && state.currentUser) {
                 const user = state.currentUser;
@@ -917,10 +881,10 @@
                             <div class="bg-emeraldDeep p-6 text-center text-white border-b-2 border-goldAccent">
                                 <div class="w-14 h-14 rounded-2xl bg-goldAccent/20 border border-goldAccent text-goldLight flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-key"></i></div>
                                 <h2 class="text-xl font-bold">Pengajuan Hak Akses Pengurus</h2>
-                                <p class="text-xs text-emerald-200 mt-1">PKBM Darul Hikam</p>
+                                <p class="text-xs text-emerald-200 mt-1">Sekolah PKBM Darul Hikam</p>
                             </div>
                             <div class="p-6 sm:p-8 space-y-4">
-                                <p class="text-sm text-slate-600">Login sebagai <b>${escapeHtml(user.email || user.displayName || 'Pengguna')}</b>. Silakan pilih tugas yang ingin diajukan. Pengajuan akan menunggu persetujuan Admin Utama.</p>
+                                <p class="text-sm text-slate-600">Login sebagai <b>${escapeHtml(user.email || user.displayName || 'Pengguna')}</b>. Silakan pilih jabatan yang ingin diajukan. Pengajuan akan menunggu persetujuan Admin Utama.</p>
                                 <div id="access-request-status" class="hidden rounded-xl p-3 text-sm"></div>
                                 <form onsubmit="submitAccessRequest(event)" class="space-y-4">
                                     <div>
@@ -929,26 +893,26 @@
                                     </div>
                                     <div>
                                         <label class="block text-xs font-bold text-slate-700 mb-1.5">Jabatan yang diminta</label>
-                                        <select id="access-request-role" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
+                                        <select id="access-request-role" required class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm">
                                             <option value="">Pilih jabatan</option>
-                                            <option>Operator PKBM</option>
-                                            <option>Wali Kelas</option>
-                                            <option>Bagian Akademik</option>
-                                            <option>Administrasi</option>
-                                            <option>Bendahara</option>
-                                            <option>Pengelola Konten</option>
-                                            <option>Lainnya</option>
+                                            <option value="Operator PKBM">Operator PKBM</option>
+                                            <option value="Wali Kelas">Wali Kelas</option>
+                                            <option value="Bagian Akademik">Bagian Akademik</option>
+                                            <option value="Administrasi">Administrasi</option>
+                                            <option value="Bendahara">Bendahara</option>
+                                            <option value="Pengelola Konten">Pengelola Konten</option>
+                                            <option value="Lainnya">Lainnya</option>
                                         </select>
                                     </div>
                                     <div>
                                         <label class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan / alasan pengajuan</label>
                                         <textarea id="access-request-note" rows="3" maxlength="500" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm" placeholder="Tuliskan keterangan singkat"></textarea>
                                     </div>
-                                    <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm"><i class="fa-solid fa-paper-plane mr-2"></i>Kirim Pengajuan</button>
+                                    <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm cursor-pointer"><i class="fa-solid fa-paper-plane mr-2"></i>Kirim Pengajuan</button>
                                 </form>
                                 <div class="flex gap-2">
-                                    <button type="button" onclick="handleAdminLogout()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-semibold">Keluar</button>
-                                    <button type="button" onclick="navigateTo('beranda')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-semibold">Kembali ke Beranda</button>
+                                    <button type="button" onclick="handleAdminLogout()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-semibold cursor-pointer">Keluar</button>
+                                    <button type="button" onclick="navigateTo('beranda')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-semibold cursor-pointer">Kembali ke Beranda</button>
                                 </div>
                             </div>
                         </div>
@@ -956,6 +920,7 @@
                 loadMyAccessRequest();
                 return;
             }
+
             if (!state.isAdminLoggedIn) {
                 container.innerHTML = `
                     <div class="max-w-md mx-auto my-6">
@@ -969,9 +934,9 @@
                             </div>
 
                             <form onsubmit="handleAdminLogin(event)" class="p-6 sm:p-8 space-y-4">
-                                <p class="text-sm text-slate-600 text-center">Masuk menggunakan akun terdaftar. Dashboard hanya dapat dibuka oleh administrator Darul Hikam.</p>
+                                <p class="text-sm text-slate-600 text-center">Masuk menggunakan akun email atau Google terdaftar. Selain administrator, pengajuan akses dilakukan menurut jabatan.</p>
                                 <div>
-                                    <label for="admin-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email Admin</label>
+                                    <label for="admin-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email</label>
                                     <div class="relative">
                                         <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
                                         <input type="email" id="admin-email" required autocomplete="username" placeholder="nama@email.com"
@@ -1041,8 +1006,8 @@
                     <section class="bg-white rounded-3xl p-6 border border-goldAccent/40 shadow-sm">
                         <div class="flex items-center justify-between gap-3 mb-4">
                             <div><h3 class="font-bold text-lg text-emeraldDeep"><i class="fa-solid fa-user-check text-goldAccent mr-2"></i>Pengajuan Hak Akses</h3>
-                            <p class="text-xs text-slate-500">Tinjau permintaan pengguna PKBM.</p></div>
-                            <button type="button" onclick="loadAccessRequests()" class="px-3 py-2 rounded-lg bg-emeraldDeep text-white text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>Perbarui</button>
+                            <p class="text-xs text-slate-500">Tinjau permintaan pengguna PKBM menurut jabatan.</p></div>
+                            <button type="button" onclick="loadAccessRequests()" class="px-3 py-2 rounded-lg bg-emeraldDeep text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-rotate mr-1"></i>Perbarui</button>
                         </div>
                         <div id="admin-access-requests" class="text-sm text-slate-500">Memuat pengajuan...</div>
                     </section>
@@ -1103,7 +1068,7 @@
                                     <div>
                                         <label class="block text-xs font-bold text-slate-700 mb-1">Isi Lengkap Artikel / Pengumuman *</label>
                                         <textarea id="post-content" rows="5" required placeholder="Tuliskan detail lengkap pengumuman, kurikulum, atau kajian di sini..."
-                                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">${editingPost ? escapeHtml(editingPost.content) : ''}</textarea>
+                                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-emeraldDeep text-sm">${editingPost ? escapeHtml(editingPost.content) : ''}</textarea>
                                     </div>
 
                                     <button type="submit" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
@@ -1175,7 +1140,7 @@
             }).join('');
         }
 
-        // 16. AKSI LOGIN, LOGOUT, TAMBAH, EDIT, HAPUS POSTINGAN
+        // 16. AKSI LOGIN, LOGOUT, PENGAJUAN HAK AKSES, DAN CRUD POSTINGAN
         async function handleAdminLogin(e) {
             e.preventDefault();
             if (!dhAuth) return showToast('Firebase belum siap. Muat ulang halaman.', 'error');
@@ -1219,14 +1184,18 @@
             const note = document.getElementById('access-request-note').value.trim();
             if (!name || !role) return showToast('Nama dan jabatan wajib diisi.', 'error');
             try {
-                const ref = dhDb.collection('darul_hikam_access_requests').doc(user.uid);
+                const ref = dhDb.collection(ACCESS_REQUESTS_COLLECTION).doc(user.uid);
                 const old = await ref.get();
                 if (old.exists && old.data().status === 'aktif') {
                     showToast('Hak akses Anda sudah aktif. Hubungi Admin jika perlu perubahan.', 'success');
                     return;
                 }
                 await ref.set({
-                    uid: user.uid, name, email: user.email || '', requestedRole: role, note,
+                    uid: user.uid,
+                    name,
+                    email: user.email || '',
+                    requestedRole: role,
+                    note,
                     status: 'menunggu',
                     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1243,15 +1212,16 @@
             const user = state.currentUser || (dhAuth && dhAuth.currentUser);
             if (!user || !dhDb) return;
             try {
-                const snap = await dhDb.collection('darul_hikam_access_requests').doc(user.uid).get();
+                const snap = await dhDb.collection(ACCESS_REQUESTS_COLLECTION).doc(user.uid).get();
                 const box = document.getElementById('access-request-status');
                 if (!box) return;
                 box.classList.remove('hidden');
                 if (snap.exists) {
                     const d = snap.data();
                     const status = String(d.status || 'menunggu');
+                    const roleInfo = d.requestedRole ? ` (${d.requestedRole})` : '';
                     box.className = 'rounded-xl p-3 text-sm ' + (status === 'aktif' ? 'bg-emerald-50 text-emerald-800' : status === 'nonaktif' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800');
-                    box.textContent = 'Status pengajuan: ' + status.toUpperCase() + (d.adminNote ? ' — ' + d.adminNote : '');
+                    box.textContent = 'Status pengajuan' + roleInfo + ': ' + status.toUpperCase() + (d.adminNote ? ' — ' + d.adminNote : '');
                 } else {
                     box.className = 'rounded-xl p-3 text-sm bg-slate-50 text-slate-600';
                     box.textContent = 'Belum ada pengajuan hak akses.';
@@ -1266,7 +1236,7 @@
             if (!box || !state.isAdminLoggedIn || !dhDb) return;
             box.innerHTML = '<p class="text-slate-500">Memuat pengajuan...</p>';
             try {
-                const snap = await dhDb.collection('darul_hikam_access_requests').orderBy('createdAt', 'desc').get();
+                const snap = await dhDb.collection(ACCESS_REQUESTS_COLLECTION).orderBy('createdAt', 'desc').get();
                 if (snap.empty) { box.innerHTML = '<p class="text-slate-500">Belum ada pengajuan hak akses.</p>'; return; }
                 box.innerHTML = snap.docs.map(doc => {
                     const d = doc.data();
@@ -1276,9 +1246,9 @@
                         <p class="text-xs text-slate-500 mt-1">${safe(d.email)} · ${safe(d.requestedRole)}</p>
                         <p class="text-sm text-slate-600 mt-2">${safe(d.note || 'Tanpa keterangan')}</p>
                         <div class="flex flex-wrap gap-2 mt-3">
-                            <button type="button" onclick="setAccessRequestStatus('${doc.id}','aktif')" class="px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold">Aktifkan</button>
-                            <button type="button" onclick="setAccessRequestStatus('${doc.id}','nonaktif')" class="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-bold">Nonaktifkan</button>
-                            <button type="button" onclick="setAccessRequestStatus('${doc.id}','menunggu')" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-bold">Menunggu</button>
+                            <button type="button" onclick="setAccessRequestStatus('${doc.id}','aktif')" class="px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold cursor-pointer">Aktifkan</button>
+                            <button type="button" onclick="setAccessRequestStatus('${doc.id}','nonaktif')" class="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer">Nonaktifkan</button>
+                            <button type="button" onclick="setAccessRequestStatus('${doc.id}','menunggu')" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-bold cursor-pointer">Menunggu</button>
                         </div>
                     </div>`;
                 }).join('');
@@ -1291,8 +1261,9 @@
         async function setAccessRequestStatus(uid, status) {
             if (!state.isAdminLoggedIn || !dhDb) return showToast('Hanya Admin Utama yang dapat mengubah status.', 'error');
             try {
-                await dhDb.collection('darul_hikam_access_requests').doc(uid).update({
-                    status, updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                await dhDb.collection(ACCESS_REQUESTS_COLLECTION).doc(uid).update({
+                    status,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
                     reviewedBy: state.adminEmail
                 });
                 showToast('Status pengajuan diubah menjadi ' + status + '.', 'success');
@@ -1333,36 +1304,59 @@
             return messages[code] || ('Login gagal: ' + (error && error.message ? error.message : 'Kesalahan tidak diketahui.'));
         }
 
-        function initFirebaseAuth() {
-            try {
-                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-                dhAuth = firebase.auth();
-                dhDb = firebase.firestore();
-                dhGoogleProvider = new firebase.auth.GoogleAuthProvider();
+async function checkActiveAccessRequest(user) {
+    if (!user || !dhDb) return false;
+    try {
+        const snap = await dhDb.collection(ACCESS_REQUESTS_COLLECTION).doc(user.uid).get();
+        if (!snap.exists) return false;
+        const data = snap.data() || {};
+        return String(data.status || '').toLowerCase() === 'aktif';
+    } catch (err) {
+        console.error('Check active access request error:', err);
+        return false;
+    }
+}
+
+function initFirebaseAuth() {
+    try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        dhAuth = firebase.auth();
+        dhDb = firebase.firestore();
+        dhGoogleProvider = new firebase.auth.GoogleAuthProvider();
+        loadPostsFromFirestore();
+
+        dhAuth.onAuthStateChanged(async (user) => {
+            const email = user && user.email ? user.email.toLowerCase() : '';
+            const isSuperAdmin = !!user && DH_ADMINS.map(e => e.toLowerCase()).includes(email);
+            const hasApprovedRequest = !isSuperAdmin && user ? await checkActiveAccessRequest(user) : false;
+            const allowed = isSuperAdmin || hasApprovedRequest;
+
+            state.currentUser = user || null;
+            state.isAdminLoggedIn = allowed;
+            state.adminEmail = allowed && user ? user.email : '';
+
+            if (allowed) {
+                showToast(
+                    isSuperAdmin
+                        ? 'Berhasil masuk sebagai administrator Darul Hikam.'
+                        : 'Hak akses aktif. Masuk ke panel pengelolaan Darul Hikam.'
+                );
                 loadPostsFromFirestore();
-                dhAuth.onAuthStateChanged(async (user) => {
-                    const email = user && user.email ? user.email.toLowerCase() : '';
-                    const allowed = !!user && DH_ADMINS.includes(email);
-                    state.currentUser = user || null;
-                    state.isAdminLoggedIn = allowed;
-                    state.adminEmail = allowed ? user.email : '';
-                    if (allowed) {
-                        showToast('Berhasil masuk sebagai administrator Darul Hikam.');
-                        loadPostsFromFirestore();
-                    } else if (user) {
-                        showToast('Login berhasil. Silakan ajukan hak akses pengurus.');
-                    }
-                    renderNavigations();
-                    if (state.currentTab === 'admin') {
-                        renderMainContent();
-                        if (allowed) setTimeout(loadAccessRequests, 250);
-                    }
-                });
-            } catch (error) {
-                console.error('Firebase initialization error:', error);
-                showToast('Firebase gagal diinisialisasi. Periksa konfigurasi Firebase.', 'error');
+            } else if (user) {
+                showToast('Login berhasil. Silakan ajukan hak akses menurut jabatan.');
             }
-        }
+
+            renderNavigations();
+            if (state.currentTab === 'admin') {
+                renderMainContent();
+                if (isSuperAdmin) setTimeout(loadAccessRequests, 250);
+            }
+        });
+    } catch (error) {
+        console.error('Firebase initialization error:', error);
+        showToast('Firebase gagal diinisialisasi. Periksa konfigurasi Firebase.', 'error');
+    }
+}
 
         async function handleSavePost(e) {
             e.preventDefault();
@@ -1456,7 +1450,6 @@
             }
         }
 
-        // Helper Keamanan HTML (Mencegah XSS saat input teks)
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)
@@ -1467,7 +1460,6 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // 17. JALANKAN SAAT HALAMAN DIMUAT
         window.addEventListener('DOMContentLoaded', () => {
             initStorage();
             renderNavigations();
@@ -1478,9 +1470,7 @@
 
     <!-- === FLOATING AI ASSISTANT CHAT DARUL HIKAM === -->
     <div id="dh-ai-widget" class="fixed bottom-20 right-4 sm:right-6 z-40 flex flex-col items-end pointer-events-none">
-        <!-- Panel Jendela Chat -->
         <div id="ai-chat-panel" class="ai-chat-closed mb-3 w-[92vw] max-w-[380px] bg-ivoryCard rounded-3xl shadow-2xl border-2 border-goldAccent/60 overflow-hidden flex flex-col" style="height: 490px; max-height: calc(100vh - 150px);">
-            <!-- Header Chat -->
             <div class="bg-gradient-to-r from-emeraldDark via-emeraldDeep to-emeraldLight text-white px-4 py-3.5 border-b border-goldAccent/40 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-2xl bg-goldAccent/20 border border-goldAccent text-goldLight flex items-center justify-center shrink-0">
@@ -1504,7 +1494,6 @@
                 </div>
             </div>
 
-            <!-- Saran Pertanyaan Cepat -->
             <div class="px-3 py-2 bg-ivoryBg border-b border-slate-200/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
                 <button type="button" onclick="sendQuickAiPrompt('Bagaimana syarat dan alur pendaftaran santri baru di Darul Hikam?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-emeraldDeep text-emeraldDeep hover:text-goldLight border border-emeraldDeep/20 text-[11px] font-medium whitespace-nowrap transition cursor-pointer">
                     Syarat PSB
@@ -1517,12 +1506,8 @@
                 </button>
             </div>
 
-            <!-- Area Riwayat Pesan -->
-            <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-ivoryBg/60">
-                <!-- Pesan sambutan awal dirender via JS -->
-            </div>
+            <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-ivoryBg/60"></div>
 
-            <!-- Form Input Pesan -->
             <form id="ai-chat-form" onsubmit="handleAiChatSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
                 <input
                     type="text"
@@ -1542,7 +1527,6 @@
             </form>
         </div>
 
-        <!-- Tombol Melayang (Floating Button) Asisten AI -->
         <button
             type="button"
             id="ai-chat-toggle-btn"
@@ -1678,9 +1662,7 @@
                         (parsed.data && (parsed.data.reply || parsed.data.response || parsed.data.answer || parsed.data.text));
                     if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
                 }
-            } catch (_) {
-                // Jika balasan bukan JSON, kembalikan teks mentahnya
-            }
+            } catch (_) {}
             return trimmed;
         }
 
@@ -1715,9 +1697,7 @@
             try {
                 const response = await fetch(DH_AI_SCRIPT_URL, {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "text/plain;charset=utf-8"
-                    },
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify({
                         message: userMessage,
                         prompt: userMessage,
@@ -1726,10 +1706,7 @@
                     })
                 });
 
-                if (!response.ok) {
-                    throw new Error("HTTP " + response.status);
-                }
-
+                if (!response.ok) throw new Error("HTTP " + response.status);
                 const responseText = await response.text();
                 const reply = extractAiReplyText(responseText);
 
@@ -1758,183 +1735,177 @@
             renderAiWelcomeMessage();
         });
     </script>
-<!-- === FLOATING PILL RADIO PLAYER DARUL HIKAM === -->
-<style type='text/css'>
-  #dh-pill-wrapper {
-    position: fixed;
-    bottom: 20px;
-    left: 20px;
-    z-index: 9999;
-    font-family: 'Roboto', sans-serif;
-  }
 
-  /* Bentuk Lonjong (Pill) di Pojok Kiri Bawah */
-  .dh-pill-player {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 14px 7px 8px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
-    border: 2px solid #d4af37;
-    color: #fffdf5;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-    transition: transform 0.22s ease, box-shadow 0.22s ease;
-  }
-  .dh-pill-player:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
-  }
+    <!-- === FLOATING PILL RADIO PLAYER DARUL HIKAM === -->
+    <style type='text/css'>
+      #dh-pill-wrapper {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        z-index: 9999;
+        font-family: 'Roboto', sans-serif;
+      }
 
-  /* Tombol Logo Play/Pause Bulat di Kiri Lonjong */
-  .dh-pill-btn {
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: #d4af37;
-    color: #022c22;
-    border: none;
-    font-size: 15px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    position: relative;
-    transition: transform 0.2s ease, background 0.2s ease;
-  }
-  .dh-pill-btn:hover {
-    background: #f3d266;
-    transform: scale(1.05);
-  }
+      .dh-pill-player {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 14px 7px 8px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
+        border: 2px solid #d4af37;
+        color: #fffdf5;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+      }
+      .dh-pill-player:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
+      }
 
-  /* Efek denyut saat siaran aktif */
-  .dh-pill-btn.is-playing::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    border: 2px solid #f3d266;
-    animation: dhPillPulse 1.6s infinite;
-    pointer-events: none;
-  }
-  @keyframes dhPillPulse {
-    0% { transform: scale(0.95); opacity: 0.85; }
-    100% { transform: scale(1.25); opacity: 0; }
-  }
+      .dh-pill-btn {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #d4af37;
+        color: #022c22;
+        border: none;
+        font-size: 15px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        position: relative;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+      .dh-pill-btn:hover {
+        background: #f3d266;
+        transform: scale(1.05);
+      }
 
-  /* Teks Sebelah Logo Player */
-  .dh-pill-label {
-    display: flex;
-    flex-direction: column;
-    cursor: pointer;
-    padding-right: 4px;
-  }
-  .dh-pill-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: #f3d266;
-    line-height: 1.15;
-    white-space: nowrap;
-  }
-  #dh-radio-status {
-    font-size: 10.5px;
-    color: #d1fae5;
-    line-height: 1.25;
-    margin-top: 2px;
-    white-space: nowrap;
-  }
+      .dh-pill-btn.is-playing::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 2px solid #f3d266;
+        animation: dhPillPulse 1.6s infinite;
+        pointer-events: none;
+      }
+      @keyframes dhPillPulse {
+        0% { transform: scale(0.95); opacity: 0.85; }
+        100% { transform: scale(1.25); opacity: 0; }
+      }
 
-  /* Pengatur Volume Ringkas */
-  .dh-pill-vol {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding-left: 8px;
-    border-left: 1px solid rgba(212, 175, 55, 0.35);
-    font-size: 11px;
-    color: #e6d293;
-  }
-  #dh-radio-vol {
-    width: 64px;
-    accent-color: #d4af37;
-    cursor: pointer;
-  }
+      .dh-pill-label {
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+        padding-right: 4px;
+      }
+      .dh-pill-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #f3d266;
+        line-height: 1.15;
+        white-space: nowrap;
+      }
+      #dh-radio-status {
+        font-size: 10.5px;
+        color: #d1fae5;
+        line-height: 1.25;
+        margin-top: 2px;
+        white-space: nowrap;
+      }
 
-  @media (max-width: 480px) {
-    #dh-pill-wrapper {
-      bottom: 14px;
-      left: 14px;
-    }
-    .dh-pill-vol {
-      display: none;
-    }
-    .dh-pill-player {
-      padding: 6px 12px 6px 7px;
-      gap: 8px;
-    }
-    .dh-pill-btn {
-      width: 36px;
-      height: 36px;
-      font-size: 14px;
-    }
-    .dh-pill-title {
-      font-size: 12px;
-    }
-  }
-</style>
+      .dh-pill-vol {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding-left: 8px;
+        border-left: 1px solid rgba(212, 175, 55, 0.35);
+        font-size: 11px;
+        color: #e6d293;
+      }
+      #dh-radio-vol {
+        width: 64px;
+        accent-color: #d4af37;
+        cursor: pointer;
+      }
 
-<div id='dh-pill-wrapper'>
-  <div class='dh-pill-player'>
-    <button class='dh-pill-btn' id='dh-play-btn' onclick='toggleDhRadio()' title='Putar / Jeda Radio'>&#9654;</button>
-    <div class='dh-pill-label' onclick='toggleDhRadio()' title='Klik untuk memutar atau menjeda'>
-      <span class='dh-pill-title'>Radio Darul Hikam</span>
-      <span id='dh-radio-status'>Siaran Kajian &amp; Murottal</span>
+      @media (max-width: 480px) {
+        #dh-pill-wrapper {
+          bottom: 14px;
+          left: 14px;
+        }
+        .dh-pill-vol {
+          display: none;
+        }
+        .dh-pill-player {
+          padding: 6px 12px 6px 7px;
+          gap: 8px;
+        }
+        .dh-pill-btn {
+          width: 36px;
+          height: 36px;
+          font-size: 14px;
+        }
+        .dh-pill-title {
+          font-size: 12px;
+        }
+      }
+    </style>
+
+    <div id='dh-pill-wrapper'>
+      <div class='dh-pill-player'>
+        <button class='dh-pill-btn' id='dh-play-btn' onclick='toggleDhRadio()' title='Putar / Jeda Radio'>&#9654;</button>
+        <div class='dh-pill-label' onclick='toggleDhRadio()' title='Klik untuk memutar atau menjeda'>
+          <span class='dh-pill-title'>Radio Darul Hikam</span>
+          <span id='dh-radio-status'>Siaran Kajian &amp; Murottal</span>
+        </div>
+        <div class='dh-pill-vol'>
+          <span>Vol</span>
+          <input id='dh-radio-vol' max='1' min='0' onchange='setDhVolume(this.value)' step='0.1' type='range' value='0.8'/>
+        </div>
+      </div>
+
+      <audio id='dh-audio-stream' preload='none'>
+        <source src='https://stream.zeno.fm/aqthwogyblxvv' type='audio/mpeg'/>
+      </audio>
     </div>
-    <div class='dh-pill-vol'>
-      <span>Vol</span>
-      <input id='dh-radio-vol' max='1' min='0' onchange='setDhVolume(this.value)' step='0.1' type='range' value='0.8'/>
-    </div>
-  </div>
 
-  <!-- GANTI URL STREAMING DI BAWAH INI DENGAN LINK STREAMING RADIO ANDA -->
-  <audio id='dh-audio-stream' preload='none'>
-    <source src='https://stream.zeno.fm/aqthwogyblxvv' type='audio/mpeg'/>
-  </audio>
-</div>
+    <script type='text/javascript'>
+    //<![CDATA[
+      var dhAudio = document.getElementById("dh-audio-stream");
+      var dhBtn = document.getElementById("dh-play-btn");
+      var dhStatus = document.getElementById("dh-radio-status");
 
-<script type='text/javascript'>
-//<![CDATA[
-  var dhAudio = document.getElementById("dh-audio-stream");
-  var dhBtn = document.getElementById("dh-play-btn");
-  var dhStatus = document.getElementById("dh-radio-status");
+      function toggleDhRadio() {
+        if (dhAudio.paused) {
+          dhStatus.innerText = "Menghubungkan...";
+          dhAudio.play().then(function() {
+            dhBtn.innerHTML = "&#10074;&#10074;";
+            dhBtn.classList.add("is-playing");
+            dhStatus.innerText = "Sedang Mengudara (LIVE)";
+          }).catch(function(err) {
+            dhBtn.innerHTML = "&#9654;";
+            dhBtn.classList.remove("is-playing");
+            dhStatus.innerText = "Gagal memuat siaran";
+          });
+        } else {
+          dhAudio.pause();
+          dhBtn.innerHTML = "&#9654;";
+          dhBtn.classList.remove("is-playing");
+          dhStatus.innerText = "Siaran Dijeda";
+        }
+      }
 
-  function toggleDhRadio() {
-    if (dhAudio.paused) {
-      dhStatus.innerText = "Menghubungkan...";
-      dhAudio.play().then(function() {
-        dhBtn.innerHTML = "&#10074;&#10074;";
-        dhBtn.classList.add("is-playing");
-        dhStatus.innerText = "Sedang Mengudara (LIVE)";
-      }).catch(function(err) {
-        dhBtn.innerHTML = "&#9654;";
-        dhBtn.classList.remove("is-playing");
-        dhStatus.innerText = "Gagal memuat siaran";
-      });
-    } else {
-      dhAudio.pause();
-      dhBtn.innerHTML = "&#9654;";
-      dhBtn.classList.remove("is-playing");
-      dhStatus.innerText = "Siaran Dijeda";
-    }
-  }
-
-  function setDhVolume(val) {
-    dhAudio.volume = val;
-  }
-//]]>
-</script>
-<!-- === END FLOATING PILL RADIO PLAYER === -->
+      function setDhVolume(val) {
+        dhAudio.volume = val;
+      }
+    //]]>
+    </script>
 </body>
 </html>
