@@ -113,14 +113,12 @@
                 <!-- Logo Pesantren -->
                 <a href="#beranda" class="flex items-center gap-3 group">
                     <div class="rounded-xl bg-gradient- flex items-center justify-center text-amber-400 shadow-md border border-amber-500/30 group-hover:scale-105 transition-transform">
-                 <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 50%; height: auto;'/>
+                        <img alt="Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم" src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" style="max-width: 50%; height: auto;"/>
                     </div>
                     <div>
-                 <span>
-                          
-                          <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/files/1797162035202-2fa4bd4c-f38d-4b63-ba9b-13c05eb1bf7c.png' style='max-width: 65%; height: auto;'/>
-                          
-                      </span>
+                        <span>
+                            <img alt="Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم" src="https://www.image2url.com/r2/default/files/1797162035202-2fa4bd4c-f38d-4b63-ba9b-13c05eb1bf7c.png" style="max-width: 65%; height: auto;"/>
+                        </span>
                         <h1 class="text-lg sm:text-xl font-extrabold text-emerald-950 tracking-tight leading-tight">
                             PP <span class="text-emerald-700">DARUL HIKAM</span>
                         </h1>
@@ -690,7 +688,7 @@
                         </li>
                         <li class="flex items-center gap-2">
                             <i data-lucide="mail" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                            <span></span>
+                            <span>abishaqdaf@gmail.com</span>
                         </li>
                     </ul>
                 </div>
@@ -711,12 +709,12 @@
         <div class="p-5 sm:p-7">
           <div id="admin-login-view" class="max-w-md mx-auto py-5">
             <h3 class="text-lg font-bold text-emerald-950 mb-1">Login Administrator</h3>
-            <p class="text-sm text-slate-500 mb-5">Masuk dengan akun Google administrator yang telah diizinkan.</p>
+            <p class="text-sm text-slate-500 mb-5">Masuk dengan akun Google administrator atau pengurus yang telah diaktifkan.</p>
             <button type="button" id="admin-google-login" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold rounded-xl px-4 py-3 shadow-sm">
               <svg aria-hidden="true" viewBox="0 0 48 48" class="w-5 h-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.26 5.47-4.75 7.16l7.27 5.64c4.25-3.92 6.7-9.7 6.7-17.27z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.27-5.64c-2.02 1.36-4.61 2.17-8.64 2.17-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
               Masuk dengan Google
             </button>
-            <p class="text-xs text-slate-500 mt-3">Gunakan akun Google Anda. Admin utama: <strong>abishaq@gmail.com</strong>.</p>
+            <p class="text-xs text-slate-500 mt-3">Gunakan akun Google Anda. Admin utama: <strong>abishaqdaf@gmail.com</strong>.</p>
             <div class="mt-5 border-t border-cream-200 pt-5">
               <h4 class="font-bold text-emerald-950">Belum memiliki akses pengurus?</h4>
               <p class="text-sm text-slate-500 mt-1 mb-3">Masuk dengan Google, lalu ajukan jabatan pengurus. Admin utama akan meninjau permohonan Anda.</p>
@@ -1192,16 +1190,17 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
         const firebaseConfig = {
-            apiKey: "AIzaSyAEeGdlLEEbu-PVr9HaXLbNZHRJeOJmExg",
-            authDomain: "darul-hikam-website.firebaseapp.com",
-            projectId: "darul-hikam-website",
-            storageBucket: "darul-hikam-website.firebasestorage.app",
-            messagingSenderId: "658003464339",
-            appId: "1:658003464339:web:3f31fbe028ff559ef8fd66",
-            measurementId: "G-JNNQSRPRPD"
+          apiKey: "AIzaSyCAj456KqysCCt6q7WmveOtSXk0kvVOmSY",
+          authDomain: "ponpes-4a6b1.firebaseapp.com",
+          projectId: "ponpes-4a6b1",
+          storageBucket: "ponpes-4a6b1.firebasestorage.app",
+          messagingSenderId: "314837869633",
+          appId: "1:314837869633:web:3ff222162ac2349f3b12c0",
+          measurementId: "G-PNT9SVPXT4"
         };
 
         const ADMIN_EMAIL = "abishaqdaf@gmail.com";
@@ -1227,7 +1226,51 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
         const $ = (id) => document.getElementById(id);
         const esc = (value = "") => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-        window.openAdminPanel = () => { $("admin-panel").classList.remove("hidden"); document.body.classList.add("overflow-hidden"); if (window.lucide) lucide.createIcons(); };
+        function isUserMainAdmin(user) {
+            return !!user && (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        }
+
+        function isUserActiveStaff(user) {
+            if (!user) return false;
+            const emailLower = (user.email || "").toLowerCase();
+            return accessRequestsCache.some(
+                x => (x.uid === user.uid || (emailLower && (x.email || "").toLowerCase() === emailLower)) && x.status === "aktif"
+            );
+        }
+
+        function updateAdminView(user) {
+            const mainAdmin = isUserMainAdmin(user);
+            const activeStaff = isUserActiveStaff(user);
+            signedAdmin = mainAdmin || activeStaff;
+
+            $("admin-login-view").classList.toggle("hidden", !!user);
+            $("access-request-view").classList.toggle("hidden", !user || signedAdmin);
+            $("admin-dashboard-view").classList.toggle("hidden", !signedAdmin);
+
+            if (user && !signedAdmin) {
+                $("access-request-user").textContent = "Login sebagai " + (user.displayName || user.email) + ". Isi formulir untuk meminta akses pengurus.";
+                const own = accessRequestsCache.find(x => x.uid === user.uid || (user.email && (x.email || "").toLowerCase() === user.email.toLowerCase()));
+                if (own) {
+                    showAccessStatus("Status pengajuan Anda: " + (own.status || "menunggu").toUpperCase() + ". " + (own.jabatan ? "Jabatan: " + own.jabatan + "." : ""));
+                }
+            }
+
+            if (signedAdmin) {
+                $("admin-account-label").textContent = mainAdmin
+                    ? "Login sebagai Admin Utama (" + user.email + ")"
+                    : "Login sebagai Pengurus Aktif (" + user.email + ")";
+                renderAdminPosts();
+                renderAdminPsb();
+                renderAdminAccessRequests();
+            }
+        }
+
+        window.openAdminPanel = () => {
+            $("admin-panel").classList.remove("hidden");
+            document.body.classList.add("overflow-hidden");
+            if (currentUser) updateAdminView(currentUser);
+            if (window.lucide) lucide.createIcons();
+        };
         window.closeAdminPanel = () => { $("admin-panel").classList.add("hidden"); document.body.classList.remove("overflow-hidden"); };
         window.resetAdminPostForm = () => {
             editingPostId = null;
@@ -1371,8 +1414,14 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
         }
         onSnapshot(query(accessRequestsRef, orderBy("createdAt", "desc")), snap => {
             accessRequestsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (currentUser) updateAdminView(currentUser);
             if (signedAdmin) renderAdminAccessRequests();
-        }, err => { console.warn("Permintaan hak akses belum dapat dibaca:", err); if ($("admin-access-list")) $("admin-access-list").innerHTML = '<p class="text-sm text-rose-700">Tidak dapat memuat permohonan. Periksa Firestore Rules untuk koleksi darul_hikam_access_requests.</p>'; });
+        }, err => {
+            console.warn("Permintaan hak akses belum dapat dibaca:", err);
+            if ($("admin-access-list")) {
+                $("admin-access-list").innerHTML = `<p class="text-sm text-rose-700 rounded-xl bg-rose-50 p-4">Gagal memuat permohonan (${esc(err.code || err.message)}). Periksa Firestore Rules untuk koleksi darul_hikam_access_requests.</p>`;
+            }
+        });
 
         $("access-request-entry").addEventListener("click", async () => {
             const msg = $("admin-login-message");
@@ -1407,19 +1456,7 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
         // ==========================================
         onAuthStateChanged(auth, user => {
             currentUser = user;
-            signedAdmin = !!user && (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
-            $("admin-login-view").classList.toggle("hidden", !!user);
-            $("access-request-view").classList.toggle("hidden", !user || signedAdmin);
-            $("admin-dashboard-view").classList.toggle("hidden", !signedAdmin);
-            if (user && !signedAdmin) {
-                $("access-request-user").textContent = "Login sebagai " + (user.displayName || user.email) + ". Isi formulir untuk meminta akses pengurus.";
-                const own = accessRequestsCache.find(x => x.uid === user.uid);
-                if (own) showAccessStatus("Status pengajuan Anda: " + (own.status || "menunggu").toUpperCase() + ". " + (own.jabatan ? "Jabatan: " + own.jabatan + "." : ""));
-            }
-            if (signedAdmin) {
-                $("admin-account-label").textContent = "Login sebagai " + user.email;
-                renderAdminPosts(); renderAdminPsb(); renderAdminAccessRequests();
-            }
+            updateAdminView(user);
         });
 
         $("admin-google-login").addEventListener("click", async () => {
@@ -1431,12 +1468,8 @@ Jangan mengarang biaya pendidikan, nomor telepon, jadwal, fasilitas, jenjang khu
             try {
                 const provider = new GoogleAuthProvider();
                 provider.setCustomParameters({ prompt: "select_account" });
-                const credential = await signInWithPopup(auth, provider);
-                if ((credential.user.email || "").toLowerCase() !== ADMIN_EMAIL) {
-                    await signOut(auth);
-                    throw new Error("Akun Google yang dipilih bukan admin. Pilih " + ADMIN_EMAIL + ".");
-                }
-                msg.textContent = "Login Google berhasil.";
+                await signInWithPopup(auth, provider);
+                msg.textContent = "Login Google berhasil. Memeriksa hak akses...";
             } catch (err) {
                 console.error("Google admin login:", err);
                 let message = err.message || "Login Google gagal.";
