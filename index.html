@@ -125,6 +125,16 @@ body.dark .as-edit{background:#16291f}
 .as-wrap.as-dark .as-chip{background:#16291f;border-color:#24382f;color:#e6f2ec}
 .as-wrap.as-dark .as-edit{background:#16291f;color:#9fe0c0}
 .as-wrap.as-dark .as-typing i{background:#5f7d6f}
+
+/* ===== Asisten Santri: ekspor ===== */
+.as-menu{position:absolute;right:0;top:40px;min-width:190px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:5px;z-index:30;display:none}
+.as-menu.show{display:block}
+.as-menu button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;padding:9px 11px;border-radius:8px;font-size:12px;font-weight:600;color:inherit;text-align:left}
+.as-menu button:hover{background:var(--mint)}
+.as-menu i{width:15px;color:var(--green2)}
+.as-hbtns{position:relative}
+.as-wrap.as-dark .as-menu{background:#14261f;border-color:#24382f;color:#e6f2ec}
+.as-wrap.as-dark .as-menu button:hover{background:#1d3329}
 </style>
 </head>
 <body>
@@ -312,6 +322,38 @@ function asClearAll(){
  asToast('Riwayat chat dihapus');
 }
 let asLoadedFor=null;
+function asStamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())}
+function asDownload(name,mime,content){
+ const b=new Blob([content],{type:mime+';charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
+ a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);
+}
+function asExport(fmt){
+ if(!asMsgs.length){asToast('Belum ada riwayat untuk diunduh');return}
+ const who=currentProfile.nama||currentUser?.email||'Pengguna',when=new Date().toLocaleString('id-ID');
+ const label=m=>m.role==='user'?who:'Asisten Santri';
+ const fl=m=>(m.files&&m.files.length)?'[Lampiran: '+m.files.map(f=>f.name).join(', ')+']':'';
+ const base='asisten-santri-'+asStamp();
+ if(fmt==='json'){
+  asDownload(base+'.json','application/json',JSON.stringify({judul:'Riwayat Chat Asisten Santri',pengguna:who,diekspor:when,pesan:asMsgs.map(m=>({peran:m.role==='user'?'pengguna':'asisten',isi:m.content,lampiran:(m.files||[]).map(f=>f.name),penilaian:m.fb||''}))},null,2));
+ }else if(fmt==='md'){
+  let t='# Riwayat Chat Asisten Santri\n\n- Pengguna: '+who+'\n- Diekspor: '+when+'\n\n---\n\n';
+  asMsgs.forEach(m=>{t+='**'+label(m)+'**\n\n'+(fl(m)?fl(m)+'\n\n':'')+(m.content||'')+'\n\n---\n\n'});
+  asDownload(base+'.md','text/markdown',t);
+ }else if(fmt==='html'){
+  const e=x=>esc(x).replace(/\n/g,'<br>');
+  const rows=asMsgs.map(m=>'<div class="m '+(m.role==='user'?'u':'a')+'"><b>'+e(label(m))+'</b>'+(fl(m)?'<div class="f">'+e(fl(m))+'</div>':'')+'<div>'+e(m.content||'')+'</div></div>').join('');
+  const html='<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Riwayat Chat Asisten Santri</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#18352c}h1{font-size:20px;color:#075b43;margin-bottom:4px}.s{color:#71847c;font-size:12px;margin-bottom:18px}.m{border:1px solid #e4ece7;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.6;page-break-inside:avoid}.u{background:#d9f5e7}.a{background:#fff}.f{font-size:11px;color:#71847c;margin:2px 0 4px}@media print{body{margin:0}}</style></head><body><h1>Riwayat Chat Asisten Santri</h1><div class="s">Pondok Pesantren Darul Hikam · '+e(who)+' · '+e(when)+'</div>'+rows+'<script>window.onload=function(){window.print()}<\/script></body></html>';
+  const w=window.open('','_blank');
+  if(!w){asToast('Izinkan pop-up untuk mencetak');return}
+  w.document.open();w.document.write(html);w.document.close();
+ }else{
+  let t='RIWAYAT CHAT ASISTEN SANTRI\nPondok Pesantren Darul Hikam\nPengguna : '+who+'\nDiekspor : '+when+'\n'+'='.repeat(40)+'\n\n';
+  asMsgs.forEach(m=>{t+=label(m)+':\n'+(fl(m)?fl(m)+'\n':'')+(m.content||'')+'\n\n'});
+  asDownload(base+'.txt','text/plain',t);
+ }
+ asToast('Riwayat diunduh');
+}
+
 
 function asToast(t){const d=document.createElement('div');d.className='as-toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 async function asCopy(text){
@@ -477,7 +519,7 @@ function openAsistenSantri(){
  $('pageTitle').textContent='Asisten Santri';
  if(asRecOn)asStopMic();
  $('pageContent').innerHTML=`<div class="as-wrap">
-  <div class="as-head"><div class="as-brand"><div class="as-logo"><i class="fa-solid fa-robot"></i></div><div><strong>Asisten Santri</strong><small>Pondok Pesantren Darul Hikam</small></div></div><div class="as-hbtns"><button class="as-hb" id="asDark" type="button" title="Mode gelap / terang" aria-label="Mode gelap"><i class="fa-solid fa-moon"></i></button><button class="as-hb" id="asTrash" type="button" title="Hapus riwayat chat" aria-label="Hapus riwayat chat"><i class="fa-solid fa-trash"></i></button><button class="as-new" id="asNew" type="button"><i class="fa-solid fa-plus"></i> Percakapan baru</button></div></div>
+  <div class="as-head"><div class="as-brand"><div class="as-logo"><i class="fa-solid fa-robot"></i></div><div><strong>Asisten Santri</strong><small>Pondok Pesantren Darul Hikam</small></div></div><div class="as-hbtns"><button class="as-hb" id="asDark" type="button" title="Mode gelap / terang" aria-label="Mode gelap"><i class="fa-solid fa-moon"></i></button><button class="as-hb" id="asExport" type="button" title="Unduh riwayat chat" aria-label="Unduh riwayat chat"><i class="fa-solid fa-download"></i></button><div class="as-menu" id="asExpMenu"><button type="button" data-f="txt"><i class="fa-solid fa-file-lines"></i> Teks (.txt)</button><button type="button" data-f="md"><i class="fa-brands fa-markdown"></i> Markdown (.md)</button><button type="button" data-f="json"><i class="fa-solid fa-code"></i> JSON (.json)</button><button type="button" data-f="html"><i class="fa-solid fa-print"></i> Cetak / simpan PDF</button></div><button class="as-hb" id="asTrash" type="button" title="Hapus riwayat chat" aria-label="Hapus riwayat chat"><i class="fa-solid fa-trash"></i></button><button class="as-new" id="asNew" type="button"><i class="fa-solid fa-plus"></i> Percakapan baru</button></div></div>
   <div class="as-main" id="asMain"><div class="as-chat" id="asChat"></div>
    <div class="as-welcome" id="asWelcome"><h2>Assalamu'alaikum, ada yang bisa dibantu?</h2><p>Tanyakan seputar pelajaran, jadwal, atau informasi pondok.</p>
     <div class="as-sugs">
@@ -513,6 +555,9 @@ function openAsistenSantri(){
  const uk=asKey();if(asLoadedFor!==uk){asMsgs=asLoad();asLoadedFor=uk}
  $('asDark').onclick=()=>{localStorage.setItem('as_dark',asIsDark()?'0':'1');asApplyDark()};
  $('asTrash').onclick=asClearAll;
+ $('asExport').onclick=e=>{e.stopPropagation();$('asExpMenu').classList.toggle('show')};
+ $('asExpMenu').querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();$('asExpMenu').classList.remove('show');asExport(b.dataset.f)});
+ $('pageContent').addEventListener('click',()=>$('asExpMenu')?.classList.remove('show'));
  asApplyDark();
  asRenderAll();asRenderPreview();
  if(window.matchMedia('(max-width: 900px)').matches)setSidebar(false);
