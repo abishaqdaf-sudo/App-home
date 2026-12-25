@@ -101,6 +101,30 @@ body.dark .as-msg.user .as-bubble{background:#1d4a39;color:#fff}
 .as-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#073f30;color:#fff;padding:9px 16px;border-radius:10px;font-size:12px;z-index:90;box-shadow:var(--shadow)}
 body.dark .as-chip{background:#16291f;border-color:#24382f;color:#e6f2ec}
 body.dark .as-edit{background:#16291f}
+
+/* ===== Asisten Santri: mode gelap & hapus riwayat ===== */
+.as-hbtns{display:flex;gap:6px;align-items:center}
+.as-hb{border:0;background:#ffffff22;color:#fff;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;font-size:13px}
+.as-hb:hover{background:#ffffff38}
+.as-wrap.as-dark{background:#0f1c17;border-color:#24382f;color:#e6f2ec}
+.as-wrap.as-dark .as-main{background:#0b1612}
+.as-wrap.as-dark .as-foot{background:#0f1c17;border-color:#24382f}
+.as-wrap.as-dark .as-msg.ai .as-bubble{background:#14261f;border-color:#24382f;color:#e6f2ec}
+.as-wrap.as-dark .as-msg.user .as-bubble{background:#1d4a39;color:#fff}
+.as-wrap.as-dark .as-av.user{background:#1d3329;color:#9fd3b9}
+.as-wrap.as-dark .as-welcome h2{color:#f1faf5}
+.as-wrap.as-dark .as-welcome p,.as-wrap.as-dark .as-note{color:#8fb4a2}
+.as-wrap.as-dark .as-sug{background:#14261f;border-color:#24382f;color:#e6f2ec}
+.as-wrap.as-dark .as-sug:hover{background:#1a3328}
+.as-wrap.as-dark .as-composer{background:#14261f;border-color:#2b4538}
+.as-wrap.as-dark .as-composer textarea{color:#e6f2ec}
+.as-wrap.as-dark .as-composer textarea::placeholder{color:#7f9a8d}
+.as-wrap.as-dark .as-tool,.as-wrap.as-dark .as-act{color:#8fb4a2}
+.as-wrap.as-dark .as-tool:hover,.as-wrap.as-dark .as-act:hover{background:#1d3329;color:#9fe0c0}
+.as-wrap.as-dark .as-act.on{color:#4ade9c}.as-wrap.as-dark .as-act.on.bad{color:#f08a8a}
+.as-wrap.as-dark .as-chip{background:#16291f;border-color:#24382f;color:#e6f2ec}
+.as-wrap.as-dark .as-edit{background:#16291f;color:#9fe0c0}
+.as-wrap.as-dark .as-typing i{background:#5f7d6f}
 </style>
 </head>
 <body>
@@ -264,6 +288,31 @@ $('sidebarOverlay').onclick=()=>setSidebar(false);
 const AS_API='https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec';
 let asMsgs=[],asBusy=false,asPending=[],asEditIdx=null,asRec=null,asRecOn=false;
 const AS_MAX_FILES=4,AS_MAX_MB=5;
+function asKey(){return 'as_hist_'+(currentUser?.uid||'anon')}
+function asSave(){
+ try{localStorage.setItem(asKey(),JSON.stringify(asMsgs.map(m=>({role:m.role,content:m.content,fb:m.fb||'',files:(m.files||[]).map(f=>({name:f.name,type:f.type,size:f.size}))}))))}catch(e){}
+}
+function asLoad(){
+ try{const r=JSON.parse(localStorage.getItem(asKey())||'[]');return Array.isArray(r)?r:[]}catch(e){return[]}
+}
+function asIsDark(){const p=localStorage.getItem('as_dark');return p===null?document.body.classList.contains('dark'):p==='1'}
+function asApplyDark(){
+ const w=document.querySelector('.as-wrap');if(!w)return;
+ const d=asIsDark();w.classList.toggle('as-dark',d);
+ const b=$('asDark');if(b)b.innerHTML=d?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>';
+}
+function asClearAll(){
+ if(asBusy)return;
+ if(!asMsgs.length&&!asPending.length){asToast('Riwayat sudah kosong');return}
+ if(!confirm('Hapus seluruh riwayat chat Asisten Santri? Tindakan ini tidak dapat dibatalkan.'))return;
+ if(asRecOn)asStopMic();
+ asMsgs=[];asPending=[];asEditIdx=null;
+ try{localStorage.removeItem(asKey())}catch(e){}
+ $('asEditBar').classList.remove('show');$('asInput').value='';asResize();asRenderPreview();asRenderAll();asUpdateBtn();
+ asToast('Riwayat chat dihapus');
+}
+let asLoadedFor=null;
+
 function asToast(t){const d=document.createElement('div');d.className='as-toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 async function asCopy(text){
  try{await navigator.clipboard.writeText(text)}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
@@ -305,7 +354,7 @@ function asRenderAll(){
  chat.innerHTML='';
  asMsgs.forEach((m,i)=>chat.appendChild(asBuild(m,i)));
  $('asWelcome').style.display=asMsgs.length?'none':'block';
- asScroll();
+ asScroll();asSave();
 }
 function asTypingEl(){
  const m=document.createElement('div');m.className='as-msg ai';
@@ -428,7 +477,7 @@ function openAsistenSantri(){
  $('pageTitle').textContent='Asisten Santri';
  if(asRecOn)asStopMic();
  $('pageContent').innerHTML=`<div class="as-wrap">
-  <div class="as-head"><div class="as-brand"><div class="as-logo"><i class="fa-solid fa-robot"></i></div><div><strong>Asisten Santri</strong><small>Pondok Pesantren Darul Hikam</small></div></div><button class="as-new" id="asNew" type="button"><i class="fa-solid fa-plus"></i> Percakapan baru</button></div>
+  <div class="as-head"><div class="as-brand"><div class="as-logo"><i class="fa-solid fa-robot"></i></div><div><strong>Asisten Santri</strong><small>Pondok Pesantren Darul Hikam</small></div></div><div class="as-hbtns"><button class="as-hb" id="asDark" type="button" title="Mode gelap / terang" aria-label="Mode gelap"><i class="fa-solid fa-moon"></i></button><button class="as-hb" id="asTrash" type="button" title="Hapus riwayat chat" aria-label="Hapus riwayat chat"><i class="fa-solid fa-trash"></i></button><button class="as-new" id="asNew" type="button"><i class="fa-solid fa-plus"></i> Percakapan baru</button></div></div>
   <div class="as-main" id="asMain"><div class="as-chat" id="asChat"></div>
    <div class="as-welcome" id="asWelcome"><h2>Assalamu'alaikum, ada yang bisa dibantu?</h2><p>Tanyakan seputar pelajaran, jadwal, atau informasi pondok.</p>
     <div class="as-sugs">
@@ -461,6 +510,10 @@ function openAsistenSantri(){
  document.querySelectorAll('.as-sug').forEach(b=>b.onclick=()=>{inp.value=b.dataset.p;asSend()});
  $('asNew').onclick=()=>{if(asBusy)return;if(asRecOn)asStopMic();asMsgs=[];asPending=[];asEditIdx=null;$('asEditBar').classList.remove('show');asRenderPreview();asRenderAll();inp.value='';asResize();asUpdateBtn();inp.focus()};
  if(asEditIdx!==null)asEditIdx=null;
+ const uk=asKey();if(asLoadedFor!==uk){asMsgs=asLoad();asLoadedFor=uk}
+ $('asDark').onclick=()=>{localStorage.setItem('as_dark',asIsDark()?'0':'1');asApplyDark()};
+ $('asTrash').onclick=asClearAll;
+ asApplyDark();
  asRenderAll();asRenderPreview();
  if(window.matchMedia('(max-width: 900px)').matches)setSidebar(false);
  inp.focus();
