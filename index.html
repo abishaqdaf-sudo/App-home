@@ -215,7 +215,7 @@ const CHAT_DATABASE_URL = "https://darul-hikam-website-default-rtdb.asia-southea
 if(configReady){const fb=initializeApp(firebaseConfig);auth=getAuth(fb);db=getFirestore(fb);chatDirectoryDb=getDatabase(fb,CHAT_DATABASE_URL);}
 const $=id=>document.getElementById(id);
 let registerMode=false,currentUser=null,currentPage='dashboard',editingId=null,activeCollection='',currentRole='';let raporModulUnsub=null;
-const collections={santri:'santri',guru:'guru',kelas:'kelas',mapel:'mata_pelajaran',nilai:'nilai',absensi:'absensi',karakter:'karakter',catatan:'catatan_rapor',akademik:'pengaturan_akademik'};
+const collections={santri:'santri',guru:'guru',kelas:'kelas',mapel:'mata_pelajaran',nilai:'nilai',absensi:'absensi',karakter:'karakter',catatan:'catatan_rapor',akademik:'pengaturan_akademik',ijazah:'ijazah'};
 const definitions={
  santri:{title:'Data Santri',icon:'fa-user-graduate',fields:[['nama','Nama santri','text'],['nis','NIS / Nomor Induk','text'],['kelas','Kelas','text'],['tahun_ajaran','Tahun ajaran','text'],['semester','Semester','select','Ganjil|Genap'],['jenis_kelamin','Jenis kelamin','select','Laki-laki|Perempuan'],['status','Status','select','Aktif|Alumni|Nonaktif']]},
  guru:{title:'Data Guru / Ustadz',icon:'fa-chalkboard-user',fields:[['nama','Nama guru / ustadz','text'],['email','Email','email'],['telepon','Nomor telepon','text'],['mapel','Mata pelajaran','text'],['status','Status','select','Aktif|Nonaktif']]},
@@ -225,7 +225,8 @@ const definitions={
  absensi:{title:'Absensi',icon:'fa-calendar-check',fields:[['santri','Nama santri','text'],['kelas','Kelas','text'],['tahun_ajaran','Tahun ajaran','text'],['tanggal','Tanggal','date'],['status','Keterangan','select','Hadir|Izin|Sakit|Alpa'],['catatan','Catatan','textarea']]},
  karakter:{title:'Penilaian Karakter',icon:'fa-heart',fields:[['santri','Nama santri','text'],['kelas','Kelas','text'],['tahun_ajaran','Tahun ajaran','text'],['semester','Semester','select','Ganjil|Genap'],['aspek','Aspek penilaian','text'],['predikat','Predikat','select','Sangat Baik|Baik|Cukup|Perlu Bimbingan'],['catatan','Catatan','textarea']]},
  catatan:{title:'Catatan Wali Kelas',icon:'fa-note-sticky',fields:[['santri','Nama santri','text'],['kelas','Kelas','text'],['tahun_ajaran','Tahun ajaran','text'],['semester','Semester','select','Ganjil|Genap'],['catatan','Catatan perkembangan','textarea']]},
- akademik:{title:'Tahun Ajaran & Semester',icon:'fa-calendar-days',fields:[['tahun_ajaran','Tahun ajaran (contoh: 2026/2027)','text'],['semester','Semester','select','Ganjil|Genap'],['tanggal_mulai','Tanggal mulai','date'],['tanggal_selesai','Tanggal selesai','date'],['aktif','Status pengaturan','select','Aktif|Tidak Aktif'],['keterangan','Keterangan','textarea']]}
+ akademik:{title:'Tahun Ajaran & Semester',icon:'fa-calendar-days',fields:[['tahun_ajaran','Tahun ajaran (contoh: 2026/2027)','text'],['semester','Semester','select','Ganjil|Genap'],['tanggal_mulai','Tanggal mulai','date'],['tanggal_selesai','Tanggal selesai','date'],['aktif','Status pengaturan','select','Aktif|Tidak Aktif'],['keterangan','Keterangan','textarea']]},
+ ijazah:{title:'Ijazah Santri',icon:'fa-award',fields:[['santri','Nama santri','text'],['kelas','Kelas','text'],['tahun_ajaran','Tahun ajaran kelulusan','text'],['nomor_ijazah','Nomor ijazah','text'],['tanggal_terbit','Tanggal terbit','date'],['status','Status','select','Diterbitkan|Proses|Tertunda'],['keterangan','Keterangan','textarea']]}
 };
 function showError(msg){$('authError').textContent=msg;$('authError').classList.remove('hidden')}
 const roleNames={admin:'Admin Utama',pengurus:'Pengurus',operator:'Operator',guru:'Ustadz / Guru',wali_kelas:'Wali Kelas',guru_wali:'Guru + Wali',kepala_sekolah:'Kepala Sekolah',wali_santri:'Wali Santri',pending:'Menunggu Persetujuan'};
@@ -719,7 +720,7 @@ function openIntegratedWhatsDeha(){
   frame.srcdoc = decodeURIComponent(escape(atob(WHATSDEHA_SRCDOC_B64)));
 }
 
-async function renderPage(page){if(raporModulUnsub&&page!=='rapor'){try{raporModulUnsub()}catch(e){}raporModulUnsub=null}const allowed=rolePages[currentRole||'']||rolePages.admin;if(!allowed.includes(page)){page='dashboard'}currentPage=page;const def=definitions[page];$('pageTitle').textContent=def?.title||({dashboard:'Dashboard',rapor:'Rapor Santri',ijazah:'Ijazah',whatsdeha:'WhatsDeha · Chat'}[page]||'Dashboard');if(page==='whatsdeha'){openIntegratedWhatsDeha();return}if(page==='akses'){await accessPage();return}if(page==='profil'){await profilePage();return}if(page==='dashboard'){await dashboard();return}if(page==='rapor'){await raporPage();return}if(page==='ijazah'){$('pageContent').innerHTML=`<div class="panel"><div class="panel-head"><div><h3>Ijazah</h3><p>Modul ijazah akan dikembangkan setelah rapor.</p></div></div><div class="notice">Modul ijazah belum tersedia pada versi ini.</div></div>`;return}await tablePage(page)}
+async function renderPage(page){if(raporModulUnsub&&page!=='rapor'){try{raporModulUnsub()}catch(e){}raporModulUnsub=null}const allowed=rolePages[currentRole||'']||rolePages.admin;if(!allowed.includes(page)){page='dashboard'}currentPage=page;const def=definitions[page];$('pageTitle').textContent=def?.title||({dashboard:'Dashboard',rapor:'Rapor Santri',ijazah:'Ijazah',whatsdeha:'WhatsDeha · Chat'}[page]||'Dashboard');if(page==='whatsdeha'){openIntegratedWhatsDeha();return}if(page==='akses'){await accessPage();return}if(page==='profil'){await profilePage();return}if(page==='dashboard'){await dashboard();return}if(page==='rapor'){await raporPage();return}await tablePage(page)}
 
 async function raporPage(){
  // Status modul disimpan global di Firestore agar sinkron untuk SEMUA pengguna.
@@ -861,15 +862,15 @@ async function openModal(key,row=null){
  const def=definitions[key];activeCollection=key;editingId=row?.id||null;
  $('modalTitle').textContent=(row?'Edit ':'Tambah ')+def.title;
  let students=[],classes=[];
- if(['santri','nilai','absensi','karakter','catatan'].includes(key)){try{students=await getRows('santri');classes=await getRows('kelas')}catch(err){console.error(err)}}
+ if(['santri','nilai','absensi','karakter','catatan','ijazah'].includes(key)){try{students=await getRows('santri');classes=await getRows('kelas')}catch(err){console.error(err)}}
  $('modalFields').innerHTML=def.fields.map(f=>{let input='';
- if(f[0]==='santri' && ['nilai','absensi','karakter','catatan'].includes(key)){
+ if(f[0]==='santri' && ['nilai','absensi','karakter','catatan','ijazah'].includes(key)){
   const selectedId=row?.santri_id||students.find(x=>(x.nama||'').trim()===(row?.santri||'').trim())?.id||'';
   input=`<select name="santri" required><option value="">Pilih santri</option>${students.map(st=>`<option value="${esc(st.id)}" ${selectedId===st.id?'selected':''}>${esc(st.nama||'Tanpa nama')} — ${esc(st.nis||st.id)}</option>`).join('')}</select>`;
  }else if(f[0]==='kelas' && key==='santri'){
   const selectedId=row?.kelas_id||classes.find(x=>(x.nama||'')===(row?.kelas||''))?.id||'';
   input=`<select name="kelas_ref"><option value="">Pilih kelas</option>${classes.map(cl=>`<option value="${esc(cl.id)}" ${selectedId===cl.id?'selected':''}>${esc(cl.nama||cl.id)}</option>`).join('')}</select>`;
- }else if(f[0]==='kelas' && ['nilai','absensi','karakter','catatan'].includes(key)){
+ }else if(f[0]==='kelas' && ['nilai','absensi','karakter','catatan','ijazah'].includes(key)){
   input=`<input name="kelas" value="${esc(row?.kelas||'')}" readonly placeholder="Terisi otomatis dari data santri">`;
  }else if(f[2]==='select')input=`<select name="${f[0]}">${f[3].split('|').map(v=>`<option ${row?.[f[0]]===v?'selected':''}>${v}</option>`).join('')}</select>`;
  else if(f[2]==='textarea')input=`<textarea name="${f[0]}" rows="3">${esc(row?.[f[0]]||'')}</textarea>`;
@@ -880,7 +881,7 @@ async function openModal(key,row=null){
  $('modal').classList.remove('hidden');
 }
 $('modalClose').onclick=$('cancelModal').onclick=()=>$('modal').classList.add('hidden');
-$('dataForm').onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());if(activeCollection==='santri'){const classId=data.kelas_ref||'';delete data.kelas_ref;data.kelas_id=classId;const cl=classId?await getDoc(doc(db,'kelas',classId)):null;if(cl?.exists())data.kelas=cl.data().nama||data.kelas;}else if(['nilai','absensi','karakter','catatan'].includes(activeCollection)){const studentId=data.santri||'';const st=studentId?await getDoc(doc(db,'santri',studentId)):null;if(!st?.exists()){alert('Pilih santri yang valid.');return}data.santri_id=studentId;data.santri=st.data().nama||'';data.kelas_id=st.data().kelas_id||'';data.kelas=st.data().kelas||'';}data.updatedAt=serverTimestamp();data.updatedBy=currentUser?.uid||'';try{if(activeCollection==='akademik' && data.aktif==='Aktif'){const existing=await getDocs(collection(db,collections.akademik));for(const item of existing.docs){if(item.id!==editingId)await updateDoc(doc(db,collections.akademik,item.id),{aktif:'Tidak Aktif'});}}if(editingId)await updateDoc(doc(db,collections[activeCollection],editingId),data);else{data.createdAt=serverTimestamp();data.createdBy=currentUser?.uid||'';await addDoc(collection(db,collections[activeCollection]),data)}$('modal').classList.add('hidden');await tablePage(activeCollection)}catch(err){alert('Gagal menyimpan: '+err.message)}};
+$('dataForm').onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());if(activeCollection==='santri'){const classId=data.kelas_ref||'';delete data.kelas_ref;data.kelas_id=classId;const cl=classId?await getDoc(doc(db,'kelas',classId)):null;if(cl?.exists())data.kelas=cl.data().nama||data.kelas;}else if(['nilai','absensi','karakter','catatan','ijazah'].includes(activeCollection)){const studentId=data.santri||'';const st=studentId?await getDoc(doc(db,'santri',studentId)):null;if(!st?.exists()){alert('Pilih santri yang valid.');return}data.santri_id=studentId;data.santri=st.data().nama||'';data.kelas_id=st.data().kelas_id||'';data.kelas=st.data().kelas||'';}data.updatedAt=serverTimestamp();data.updatedBy=currentUser?.uid||'';try{if(activeCollection==='akademik' && data.aktif==='Aktif'){const existing=await getDocs(collection(db,collections.akademik));for(const item of existing.docs){if(item.id!==editingId)await updateDoc(doc(db,collections.akademik,item.id),{aktif:'Tidak Aktif'});}}if(editingId)await updateDoc(doc(db,collections[activeCollection],editingId),data);else{data.createdAt=serverTimestamp();data.createdBy=currentUser?.uid||'';await addDoc(collection(db,collections[activeCollection]),data)}$('modal').classList.add('hidden');await tablePage(activeCollection)}catch(err){alert('Gagal menyimpan: '+err.message)}};
 
 function showToast(msg){
  const toast = document.createElement('div');
