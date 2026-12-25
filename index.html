@@ -10,7 +10,11 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root{--green:#075b43;--green2:#0b7657;--mint:#eaf6f0;--gold:#d8b45d;--ink:#18352c;--muted:#71847c;--line:#e4ece7;--bg:#f4f8f5;--white:#fff;--red:#c94c4c;--shadow:0 12px 35px #123b2810}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
 
 /* ===== Mode Gelap (global) ===== */
 body.dark{--bg:#101b16;--ink:#e0eee6;--muted:#9bb0a4;--line:#2a4035;--white:#17251d;background:var(--bg);color:var(--ink)}
@@ -431,7 +435,7 @@ if (configReady) {
 
 const $ = id => document.getElementById(id);
 
-/* ✅ PERBAIKAN: currentProfile dipindah ke deklarasi awal */
+/* ✅ currentProfile di deklarasi awal — tidak akan ReferenceError */
 let registerMode = false, currentUser = null, currentPage = 'dashboard',
     editingId = null, activeCollection = '', currentRole = '', currentProfile = {};
 
@@ -624,7 +628,6 @@ if (configReady) {
         $('userName').textContent = profile.data().nama || user.displayName || 'Pengguna';
         setAvatar(profile.data().photoURL || user.photoURL || '', profile.data().nama || user.displayName || user.email || 'D');
         applyRoleMenu();
-        // ✅ Terapkan mode gelap tersimpan
         if (localStorage.getItem('theme_dark') === '1') {
           document.body.classList.add('dark');
           $('themeToggle').innerHTML = '<i class="fa-solid fa-sun"></i>';
@@ -666,14 +669,13 @@ $('menuToggle').onclick = () => {
 $('sidebarClose').onclick = () => setSidebar(false);
 $('sidebarOverlay').onclick = () => setSidebar(false);
 
-/* ===== Theme Toggle (sinkron dengan Asisten Santri) ===== */
+/* ===== Theme Toggle ===== */
 $('themeToggle').onclick = () => {
   document.body.classList.toggle('dark');
   const dark = document.body.classList.contains('dark');
   localStorage.setItem('theme_dark', dark ? '1' : '0');
   $('themeToggle').innerHTML = dark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
   if (typeof asApplyDark === 'function') asApplyDark();
-  // Kirim ke iframe WhatsDeha jika terbuka
   const frame = document.querySelector('.chat-embed-frame');
   if (frame && frame.contentWindow) {
     try { frame.contentWindow.postMessage({type:'theme', dark}, '*'); } catch(e){}
@@ -1384,7 +1386,7 @@ function setAvatar(url, name){
     : esc((name || 'D').charAt(0).toUpperCase());
 }
 
-/* ===== ✅ BARU: WhatsDeha (iframe, bukan base64) ===== */
+/* ===== WhatsDeha (iframe) ===== */
 function openIntegratedWhatsDeha(){
   document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
   document.querySelector('[data-page="whatsdeha"]')?.classList.add('active');
@@ -1417,20 +1419,42 @@ async function renderPage(page){
   await tablePage(page);
 }
 
+/* ===== Rapor Page — Status Modul GLOBAL di Firestore ===== */
 async function raporPage(){
-  const raporEnabled = localStorage.getItem('rapor_enabled') !== 'false';
+  // Baca status global dari Firestore
+  let raporEnabled = true;
+  let statusDocId = null;
+  try {
+    const snap = await getDocs(collection(db, 'pengaturan_akademik'));
+    const modul = snap.docs.find(d => d.data().tipe === 'modul' || d.id === 'modul_rapor');
+    if (modul) {
+      raporEnabled = modul.data().rapor_aktif !== false;
+      statusDocId = modul.id;
+    }
+  } catch(e) {
+    console.warn('Gagal baca status modul:', e);
+  }
+
+  const isAdmin = currentRole === 'admin';
+
   $('pageContent').innerHTML = `<div class="panel">
+    ${isAdmin ? `
     <div class="toggle-container">
       <div class="toggle-label">
-        <strong><i class="fa-solid fa-power-off" style="color:var(--green2)"></i> Status Modul Rapor</strong>
-        <small>Aktifkan untuk mengizinkan cetak rapor</small>
+        <strong><i class="fa-solid fa-power-off" style="color:var(--green2)"></i> Status Modul Rapor (Global)</strong>
+        <small>Hanya Admin. Nonaktifkan untuk menutup akses rapor bagi semua pengguna.</small>
       </div>
       <span class="toggle-status ${raporEnabled ? 'on' : 'off'}" id="raporToggleStatus">${raporEnabled ? 'AKTIF' : 'NONAKTIF'}</span>
       <label class="toggle-switch">
         <input type="checkbox" id="raporToggle" ${raporEnabled ? 'checked' : ''}>
         <span class="toggle-slider"></span>
       </label>
-    </div>
+    </div>` : ''}
+    ${!raporEnabled && !isAdmin ? `
+    <div class="notice" style="background:#fff0f0;color:#b42318;border:1px solid #f5c6cb">
+      <i class="fa-solid fa-lock"></i> <b>Modul Rapor sedang dinonaktifkan oleh Admin.</b><br>
+      Silakan hubungi Admin Darul Hikam untuk informasi lebih lanjut.
+    </div>` : ''}
     <div id="raporContent" style="${raporEnabled ? '' : 'opacity:0.5;pointer-events:none;filter:grayscale(0.8);'}">
       <div class="panel-head"><div><h3><i class="fa-solid fa-file-pdf" style="color:var(--green2)"></i> Cetak Rapor Santri</h3><p>Pilih santri, tahun ajaran, dan semester.</p></div></div>
       <div class="form-grid">
@@ -1446,6 +1470,31 @@ async function raporPage(){
     </div>
     <div id="rpPreview"></div>
   </div>`;
+
+  if (isAdmin && $('raporToggle')) {
+    $('raporToggle').onchange = async function(){
+      const isEnabled = this.checked;
+      try {
+        const modulRef = statusDocId
+          ? doc(db, 'pengaturan_akademik', statusDocId)
+          : doc(db, 'pengaturan_akademik', 'modul_rapor');
+        await setDoc(modulRef, {
+          tipe: 'modul',
+          rapor_aktif: isEnabled,
+          updatedAt: serverTimestamp(),
+          updatedBy: currentUser?.uid || ''
+        }, { merge: true });
+        showToast(isEnabled ? 'Modul Rapor diaktifkan (global)' : 'Modul Rapor dinonaktifkan (global)');
+        await raporPage();
+      } catch (err) {
+        alert('Gagal menyimpan status modul: ' + err.message);
+        this.checked = !isEnabled;
+      }
+    };
+  }
+
+  if (!raporEnabled && !isAdmin) return;
+
   try {
     const [students, grades, attendance, characters, notes, settings] = await Promise.all(
       ['santri','nilai','absensi','karakter','catatan','akademik'].map(getRows)
@@ -1533,20 +1582,6 @@ async function raporPage(){
       $('rpPrint').disabled = false;
     };
     $('rpPrint').onclick = () => window.print();
-    $('raporToggle').onchange = function(){
-      const isEnabled = this.checked;
-      localStorage.setItem('rapor_enabled', isEnabled);
-      const statusEl = $('raporToggleStatus'), contentEl = $('raporContent');
-      if (isEnabled) {
-        statusEl.textContent = 'AKTIF'; statusEl.className = 'toggle-status on';
-        contentEl.style.opacity = '1'; contentEl.style.pointerEvents = 'auto'; contentEl.style.filter = 'none';
-        showToast('Modul Rapor diaktifkan');
-      } else {
-        statusEl.textContent = 'NONAKTIF'; statusEl.className = 'toggle-status off';
-        contentEl.style.opacity = '0.5'; contentEl.style.pointerEvents = 'none'; contentEl.style.filter = 'grayscale(0.8)';
-        showToast('Modul Rapor dinonaktifkan');
-      }
-    };
   } catch (err) {
     $('rpPreview').innerHTML = `<div class="notice">Gagal mengambil data: ${esc(err.message)}</div>`;
   }
