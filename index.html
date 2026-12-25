@@ -34,6 +34,47 @@
 .toggle-status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;min-width:70px;text-align:center}
 .toggle-status.on{background:#e8f5e9;color:#2e7d32}
 .toggle-status.off{background:#ffebee;color:#c62828}
+
+/* ===== Asisten Santri ===== */
+.as-wrap{display:flex;flex-direction:column;height:calc(100vh - 145px);min-height:560px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.as-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line);background:linear-gradient(110deg,#07533d,#0d7656);color:#fff}
+.as-brand{display:flex;align-items:center;gap:11px}
+.as-logo{width:36px;height:36px;border-radius:50%;background:#ffffff22;border:1px solid #ffffff44;display:grid;place-items:center;color:#f0d48b;font-size:16px}
+.as-brand strong{display:block;font-size:14px}.as-brand small{font-size:10px;color:#cfe6db}
+.as-new{border:0;background:#ffffff22;color:#fff;border-radius:10px;padding:8px 12px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.as-new:hover{background:#ffffff38}
+.as-main{flex:1;overflow-y:auto;padding:20px 16px;background:#f7faf8}
+.as-chat{max-width:768px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.as-msg{display:flex;gap:10px;line-height:1.6;font-size:13.5px;animation:asFade .25s ease}
+@keyframes asFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.as-av{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;margin-top:2px}
+.as-av.ai{background:var(--green);color:#fff}.as-av.user{background:#e3ece7;color:var(--green)}
+.as-bubble{padding:10px 14px;border-radius:14px;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.as-msg.ai .as-bubble{background:#fff;border:1px solid var(--line)}
+.as-msg.user{flex-direction:row-reverse}
+.as-msg.user .as-bubble{background:#d9f5e7;border-bottom-right-radius:5px}
+.as-welcome{text-align:center;max-width:768px;margin:6vh auto 0;padding:0 8px}
+.as-welcome h2{font-size:clamp(18px,3.5vw,24px);margin:0 0 8px}
+.as-welcome p{color:var(--muted);margin:0;font-size:12.5px}
+.as-sugs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.as-sug{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;font-size:12px;color:var(--ink);transition:.15s}
+.as-sug:hover{background:var(--mint);border-color:#cfe4d9}
+.as-sug span{display:block;color:var(--muted);font-size:10px;margin-bottom:4px;font-weight:700}
+.as-foot{padding:10px 14px;border-top:1px solid var(--line);background:#fff}
+.as-composer{max-width:768px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line);border-radius:22px;padding:5px 5px 5px 15px}
+.as-composer:focus-within{border-color:var(--green2);box-shadow:0 0 0 3px #0b765719}
+.as-composer textarea{flex:1;border:0;outline:0;resize:none;background:transparent;font-size:13.5px;line-height:1.5;max-height:160px;padding:8px 0;color:var(--ink)}
+.as-send{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center}
+.as-send:hover:not(:disabled){background:var(--green2)}.as-send:disabled{opacity:.35;cursor:default}
+.as-note{text-align:center;font-size:10px;color:var(--muted);margin:7px 0 0}
+.as-typing{display:inline-flex;gap:4px;padding:6px 2px}
+.as-typing i{width:7px;height:7px;border-radius:50%;background:#b5c4bc;animation:asBounce 1.2s infinite ease-in-out}
+.as-typing i:nth-child(2){animation-delay:.15s}.as-typing i:nth-child(3){animation-delay:.3s}
+@keyframes asBounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+@media(max-width:700px){.as-wrap{height:calc(100dvh - 135px);border-radius:12px}.as-sugs{grid-template-columns:1fr}.as-composer textarea{font-size:16px}}
+body.dark .as-wrap,body.dark .as-foot,body.dark .as-msg.ai .as-bubble,body.dark .as-sug{background:#10201a;color:#e6f2ec;border-color:#24382f}
+body.dark .as-main{background:#0b1612}body.dark .as-composer textarea{color:#e6f2ec}
+body.dark .as-msg.user .as-bubble{background:#1d4a39;color:#fff}
 </style>
 </head>
 <body>
@@ -81,6 +122,7 @@
   <div class="nav-label">AKUN</div>
   <button class="nav-item" data-page="profil"><i class="fa-solid fa-id-card"></i> Profil Saya</button>
   <button class="nav-item" data-page="whatsdeha"><i class="fa-solid fa-comments"></i> WhatsDeha · Chat</button>
+  <button class="nav-item" id="asistenBtn"><i class="fa-solid fa-robot"></i> Asisten Santri</button>
   <button class="nav-item" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
  </aside>
  <main class="main" id="mainContent">
@@ -192,6 +234,84 @@ function setSidebar(open){const mobile=window.matchMedia('(max-width: 900px)').m
 $('menuToggle').onclick=()=>{const mobile=window.matchMedia('(max-width: 900px)').matches;const isOpen=mobile?$('sidebar').classList.contains('open'):!$('sidebar').classList.contains('desktop-hidden');setSidebar(!isOpen);};
 $('sidebarClose').onclick=()=>setSidebar(false);
 $('sidebarOverlay').onclick=()=>setSidebar(false);
+/* ===== Asisten Santri ===== */
+const AS_API='https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec';
+let asMessages=[],asBusy=false;
+function asRenderMsg(role,text){
+ const chat=$('asChat');if(!chat)return null;
+ const w=$('asWelcome');if(w)w.style.display='none';
+ const m=document.createElement('div');m.className='as-msg '+role;
+ const a=document.createElement('div');a.className='as-av '+role;a.textContent=role==='ai'?'AS':'Anda';
+ const b=document.createElement('div');b.className='as-bubble';b.textContent=text;
+ m.appendChild(a);m.appendChild(b);chat.appendChild(m);
+ $('asMain').scrollTo({top:$('asMain').scrollHeight,behavior:'smooth'});
+ return m;
+}
+function asTyping(){
+ const chat=$('asChat');
+ const m=document.createElement('div');m.className='as-msg ai';
+ m.innerHTML='<div class="as-av ai">AS</div><div class="as-bubble"><span class="as-typing"><i></i><i></i><i></i></span></div>';
+ chat.appendChild(m);$('asMain').scrollTo({top:$('asMain').scrollHeight,behavior:'smooth'});
+ return m;
+}
+async function asAsk(prompt){
+ const res=await fetch(AS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({prompt:prompt,message:prompt,q:prompt,history:asMessages.slice(-10),user:{nama:currentProfile.nama||'',role:currentRole||'',email:currentUser?.email||''}})});
+ if(!res.ok)throw new Error('HTTP '+res.status);
+ const raw=await res.text();
+ try{
+  const d=JSON.parse(raw);
+  const out=d.reply||d.response||d.answer||d.jawaban||d.text||d.result||d.message;
+  if(out)return String(out);
+  if(d.error)throw new Error(d.error);
+  return raw;
+ }catch(e){if(e instanceof SyntaxError)return raw;throw e}
+}
+function asUpdateBtn(){const i=$('asInput'),s=$('asSend');if(i&&s)s.disabled=asBusy||!i.value.trim()}
+function asResize(){const i=$('asInput');if(!i)return;i.style.height='auto';i.style.height=Math.min(i.scrollHeight,160)+'px'}
+async function asSend(text){
+ const t=String(text||'').trim();if(!t||asBusy)return;
+ asBusy=true;asUpdateBtn();
+ asRenderMsg('user',t);$('asInput').value='';asResize();
+ const typing=asTyping();
+ try{
+  const reply=await asAsk(t);
+  typing.remove();
+  asMessages.push({role:'user',content:t},{role:'assistant',content:reply});
+  asRenderMsg('ai',reply);
+ }catch(err){
+  console.error('Asisten Santri:',err);
+  typing.remove();
+  asRenderMsg('ai','Maaf, terjadi kesalahan saat menghubungi server Asisten Santri. Silakan coba lagi.');
+ }finally{asBusy=false;asUpdateBtn();$('asInput')?.focus()}
+}
+function openAsistenSantri(){
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+ $('asistenBtn').classList.add('active');
+ $('pageTitle').textContent='Asisten Santri';
+ $('pageContent').innerHTML=`<div class="as-wrap">
+  <div class="as-head"><div class="as-brand"><div class="as-logo"><i class="fa-solid fa-robot"></i></div><div><strong>Asisten Santri</strong><small>Pondok Pesantren Darul Hikam</small></div></div><button class="as-new" id="asNew" type="button"><i class="fa-solid fa-plus"></i> Percakapan baru</button></div>
+  <div class="as-main" id="asMain"><div class="as-chat" id="asChat"></div>
+   <div class="as-welcome" id="asWelcome"><h2>Assalamu'alaikum, ada yang bisa dibantu?</h2><p>Tanyakan seputar pelajaran, jadwal, atau informasi pondok.</p>
+    <div class="as-sugs">
+     <button class="as-sug" type="button" data-p="Jelaskan pelajaran fiqih dasar dengan sederhana"><span>Belajar</span>Jelaskan pelajaran fiqih dasar dengan sederhana</button>
+     <button class="as-sug" type="button" data-p="Bagaimana cara membaca nilai rapor santri?"><span>Rapor</span>Bagaimana cara membaca nilai rapor santri?</button>
+     <button class="as-sug" type="button" data-p="Buatkan jadwal belajar harian untuk santri"><span>Jadwal</span>Buatkan jadwal belajar harian untuk santri</button>
+     <button class="as-sug" type="button" data-p="Ringkas materi yang saya berikan"><span>Ringkas</span>Ringkas materi yang saya berikan</button>
+    </div></div></div>
+  <div class="as-foot"><div class="as-composer"><textarea id="asInput" rows="1" placeholder="Tanyakan apa saja..." aria-label="Pesan"></textarea><button class="as-send" id="asSend" type="button" disabled aria-label="Kirim"><i class="fa-solid fa-arrow-up"></i></button></div><p class="as-note">Asisten Santri dapat keliru. Periksa informasi penting.</p></div>
+ </div>`;
+ asMessages.forEach(m=>asRenderMsg(m.role==='user'?'user':'ai',m.content));
+ const inp=$('asInput');
+ inp.addEventListener('input',()=>{asResize();asUpdateBtn()});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();asSend(inp.value)}});
+ $('asSend').onclick=()=>asSend(inp.value);
+ document.querySelectorAll('.as-sug').forEach(b=>b.onclick=()=>asSend(b.dataset.p));
+ $('asNew').onclick=()=>{if(asBusy)return;asMessages=[];$('asChat').innerHTML='';$('asWelcome').style.display='block';inp.value='';asResize();asUpdateBtn();inp.focus()};
+ if(window.matchMedia('(max-width: 900px)').matches)setSidebar(false);
+ inp.focus();
+}
+$('asistenBtn').onclick=openAsistenSantri;
+
 $('themeToggle').onclick=()=>{document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');$('themeToggle').innerHTML=dark?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'};
 document.querySelectorAll('.nav-item[data-page]').forEach(b=>b.onclick=async()=>{document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');try{await renderPage(b.dataset.page)}catch(err){console.error(err);$('pageContent').innerHTML=`<div class="panel"><h3>Halaman gagal dibuka</h3><div class="notice">${esc(err.message||'Terjadi kesalahan.')}</div></div>`}if(window.matchMedia('(max-width: 900px)').matches)setSidebar(false)});
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
