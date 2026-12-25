@@ -724,12 +724,36 @@ async function renderPage(page){const allowed=rolePages[currentRole||'']||rolePa
 async function raporPage(){
  // Cek status rapor dari localStorage
  const raporEnabled = localStorage.getItem('rapor_enabled') !== 'false'; // default true
+ const isAdmin = currentRole === 'admin';
 
+ // JIKA NONAKTIF DAN BUKAN ADMIN: tampilkan notifikasi "Rapor belum terbit"
+ if(!raporEnabled && !isAdmin){
+  $('pageContent').innerHTML=`<div class="panel">
+   <div class="panel-head"><div><h3><i class="fa-solid fa-file-pdf" style="color:var(--green2)"></i> Rapor Santri</h3><p>Akses rapor untuk melihat laporan hasil belajar santri.</p></div></div>
+   <div style="text-align:center;padding:60px 20px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:#fff3cd;color:#856404;display:grid;place-items:center;font-size:32px;margin:0 auto 20px;">
+     <i class="fa-solid fa-lock"></i>
+    </div>
+    <h3 style="color:var(--ink);margin:0 0 10px;">Rapor Belum Terbit</h3>
+    <p style="color:var(--muted);max-width:400px;margin:0 auto;line-height:1.6;">
+     Modul rapor sedang dinonaktifkan oleh Administrator. 
+     Silakan hubungi Admin untuk informasi lebih lanjut atau coba lagi nanti.
+    </p>
+    <div style="margin-top:20px;">
+     <button class="btn btn-outline" onclick="renderPage('dashboard')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard</button>
+    </div>
+   </div>
+  </div>`;
+  return;
+ }
+
+ // JIKA ADMIN ATAU RAPOR AKTIF: tampilkan halaman rapor normal
  $('pageContent').innerHTML=`<div class="panel">
+  ${isAdmin ? `
   <div class="toggle-container">
    <div class="toggle-label">
     <strong><i class="fa-solid fa-power-off" style="color:var(--green2)"></i> Status Modul Rapor</strong>
-    <small>Aktifkan untuk mengizinkan cetak rapor, nonaktifkan untuk menutup akses sementara</small>
+    <small>Aktifkan untuk mengizinkan cetak rapor, nonaktifkan untuk menutup akses sementara. Hanya Admin yang dapat mengubah status ini.</small>
    </div>
    <span class="toggle-status ${raporEnabled ? 'on' : 'off'}" id="raporToggleStatus">${raporEnabled ? 'AKTIF' : 'NONAKTIF'}</span>
    <label class="toggle-switch">
@@ -737,6 +761,7 @@ async function raporPage(){
     <span class="toggle-slider"></span>
    </label>
   </div>
+  ` : ''}
   <div id="raporContent" style="${raporEnabled ? '' : 'opacity:0.5;pointer-events:none;filter:grayscale(0.8);'}">
   <div class="panel-head"><div><h3><i class="fa-solid fa-file-pdf" style="color:var(--green2)"></i> Cetak Rapor Santri</h3><p>Pilih santri, tahun ajaran, dan semester untuk membuat laporan hasil belajar.</p></div></div><div class="form-grid"><div class="field"><label>Santri</label><select id="rpSantri"><option value="">Memuat data santri...</option></select></div><div class="field"><label>Tahun ajaran</label><select id="rpYear"><option value="">Pilih tahun ajaran</option></select></div><div class="field"><label>Semester</label><select id="rpSemester"><option>Ganjil</option><option>Genap</option></select></div></div><div class="toolbar"><button class="btn btn-primary" id="rpGenerate"><i class="fa-solid fa-file-circle-check"></i> Tampilkan Rapor</button><button class="btn btn-outline" id="rpPrint" disabled><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button></div><div class="notice">Nilai akhir dihitung dari Tugas 30%, UTS 30%, dan UAS 40%. Gunakan nama santri, tahun ajaran, dan nama kelas yang konsisten pada seluruh data.</div></div><div id="rpPreview"></div>`;
  try{
@@ -761,33 +786,35 @@ async function raporPage(){
   };
   $('rpPrint').onclick=()=>window.print();
 
-  // Toggle switch handler
-  $('raporToggle').onchange = function() {
-   const isEnabled = this.checked;
-   localStorage.setItem('rapor_enabled', isEnabled);
-   const statusEl = $('raporToggleStatus');
-   const contentEl = $('raporContent');
+  // Toggle switch handler - HANYA UNTUK ADMIN
+  if(isAdmin && $('raporToggle')){
+   $('raporToggle').onchange = function() {
+    const isEnabled = this.checked;
+    localStorage.setItem('rapor_enabled', isEnabled);
+    const statusEl = $('raporToggleStatus');
+    const contentEl = $('raporContent');
 
-   if(isEnabled) {
-    statusEl.textContent = 'AKTIF';
-    statusEl.className = 'toggle-status on';
-    contentEl.style.opacity = '1';
-    contentEl.style.pointerEvents = 'auto';
-    contentEl.style.filter = 'none';
-    showToast('Modul Rapor diaktifkan');
-   } else {
-    statusEl.textContent = 'NONAKTIF';
-    statusEl.className = 'toggle-status off';
-    contentEl.style.opacity = '0.5';
-    contentEl.style.pointerEvents = 'none';
-    contentEl.style.filter = 'grayscale(0.8)';
-    showToast('Modul Rapor dinonaktifkan');
-   }
-  };
+    if(isEnabled) {
+     statusEl.textContent = 'AKTIF';
+     statusEl.className = 'toggle-status on';
+     contentEl.style.opacity = '1';
+     contentEl.style.pointerEvents = 'auto';
+     contentEl.style.filter = 'none';
+     showToast('Modul Rapor diaktifkan');
+    } else {
+     statusEl.textContent = 'NONAKTIF';
+     statusEl.className = 'toggle-status off';
+     contentEl.style.opacity = '0.5';
+     contentEl.style.pointerEvents = 'none';
+     contentEl.style.filter = 'grayscale(0.8)';
+     showToast('Modul Rapor dinonaktifkan');
+    }
+   };
+  }
  }catch(err){$('rpPreview').innerHTML=`<div class="notice">Gagal mengambil data rapor: ${esc(err.message)}. Periksa koneksi dan izin Firestore.</div>`}
 }
 
-async function dashboard(){if(currentRole==='wali_santri'){const kids=await getRows('santri');$('pageContent').innerHTML=`<section class="welcome"><div><h1>Assalamu'alaikum, ${esc(currentProfile.nama||'Wali Santri')}</h1><p>Selamat datang di portal wali santri Darul Hikam. Berikut anak yang terhubung dengan akun Anda.</p></div><div class="arabic">دار الحكم</div></section><div class="panel"><h3>Data Santri Anak</h3>${kids.length?kids.map(k=>`<div class="stat" style="margin:10px 0"><div class="stat-icon"><i class="fa-solid fa-user-graduate"></i></div><div><strong>${esc(k.nama)}</strong><small>${esc(k.nis||'')} · ${esc(k.kelas||'')}</small></div></div>`).join(''):'<div class="notice">Belum ada santri yang dihubungkan. Hubungi admin Darul Hikam.</div>'}<button class="btn btn-primary" onclick="window.goPage('rapor')">Lihat Rapor Anak</button></div>`;return}let counts={};for(const k of ['santri','guru','kelas','mapel']){try{counts[k]=(await getRows(k)).length}catch{counts[k]=0}}$('pageContent').innerHTML=`<section class="welcome"><div><h1>Assalamu'alaikum warahmatullahi wabarakatuh</h1><p>Selamat datang di sistem Rapor Digital Pondok Pesantren Darul Hikam.</p></div><div class="arabic">دار الحكم</div></section><div class="stats">${[['santri','Santri terdaftar','fa-user-graduate'],['guru','Guru / Ustadz','fa-chalkboard-user'],['kelas','Kelas','fa-school'],['mapel','Mata pelajaran','fa-book']].map(([k,t,i])=>`<div class="stat"><div class="stat-icon"><i class="fa-solid ${i}"></i></div><div><strong>${counts[k]}</strong><small>${t}</small></div></div>`).join('')}</div><div class="panel"><div class="panel-head"><div><h3>Akses cepat</h3><p>Pilih menu untuk mulai mengelola rapor diniyah.</p></div></div><div class="quick">${[['santri','fa-user-graduate','Tambah Santri'],['guru','fa-chalkboard-user','Tambah Guru'],['nilai','fa-pen-to-square','Input Nilai'],['rapor','fa-file-pdf','Rapor']].map(([p,i,t])=>`<button onclick="window.goPage('${p}')"><i class="fa-solid ${i}"></i>${t}</button>`).join('')}</div></div><div class="notice">Data contoh telah dikosongkan. Silakan masukkan data resmi Darul Hikam melalui menu Data Master.</div>`}
+asyncfunction dashboard(){if(currentRole==='wali_santri'){const kids=await getRows('santri');$('pageContent').innerHTML=`<section class="welcome"><div><h1>Assalamu'alaikum, ${esc(currentProfile.nama||'Wali Santri')}</h1><p>Selamat datang di portal wali santri Darul Hikam. Berikut anak yang terhubung dengan akun Anda.</p></div><div class="arabic">دار الحكم</div></section><div class="panel"><h3>Data Santri Anak</h3>${kids.length?kids.map(k=>`<div class="stat" style="margin:10px 0"><div class="stat-icon"><i class="fa-solid fa-user-graduate"></i></div><div><strong>${esc(k.nama)}</strong><small>${esc(k.nis||'')} · ${esc(k.kelas||'')}</small></div></div>`).join(''):'<div class="notice">Belum ada santri yang dihubungkan. Hubungi admin Darul Hikam.</div>'}<button class="btn btn-primary" onclick="window.goPage('rapor')">Lihat Rapor Anak</button></div>`;return}let counts={};for(const k of ['santri','guru','kelas','mapel']){try{counts[k]=(await getRows(k)).length}catch{counts[k]=0}}$('pageContent').innerHTML=`<section class="welcome"><div><h1>Assalamu'alaikum warahmatullahi wabarakatuh</h1><p>Selamat datang di sistem Rapor Digital Pondok Pesantren Darul Hikam.</p></div><div class="arabic">دار الحكم</div></section><div class="stats">${[['santri','Santri terdaftar','fa-user-graduate'],['guru','Guru / Ustadz','fa-chalkboard-user'],['kelas','Kelas','fa-school'],['mapel','Mata pelajaran','fa-book']].map(([k,t,i])=>`<div class="stat"><div class="stat-icon"><i class="fa-solid ${i}"></i></div><div><strong>${counts[k]}</strong><small>${t}</small></div></div>`).join('')}</div><div class="panel"><div class="panel-head"><div><h3>Akses cepat</h3><p>Pilih menu untuk mulai mengelola rapor diniyah.</p></div></div><div class="quick">${[['santri','fa-user-graduate','Tambah Santri'],['guru','fa-chalkboard-user','Tambah Guru'],['nilai','fa-pen-to-square','Input Nilai'],['rapor','fa-file-pdf','Rapor']].map(([p,i,t])=>`<button onclick="window.goPage('${p}')"><i class="fa-solid ${i}"></i>${t}</button>`).join('')}</div></div><div class="notice">Data contoh telah dikosongkan. Silakan masukkan data resmi Darul Hikam melalui menu Data Master.</div>`}
 window.goPage=p=>{const allowed=rolePages[currentRole||'']||rolePages.admin;if(!allowed.includes(p))return;document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===p));renderPage(p)};
 async function tablePage(key){const def=definitions[key];activeCollection=key;let rows=[];try{rows=await getRows(key)}catch(e){console.error(e)}$('pageContent').innerHTML=`<div class="panel"><div class="panel-head"><div><h3><i class="fa-solid ${def.icon}" style="color:var(--green2);margin-right:8px"></i>${def.title}</h3><p>Kelola data ${def.title.toLowerCase()} Darul Hikam.</p></div><button class="btn btn-primary" id="addBtn"><i class="fa-solid fa-plus"></i> Tambah Data</button></div><div class="toolbar" style="margin-bottom:13px"><input id="searchRows" placeholder="Cari data..."></div><div class="table-wrap"><table><thead><tr>${def.fields.slice(0,4).map(f=>`<th>${f[1]}</th>`).join('')}<th>Aksi</th></tr></thead><tbody id="rowsBody">${rows.length?rows.map(r=>rowHTML(r,def)).join(''):`<tr><td class="empty" colspan="${Math.min(def.fields.length,4)+1}">Belum ada data. Klik “Tambah Data” untuk mengisi.</td></tr>`}</tbody></table></div></div>`;$('addBtn').onclick=()=>openModal(key);$('searchRows').oninput=e=>{const q=e.target.value.toLowerCase();$('rowsBody').innerHTML=rows.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q))).map(r=>rowHTML(r,def)).join('')||`<tr><td class="empty" colspan="5">Data tidak ditemukan.</td></tr>`};$('rowsBody').onclick=async e=>{const b=e.target.closest('[data-action]');if(!b)return;const id=b.dataset.id;if(b.dataset.action==='edit'){const r=rows.find(x=>x.id===id);openModal(key,r)}else if(b.dataset.action==='delete'){if(confirm('Hapus data ini?')){await deleteDoc(doc(db,collections[key],id));await tablePage(key)}}}}
 function rowHTML(r,def){return `<tr>${def.fields.slice(0,4).map(f=>`<td>${esc(r[f[0]]||'—')}</td>`).join('')}<td><div class="actions"><button class="small-btn" data-action="edit" data-id="${r.id}" title="Edit"><i class="fa-solid fa-pen"></i></button><button class="small-btn del" data-action="delete" data-id="${r.id}" title="Hapus"><i class="fa-solid fa-trash"></i></button></div></td></tr>`}
