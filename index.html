@@ -75,6 +75,32 @@
 body.dark .as-wrap,body.dark .as-foot,body.dark .as-msg.ai .as-bubble,body.dark .as-sug{background:#10201a;color:#e6f2ec;border-color:#24382f}
 body.dark .as-main{background:#0b1612}body.dark .as-composer textarea{color:#e6f2ec}
 body.dark .as-msg.user .as-bubble{background:#1d4a39;color:#fff}
+
+/* ===== Asisten Santri: fitur tambahan ===== */
+.as-composer{padding-left:6px}
+.as-tool{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;font-size:15px}
+.as-tool:hover{background:var(--mint);color:var(--green)}
+.as-tool.rec{background:#fdecec;color:#c94c4c;animation:asPulse 1.1s infinite}
+@keyframes asPulse{0%,100%{box-shadow:0 0 0 0 #c94c4c55}50%{box-shadow:0 0 0 7px #c94c4c00}}
+.as-col{min-width:0;max-width:calc(100% - 42px);display:flex;flex-direction:column;gap:4px}
+.as-msg.user .as-col{align-items:flex-end}
+.as-acts{display:flex;gap:2px;flex-wrap:wrap}
+.as-act{border:0;background:transparent;color:var(--muted);width:30px;height:28px;border-radius:8px;font-size:12px;display:grid;place-items:center}
+.as-act:hover{background:var(--mint);color:var(--green)}
+.as-act.on{color:var(--green)}
+.as-act.on.bad{color:#c94c4c}
+.as-files{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.as-chip{display:inline-flex;align-items:center;gap:6px;background:#f1f7f3;border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:11px;max-width:100%;overflow-wrap:anywhere}
+.as-chip img{width:34px;height:34px;object-fit:cover;border-radius:6px}
+.as-chip button{border:0;background:transparent;color:#c94c4c;font-size:13px;padding:0 2px}
+.as-preview{max-width:768px;margin:0 auto 8px;display:none;flex-wrap:wrap;gap:6px}
+.as-preview.show{display:flex}
+.as-edit{max-width:768px;margin:0 auto 8px;display:none;align-items:center;justify-content:space-between;background:#eef4f1;border-radius:9px;padding:6px 12px;font-size:11px;font-weight:700;color:var(--green)}
+.as-edit.show{display:flex}
+.as-edit button{border:0;background:transparent;color:#b42318;font-size:15px}
+.as-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#073f30;color:#fff;padding:9px 16px;border-radius:10px;font-size:12px;z-index:90;box-shadow:var(--shadow)}
+body.dark .as-chip{background:#16291f;border-color:#24382f;color:#e6f2ec}
+body.dark .as-edit{background:#16291f}
 </style>
 </head>
 <body>
@@ -236,26 +262,70 @@ $('sidebarClose').onclick=()=>setSidebar(false);
 $('sidebarOverlay').onclick=()=>setSidebar(false);
 /* ===== Asisten Santri ===== */
 const AS_API='https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec';
-let asMessages=[],asBusy=false;
-function asRenderMsg(role,text){
- const chat=$('asChat');if(!chat)return null;
- const w=$('asWelcome');if(w)w.style.display='none';
- const m=document.createElement('div');m.className='as-msg '+role;
- const a=document.createElement('div');a.className='as-av '+role;a.textContent=role==='ai'?'AS':'Anda';
- const b=document.createElement('div');b.className='as-bubble';b.textContent=text;
- m.appendChild(a);m.appendChild(b);chat.appendChild(m);
- $('asMain').scrollTo({top:$('asMain').scrollHeight,behavior:'smooth'});
- return m;
+let asMsgs=[],asBusy=false,asPending=[],asEditIdx=null,asRec=null,asRecOn=false;
+const AS_MAX_FILES=4,AS_MAX_MB=5;
+function asToast(t){const d=document.createElement('div');d.className='as-toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+async function asCopy(text){
+ try{await navigator.clipboard.writeText(text)}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
+ asToast('Teks disalin');
 }
-function asTyping(){
- const chat=$('asChat');
+async function asShare(text){
+ if(navigator.share){try{await navigator.share({title:'Asisten Santri · Darul Hikam',text:text});return}catch(e){if(e&&e.name==='AbortError')return}}
+ await asCopy(text);asToast('Teks disalin untuk dibagikan');
+}
+function asScroll(){const m=$('asMain');if(m)m.scrollTo({top:m.scrollHeight,behavior:'smooth'})}
+function asMkBtn(icon,title,fn,cls){const b=document.createElement('button');b.type='button';b.className='as-act'+(cls?' '+cls:'');b.title=title;b.setAttribute('aria-label',title);b.innerHTML='<i class="'+icon+'"></i>';b.onclick=fn;return b}
+function asBuild(m,i){
+ const w=document.createElement('div');w.className='as-msg '+(m.role==='user'?'user':'ai');
+ const a=document.createElement('div');a.className='as-av '+(m.role==='user'?'user':'ai');a.textContent=m.role==='user'?'Anda':'AS';
+ const col=document.createElement('div');col.className='as-col';
+ if(m.files&&m.files.length){
+  const fw=document.createElement('div');fw.className='as-files';
+  m.files.forEach(f=>{const c=document.createElement('span');c.className='as-chip';
+   if(f.dataUrl&&f.type.startsWith('image/')){const im=document.createElement('img');im.src=f.dataUrl;im.alt=f.name;c.appendChild(im)}else{c.innerHTML='<i class="fa-solid fa-file"></i>'}
+   const n=document.createElement('span');n.textContent=f.name;c.appendChild(n);fw.appendChild(c)});
+  col.appendChild(fw);
+ }
+ if(m.content){const b=document.createElement('div');b.className='as-bubble';b.textContent=m.content;col.appendChild(b)}
+ const acts=document.createElement('div');acts.className='as-acts';
+ acts.appendChild(asMkBtn('fa-regular fa-copy','Salin',()=>asCopy(m.content||'')));
+ if(m.role==='user'){
+  acts.appendChild(asMkBtn('fa-solid fa-pen','Edit pesan',()=>asStartEdit(i)));
+ }else{
+  acts.appendChild(asMkBtn((m.fb==='like'?'fa-solid':'fa-regular')+' fa-thumbs-up','Suka',()=>asFeedback(i,'like'),m.fb==='like'?'on':''));
+  acts.appendChild(asMkBtn((m.fb==='dislike'?'fa-solid':'fa-regular')+' fa-thumbs-down','Tidak suka',()=>asFeedback(i,'dislike'),m.fb==='dislike'?'on bad':''));
+  if(i===asMsgs.length-1)acts.appendChild(asMkBtn('fa-solid fa-rotate-right','Ulangi jawaban',()=>asRegenerate(i)));
+  acts.appendChild(asMkBtn('fa-solid fa-share-nodes','Bagikan',()=>asShare(m.content||'')));
+ }
+ col.appendChild(acts);
+ w.appendChild(a);w.appendChild(col);return w;
+}
+function asRenderAll(){
+ const chat=$('asChat');if(!chat)return;
+ chat.innerHTML='';
+ asMsgs.forEach((m,i)=>chat.appendChild(asBuild(m,i)));
+ $('asWelcome').style.display=asMsgs.length?'none':'block';
+ asScroll();
+}
+function asTypingEl(){
  const m=document.createElement('div');m.className='as-msg ai';
  m.innerHTML='<div class="as-av ai">AS</div><div class="as-bubble"><span class="as-typing"><i></i><i></i><i></i></span></div>';
- chat.appendChild(m);$('asMain').scrollTo({top:$('asMain').scrollHeight,behavior:'smooth'});
- return m;
+ $('asChat').appendChild(m);asScroll();return m;
 }
-async function asAsk(prompt){
- const res=await fetch(AS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({prompt:prompt,message:prompt,q:prompt,history:asMessages.slice(-10),user:{nama:currentProfile.nama||'',role:currentRole||'',email:currentUser?.email||''}})});
+function asFeedback(i,type){
+ const m=asMsgs[i];if(!m)return;
+ m.fb=m.fb===type?'':type;asRenderAll();
+ if(m.fb){
+  const prev=asMsgs[i-1];
+  fetch(AS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'feedback',feedback:m.fb,prompt:prev?prev.content:'',reply:m.content,user:{nama:currentProfile.nama||'',role:currentRole||'',email:currentUser?.email||''}})}).catch(()=>{});
+  asToast(m.fb==='like'?'Terima kasih atas masukannya':'Masukan Anda dicatat');
+ }
+}
+async function asAsk(){
+ const last=asMsgs[asMsgs.length-1];
+ const hist=asMsgs.slice(0,-1).slice(-10).map(m=>({role:m.role,content:m.content}));
+ const files=(last.files||[]).map(f=>({name:f.name,type:f.type,size:f.size,data:f.data,text:f.text||''}));
+ const res=await fetch(AS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({prompt:last.content,message:last.content,q:last.content,history:hist,files:files,user:{nama:currentProfile.nama||'',role:currentRole||'',email:currentUser?.email||''}})});
  if(!res.ok)throw new Error('HTTP '+res.status);
  const raw=await res.text();
  try{
@@ -266,28 +336,97 @@ async function asAsk(prompt){
   return raw;
  }catch(e){if(e instanceof SyntaxError)return raw;throw e}
 }
-function asUpdateBtn(){const i=$('asInput'),s=$('asSend');if(i&&s)s.disabled=asBusy||!i.value.trim()}
+function asUpdateBtn(){const i=$('asInput'),s=$('asSend');if(i&&s)s.disabled=asBusy||(!i.value.trim()&&!asPending.length)}
 function asResize(){const i=$('asInput');if(!i)return;i.style.height='auto';i.style.height=Math.min(i.scrollHeight,160)+'px'}
-async function asSend(text){
- const t=String(text||'').trim();if(!t||asBusy)return;
+async function asRespond(){
  asBusy=true;asUpdateBtn();
- asRenderMsg('user',t);$('asInput').value='';asResize();
- const typing=asTyping();
+ const typing=asTypingEl();
  try{
-  const reply=await asAsk(t);
-  typing.remove();
-  asMessages.push({role:'user',content:t},{role:'assistant',content:reply});
-  asRenderMsg('ai',reply);
+  const reply=await asAsk();
+  asMsgs.push({role:'assistant',content:reply,fb:''});
  }catch(err){
   console.error('Asisten Santri:',err);
-  typing.remove();
-  asRenderMsg('ai','Maaf, terjadi kesalahan saat menghubungi server Asisten Santri. Silakan coba lagi.');
- }finally{asBusy=false;asUpdateBtn();$('asInput')?.focus()}
+  asMsgs.push({role:'assistant',content:'Maaf, terjadi kesalahan saat menghubungi server Asisten Santri. Silakan coba lagi.',fb:''});
+ }finally{typing.remove();asBusy=false;asUpdateBtn();asRenderAll();$('asInput')?.focus()}
+}
+async function asSend(){
+ if(asBusy)return;
+ const inp=$('asInput'),text=inp.value.trim();
+ if(!text&&!asPending.length)return;
+ if(asRecOn)asStopMic();
+ if(asEditIdx!==null){asMsgs=asMsgs.slice(0,asEditIdx);asCancelEdit(true)}
+ asMsgs.push({role:'user',content:text,files:asPending.slice()});
+ asPending=[];asRenderPreview();
+ inp.value='';asResize();asRenderAll();
+ await asRespond();
+}
+async function asRegenerate(i){
+ if(asBusy)return;
+ asMsgs=asMsgs.slice(0,i);
+ if(!asMsgs.length||asMsgs[asMsgs.length-1].role!=='user')return;
+ asRenderAll();await asRespond();
+}
+function asStartEdit(i){
+ if(asBusy)return;
+ const m=asMsgs[i];if(!m)return;
+ asEditIdx=i;$('asInput').value=m.content||'';
+ asPending=(m.files||[]).slice();asRenderPreview();
+ $('asEditBar').classList.add('show');asResize();asUpdateBtn();$('asInput').focus();
+}
+function asCancelEdit(silent){
+ asEditIdx=null;$('asEditBar').classList.remove('show');
+ if(!silent){$('asInput').value='';asPending=[];asRenderPreview();asResize();asUpdateBtn()}
+}
+function asRenderPreview(){
+ const p=$('asPreview');if(!p)return;
+ p.innerHTML='';p.classList.toggle('show',asPending.length>0);
+ asPending.forEach((f,idx)=>{
+  const c=document.createElement('span');c.className='as-chip';
+  if(f.dataUrl&&f.type.startsWith('image/')){const im=document.createElement('img');im.src=f.dataUrl;im.alt=f.name;c.appendChild(im)}else{c.innerHTML='<i class="fa-solid fa-file"></i>'}
+  const n=document.createElement('span');n.textContent=f.name;c.appendChild(n);
+  const x=document.createElement('button');x.type='button';x.textContent='×';x.title='Hapus';x.onclick=()=>{asPending.splice(idx,1);asRenderPreview();asUpdateBtn()};
+  c.appendChild(x);p.appendChild(c);
+ });
+}
+function asReadFile(file){
+ return new Promise((resolve,reject)=>{
+  const r=new FileReader();
+  r.onerror=()=>reject(new Error('Gagal membaca '+file.name));
+  r.onload=()=>{
+   const url=String(r.result),data=url.split(',')[1]||'';
+   const o={name:file.name,type:file.type||'application/octet-stream',size:file.size,data:data,dataUrl:url,text:''};
+   if(/^text\//.test(o.type)||/\.(txt|csv|md|json)$/i.test(file.name)){
+    const t=new FileReader();t.onload=()=>{o.text=String(t.result).slice(0,20000);resolve(o)};t.onerror=()=>resolve(o);t.readAsText(file);
+   }else resolve(o);
+  };
+  r.readAsDataURL(file);
+ });
+}
+async function asAddFiles(list){
+ for(const f of Array.from(list)){
+  if(asPending.length>=AS_MAX_FILES){asToast('Maksimal '+AS_MAX_FILES+' file');break}
+  if(f.size>AS_MAX_MB*1048576){asToast(f.name+' melebihi '+AS_MAX_MB+' MB');continue}
+  try{asPending.push(await asReadFile(f))}catch(e){asToast(e.message)}
+ }
+ asRenderPreview();asUpdateBtn();
+}
+function asStopMic(){try{asRec&&asRec.stop()}catch(e){}asRecOn=false;$('asMic')?.classList.remove('rec')}
+function asToggleMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){asToast('Browser belum mendukung input suara');return}
+ if(asRecOn){asStopMic();return}
+ const inp=$('asInput'),base=inp.value?inp.value.trim()+' ':'';
+ asRec=new SR();asRec.lang='id-ID';asRec.interimResults=true;asRec.continuous=true;
+ asRec.onresult=e=>{let t='';for(let k=0;k<e.results.length;k++)t+=e.results[k][0].transcript;inp.value=(base+t).trim();asResize();asUpdateBtn()};
+ asRec.onerror=e=>{asStopMic();asToast(e.error==='not-allowed'?'Izin mikrofon ditolak':'Mikrofon bermasalah')};
+ asRec.onend=()=>{asRecOn=false;$('asMic')?.classList.remove('rec')};
+ try{asRec.start();asRecOn=true;$('asMic').classList.add('rec')}catch(e){asToast('Tidak dapat memulai mikrofon')}
 }
 function openAsistenSantri(){
  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
  $('asistenBtn').classList.add('active');
  $('pageTitle').textContent='Asisten Santri';
+ if(asRecOn)asStopMic();
  $('pageContent').innerHTML=`<div class="as-wrap">
   <div class="as-head"><div class="as-brand"><div class="as-logo"><i class="fa-solid fa-robot"></i></div><div><strong>Asisten Santri</strong><small>Pondok Pesantren Darul Hikam</small></div></div><button class="as-new" id="asNew" type="button"><i class="fa-solid fa-plus"></i> Percakapan baru</button></div>
   <div class="as-main" id="asMain"><div class="as-chat" id="asChat"></div>
@@ -298,15 +437,31 @@ function openAsistenSantri(){
      <button class="as-sug" type="button" data-p="Buatkan jadwal belajar harian untuk santri"><span>Jadwal</span>Buatkan jadwal belajar harian untuk santri</button>
      <button class="as-sug" type="button" data-p="Ringkas materi yang saya berikan"><span>Ringkas</span>Ringkas materi yang saya berikan</button>
     </div></div></div>
-  <div class="as-foot"><div class="as-composer"><textarea id="asInput" rows="1" placeholder="Tanyakan apa saja..." aria-label="Pesan"></textarea><button class="as-send" id="asSend" type="button" disabled aria-label="Kirim"><i class="fa-solid fa-arrow-up"></i></button></div><p class="as-note">Asisten Santri dapat keliru. Periksa informasi penting.</p></div>
+  <div class="as-foot">
+   <div class="as-edit" id="asEditBar"><span><i class="fa-solid fa-pen"></i> Mengedit pesan · jawaban setelahnya akan diganti</span><button type="button" id="asEditX" aria-label="Batal edit">×</button></div>
+   <div class="as-preview" id="asPreview"></div>
+   <div class="as-composer">
+    <input type="file" id="asFile" multiple hidden accept="image/*,.pdf,.txt,.csv,.md,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+    <button class="as-tool" id="asAttach" type="button" title="Unggah file" aria-label="Unggah file"><i class="fa-solid fa-paperclip"></i></button>
+    <textarea id="asInput" rows="1" placeholder="Tanyakan apa saja..." aria-label="Pesan"></textarea>
+    <button class="as-tool" id="asMic" type="button" title="Bicara (mikrofon)" aria-label="Mikrofon"><i class="fa-solid fa-microphone"></i></button>
+    <button class="as-send" id="asSend" type="button" disabled aria-label="Kirim"><i class="fa-solid fa-arrow-up"></i></button>
+   </div>
+   <p class="as-note">Asisten Santri dapat keliru. Periksa informasi penting.</p>
+  </div>
  </div>`;
- asMessages.forEach(m=>asRenderMsg(m.role==='user'?'user':'ai',m.content));
  const inp=$('asInput');
  inp.addEventListener('input',()=>{asResize();asUpdateBtn()});
- inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();asSend(inp.value)}});
- $('asSend').onclick=()=>asSend(inp.value);
- document.querySelectorAll('.as-sug').forEach(b=>b.onclick=()=>asSend(b.dataset.p));
- $('asNew').onclick=()=>{if(asBusy)return;asMessages=[];$('asChat').innerHTML='';$('asWelcome').style.display='block';inp.value='';asResize();asUpdateBtn();inp.focus()};
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();asSend()}});
+ $('asSend').onclick=asSend;
+ $('asAttach').onclick=()=>$('asFile').click();
+ $('asFile').onchange=async e=>{await asAddFiles(e.target.files);e.target.value=''};
+ $('asMic').onclick=asToggleMic;
+ $('asEditX').onclick=()=>asCancelEdit(false);
+ document.querySelectorAll('.as-sug').forEach(b=>b.onclick=()=>{inp.value=b.dataset.p;asSend()});
+ $('asNew').onclick=()=>{if(asBusy)return;if(asRecOn)asStopMic();asMsgs=[];asPending=[];asEditIdx=null;$('asEditBar').classList.remove('show');asRenderPreview();asRenderAll();inp.value='';asResize();asUpdateBtn();inp.focus()};
+ if(asEditIdx!==null)asEditIdx=null;
+ asRenderAll();asRenderPreview();
  if(window.matchMedia('(max-width: 900px)').matches)setSidebar(false);
  inp.focus();
 }
