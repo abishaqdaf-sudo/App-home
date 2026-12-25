@@ -374,7 +374,7 @@ function adm(v){
  return `<div class="stats"><a class="card" href="#admin-analitik"><span class="mut">Total pembaca</span><b>${tot.toLocaleString('id-ID')}</b></a><a class="card" href="#admin-analitik"><span class="mut">Pembaca hari ini</span><b>${vis[6].toLocaleString('id-ID')}</b></a><a class="card" href="#admin-artikel"><span class="mut">Artikel terbit</span><b>${tn}</b></a><a class="card" href="#admin-artikel"><span class="mut">Menunggu tinjauan</span><b>${pn}</b></a><a class="card" href="#admin-komentar"><span class="mut">Komentar baru</span><b>${tunggu}</b></a><a class="card" href="#admin-komentar"><span class="mut">Komentar disetujui</span><b>${kt}</b></a><a class="card" href="#admin-kategori"><span class="mut">Kategori</span><b>${CATS.length}</b></a><a class="card" href="#admin-pengguna"><span class="mut">Pengguna</span><b>${D.us.length}</b></a></div>
  <div class="cols"><div class="card"><h3 style="margin:0 0 16px">Pembaca 7 hari terakhir</h3>${bars(vis,hari)}</div><div class="card"><h3 style="margin:0 0 6px">Terpopuler</h3>${[...D.arts].sort((a,b)=>pv(b)-pv(a)).slice(0,4).map(a=>`<div class="row"><span>${esc(a.t.slice(0,44))}…</span><b>${pv(a).toLocaleString('id-ID')}</b></div>`).join('')}</div></div>
  <div class="cols" style="margin-top:18px"><div class="card"><h3 style="margin:0 0 6px">Komentar terbaru</h3>${D.cm.length?[...D.cm].reverse().slice(0,4).map(c=>`<div class="row"><div style="min-width:0"><b>${esc(c.n)}</b> ${chip(c.s)}<div style="font-size:13px">${esc(c.x.slice(0,70))}${c.x.length>70?'…':''}</div></div>${c.s==='tunggu'?`<button class="btn s" data-a="ok" data-i="${c.id}">Setujui</button>`:''}</div>`).join(''):'<p class="mut" style="margin:0">Belum ada komentar.</p>'}<div style="margin-top:10px"><a class="mut" href="#admin-komentar" style="font-size:13px">Lihat semua komentar →</a></div></div>
- <div class="card tw"><h3 style="margin:0 0 8px">Artikel terbaru</h3><table>${D.arts.slice(-4).reverse().map(a=>`<tr><td>${esc(a.t)}</td><td>${a.c}</td><td>${chip(a.s)}</td></tr>`).join('')}</table></div></div>`},
+ <div class="card tw"><h3 style="margin:0 0 8px">Artikel terbaru</h3><table>${D.arts.slice(-4).reverse().map(a=>`<tr><td>${esc(a.t)}</td><td>${a.c}</td><td>${chip(a.s)}</td></tr>`).join('')}</table></div></div>${renderAccessRequestsCard()}`},
  artikel:()=>`<div class="tb"><input id="q" placeholder="Cari judul artikel" value="${esc(q)}"><select id="fl"><option value="">Semua status</option>${['terbit','tinjau','draf'].map(s=>`<option value="${s}" ${fl===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select></div><div class="card tw"><table><thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Dibaca</th><th></th></tr></thead><tbody id="tb">${rowsArt()}</tbody></table></div>`,
  kategori:()=>`<div class="card">${CATS.map((c,i)=>{const n=D.arts.filter(a=>a.c===c).length;return `<div class="row"><div><b>${esc(c)}</b><div class="mut" style="font-size:12px">${n} artikel · ${HID.includes(c)?'Belum tampil di halaman depan':'Tampil di halaman depan'}</div></div><div style="white-space:nowrap"><button class="btn s" data-a="ktgl" data-i="${i}">${HID.includes(c)?'Tampilkan':'Sembunyikan'}</button> <button class="btn s" data-a="kedit" data-i="${i}">Ubah</button> <button class="btn s d" data-a="kdel" data-i="${i}">Hapus</button></div></div>`}).join('')}${mrow()}</div>`,
  media:()=>MED.length?`<div class="media">${MED.map(m=>`<div class="card" style="padding:8px">${thumb(m,110)}<div class="mtt">${esc(m.n)}</div>${mcap(m)}<div class="mut mmeta">${m.src&&!m.u?kb(m.src):mtp(m)} · ${tgl(m.d)}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn s" data-a="medit" data-i="${m.id}">Ubah</button><button class="btn s d" data-a="mdel" data-i="${m.id}">Hapus</button></div></div>`).join('')}</div>`:`<div class="card"><p class="mut" style="margin:0">Belum ada gambar. Klik “Unggah gambar/video” untuk menambahkan.</p></div>`,
@@ -390,23 +390,65 @@ function adm(v){
 
 const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
 let AU=L('wn-auth',null);
-// ===== Login admin dengan Firebase Authentication =====
-// Isi dari Firebase Console > Project settings > Your apps > Web app > Config.
-// Selama masih kosong, halaman memakai login lokal bawaan.
+// ===== Login admin & pengajuan hak akses dengan Firebase Authentication =====
 const FB={apiKey:'AIzaSyB7osp2SvRZqfb0OFGUQjfgrHzI7p0K23o',authDomain:'warta-af8fe.firebaseapp.com',projectId:'warta-af8fe',storageBucket:'warta-af8fe.firebasestorage.app',messagingSenderId:'443446692854',appId:'1:443446692854:web:e10efc7cf057fec56095d7',measurementId:'G-YPP49905MD'};
-// Email Gmail yang boleh masuk sebagai admin (huruf kecil). Kosong = tidak ada yang boleh masuk.
 const ADMIN_EMAILS=['abishaqdaf@gmail.com'];
+const ACCESS_REQ_COL='access_requests';
+const STAFF_ROLES=['Redaktur / Editor','Jurnalis / Penulis','Kontributor','Operator Media & Iklan','Moderator Komentar','Staf Redaksi','Lainnya'];
 const FBON=!!(FB.apiKey&&FB.authDomain&&FB.projectId&&FB.appId);
-let FBA=null,FBU=null,FBRDY=!FBON,FBERR='';
+let FBA=null,FBU=null,FBRDY=!FBON,FBERR='',REQ_MODE=false,MY_REQ=null,ALL_REQS=[],REQ_BUSY=false;
 const masuk=()=>FBON?!!FBU:SS.get('wn-in')==='1';
-function fbMuat(){if(!FBON)return;
+const isMainAdminEmail=em=>ADMIN_EMAILS.map(x=>String(x).toLowerCase()).includes(String(em||'').toLowerCase());
+
+async function fetchMyAccessRequest(uid){
+ if(!CFS||!uid)return null;
+ try{const snap=await CFS.collection(ACCESS_REQ_COL).doc(uid).get();return snap.exists?{id:snap.id,...snap.data()}:null}
+ catch(e){console.warn('Gagal memuat pengajuan sendiri:',e);return null}
+}
+
+async function fetchAllAccessRequests(){
+ if(!CFS||!FBU||!isMainAdminEmail(FBU.email))return;
+ try{
+  const snap=await CFS.collection(ACCESS_REQ_COL).orderBy('updatedAt','desc').get();
+  ALL_REQS=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const box=document.getElementById('req-admin-list');
+  if(box)box.innerHTML=renderAccessRequestsRows();
+ }catch(e){
+  console.warn('Gagal memuat daftar pengajuan:',e);
+  const box=document.getElementById('req-admin-list');
+  if(box)box.innerHTML='<p class="mut" style="margin:0">Belum dapat memuat daftar pengajuan. Pastikan Rules Firestore sudah dipublikasikan.</p>';
+ }
+}
+
+function fbMuat(){
+ if(!FBON)return;
  const load=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>no(new Error(src));document.head.append(t)});
- load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js').then(()=>load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js')).then(()=>load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js')).then(()=>{
-  firebase.initializeApp(FB);FBA=firebase.auth();CFS=firebase.firestore();cloudPull();
-  FBA.onAuthStateChanged(u=>{const em=u?(u.email||'').toLowerCase():'',sandi=!!u&&(u.providerData||[]).some(x=>x&&x.providerId==='password'),boleh=!!u&&(u.emailVerified!==false||sandi)&&ADMIN_EMAILS.includes(em);FBU=boleh?u:null;cloudSeed();
-   if(u&&!boleh){console.warn('Login ditolak:',em,'verified=',u.emailVerified,'sandi=',sandi);FBERR='Akun '+em+' belum diizinkan sebagai admin.'+(ADMIN_EMAILS.length?'':' Tambahkan email ini ke ADMIN_EMAILS di kode.');FBA.signOut()}
-   FBRDY=true;render()})
- }).catch(()=>{FBRDY=true;FBERR='Firebase gagal dimuat. Periksa koneksi, atau halaman ini memblokir skrip dari luar.';render()})}
+ load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js')
+  .then(()=>load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js'))
+  .then(()=>load('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js'))
+  .then(()=>{
+   firebase.initializeApp(FB);FBA=firebase.auth();CFS=firebase.firestore();cloudPull();
+   FBA.onAuthStateChanged(async u=>{
+    if(!u){FBU=null;MY_REQ=null;ALL_REQS=[];FBRDY=true;render();return}
+    const em=(u.email||'').toLowerCase();
+    const sandi=(u.providerData||[]).some(x=>x&&x.providerId==='password');
+    const verifiedOrPass=u.emailVerified!==false||sandi;
+    const mainAdmin=verifiedOrPass&&isMainAdminEmail(em);
+    MY_REQ=mainAdmin?null:await fetchMyAccessRequest(u.uid);
+    const activeStaff=!mainAdmin&&verifiedOrPass&&MY_REQ&&String(MY_REQ.status||'').toLowerCase()==='aktif';
+    if(mainAdmin||activeStaff){
+     FBU=u;REQ_MODE=false;FBERR='';cloudSeed();
+     if(mainAdmin)fetchAllAccessRequests();
+    }else{
+     FBU=null;
+     FBERR=(REQ_MODE||MY_REQ)?'':'Akun '+(em||u.uid)+' belum berstatus aktif. Gunakan tombol "Ajukan Hak Akses" untuk mengirim pengajuan menurut jabatan.';
+    }
+    FBRDY=true;render();
+   });
+  })
+  .catch(()=>{FBRDY=true;FBERR='Firebase gagal dimuat. Periksa koneksi internet atau pemblokir skrip.';render()});
+}
+
 const fbMsg=err=>{const c=(err&&err.code)||'';
  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';
  if(c==='auth/popup-blocked')return 'Popup diblokir peramban. Izinkan popup lalu coba lagi.';
@@ -415,18 +457,130 @@ const fbMsg=err=>{const c=(err&&err.code)||'';
  if(c==='auth/too-many-requests')return 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.';
  if(c==='auth/network-request-failed')return 'Tidak bisa terhubung ke Firebase. Periksa koneksi internet.';
  if(c==='auth/operation-not-allowed')return 'Metode login ini belum diaktifkan di Firebase Console (Authentication > Sign-in method).';
- return 'Gagal masuk'+(c?' ('+c+')':'')+'.'};
-function loginFb(){const brand=`<a class="brand" href="#" style="color:var(--ink)">${esc(D.cf.name)}</a>`;
+ return 'Gagal masuk'+(c?' ('+c+')':'')+'.';};
+
+function renderAccessRequestForm(u){
+ const brand=`<a class="brand" href="#" style="color:var(--ink)">${esc(D.cf.name)}</a>`;
+ const curName=(MY_REQ&&MY_REQ.name)||u.displayName||'';
+ const curRole=(MY_REQ&&MY_REQ.requestedRole)||'';
+ const curNote=(MY_REQ&&MY_REQ.note)||'';
+ const st=String((MY_REQ&&MY_REQ.status)||'belum diajukan').toLowerCase();
+ const badgeCls=st==='aktif'?'ok':st==='nonaktif'?'wr':'am';
+ return `<div class="lg card" style="max-width:460px">
+  ${brand}
+  <h2 style="font:700 22px var(--sf);margin:14px 0 4px">Ajukan Hak Akses Redaksi</h2>
+  <p class="mut" style="margin:0 0 12px;font-size:13px">Masuk sebagai <b>${esc(u.email||u.displayName||u.uid)}</b>. Pilih jabatan yang diajukan untuk ditinjau admin utama.</p>
+  <div style="margin-bottom:12px">Status saat ini: <span class="chip ${badgeCls}">${esc(st.toUpperCase())}</span>${MY_REQ&&MY_REQ.requestedRole?` <span class="mut" style="font-size:12px">(${esc(MY_REQ.requestedRole)})</span>`:''}</div>
+  <form id="reqform">
+   <label for="reqn">Nama lengkap</label>
+   <input id="reqn" name="name" maxlength="100" required value="${esc(curName)}" placeholder="Contoh: Ahmad Fauzi">
+   <label for="reqr">Jabatan yang diminta</label>
+   <select id="reqr" name="role" required>
+    <option value="">-- Pilih jabatan --</option>
+    ${STAFF_ROLES.map(r=>`<option value="${esc(r)}" ${curRole===r?'selected':''}>${esc(r)}</option>`).join('')}
+   </select>
+   <label for="reqk">Keterangan / unit tugas <span class="mut">(opsional)</span></label>
+   <textarea id="reqk" name="note" rows="3" maxlength="500" placeholder="Jelaskan tugas atau bagian yang akan dikelola">${esc(curNote)}</textarea>
+   <p id="reqerr" role="alert" style="color:var(--warn);min-height:20px;margin:8px 0 0;font-size:13px"></p>
+   <button type="submit" class="btn p" style="width:100%;margin-top:6px" ${REQ_BUSY?'disabled':''}>${REQ_BUSY?'Mengirim…':(MY_REQ?'Perbarui Pengajuan':'Kirim Pengajuan Hak Akses')}</button>
+  </form>
+  <div style="display:flex;gap:8px;margin-top:12px">
+   <button type="button" class="btn" data-a="reqout" style="flex:1">Ganti Akun / Keluar</button>
+   <a href="#" class="btn" style="flex:1;text-align:center">Kembali ke Situs</a>
+  </div>
+ </div>`;
+}
+
+function loginFb(){
+ const brand=`<a class="brand" href="#" style="color:var(--ink)">${esc(D.cf.name)}</a>`;
  if(!FBRDY)return `<div class="lg card">${brand}<p class="mut">Memuat…</p></div>`;
- const er=FBERR;
- return `<div class="lg card">${brand}<h2 style="font:700 22px var(--sf);margin:14px 0 2px">Masuk ke panel admin</h2><p class="mut" style="margin:0">Masuk dengan email dan kata sandi, atau dengan akun Google (Gmail) yang terdaftar sebagai admin.</p><form id="lg"><label for="lge">Email</label><input id="lge" name="email" type="email" required autocomplete="username"><label for="lgp">Kata sandi</label><input id="lgp" name="pw" type="password" required autocomplete="current-password"><p id="lgerr" role="alert" style="color:var(--warn);min-height:20px;margin:10px 0 0;font-size:13px">${esc(er)}</p><button class="btn p" style="width:100%;margin-top:6px">Masuk dengan Email</button></form><p class="mut" style="text-align:center;margin:12px 0 6px;font-size:13px">atau</p><button type="button" class="btn" data-a="fbgoogle" style="width:100%">Masuk dengan Google</button><p style="margin:14px 0 0;font-size:13px"><a href="#" class="mut">Kembali ke situs</a></p></div>`}
+ const pendingUser=FBA&&FBA.currentUser&&!FBU;
+ if(pendingUser&&(REQ_MODE||MY_REQ))return renderAccessRequestForm(FBA.currentUser);
+ return `<div class="lg card">
+  ${brand}
+  <h2 style="font:700 22px var(--sf);margin:14px 0 2px">Masuk ke panel admin</h2>
+  <p class="mut" style="margin:0">Masuk dengan email dan kata sandi, atau dengan akun Google (Gmail).</p>
+  <form id="lg">
+   <label for="lge">Email</label><input id="lge" name="email" type="email" required autocomplete="username">
+   <label for="lgp">Kata sandi</label><input id="lgp" name="pw" type="password" required autocomplete="current-password">
+   <p id="lgerr" role="alert" style="color:var(--warn);min-height:20px;margin:10px 0 0;font-size:13px">${esc(FBERR)}</p>
+   <button class="btn p" style="width:100%;margin-top:6px">Masuk dengan Email</button>
+  </form>
+  <p class="mut" style="text-align:center;margin:12px 0 6px;font-size:13px">atau</p>
+  <button type="button" class="btn" data-a="fbgoogle" style="width:100%">Masuk dengan Google</button>
+  <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+   <p class="mut" style="margin:0 0 8px;font-size:12.5px">Belum punya akses pengurus? Login lalu ajukan hak akses sesuai jabatan.</p>
+   <button type="button" class="btn" data-a="reqstart" style="width:100%">Ajukan Hak Akses (Menurut Jabatan)</button>
+  </div>
+  <p style="margin:14px 0 0;font-size:13px"><a href="#" class="mut">Kembali ke situs</a></p>
+ </div>`;
+}
+
+function renderAccessRequestsRows(){
+ if(!ALL_REQS.length)return '<p class="mut" style="margin:0">Belum ada pengajuan hak akses masuk.</p>';
+ return ALL_REQS.map(r=>{
+  const st=String(r.status||'menunggu').toLowerCase();
+  const cls=st==='aktif'?'ok':st==='nonaktif'?'wr':'am';
+  return `<div class="row pgr">
+   <div style="min-width:0">
+    <b>${esc(r.name||'-')}</b> <span class="chip ${cls}">${esc(st.toUpperCase())}</span>
+    <div class="mut" style="font-size:12px">${esc(r.email||'')} · <b>${esc(r.requestedRole||'-')}</b></div>
+    ${r.note?`<div style="font-size:13px;margin-top:3px">${esc(r.note)}</div>`:''}
+   </div>
+   <div style="white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap">
+    <button type="button" class="btn s p" data-a="reqset" data-uid="${esc(r.id)}" data-st="aktif">Aktifkan</button>
+    <button type="button" class="btn s" data-a="reqset" data-uid="${esc(r.id)}" data-st="menunggu">Menunggu</button>
+    <button type="button" class="btn s d" data-a="reqset" data-uid="${esc(r.id)}" data-st="nonaktif">Nonaktifkan</button>
+   </div>
+  </div>`;
+ }).join('');
+}
+
+function renderAccessRequestsCard(){
+ if(!FBON||!FBU||!isMainAdminEmail(FBU.email))return '';
+ return `<div class="card" style="margin-top:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+   <div><h3 style="margin:0">Pengajuan Hak Akses Jabatan</h3><div class="mut" style="font-size:12px">Setujui atau nonaktifkan akses pengurus yang mengajukan jabatan.</div></div>
+   <button type="button" class="btn s" data-a="reqrefresh">Muat ulang</button>
+  </div>
+  <div id="req-admin-list">${renderAccessRequestsRows()}</div>
+ </div>`;
+}
+
 const hash=async s=>{try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let x=5381;for(const c of s)x=(x*33^c.charCodeAt(0))>>>0;return 'f'+x}};
 function login(){if(FBON)return loginFb();const baru=!AU;return `<div class="lg card"><a class="brand" href="#" style="color:var(--ink)">${esc(D.cf.name)}</a><h2 style="font:700 22px var(--sf);margin:14px 0 2px">${baru?'Buat akun admin':'Masuk ke panel admin'}</h2><p class="mut" style="margin:0">${baru?'Email dan kata sandi ini hanya untuk Anda. Simpan baik-baik.':'Masukkan email dan kata sandi admin.'}</p><form id="lg"><label for="lge">Email</label><input id="lge" name="email" type="email" required autocomplete="username"><label for="lgp">Kata sandi</label><input id="lgp" name="pw" type="password" required autocomplete="${baru?'new-password':'current-password'}">${baru?'<label for="lgp2">Ulangi kata sandi</label><input id="lgp2" name="pw2" type="password" required autocomplete="new-password">':''}<p id="lgerr" role="alert" style="color:var(--warn);min-height:20px;margin:10px 0 0;font-size:13px"></p><button class="btn p" style="width:100%;margin-top:6px">${baru?'Buat akun dan masuk':'Masuk'}</button></form><p style="margin:14px 0 0;font-size:13px"><a href="#" class="mut">Kembali ke situs</a></p></div>`}
-document.addEventListener('submit',async e=>{if(e.target.id!=='lg')return;e.preventDefault();const f=e.target.elements,em=f.email.value.trim().toLowerCase(),pw=f.pw.value,er=document.getElementById('lgerr');
+
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='reqform'){
+  e.preventDefault();
+  const u=FBA&&FBA.currentUser,er=document.getElementById('reqerr');
+  if(!u||!CFS){er.textContent='Sesi login tidak ditemukan. Silakan masuk ulang.';return}
+  const name=(document.getElementById('reqn').value||'').trim();
+  const requestedRole=(document.getElementById('reqr').value||'').trim();
+  const note=(document.getElementById('reqk').value||'').trim();
+  if(!name||!requestedRole){er.textContent='Nama lengkap dan jabatan wajib dipilih.';return}
+  REQ_BUSY=true;render();
+  CFS.collection(ACCESS_REQ_COL).doc(u.uid).set({
+   uid:u.uid,name,email:(u.email||'').toLowerCase(),requestedRole,note,status:'menunggu',
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+   createdAt:(MY_REQ&&MY_REQ.createdAt)||firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true}).then(async()=>{
+   REQ_BUSY=false;MY_REQ=await fetchMyAccessRequest(u.uid);render();
+   toast('Pengajuan hak akses terkirim. Menunggu persetujuan admin.');
+  }).catch(err=>{
+   REQ_BUSY=false;render();
+   const el=document.getElementById('reqerr');
+   if(el)el.textContent='Gagal mengirim pengajuan: '+(err&&err.message?err.message:'Periksa Rules Firestore.');
+  });
+  return;
+ }
+ if(e.target.id!=='lg')return;e.preventDefault();const f=e.target.elements,em=f.email.value.trim().toLowerCase(),pw=f.pw.value,er=document.getElementById('lgerr');
  if(FBON){FBERR='';er.textContent='';if(!FBA){er.textContent='Firebase belum siap. Muat ulang halaman.';return}try{await FBA.signInWithEmailAndPassword(em,pw)}catch(err){er.textContent=fbMsg(err)}return}
  if(!AU){if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Masukkan alamat email yang valid.';return}if(pw.length<8){er.textContent='Kata sandi minimal 8 karakter.';return}if(pw!==f.pw2.value){er.textContent='Kata sandi dan ulangannya tidak sama.';return}AU={e:em,h:await hash(em+':'+pw)};S('wn-auth',AU)}
  else if(em!==AU.e||await hash(em+':'+pw)!==AU.h){er.textContent='Email atau kata sandi salah.';return}
- SS.set('wn-in','1');render()});
+ SS.set('wn-in','1');render()
+});
+
 /* ===== Statistik pembaca & komentar nyata ===== */
 var ST=L('wn-stats',{t:0,a:{},d:{}}),PV=[],PC={},PCL={},ADT=0;
 const NH=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
@@ -437,6 +591,7 @@ function flushPV(){if(!CFS)return;PV.splice(0).forEach(p=>incCloud(p[0],p[1]))}
 function trackView(id){if(SS.get('pv'+id))return;SS.set('pv'+id,'1');const day=dk();ST.t=(ST.t||0)+1;ST.a[id]=(ST.a[id]||0)+1;ST.d[day]=(ST.d[day]||0)+1;S('wn-stats',ST);if(CFS)incCloud(id,day);else PV.push([id,day])}
 const rr=()=>{const h=location.hash.slice(1),d=document.getElementById('dlg');if(h.startsWith('admin')&&!(d&&d.open))render()};
 function ldAdm(){if(!CFS||!FBU||Date.now()-ADT<15000)return;ADT=Date.now();
+ if(isMainAdminEmail(FBU.email))fetchAllAccessRequests();
  CFS.collection('site').doc('stats').get().then(d=>{if(!d.exists)return;const x=d.data(),n={t:0,a:{},d:{}};for(const k in x){if(k==='t')n.t=x.t;else if(k.slice(0,2)==='a_')n.a[k.slice(2)]=x[k];else if(k.slice(0,2)==='d_')n.d[k.slice(2)]=x[k]}ST=n;S('wn-stats',ST);rr()}).catch(()=>{});
  CFS.collection('comments').get().then(sn=>{let ch=false;const live=new Set();sn.forEach(d=>{live.add(d.id);const r=d.data(),ex=D.cm.find(c=>c.cid===d.id);if(!ex){D.cm.push({id:Math.floor(Math.random()*1e9)+1e9,cid:d.id,n:r.n,x:r.x,p:r.p,aid:r.aid,s:r.s,t:r.t});ch=true}else if(ex.s!==r.s){ex.s=r.s;ch=true}});
   const n0=D.cm.length;D.cm=D.cm.filter(c=>!c.cid||live.has(c.cid));if(D.cm.length!==n0)ch=true;if(ch){S('wn2',D);rr()}}).catch(()=>{})}
@@ -534,7 +689,16 @@ document.addEventListener('click',e=>{
   if(!saveM()){m.n=lama.n;m.src=lama.src;m.u=lama.u;m.rot=lama.rot;toast('Penyimpanan peramban penuh. Hapus gambar lama dulu.');return}
   EM=null;dlg.close();render();toast('Gambar disimpan')}
  if(A==='mdel'){if(b.dataset.sure){MED=MED.filter(x=>x.id!==i);saveM();render();toast('Dihapus dari daftar Media (file tetap ada di Cloudinary)')}else{b.dataset.sure=1;b.textContent='Yakin?'}}
- if(A==='out'){SS.del('wn-in');if(FBON&&FBA)FBA.signOut();toast('Anda sudah keluar')}
+ if(A==='reqstart'){e.preventDefault();REQ_MODE=true;FBERR='';if(FBA&&FBA.currentUser){render();return}if(!FBA){toast('Firebase belum siap.');return}
+  const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  FBA.signInWithPopup(pr).catch(err=>{if(err&&err.code==='auth/popup-blocked'){FBA.signInWithRedirect(pr);return}FBERR=fbMsg(err);render()});return}
+ if(A==='reqout'){REQ_MODE=false;MY_REQ=null;if(FBA)FBA.signOut();render();return}
+ if(A==='reqrefresh'){fetchAllAccessRequests();toast('Memperbarui daftar pengajuan');return}
+ if(A==='reqset'){const uid=b.dataset.uid,st=b.dataset.st;if(!CFS||!FBU||!isMainAdminEmail(FBU.email)||!uid||!st)return;
+  CFS.collection(ACCESS_REQ_COL).doc(uid).update({status:st,reviewedBy:(FBU.email||'').toLowerCase(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+   .then(()=>{toast('Status pengajuan diubah menjadi '+st);fetchAllAccessRequests()})
+   .catch(()=>toast('Gagal mengubah status. Periksa Rules Firestore.'));return}
+ if(A==='out'){REQ_MODE=false;MY_REQ=null;SS.del('wn-in');if(FBON&&FBA)FBA.signOut();toast('Anda sudah keluar')}
  if(A==='fbgoogle'){e.preventDefault();FBERR='';if(!FBA){toast('Firebase belum siap. Muat ulang halaman.');return}
   const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
   FBA.signInWithPopup(pr).catch(err=>{if(err&&err.code==='auth/popup-blocked'){FBA.signInWithRedirect(pr);return}FBERR=fbMsg(err);if(FBERR)render()})}
@@ -605,3 +769,4 @@ render();fbMuat();
 </script>
 </body>
 </html>
+```[cite: 4]
