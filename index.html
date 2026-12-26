@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<link rel="icon" href="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png">
 <title>Keuangan Walisantri Darul Hikam</title>
 <style>
 :root {
@@ -132,14 +133,173 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
 #accessRequestsPage .panel{overflow-x:auto}#accessRequestsPage table{min-width:650px}
 @media(max-width:480px){.auth-card{padding:22px 18px}}
 
-@media(max-width:720px){#chat > .panel > div[style*="grid-template-columns"]{grid-template-columns:1fr!important}#chatConversationList{max-height:190px!important}#chatMessages{max-height:340px!important}}
+
+
+/* ===== CHAT WALI SANTRI: gaya WhatsApp + ChatGPT ===== */
+.wa-shell{display:grid;grid-template-columns:minmax(220px,32%) 1fr;height:calc(100vh - 250px);min-height:480px;max-height:760px;background:#fff;border:1px solid #e1e6ee;border-radius:14px;overflow:hidden;position:relative}
+.wa-list{display:flex;flex-direction:column;min-width:0;border-right:1px solid #e9edef;background:#fff}
+.wa-list-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#f0f2f5;font-weight:700;color:#111b21}
+.wa-search{padding:8px 10px;background:#fff}
+.wa-search input{border-radius:10px;background:#f0f2f5;border:0;padding:10px 12px}
+#chatConversationList{flex:1;overflow:auto}
+.wa-item{display:flex;gap:11px;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid #f1f3f5;background:#fff;cursor:pointer;align-items:center}
+.wa-item:hover{background:#f5f6f6}.wa-item.active{background:#f0f2f5}
+.wa-av{flex:none;width:44px;height:44px;border-radius:50%;background:#dfe5e7;color:#54656f;display:grid;place-items:center;font-weight:700;font-size:17px}
+.wa-item-body{min-width:0;flex:1}
+.wa-item-top{display:flex;justify-content:space-between;gap:6px;font-size:14px;color:#111b21}
+.wa-item-top b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-item-top small{color:#667781;font-size:11px;flex:none}
+.wa-item-sub{font-size:12px;color:#667781;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.wa-conv{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;background:#efeae2}
+.wa-head{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#008069;color:#fff}
+.wa-head .wa-av{width:38px;height:38px;background:#d9fdd3;color:#075e54;font-size:15px}
+.wa-head-t{flex:1;min-width:0}.wa-head-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wa-head-t small{font-size:11px;opacity:.85}
+.wa-head button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px}
+.wa-back{display:none}
+.wa-body{flex:1;overflow:auto;padding:14px 8% 10px;background-color:#efeae2;background-image:radial-gradient(#d9d2c4 1px,transparent 1px);background-size:18px 18px}
+.wa-day{text-align:center;margin:12px 0}.wa-day span{background:#fff;color:#54656f;font-size:11px;padding:5px 11px;border-radius:8px;box-shadow:0 1px 1px #0001}
+.wa-row{display:flex;margin:3px 0}.wa-row.mine{justify-content:flex-end}
+.wa-msg{max-width:78%;min-width:70px;display:flex;flex-direction:column}
+.wa-row.mine .wa-msg{align-items:flex-end}
+.wa-bubble{position:relative;padding:6px 9px 5px;border-radius:9px;background:#fff;box-shadow:0 1px 1px #0002;font-size:14px;line-height:1.45;color:#111b21;overflow-wrap:anywhere}
+.wa-row.mine .wa-bubble{background:#d9fdd3;border-top-right-radius:2px}
+.wa-row:not(.mine) .wa-bubble{border-top-left-radius:2px}
+.wa-name{font-size:12px;font-weight:700;color:#06a884;margin-bottom:2px}
+.wa-text{white-space:pre-wrap}
+.wa-text a{color:#027eb5}.wa-text code{background:#0000000d;padding:1px 5px;border-radius:5px;font-size:13px}
+.wa-code{background:#1e1e2e;color:#e6e6f0;padding:10px;border-radius:8px;overflow:auto;font-size:12.5px;white-space:pre;margin:5px 0}
+.wa-meta{float:right;margin:6px 0 0 12px;font-size:10.5px;color:#667781;white-space:nowrap}
+.wa-meta .tick{color:#53bdeb;margin-left:3px}
+.wa-quote{border-left:4px solid #06a884;background:#0000000d;border-radius:6px;padding:5px 8px;margin-bottom:5px;font-size:12px;color:#54656f;cursor:pointer}
+.wa-quote b{display:block;color:#06a884}
+.wa-img{display:block;max-width:100%;width:260px;max-height:300px;object-fit:cover;border-radius:7px;cursor:zoom-in;margin-bottom:4px;background:#000}
+.wa-bubble audio{width:240px;max-width:100%;height:40px}
+.wa-file{display:flex;gap:10px;align-items:center;background:#0000000a;border-radius:8px;padding:9px;margin-bottom:4px;text-decoration:none;color:#111b21}
+.wa-fileicon{font-size:26px}.wa-file small{display:block;color:#667781;font-size:11px}
+.wa-file b{display:block;font-size:13px;word-break:break-all}
+.wa-actions{display:flex;gap:2px;margin-top:3px;opacity:.55;transition:.15s}
+.wa-msg:hover .wa-actions,.wa-actions:focus-within{opacity:1}
+.wa-actions button{border:0;background:transparent;border-radius:7px;padding:3px 6px;font-size:13px;cursor:pointer;color:#54656f;line-height:1}
+.wa-actions button:hover{background:#0000001a}.wa-actions button.on{background:#d9fdd3;color:#075e54;font-weight:700}
+.wa-empty{text-align:center;color:#667781;padding:30px 12px;font-size:13px}
+.wa-down{position:absolute;right:18px;bottom:84px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 6px #0004;cursor:pointer;font-size:16px;display:none;z-index:3}
+.wa-reply{display:flex;align-items:center;gap:8px;background:#f0f2f5;padding:8px 12px;border-left:4px solid #06a884;font-size:12px;color:#54656f}
+.wa-reply div{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wa-reply b{color:#06a884}
+.wa-reply button,.wa-pv button{border:0;background:none;cursor:pointer;font-size:16px;color:#54656f}
+.wa-pv{display:flex;gap:8px;overflow:auto;padding:8px 12px;background:#f0f2f5;border-top:1px solid #e1e6ee}
+.wa-pv-i{position:relative;flex:none;width:72px;height:72px;border-radius:9px;background:#fff;border:1px solid #d8deea;display:grid;place-items:center;overflow:hidden;font-size:11px;text-align:center;padding:3px}
+.wa-pv-i img,.wa-pv-i video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.wa-pv-i button{position:absolute;top:1px;right:1px;z-index:2;background:#000a;color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;line-height:1;padding:0}
+.wa-comp{display:flex;align-items:flex-end;gap:8px;padding:8px 10px;background:#f0f2f5;position:relative}
+.wa-comp .ic{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:transparent;font-size:20px;cursor:pointer;color:#54656f}
+.wa-comp .ic:hover{background:#e0e4e8}.wa-comp .ic:disabled{opacity:.4;cursor:not-allowed}
+.wa-comp textarea{flex:1;min-width:0;resize:none;border:1px solid #e1e6ee;background:#fff;border-radius:22px;padding:10px 16px;font:14px/1.4 Arial,sans-serif;max-height:140px;height:42px;outline:none;color:#111b21}
+.wa-comp textarea:focus{border-color:#00a884}
+.wa-send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#00a884;color:#fff;font-size:19px;cursor:pointer}
+.wa-send:disabled{background:#9fcfc4;cursor:not-allowed}
+.wa-menu{position:absolute;left:10px;bottom:62px;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003;padding:8px;display:none;z-index:6;min-width:170px}
+.wa-menu.open{display:block}
+.wa-menu button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:14px;color:#111b21;text-align:left}
+.wa-menu button:hover{background:#f0f2f5}.wa-menu span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:17px}
+.wa-rec{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#f0f2f5}
+.wa-rec .dot{width:11px;height:11px;border-radius:50%;background:#e53935;animation:waBlink 1s infinite}
+@keyframes waBlink{50%{opacity:.2}}
+.wa-rec .t{flex:1;font-variant-numeric:tabular-nums;color:#111b21}
+.wa-modal{position:fixed;inset:0;background:#000d;z-index:100000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:14px}
+.wa-modal.open{display:flex}
+.wa-modal video,.wa-modal img.big{max-width:100%;max-height:78vh;border-radius:10px;background:#000}
+.wa-modal-btns{display:flex;gap:14px;align-items:center}
+.wa-modal-btns button{border:0;border-radius:50%;width:52px;height:52px;font-size:22px;cursor:pointer;background:#fff}
+.wa-modal-btns .shot{width:68px;height:68px;background:#00a884;color:#fff}
+.wa-comp[hidden],.wa-rec[hidden],.wa-reply[hidden],.wa-pv[hidden]{display:none!important}
+.wa-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111b21;color:#fff;padding:9px 16px;border-radius:20px;font-size:12px;z-index:100001;opacity:0;pointer-events:none;transition:.2s}
+.wa-toast.show{opacity:1}
+@media(max-width:720px){
+ .wa-shell{grid-template-columns:1fr;height:calc(100vh - 150px);border-radius:0}
+ .wa-conv{display:none}.wa-shell.wa-open .wa-conv{display:flex}.wa-shell.wa-open .wa-list{display:none}
+ .wa-back{display:inline-block}.wa-body{padding:12px 10px}.wa-msg{max-width:90%}
+ .wa-actions{opacity:.9}.wa-img{width:220px}
+}
+.logo,.auth-logo{background:transparent!important;overflow:hidden}.logo img,.auth-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.logo{width:46px;height:46px}.auth-logo{width:72px;height:72px}
+.wa-av{overflow:hidden}.wa-av img{width:100%;height:100%;object-fit:cover;display:block}
+.wa-row{align-items:flex-end}.wa-mav{width:30px;height:30px;font-size:12px;margin:0 6px;flex:none}
+.wa-body{min-height:0}
+@media(max-width:720px){
+ .wa-shell.wa-open{position:fixed;inset:0;z-index:90;width:100%;height:100vh;height:100dvh;max-height:none;min-height:0;border:0;border-radius:0}
+ .wa-shell.wa-open .wa-conv{height:100%;width:100%}
+ body:has(.wa-shell.wa-open){overflow:hidden}
+ .wa-shell.wa-open .wa-head{padding:10px 10px;padding-top:calc(10px + env(safe-area-inset-top))}
+ .wa-shell.wa-open .wa-body{padding:10px 8px}
+ .wa-shell.wa-open .wa-msg{max-width:88%}
+ .wa-comp{padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
+ .wa-comp textarea{font-size:16px}
+ .wa-comp .ic{width:38px;height:38px}
+ .wa-shell.wa-open .wa-down{bottom:76px}
+ .wa-menu{left:8px;bottom:calc(64px + env(safe-area-inset-bottom))}
+ .wa-img{width:min(240px,100%)}
+}
+@media(max-width:720px){
+ html:has(.wa-shell.wa-open),body:has(.wa-shell.wa-open){overflow:hidden;overscroll-behavior:none;height:100%}
+ .wa-shell.wa-open{display:block;overflow:hidden;background:#efeae2}
+ .wa-shell.wa-open .wa-conv{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+ .wa-shell.wa-open .wa-head,.wa-shell.wa-open .wa-comp,.wa-shell.wa-open .wa-rec,.wa-shell.wa-open .wa-reply,.wa-shell.wa-open .wa-pv{flex:none}
+ .wa-shell.wa-open .wa-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .wa-shell.wa-open .wa-comp,.wa-shell.wa-open .wa-rec{margin-top:auto}
+}
+.wa-svg{width:24px;height:24px;fill:currentColor;display:block;margin:auto}
+.wa-field{flex:1;min-width:0;display:flex;align-items:flex-end;background:#fff;border-radius:24px;padding:1px 4px}
+.wa-field textarea{border:0!important;background:transparent!important;border-radius:0!important;padding:11px 4px!important;box-shadow:none}
+.wa-field .ic{width:38px;height:42px;border-radius:50%;color:#667781}
+.wa-comp .wa-send .wa-svg{width:22px;height:22px}
+.wa-menu span .wa-svg{width:20px;height:20px}
+.wa-rec .ic{width:40px;height:40px;border:0;background:none;border-radius:50%;cursor:pointer}
+.wa-big{font-size:34px;line-height:1.2}
+.wa-emoji{flex:none;height:250px;background:#fff;border-top:1px solid #e1e6ee;display:flex;flex-direction:column}
+.wa-emoji[hidden]{display:none!important}
+.wa-emoji-tabs{display:flex;gap:2px;overflow-x:auto;padding:6px 8px;border-bottom:1px solid #eef0f2;flex:none}
+.wa-emoji-tabs button{border:0;background:none;padding:6px 12px;border-radius:16px;font-size:12px;color:#54656f;cursor:pointer;white-space:nowrap}
+.wa-emoji-tabs button.on{background:#d9fdd3;color:#075e54;font-weight:700}
+.wa-emoji-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));padding:6px 8px;align-content:start}
+.wa-emoji-grid button{border:0;background:none;font-size:26px;padding:5px 0;border-radius:8px;cursor:pointer;line-height:1.2}
+.wa-emoji-grid button:hover,.wa-emoji-grid button:active{background:#f0f2f5}
+.wa-bottom{flex:none;position:relative}
+@media(max-width:720px){
+ .wa-shell.wa-open .wa-body{position:absolute;left:0;right:0;top:var(--hh,56px);bottom:0;padding:10px 8px calc(var(--bb,70px) + 8px)}
+ .wa-shell.wa-open .wa-bottom{position:absolute;left:0;right:0;bottom:0;z-index:4}
+ .wa-shell.wa-open .wa-comp{background:transparent}
+ .wa-shell.wa-open .wa-field{box-shadow:0 1px 3px #0003}
+ .wa-shell.wa-open .wa-rec{background:#f0f2f5}
+ .wa-shell.wa-open .wa-down{bottom:calc(var(--bb,70px) + 10px)}
+ .wa-shell.wa-open .wa-menu{bottom:calc(100% - 6px)}
+}
+@media(max-width:720px){
+ .wa-shell.wa-open{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:auto;max-height:none;min-height:0}
+ .wa-shell.wa-open .wa-conv{position:absolute;top:0;left:0;right:0;bottom:0;height:auto}
+ .wa-shell.wa-open .wa-body{position:absolute;left:0;right:0;top:var(--hh,56px);bottom:0;height:auto;max-height:none;flex:none}
+}
+@media(max-width:720px){
+ #chatConversationList{max-height:none!important}
+ #chatMessages{max-height:none!important}
+ .wa-shell.wa-open .wa-body,.wa-shell.wa-open #chatMessages{max-height:none!important;height:auto!important}
+}
+.wa-wp{position:absolute;top:56px;right:8px;z-index:8;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0004;padding:12px;width:250px;color:#111b21}
+.wa-wp[hidden]{display:none!important}
+.wa-wp b{display:block;margin-bottom:8px;font-size:14px}
+.wa-wp small{display:block;margin-top:6px;color:#667781;font-size:11px}
+.wa-wp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wa-wp-grid button{height:64px;border-radius:10px;border:2px solid #e1e6ee;cursor:pointer;font-size:10px;color:#444;display:flex;align-items:flex-end;justify-content:center;padding:0 0 3px;background-clip:padding-box}
+.wa-wp-grid button.on{border-color:#00a884}
+.wa-wp>button{margin-top:8px;width:100%;border:0;background:#f0f2f5;border-radius:8px;padding:9px;cursor:pointer;font-size:12px}
+.wa-body.dark .wa-empty{color:#cfd8dc}
+.wa-shell.wa-open .wa-wp{top:calc(var(--hh,56px) + 4px)}
 </style>
 </head>
 <body>
 
 <div id="authGate" class="visible">
  <div class="auth-card">
-  <div class="auth-brand"><div class="auth-logo">D</div><h1>DARUL HIKAM</h1><p>SISTEM KEUANGAN WALISANTRI</p></div>
+  <div class="auth-brand"><div class="auth-logo"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="Logo Darul Hikam"></div><h1>DARUL HIKAM</h1><p>SISTEM KEUANGAN WALISANTRI</p></div>
   <section id="loginPanel">
    <h2>Selamat Datang</h2><p class="auth-help">Masuk menggunakan akun yang telah mendapatkan izin dari administrator.</p>
    <form id="loginForm">
@@ -174,7 +334,7 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
 
 <aside class="sidebar" id="sidebar">
  <div class="brand">
-  <div class="logo">D</div>
+  <div class="logo"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="Logo Darul Hikam"></div>
   <div><strong>DARUL HIKAM</strong><small>KEUANGAN WALISANTRI</small></div>
  </div>
  <div class="nav">
@@ -350,30 +510,69 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
 
   <section class="page" id="chat">
    <div class="welcome"><div><h1>Chat Wali Santri</h1><p>Komunikasi pribadi antara wali santri dan pengurus pesantren.</p></div></div>
-   <div class="panel">
-    <div class="panel-head"><h3>Percakapan</h3><button class="btn light" type="button" onclick="window.loadChatModule&&window.loadChatModule()">Muat ulang</button></div>
-    <div id="chatStatus" class="card-note">Memuat percakapan...</div>
-    <div id="chatAdminStart" hidden style="margin:14px 0;padding:14px;background:#f7f9fc;border-radius:10px">
-     <h3 style="margin:0 0 10px">Mulai percakapan baru</h3>
-     <label for="chatParentSelect">Pilih akun Wali Santri</label>
-     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:7px">
-      <select id="chatParentSelect" style="min-width:230px;flex:1;padding:11px;border:1px solid #d8deea;border-radius:8px"><option value="">Memuat akun wali...</option></select>
-      <button class="btn primary" id="chatCreateButton" type="button">Buat Chat</button>
-     </div>
-     <p class="card-note">Percakapan baru dibuat oleh Admin. Pengurus dapat melanjutkan percakapan yang sudah dibuat.</p>
+   <div id="chatStatus" class="card-note" style="margin-bottom:10px">Memuat percakapan...</div>
+   <div id="chatAdminStart" hidden style="margin:0 0 14px;padding:14px;background:#f7f9fc;border-radius:10px">
+    <h3 style="margin:0 0 10px">Mulai percakapan baru</h3>
+    <label for="chatParentSelect">Pilih akun Wali Santri</label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:7px">
+     <select id="chatParentSelect" style="min-width:230px;flex:1;padding:11px;border:1px solid #d8deea;border-radius:8px"><option value="">Memuat akun wali...</option></select>
+     <button class="btn gold" id="chatCreateButton" type="button">Buat Chat</button>
     </div>
-    <div style="display:grid;grid-template-columns:minmax(190px,30%) 1fr;gap:14px;min-height:380px">
-     <div style="min-width:0"><input id="chatSearchInput" type="search" placeholder="Cari percakapan..." style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border:1px solid #d8deea;border-radius:8px"><div id="chatConversationList" style="border:1px solid #e5e9f0;border-radius:10px;padding:8px;max-height:520px;overflow:auto"><p class="empty">Memuat...</p></div></div>
-     <div style="border:1px solid #e5e9f0;border-radius:10px;display:flex;flex-direction:column;min-width:0">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px;border-bottom:1px solid #e5e9f0"><div id="chatConversationTitle" style="font-weight:700">Pilih percakapan</div><button class="btn light" id="chatDeleteConversation" type="button" hidden>Hapus Chat</button></div>
-      <div id="chatMessages" style="padding:14px;flex:1;min-height:230px;max-height:390px;overflow:auto"><p class="empty">Pilih percakapan di sebelah kiri untuk membaca pesan.</p></div>
-      <form id="chatSendForm" style="display:flex;gap:8px;padding:12px;border-top:1px solid #e5e9f0">
-       <input id="chatMessageInput" type="text" maxlength="2000" placeholder="Tulis pesan..." autocomplete="off" style="flex:1;min-width:0;padding:11px;border:1px solid #d8deea;border-radius:8px" disabled>
-       <button class="btn primary" id="chatSendButton" type="submit" disabled>Kirim</button>
-      </form>
-     </div>
-    </div>
+    <p class="card-note">Percakapan baru dibuat oleh Admin. Pengurus dapat melanjutkan percakapan yang sudah dibuat.</p>
    </div>
+   <div class="wa-shell" id="waShell">
+    <aside class="wa-list">
+     <div class="wa-list-head"><span>Percakapan</span><button class="btn light" type="button" onclick="window.loadChatModule&&window.loadChatModule()" style="padding:6px 10px">&#8635;</button></div>
+     <div class="wa-search"><input id="chatSearchInput" type="search" placeholder="Cari percakapan..."></div>
+     <div id="chatConversationList"><p class="wa-empty">Memuat...</p></div>
+    </aside>
+    <section class="wa-conv" id="chatConv">
+     <div class="wa-head">
+      <button class="wa-back" id="chatBack" type="button" title="Kembali">&#8592;</button>
+      <div class="wa-av" id="chatHeadAvatar">?</div>
+      <div class="wa-head-t"><b id="chatConversationTitle">Pilih percakapan</b><small id="chatConversationSub"></small></div>
+      <button id="chatWpBtn" type="button" title="Wallpaper chat" style="padding:6px 9px"><svg class="wa-svg" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></button>
+      <button id="chatDeleteConversation" type="button" hidden>Hapus Chat</button>
+     </div>
+     <div id="chatMessages" class="wa-body"><p class="wa-empty">Pilih percakapan untuk membaca pesan.</p></div>
+     <button class="wa-down" id="chatScrollDown" type="button" title="Ke pesan terbaru">&#8595;</button>
+     <div class="wa-bottom" id="chatBottom">
+     <div class="wa-reply" id="chatReplyBar" hidden><div id="chatReplyText"></div><button type="button" id="chatReplyCancel">&#10005;</button></div>
+     <div class="wa-pv" id="chatAttachPreview" hidden></div>
+     <div class="wa-menu" id="chatAttachMenu">
+      <button type="button" data-attach="doc"><span style="background:#7f66ff"><svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/></svg></span>Dokumen</button>
+      <button type="button" data-attach="media"><span style="background:#007bfc"><svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></span>Foto &amp; Video</button>
+      <button type="button" data-attach="camera"><span style="background:#ff2e74"><svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8a3 3 0 100 6 3 3 0 000-6z"/></svg></span>Kamera</button>
+     </div>
+     <div class="wa-emoji" id="chatEmojiPanel" hidden><div class="wa-emoji-tabs" id="chatEmojiTabs"></div><div class="wa-emoji-grid" id="chatEmojiGrid"></div></div>
+     <div class="wa-rec" id="chatRecordBar" hidden>
+      <button class="ic" type="button" id="chatRecCancel" title="Batal" style="color:#54656f"><svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
+      <span class="dot"></span><span class="t" id="chatRecTime">0:00</span>
+      <button class="wa-send" type="button" id="chatRecSend" title="Kirim suara"><svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+     </div>
+     <form class="wa-comp" id="chatSendForm" autocomplete="off">
+      <div class="wa-field">
+       <button class="ic" type="button" id="chatEmojiBtn" title="Emoji" disabled><svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm-3.5-9a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5zm7 0a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5zM12 17.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg></button>
+       <textarea id="chatMessageInput" rows="1" maxlength="2000" placeholder="Ketik pesan" disabled></textarea>
+       <button class="ic" type="button" id="chatAttachBtn" title="Lampirkan" disabled><svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 6v11.5a4 4 0 01-8 0V5a2.5 2.5 0 015 0v10.5a1 1 0 01-2 0V6H10v9.5a2.5 2.5 0 005 0V5a4 4 0 00-8 0v12.5a5.5 5.5 0 0011 0V6h-1.5z"/></svg></button>
+       <button class="ic" type="button" id="chatCameraBtn" title="Kamera" disabled><svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8a3 3 0 100 6 3 3 0 000-6z"/></svg></button>
+      </div>
+      <button class="wa-send" type="button" id="chatSendButton" title="Rekam suara" disabled><svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg></button>
+     </form>
+     </div>
+     <div class="wa-wp" id="chatWpMenu" hidden><b>Wallpaper chat</b><div class="wa-wp-grid" id="chatWpGrid"></div><button type="button" id="chatWpUpload">Unggah gambar sendiri</button><small>Wallpaper tersimpan di perangkat ini.</small></div>
+     <input type="file" id="chatFileWp" hidden accept="image/*">
+     <input type="file" id="chatFileDoc" hidden multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip">
+     <input type="file" id="chatFileMedia" hidden multiple accept="image/*,video/*">
+     <input type="file" id="chatFileCamera" hidden accept="image/*" capture="environment">
+    </section>
+   </div>
+   <div class="wa-modal" id="chatCamModal">
+    <video id="chatCamVideo" autoplay playsinline muted></video>
+    <div class="wa-modal-btns"><button type="button" id="chatCamClose" title="Tutup">&#10005;</button><button type="button" class="shot" id="chatCamShot" title="Ambil foto">&#9679;</button><button type="button" id="chatCamFlip" title="Ganti kamera">&#128260;</button></div>
+   </div>
+   <div class="wa-modal" id="chatLightbox"><img class="big" id="chatLightboxImg" alt=""><div class="wa-modal-btns"><button type="button" id="chatLightboxClose">&#10005;</button></div></div>
+   <div class="wa-toast" id="chatToast"></div>
   </section>
 
   <section class="page" id="pengaturan">
@@ -474,7 +673,7 @@ render();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, where, serverTimestamp, updateDoc, deleteDoc, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, where, serverTimestamp, updateDoc, deleteDoc, runTransaction, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyAeY7wrum3xMild46HA5Mgk1_Y6_03NT_U",
@@ -569,19 +768,52 @@ $("showRequest").addEventListener("click",()=>{showGate("requestPanel");message(
 $("showLogin").addEventListener("click",()=>{showGate("loginPanel");message("");});
 $("pendingLogout").addEventListener("click",()=>signOut(auth));
 
-// MODUL CHAT WALI SANTRI — percakapan dan pesan tersimpan di Firestore.
+// MODUL CHAT WALI SANTRI — gaya WhatsApp + ChatGPT. Pesan di Firestore, lampiran di Cloudinary.
 let unsubscribeChatList=null, unsubscribeChatMessages=null, chatRecords=[], activeChatId=null, chatUsersLoaded=false;
+let chatMsgs={}, chatPending=[], chatReply=null, chatRecorder=null, chatRecChunks=[], chatRecTimer=null, chatRecStart=0, chatRecCancel=false, chatCamStream=null, chatCamFacing="environment", chatSending=false, chatFirstRender=true;
+const CHAT_MAX_BYTES=15*1024*1024, CHAT_MAX_FILES=5;
+const mobileChat=()=>window.matchMedia("(max-width:720px)").matches;
 function chatStatus(t,error=false){const el=$("chatStatus");if(el){el.textContent=t;el.style.color=error?"#b4232c":"";}}
-function chatDate(v){
- try{const d=v?.toDate?v.toDate():(v instanceof Date?v:null);return d?d.toLocaleString("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";}catch(_){return "";}
+function chatToast(t){const el=$("chatToast");el.textContent=t;el.classList.add("show");clearTimeout(chatToast.t);chatToast.t=setTimeout(()=>el.classList.remove("show"),1800);}
+function chatDate(v){try{const d=v?.toDate?v.toDate():null;return d?d.toLocaleString("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";}catch(_){return "";}}
+function chatTime(v){try{const d=v?.toDate?v.toDate():null;return d?d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}):"";}catch(_){return "";}}
+function chatDay(v){try{const d=v?.toDate?v.toDate():null;if(!d)return "";const t=new Date(),y=new Date();y.setDate(t.getDate()-1);const same=(a,b)=>a.toDateString()===b.toDateString();return same(d,t)?"Hari ini":same(d,y)?"Kemarin":d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});}catch(_){return "";}}
+function safeUrl(u){return /^https:\/\//i.test(String(u||""))?escapeHtml(u):"";}
+function fmtSize(b){b=Number(b)||0;return b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";}
+function fmtDur(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function chatFormat(t){
+ let s=escapeHtml(t);
+ s=s.replace(/```([\s\S]*?)```/g,'<pre class="wa-code">$1</pre>').replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
+ return s.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+let chatPhotos={}, chatLastMsgs=[];
+function ensureChatPhoto(uid){
+ if(!uid||uid in chatPhotos)return;chatPhotos[uid]="";
+ getDoc(doc(db,"waliProfiles",uid)).then(sn=>{const u=sn.exists()?(sn.data().photoUrl||""):"";if(u){chatPhotos[uid]=u;chatRefreshAvatars();}}).catch(()=>{});
+}
+function chatAvInner(uid,name){ensureChatPhoto(uid);const u=safeUrl(chatPhotos[uid]);return u?`<img src="${u}" alt="" referrerpolicy="no-referrer">`:escapeHtml(String(name||"?").trim().slice(0,1).toUpperCase()||"?");}
+function chatPeerUid(c){return currentProfile?.role==="wali_santri"?(c.createdBy||c.creatorUid||""):c.parentUid;}
+function chatRefreshAvatars(){
+ renderChatList();
+ const c=chatRecords.find(x=>x.id===activeChatId);if(c)$("chatHeadAvatar").innerHTML=chatAvInner(chatPeerUid(c),chatTitle(c));
+ if(activeChatId&&chatLastMsgs.length)renderChatMessages(chatLastMsgs);
+}
+function chatTitle(c){return currentProfile?.role==="wali_santri"?"Pengurus Darul Hikam":(c.parentName||"Wali Santri");}
+function chatSub(c){return currentProfile?.role==="wali_santri"?("Santri: "+(c.studentName||"-")):("Wali dari "+(c.studentName||"Santri"));}
+function attKind(f){const t=f.type||"";return t.startsWith("image/")?"image":t.startsWith("video/")?"video":t.startsWith("audio/")?"audio":"file";}
+function attLabel(a,text){const m={image:"📷 Foto",video:"🎬 Video",audio:"🎤 Pesan suara",file:"📄 "+(a?.name||"Dokumen")};return (a?m[a.type]||"📎 Lampiran":"")+(text?(a?" ":"")+text:"");}
+async function chatCopy(text){
+ try{await navigator.clipboard.writeText(text);}
+ catch(_){const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
+ chatToast("Disalin ke clipboard");
 }
 function renderChatList(){
  const box=$("chatConversationList");if(!box)return;
  const term=($("chatSearchInput")?.value||"").trim().toLowerCase();
  const shown=chatRecords.filter(c=>[c.parentName,c.studentName,c.lastMessage].join(" ").toLowerCase().includes(term));
- if(!shown.length){box.innerHTML='<p class="empty">'+(term?'Tidak ada percakapan yang cocok.':'Belum ada percakapan.')+'</p>';return;}
- box.innerHTML=shown.map(c=>`<button type="button" data-chat-open="${escapeHtml(c.id)}" style="width:100%;text-align:left;padding:12px;margin:2px 0;border:1px solid ${c.id===activeChatId?"#2f6fed":"#e5e9f0"};border-radius:9px;background:${c.id===activeChatId?"#eef4ff":"#fff"};cursor:pointer"><b>${escapeHtml(c.parentName||"Wali Santri")}</b><div style="font-size:12px;color:#778195;margin-top:4px">${escapeHtml(c.studentName||"Santri")}</div><div style="font-size:12px;color:#778195;margin-top:5px">${escapeHtml(c.lastMessage||"Belum ada pesan")}</div></button>`).join("");
- box.querySelectorAll("[data-chat-open]").forEach(b=>b.addEventListener("click",()=>openChatConversation(b.dataset.chatOpen)));
+ if(!shown.length){box.innerHTML='<p class="wa-empty">'+(term?"Tidak ada percakapan yang cocok.":"Belum ada percakapan.")+"</p>";return;}
+ box.innerHTML=shown.map(c=>`<button type="button" class="wa-item ${c.id===activeChatId?"active":""}" data-chat-open="${escapeHtml(c.id)}"><div class="wa-av">${chatAvInner(chatPeerUid(c),chatTitle(c))}</div><div class="wa-item-body"><div class="wa-item-top"><b>${escapeHtml(chatTitle(c))}</b><small>${chatDate(c.updatedAt)}</small></div><div class="wa-item-sub">${escapeHtml(chatSub(c))}</div><div class="wa-item-sub">${escapeHtml(c.lastMessage||"Belum ada pesan")}</div></div></button>`).join("");
+ box.querySelectorAll("[data-chat-open]").forEach(b=>b.addEventListener("click",()=>openChatConversation(b.dataset.chatOpen,true)));
 }
 async function loadChatParentChoices(){
  if(currentProfile?.role!=="admin")return;
@@ -594,28 +826,201 @@ async function loadChatParentChoices(){
   if(!parents.length)sel.innerHTML='<option value="">Belum ada akun Wali Santri yang disetujui</option>';
  }catch(e){sel.innerHTML='<option value="">Gagal memuat akun wali</option>';chatStatus("Tidak dapat memuat daftar wali: "+friendlyError(e),true);}
 }
-async function openChatConversation(id){
- activeChatId=id;
+const ICON_SEND='<svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>', ICON_MIC='<svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>', ICON_SMILE='<svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm-3.5-9a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5zm7 0a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5zM12 17.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>', ICON_KB='<svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/></svg>';
+const EMOJI_SETS={
+ "Wajah":"😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😋 😛 😜 🤪 😎 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🤢 🤮 🤧 😷 🤒 🤕".split(" "),
+ "Tangan":"👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐️ 🖖 👋 🤝 🙏 🤲 👏 🙌 👐 💪 ✍️ 🙇 🤷 🤦".split(" "),
+ "Hati":"❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💯 ✨ 🌟 ⭐ 🔥 🎉 🎊 🎁 🏆".split(" "),
+ "Islami":"🕌 🕋 🌙 ☪️ 📿 🤲 📖 🕊️ 🌹 🌷 🌸 🌺 🌴 🌿 🍃 🌾 ☀️ 🌤️ 🌧️ 🌈 🤍 💚 ✅ ❌ ⚠️ ❓ ❗ ➕ ➖".split(" "),
+ "Santri":"👨‍🎓 👩‍🎓 👨‍🏫 👩‍🏫 🧕 👳 👨‍👩‍👦 👪 🏫 🏠 📚 📝 ✏️ 📅 ⏰ 🕐 💰 💵 💳 🧾 📱 📞 📷 🎒 🍚 🍲 🍎 🥛 ☕ 🍪 🚗 🚌 ✈️".split(" ")
+};
+let chatEmojiTab="Wajah";
+function chatRecentEmoji(){try{return JSON.parse(localStorage.getItem("chatRecentEmoji")||"[]");}catch(_){return [];}}
+function renderChatEmoji(){
+ const sets={...(chatRecentEmoji().length?{"Terbaru":chatRecentEmoji()}:{}),...EMOJI_SETS};
+ if(!sets[chatEmojiTab])chatEmojiTab=Object.keys(sets)[0];
+ $("chatEmojiTabs").innerHTML=Object.keys(sets).map(k=>`<button type="button" class="${k===chatEmojiTab?"on":""}" data-etab="${k}">${k}</button>`).join("");
+ $("chatEmojiGrid").innerHTML=sets[chatEmojiTab].map(e=>`<button type="button" data-emo="${e}">${e}</button>`).join("");
+}
+function toggleChatEmoji(force){
+ const panel=$("chatEmojiPanel"),open=force===undefined?panel.hidden:force,ta=$("chatMessageInput");
+ panel.hidden=!open;$("chatEmojiBtn").innerHTML=open?ICON_KB:ICON_SMILE;
+ ta.inputMode=open?"none":"text";
+ if(open){$("chatAttachMenu").classList.remove("open");renderChatEmoji();}
+ ta.focus();
+}
+function insertChatEmoji(e){
+ const ta=$("chatMessageInput"),st=ta.selectionStart??ta.value.length,en=ta.selectionEnd??st;
+ ta.value=ta.value.slice(0,st)+e+ta.value.slice(en);ta.selectionStart=ta.selectionEnd=st+e.length;
+ autosizeChat();updateSendButton();
+ const rec=[e,...chatRecentEmoji().filter(x=>x!==e)].slice(0,24);try{localStorage.setItem("chatRecentEmoji",JSON.stringify(rec));}catch(_){}
+}
+$("chatEmojiBtn")?.addEventListener("mousedown",e=>e.preventDefault());
+$("chatEmojiBtn")?.addEventListener("click",()=>toggleChatEmoji());
+$("chatEmojiPanel")?.addEventListener("mousedown",e=>e.preventDefault());
+$("chatEmojiPanel")?.addEventListener("click",e=>{
+ const t=e.target.closest("[data-etab]");if(t){chatEmojiTab=t.dataset.etab;renderChatEmoji();return;}
+ const m=e.target.closest("[data-emo]");if(m)insertChatEmoji(m.dataset.emo);
+});
+$("chatMessageInput")?.addEventListener("focus",()=>{if($("chatMessageInput").inputMode!=="none")return;});
+function setComposerEnabled(on){["chatMessageInput","chatAttachBtn","chatCameraBtn","chatEmojiBtn"].forEach(id=>{const el=$(id);if(el)el.disabled=!on;});updateSendButton();}
+function updateSendButton(){
+ const b=$("chatSendButton"),has=!!($("chatMessageInput").value.trim()||chatPending.length);
+ b.disabled=!activeChatId||chatSending;
+ b.innerHTML=has?ICON_SEND:ICON_MIC;$("chatCameraBtn").style.display=has?"none":"";b.title=has?"Kirim":"Rekam pesan suara";
+ b.dataset.mode=has?"send":"mic";
+}
+function autosizeChat(){const t=$("chatMessageInput");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,140)+"px";}
+function setChatReply(m){
+ chatReply=m?{id:m.id,name:m.senderName||"Pengguna",text:(m.text||attLabel(m.attachment,"")).slice(0,100)}:null;
+ $("chatReplyBar").hidden=!chatReply;
+ if(chatReply)$("chatReplyText").innerHTML="<b>"+escapeHtml(chatReply.name)+"</b> "+escapeHtml(chatReply.text);
+ if(chatReply)$("chatMessageInput").focus();
+}
+function addChatFiles(files){
+ files=[...files];if(!files.length)return;
+ for(const f of files){
+  if(chatPending.length>=CHAT_MAX_FILES){chatStatus("Maksimal "+CHAT_MAX_FILES+" lampiran sekaligus.",true);break;}
+  if(f.size>CHAT_MAX_BYTES){chatStatus(f.name+" melebihi batas 15 MB.",true);continue;}
+  const kind=attKind(f);
+  chatPending.push({file:f,kind,url:(kind==="image"||kind==="video")?URL.createObjectURL(f):""});
+ }
+ renderChatPending();updateSendButton();$("chatMessageInput").focus();
+}
+function clearChatPending(){chatPending.forEach(p=>p.url&&URL.revokeObjectURL(p.url));chatPending=[];renderChatPending();}
+function renderChatPending(){
+ const box=$("chatAttachPreview");box.hidden=!chatPending.length;
+ box.innerHTML=chatPending.map((p,i)=>`<div class="wa-pv-i">${p.kind==="image"?`<img src="${p.url}" alt="">`:p.kind==="video"?`<video src="${p.url}" muted></video>`:`<span>📄<br>${escapeHtml(p.file.name.slice(0,14))}</span>`}<button type="button" data-pv-del="${i}">&times;</button></div>`).join("");
+ box.querySelectorAll("[data-pv-del]").forEach(b=>b.addEventListener("click",()=>{const p=chatPending.splice(Number(b.dataset.pvDel),1)[0];if(p?.url)URL.revokeObjectURL(p.url);renderChatPending();updateSendButton();}));
+}
+async function uploadChatAttachment(file,kind,duration){
+ const form=new FormData();form.append("file",file);form.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);form.append("folder","darul-hikam/chat");
+ const res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`,{method:"POST",body:form});
+ const up=await res.json();if(!res.ok||!up.secure_url)throw new Error(up.error?.message||"Upload ke Cloudinary gagal.");
+ const a={url:up.secure_url,publicId:up.public_id||"",type:kind,name:file.name||"lampiran",size:file.size||0,mime:file.type||""};
+ if(duration)a.duration=duration;return a;
+}
+async function postChatMessage(chat,text,attachment,reply){
+ const data={text:text||"",senderUid:auth.currentUser.uid,senderName:currentProfile.name||auth.currentUser.displayName||auth.currentUser.email||"Pengguna",createdAt:serverTimestamp()};
+ if(attachment)data.attachment=attachment;if(reply)data.replyTo=reply;
+ await addDoc(collection(db,"chats",activeChatId,"messages"),data);
+ if(currentProfile.role==="admin"||currentProfile.role==="pengurus")await updateDoc(doc(db,"chats",activeChatId),{lastMessage:attLabel(attachment,text).slice(0,180),updatedAt:serverTimestamp()});
+}
+async function sendChat(){
+ if(chatSending||!activeChatId)return;
+ const input=$("chatMessageInput"),txt=input.value.trim();
+ if(!txt&&!chatPending.length)return;
+ const chat=chatRecords.find(c=>c.id===activeChatId);if(!chat)return;
+ chatSending=true;updateSendButton();
+ const items=chatPending.slice(),reply=chatReply;
+ try{
+  if(!items.length)await postChatMessage(chat,txt,null,reply);
+  else for(let i=0;i<items.length;i++){
+   chatStatus(`Mengunggah lampiran ${i+1} dari ${items.length}...`);
+   const att=await uploadChatAttachment(items[i].file,items[i].kind);
+   await postChatMessage(chat,i===0?txt:"",att,i===0?reply:null);
+  }
+  input.value="";autosizeChat();toggleChatEmoji(false);clearChatPending();setChatReply(null);
+  chatStatus(chatRecords.length+" percakapan tersedia.");
+ }catch(e){chatStatus("Pesan gagal dikirim: "+friendlyError(e),true);}
+ finally{chatSending=false;updateSendButton();input.focus();}
+}
+async function sendChatVoice(file,duration){
+ const chat=chatRecords.find(c=>c.id===activeChatId);if(!chat)return;
+ chatSending=true;updateSendButton();chatStatus("Mengunggah pesan suara...");
+ try{const att=await uploadChatAttachment(file,"audio",duration);await postChatMessage(chat,"",att,chatReply);setChatReply(null);chatStatus(chatRecords.length+" percakapan tersedia.");}
+ catch(e){chatStatus("Pesan suara gagal dikirim: "+friendlyError(e),true);}
+ finally{chatSending=false;updateSendButton();}
+}
+async function startChatRecording(){
+ if(!activeChatId)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){chatStatus("Browser ini tidak mendukung rekam suara.",true);return;}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+  chatRecChunks=[];chatRecCancel=false;
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chatRecorder=rec;
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chatRecChunks.push(e.data);};
+  rec.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());clearInterval(chatRecTimer);
+   $("chatRecordBar").hidden=true;$("chatSendForm").hidden=false;
+   const dur=Math.round((Date.now()-chatRecStart)/1000);
+   if(chatRecCancel||!chatRecChunks.length||dur<1)return;
+   const type=rec.mimeType||mime||"audio/webm",ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";
+   await sendChatVoice(new File([new Blob(chatRecChunks,{type})],`pesan-suara-${Date.now()}.${ext}`,{type}),dur);
+  };
+  rec.start();chatRecStart=Date.now();
+  $("chatSendForm").hidden=true;$("chatRecordBar").hidden=false;$("chatRecTime").textContent="0:00";
+  chatRecTimer=setInterval(()=>{const s=(Date.now()-chatRecStart)/1000;$("chatRecTime").textContent=fmtDur(s);if(s>=300)stopChatRecording(false);},500);
+ }catch(e){chatStatus("Izin mikrofon ditolak atau mikrofon tidak tersedia.",true);}
+}
+function stopChatRecording(cancel){if(chatRecorder&&chatRecorder.state!=="inactive"){chatRecCancel=!!cancel;chatRecorder.stop();}}
+async function openChatCamera(){
+ if(!activeChatId)return;
+ if(!navigator.mediaDevices?.getUserMedia){$("chatFileCamera").click();return;}
+ try{
+  if(chatCamStream)chatCamStream.getTracks().forEach(t=>t.stop());
+  chatCamStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:chatCamFacing},audio:false});
+  $("chatCamVideo").srcObject=chatCamStream;$("chatCamModal").classList.add("open");
+ }catch(e){$("chatFileCamera").click();}
+}
+function closeChatCamera(){if(chatCamStream){chatCamStream.getTracks().forEach(t=>t.stop());chatCamStream=null;}$("chatCamVideo").srcObject=null;$("chatCamModal").classList.remove("open");}
+function shootChatCamera(){
+ const v=$("chatCamVideo");if(!v.videoWidth)return;
+ const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+ c.toBlob(b=>{if(!b)return;closeChatCamera();addChatFiles([new File([b],`foto-${Date.now()}.jpg`,{type:"image/jpeg"})]);},"image/jpeg",.88);
+}
+function renderChatMessages(msgs){
+ const box=$("chatMessages"),uid=auth.currentUser?.uid,admin=currentProfile?.role==="admin";
+ const nearBottom=chatFirstRender||(box.scrollHeight-box.scrollTop-box.clientHeight<140);
+ chatLastMsgs=msgs;chatMsgs={};let last="",html="";
+ msgs.forEach(m=>{
+  chatMsgs[m.id]=m;
+  const day=chatDay(m.createdAt);if(day&&day!==last){html+=`<div class="wa-day"><span>${escapeHtml(day)}</span></div>`;last=day;}
+  const mine=m.senderUid===uid,a=m.attachment,r=m.reactions||{},my=r[uid]||"";
+  const likes=Object.values(r).filter(v=>v==="like").length,dis=Object.values(r).filter(v=>v==="dislike").length;
+  let att="";
+  if(a&&safeUrl(a.url)){
+   const u=safeUrl(a.url);
+   if(a.type==="image")att=`<img class="wa-img" src="${u}" alt="Foto" loading="lazy" data-act="zoom">`;
+   else if(a.type==="video")att=`<video class="wa-img" src="${u}" controls preload="metadata" style="cursor:default"></video>`;
+   else if(a.type==="audio")att=`<audio src="${u}" controls preload="metadata"></audio>${a.duration?`<small style="color:#667781"> ${fmtDur(a.duration)}</small>`:""}`;
+   else att=`<a class="wa-file" href="${u}" target="_blank" rel="noopener"><span class="wa-fileicon">📄</span><span><b>${escapeHtml(a.name||"Dokumen")}</b><small>${fmtSize(a.size)} • Buka / unduh</small></span></a>`;
+  }
+  const quote=m.replyTo?`<div class="wa-quote" data-act="goto" data-target="${escapeHtml(m.replyTo.id||"")}"><b>${escapeHtml(m.replyTo.name||"")}</b>${escapeHtml(m.replyTo.text||"")}</div>`:"";
+  const btns=`<button data-act="copy" title="Salin">⧉</button><button data-act="like" class="${my==="like"?"on":""}" title="Suka">👍${likes?" "+likes:""}</button><button data-act="dislike" class="${my==="dislike"?"on":""}" title="Tidak suka">👎${dis?" "+dis:""}</button><button data-act="share" title="Bagikan">↗</button><button data-act="reply" title="Balas">↩</button>${mine&&m.text?'<button data-act="edit" title="Edit">✎</button>':""}${admin?'<button data-act="del" title="Hapus" style="color:#b4232c">🗑</button>':""}`;
+  html+=`<div class="wa-row ${mine?"mine":""}" data-mid="${escapeHtml(m.id)}"><div class="wa-msg"><div class="wa-bubble">${mine?"":`<div class="wa-name">${escapeHtml(m.senderName||"Pengguna")}</div>`}${quote}${att}${m.text?`<div class="wa-text${(!a&&m.text.length<=12&&/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(m.text))?" wa-big":""}">${chatFormat(m.text)}</div>`:""}<span class="wa-meta">${m.editedAt?"diedit • ":""}${chatTime(m.createdAt)}${mine?'<span class="tick">✓</span>':""}</span><div style="clear:both"></div></div><div class="wa-actions">${btns}</div></div></div>`;
+ });
+ box.innerHTML=html||'<p class="wa-empty">Belum ada pesan. Silakan mulai percakapan.</p>';
+ if(nearBottom){box.scrollTop=box.scrollHeight;}
+ chatFirstRender=false;
+}
+async function reactChatMessage(id,val){
+ const m=chatMsgs[id];if(!m||!activeChatId)return;
+ const cur=(m.reactions||{})[auth.currentUser.uid],ref=doc(db,"chats",activeChatId,"messages",id);
+ try{await updateDoc(ref,{["reactions."+auth.currentUser.uid]:cur===val?deleteField():val});}
+ catch(e){chatStatus("Reaksi gagal disimpan: "+friendlyError(e)+" (Rules perlu mengizinkan update field reactions).",true);}
+}
+async function shareChatMessage(m){
+ const text=(m.text||"")+(m.attachment?.url?(m.text?"\n":"")+m.attachment.url:"");
+ if(navigator.share){try{await navigator.share({title:"Chat Darul Hikam",text:m.text||attLabel(m.attachment,""),url:m.attachment?.url});return;}catch(e){if(e.name==="AbortError")return;}}
+ window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+}
+async function openChatConversation(id,fromUser){
+ activeChatId=id;chatFirstRender=true;
  const c=chatRecords.find(x=>x.id===id);if(!c)return;
- $("chatConversationTitle").textContent=(c.parentName||"Wali Santri")+" • "+(c.studentName||"Santri");
+ $("chatConversationTitle").textContent=chatTitle(c);$("chatConversationSub").textContent=chatSub(c);
+ $("chatHeadAvatar").innerHTML=chatAvInner(chatPeerUid(c),chatTitle(c));
  $("chatDeleteConversation").hidden=currentProfile?.role!=="admin";
- $("chatMessages").innerHTML='<p class="empty">Memuat pesan...</p>';
- $("chatMessageInput").disabled=false;$("chatSendButton").disabled=false;
- renderChatList();
+ $("chatMessages").innerHTML='<p class="wa-empty">Memuat pesan...</p>';
+ if(fromUser&&mobileChat())$("waShell").classList.add("wa-open");
+ setComposerEnabled(true);setChatReply(null);clearChatPending();renderChatList();
  if(unsubscribeChatMessages){unsubscribeChatMessages();unsubscribeChatMessages=null;}
  try{
-  const q=query(collection(db,"chats",id,"messages"));
-  unsubscribeChatMessages=onSnapshot(q,snap=>{
+  unsubscribeChatMessages=onSnapshot(query(collection(db,"chats",id,"messages")),snap=>{
    const msgs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0));
-   $("chatMessages").innerHTML=msgs.map(m=>{
-    const mine=m.senderUid===auth.currentUser?.uid,admin=currentProfile?.role==="admin";
-    const controls=(mine||admin)?`<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:7px">${mine?`<button type="button" class="btn light" data-chat-edit="${escapeHtml(m.id)}" style="font-size:11px;padding:4px 8px">Edit</button>`:""}${admin?`<button type="button" class="btn light" data-chat-delete-message="${escapeHtml(m.id)}" style="font-size:11px;padding:4px 8px;color:#b4232c">Hapus</button>`:""}</div>`:"";
-    return `<div style="display:flex;justify-content:${mine?"flex-end":"flex-start"};margin:8px 0"><div style="max-width:88%;padding:10px 12px;border-radius:12px;background:${mine?"#e8f1ff":"#f1f3f6"}"><div style="font-size:11px;color:#687386;margin-bottom:4px">${escapeHtml(m.senderName||"Pengguna")}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(m.text||"")}</div><div style="font-size:10px;color:#7c8798;text-align:right;margin-top:5px">${chatDate(m.createdAt)}${m.editedAt?" • diedit":""}</div>${controls}</div></div>`;
-   }).join("")||'<p class="empty">Belum ada pesan. Silakan mulai percakapan.</p>';
-   $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
-   $("chatMessages").querySelectorAll("[data-chat-edit]").forEach(btn=>btn.addEventListener("click",()=>editChatMessage(btn.dataset.chatEdit)));
-   $("chatMessages").querySelectorAll("[data-chat-delete-message]").forEach(btn=>btn.addEventListener("click",()=>deleteChatMessage(btn.dataset.chatDeleteMessage)));
-  },e=>{$("chatMessages").innerHTML='<p class="empty">Gagal membaca pesan: '+escapeHtml(friendlyError(e))+'</p>';});
+   renderChatMessages(msgs);
+  },e=>{$("chatMessages").innerHTML='<p class="wa-empty">Gagal membaca pesan: '+escapeHtml(friendlyError(e))+"</p>";});
  }catch(e){$("chatMessages").textContent="Gagal membuka pesan: "+friendlyError(e);}
 }
 async function editChatMessage(messageId){
@@ -625,20 +1030,32 @@ async function editChatMessage(messageId){
   if(!snap.exists())return;
   const data=snap.data();if(data.senderUid!==auth.currentUser?.uid){chatStatus("Anda hanya dapat mengedit pesan yang Anda kirim.",true);return;}
   const revised=prompt("Edit pesan:",data.text||"");if(revised===null)return;
-  const textValue=revised.trim();if(!textValue){chatStatus("Pesan tidak boleh kosong. Untuk menghapus, hubungi Admin.",true);return;}
-  if(textValue.length>2000){chatStatus("Pesan maksimal 2.000 karakter.",true);return;}
-  await updateDoc(ref,{text:textValue,editedAt:serverTimestamp()});
-  chatStatus("Pesan berhasil diperbarui.");
+  const v=revised.trim();if(!v){chatStatus("Pesan tidak boleh kosong. Untuk menghapus, hubungi Admin.",true);return;}
+  if(v.length>2000){chatStatus("Pesan maksimal 2.000 karakter.",true);return;}
+  await updateDoc(ref,{text:v,editedAt:serverTimestamp()});chatStatus("Pesan berhasil diperbarui.");
  }catch(e){chatStatus("Pesan tidak dapat diedit: "+friendlyError(e),true);}
 }
 async function deleteChatMessage(messageId){
  if(currentProfile?.role!=="admin")return;
  if(!confirm("Hapus pesan ini secara permanen?"))return;
- try{
-  await deleteDoc(doc(db,"chats",activeChatId,"messages",messageId));
-  chatStatus("Pesan berhasil dihapus.");
- }catch(e){chatStatus("Pesan gagal dihapus: "+friendlyError(e),true);}
+ try{await deleteDoc(doc(db,"chats",activeChatId,"messages",messageId));chatStatus("Pesan berhasil dihapus.");}
+ catch(e){chatStatus("Pesan gagal dihapus: "+friendlyError(e),true);}
 }
+$("chatMessages")?.addEventListener("click",e=>{
+ const el=e.target.closest("[data-act]");if(!el)return;
+ const row=el.closest("[data-mid]"),id=row?.dataset.mid,m=id?chatMsgs[id]:null,act=el.dataset.act;
+ if(act==="goto"){const t=$("chatMessages").querySelector(`[data-mid="${CSS.escape(el.dataset.target)}"]`);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});}return;}
+ if(!m)return;
+ if(act==="zoom"){$("chatLightboxImg").src=m.attachment.url;$("chatLightbox").classList.add("open");}
+ else if(act==="copy")chatCopy(m.text||m.attachment?.url||"");
+ else if(act==="like"||act==="dislike")reactChatMessage(id,act);
+ else if(act==="share")shareChatMessage(m);
+ else if(act==="reply")setChatReply(m);
+ else if(act==="edit")editChatMessage(id);
+ else if(act==="del")deleteChatMessage(id);
+});
+$("chatMessages")?.addEventListener("scroll",()=>{const b=$("chatMessages");$("chatScrollDown").style.display=(b.scrollHeight-b.scrollTop-b.clientHeight>240)?"block":"none";});
+$("chatScrollDown")?.addEventListener("click",()=>{const b=$("chatMessages");b.scrollTo({top:b.scrollHeight,behavior:"smooth"});});
 $("chatDeleteConversation")?.addEventListener("click",async()=>{
  if(currentProfile?.role!=="admin"||!activeChatId)return;
  if(!confirm("Hapus seluruh percakapan ini beserta semua pesannya? Tindakan ini tidak dapat dibatalkan."))return;
@@ -648,13 +1065,93 @@ $("chatDeleteConversation")?.addEventListener("click",async()=>{
   for(const item of snap.docs)await deleteDoc(doc(db,"chats",id,"messages",item.id));
   await deleteDoc(doc(db,"chats",id));
   if(unsubscribeChatMessages){unsubscribeChatMessages();unsubscribeChatMessages=null;}
-  activeChatId=null;$("chatMessages").innerHTML='<p class="empty">Percakapan telah dihapus.</p>';
-  $("chatConversationTitle").textContent="Pilih percakapan";$("chatMessageInput").disabled=true;$("chatSendButton").disabled=true;
-  chatStatus("Percakapan dan pesan berhasil dihapus.");
+  activeChatId=null;$("chatMessages").innerHTML='<p class="wa-empty">Percakapan telah dihapus.</p>';
+  $("chatConversationTitle").textContent="Pilih percakapan";$("chatConversationSub").textContent="";setComposerEnabled(false);
+  $("waShell").classList.remove("wa-open");chatStatus("Percakapan dan pesan berhasil dihapus.");
  }catch(e){chatStatus("Percakapan gagal dihapus seluruhnya: "+friendlyError(e),true);}
  finally{btn.disabled=false;}
 });
 $("chatSearchInput")?.addEventListener("input",renderChatList);
+$("chatBack")?.addEventListener("click",()=>$("waShell").classList.remove("wa-open"));
+$("chatMessageInput")?.addEventListener("input",()=>{autosizeChat();updateSendButton();});
+$("chatMessageInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!window.matchMedia("(pointer:coarse)").matches){e.preventDefault();sendChat();}});
+$("chatMessageInput")?.addEventListener("paste",e=>{const files=e.clipboardData?.files;if(files&&files.length){e.preventDefault();addChatFiles(files);chatToast("Lampiran ditempel");}});
+$("chatConv")?.addEventListener("dragover",e=>{if(activeChatId)e.preventDefault();});
+$("chatConv")?.addEventListener("drop",e=>{if(!activeChatId)return;e.preventDefault();addChatFiles(e.dataTransfer.files);});
+$("chatSendForm")?.addEventListener("submit",e=>{e.preventDefault();sendChat();});
+$("chatSendButton")?.addEventListener("click",()=>{if($("chatSendButton").dataset.mode==="send")sendChat();else startChatRecording();});
+$("chatRecCancel")?.addEventListener("click",()=>stopChatRecording(true));
+$("chatRecSend")?.addEventListener("click",()=>stopChatRecording(false));
+$("chatAttachBtn")?.addEventListener("click",e=>{e.stopPropagation();toggleChatEmoji(false);$("chatAttachMenu").classList.toggle("open");});
+document.addEventListener("click",e=>{if(!e.target.closest("#chatAttachMenu"))$("chatAttachMenu")?.classList.remove("open");});
+$("chatAttachMenu")?.addEventListener("click",e=>{
+ const b=e.target.closest("[data-attach]");if(!b)return;$("chatAttachMenu").classList.remove("open");
+ if(b.dataset.attach==="doc")$("chatFileDoc").click();else if(b.dataset.attach==="media")$("chatFileMedia").click();else openChatCamera();
+});
+["chatFileDoc","chatFileMedia","chatFileCamera"].forEach(id=>$(id)?.addEventListener("change",e=>{addChatFiles(e.target.files);e.target.value="";}));
+$("chatCameraBtn")?.addEventListener("click",openChatCamera);
+$("chatCamClose")?.addEventListener("click",closeChatCamera);
+$("chatCamShot")?.addEventListener("click",shootChatCamera);
+$("chatCamFlip")?.addEventListener("click",()=>{chatCamFacing=chatCamFacing==="environment"?"user":"environment";openChatCamera();});
+$("chatReplyCancel")?.addEventListener("click",()=>setChatReply(null));
+$("chatLightbox")?.addEventListener("click",()=>$("chatLightbox").classList.remove("open"));
+function fitChatViewport(){
+ const sh=$("waShell");if(!sh)return;
+ if(!mobileChat()||!sh.classList.contains("wa-open")){sh.style.height="";sh.style.top="";return;}
+ const vv=window.visualViewport,kb=vv&&(window.innerHeight-vv.height>120);if(kb){sh.style.height=vv.height+"px";sh.style.top=vv.offsetTop+"px";}else{sh.style.height="";sh.style.top="";}
+ const b=$("chatMessages");if(b&&document.activeElement===$("chatMessageInput"))b.scrollTop=b.scrollHeight;
+}
+function fitChatBars(){
+ const sh=$("waShell"),h=sh.querySelector(".wa-head"),bt=$("chatBottom");if(!h||!bt)return;
+ if(h.offsetHeight>0)sh.style.setProperty("--hh",h.offsetHeight+"px");if(bt.offsetHeight>0)sh.style.setProperty("--bb",bt.offsetHeight+"px");
+}
+if(window.ResizeObserver){const ro=new ResizeObserver(fitChatBars);ro.observe($("waShell").querySelector(".wa-head"));ro.observe($("chatBottom"));}
+new MutationObserver(()=>{fitChatBars();fitChatViewport();}).observe($("waShell"),{attributes:true,attributeFilter:["class"]});fitChatBars();
+window.addEventListener("resize",fitChatViewport);
+window.visualViewport?.addEventListener("resize",fitChatViewport);
+window.visualViewport?.addEventListener("scroll",()=>{if($("waShell").classList.contains("wa-open"))window.scrollTo(0,0);fitChatViewport();});
+$("chatMessageInput")?.addEventListener("focus",()=>setTimeout(fitChatViewport,300));
+const WP_TILE=encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><g fill='none' stroke='#0a7d66' stroke-opacity='.2' stroke-width='1.2'><rect x='15' y='15' width='30' height='30'/><rect x='15' y='15' width='30' height='30' transform='rotate(45 30 30)'/><circle cx='30' cy='30' r='4'/></g></svg>");
+const WALLPAPERS={
+ islami:{n:"Islami",c:"#e3efe9",i:`url("data:image/svg+xml,${WP_TILE}")`,s:"60px 60px"},
+ klasik:{n:"Klasik",c:"#efeae2",i:"radial-gradient(#d9d2c4 1px,transparent 1px)",s:"18px 18px"},
+ hijau:{n:"Hijau",c:"#d6ebd5"},
+ biru:{n:"Biru",c:"#d8e7f5"},
+ gelap:{n:"Gelap",c:"#0b141a",i:"radial-gradient(#22313a 1px,transparent 1px)",s:"18px 18px",dark:true},
+ polos:{n:"Polos",c:"#f0f2f5"}
+};
+function applyChatWallpaper(){
+ const body=$("chatMessages");let key=localStorage.getItem("chatWallpaper")||"islami",custom=localStorage.getItem("chatWallpaperCustom");
+ if(key==="kustom"&&!custom)key="islami";
+ body.classList.remove("dark");
+ if(key==="kustom"){body.style.backgroundColor="#222";body.style.backgroundImage=`url("${custom}")`;body.style.backgroundSize="cover";body.style.backgroundPosition="center";body.style.backgroundRepeat="no-repeat";}
+ else{const w=WALLPAPERS[key]||WALLPAPERS.islami;body.style.backgroundColor=w.c;body.style.backgroundImage=w.i||"none";body.style.backgroundSize=w.s||"auto";body.style.backgroundPosition="";body.style.backgroundRepeat="repeat";if(w.dark)body.classList.add("dark");}
+ renderChatWpMenu(key,!!custom);
+}
+function renderChatWpMenu(key,hasCustom){
+ const items=Object.entries(WALLPAPERS).map(([k,w])=>`<button type="button" data-wp="${k}" class="${k===key?"on":""}" style="background-color:${w.c};background-image:${(w.i||"none").replace(/"/g,"&quot;")};background-size:${w.s||"auto"};${w.dark?"color:#ddd":""}">${w.n}</button>`);
+ if(hasCustom)items.push(`<button type="button" data-wp="kustom" class="${key==="kustom"?"on":""}" style="background:url('${localStorage.getItem("chatWallpaperCustom")}') center/cover;color:#fff;text-shadow:0 1px 2px #000">Kustom</button>`);
+ $("chatWpGrid").innerHTML=items.join("");
+}
+$("chatWpBtn")?.addEventListener("click",e=>{e.stopPropagation();$("chatWpMenu").hidden=!$("chatWpMenu").hidden;});
+$("chatWpMenu")?.addEventListener("click",e=>{
+ e.stopPropagation();const b=e.target.closest("[data-wp]");
+ if(b){localStorage.setItem("chatWallpaper",b.dataset.wp);applyChatWallpaper();}
+});
+document.addEventListener("click",e=>{if(!e.target.closest("#chatWpMenu"))$("chatWpMenu")&&($("chatWpMenu").hidden=true);});
+$("chatWpUpload")?.addEventListener("click",()=>$("chatFileWp").click());
+$("chatFileWp")?.addEventListener("change",e=>{
+ const f=e.target.files[0];e.target.value="";if(!f||!f.type.startsWith("image/"))return;
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{
+  const sc=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  try{localStorage.setItem("chatWallpaperCustom",c.toDataURL("image/jpeg",.72));localStorage.setItem("chatWallpaper","kustom");applyChatWallpaper();chatToast("Wallpaper diganti");}
+  catch(_){chatStatus("Gambar terlalu besar untuk disimpan. Pilih gambar yang lebih kecil.",true);}
+ };
+ img.onerror=()=>URL.revokeObjectURL(url);img.src=url;
+});
+applyChatWallpaper();
 window.loadChatModule=async function(){
  if(!auth.currentUser||!currentProfile)return;
  $("chatAdminStart").hidden=currentProfile.role!=="admin";
@@ -666,8 +1163,9 @@ window.loadChatModule=async function(){
   unsubscribeChatList=onSnapshot(q,snap=>{
    chatRecords=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt?.seconds||0)-(a.updatedAt?.seconds||0));
    renderChatList();chatStatus(chatRecords.length+" percakapan tersedia.");
-   if(activeChatId&&!chatRecords.some(c=>c.id===activeChatId)){activeChatId=null; if(unsubscribeChatMessages){unsubscribeChatMessages();unsubscribeChatMessages=null;}}
-   if(!activeChatId&&chatRecords.length)openChatConversation(chatRecords[0].id);
+   if(activeChatId&&!chatRecords.some(c=>c.id===activeChatId)){activeChatId=null;setComposerEnabled(false);if(unsubscribeChatMessages){unsubscribeChatMessages();unsubscribeChatMessages=null;}}
+   if(!activeChatId&&chatRecords.length&&!mobileChat())openChatConversation(chatRecords[0].id,false);
+   if(!activeChatId&&chatRecords.length&&mobileChat()&&chatRecords.length===1)openChatConversation(chatRecords[0].id,true);
   },e=>chatStatus("Gagal memuat percakapan: "+friendlyError(e),true));
  }catch(e){chatStatus("Gagal menghubungkan chat: "+friendlyError(e),true);}
 };
@@ -678,24 +1176,11 @@ $("chatCreateButton")?.addEventListener("click",async()=>{
  const btn=$("chatCreateButton");btn.disabled=true;btn.textContent="Membuat...";
  try{
   const existing=chatRecords.find(c=>c.parentUid===uid);
-  if(existing){await openChatConversation(existing.id);chatStatus("Percakapan dengan wali ini sudah tersedia.");return;}
+  if(existing){await openChatConversation(existing.id,true);chatStatus("Percakapan dengan wali ini sudah tersedia.");return;}
   const ref=await addDoc(collection(db,"chats"),{parentUid:uid,memberUids:[auth.currentUser.uid,uid],createdBy:auth.currentUser.uid,creatorUid:auth.currentUser.uid,parentName,studentId,studentName:student?.name||"Santri",lastMessage:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
   chatStatus("Percakapan berhasil dibuat.");activeChatId=ref.id;
  }catch(e){chatStatus("Tidak dapat membuat percakapan: "+friendlyError(e),true);}
  finally{btn.disabled=false;btn.textContent="Buat Chat";}
-});
-$("chatSendForm")?.addEventListener("submit",async ev=>{
- ev.preventDefault();const input=$("chatMessageInput"),txt=input.value.trim();if(!txt||!activeChatId)return;
- const chat=chatRecords.find(c=>c.id===activeChatId);if(!chat)return;
- $("chatSendButton").disabled=true;
- try{
-  await addDoc(collection(db,"chats",activeChatId,"messages"),{text:txt,senderUid:auth.currentUser.uid,senderName:currentProfile.name||auth.currentUser.displayName||auth.currentUser.email||"Pengguna",createdAt:serverTimestamp()});
-  if(currentProfile.role==="admin"||currentProfile.role==="pengurus"){
-   await updateDoc(doc(db,"chats",activeChatId),{lastMessage:txt.slice(0,180),updatedAt:serverTimestamp()});
-  }
-  input.value="";
- }catch(e){chatStatus("Pesan gagal dikirim: "+friendlyError(e),true);}
- finally{$("chatSendButton").disabled=false;input.focus();}
 });
 
 onAuthStateChanged(auth,async user=>{
@@ -1047,7 +1532,7 @@ $("saveProfileButton")?.addEventListener("click",async()=>{
   if(file){profileMessage("Mengunggah foto profil ke Cloudinary...");const form=new FormData();form.append("file",file);form.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);form.append("folder","darul-hikam/foto-profil");const res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,{method:"POST",body:form});const uploaded=await res.json();if(!res.ok||!uploaded.secure_url)throw new Error(uploaded.error?.message||"Upload foto ke Cloudinary gagal.");myProfilePhotoUrl=uploaded.secure_url;payload.photoUrl=myProfilePhotoUrl;payload.photoPublicId=uploaded.public_id||"";}
   else if(myProfilePhotoUrl)payload.photoUrl=myProfilePhotoUrl;
   profileMessage("Menyimpan data profil...");await setDoc(doc(db,"waliProfiles",auth.currentUser.uid),payload,{merge:true});
-  currentProfile={...currentProfile,name:payload.fullName};profileMessage("Profil berhasil disimpan.");
+  currentProfile={...currentProfile,name:payload.fullName};profileMessage("Profil berhasil disimpan.");chatPhotos[auth.currentUser.uid]=myProfilePhotoUrl||"";
   const img=$("profilePhotoPreview");if(myProfilePhotoUrl){img.src=myProfilePhotoUrl;img.style.display="block";}
  }catch(e){console.error("[Profil] Simpan gagal",e);profileMessage("Profil belum tersimpan: "+friendlyError(e)+". Jika muncul permission-denied, Rules perlu mengizinkan pemilik akun membaca dan menulis waliProfiles/UID.",true);}
  finally{btn.disabled=false;}
