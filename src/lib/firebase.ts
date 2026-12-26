@@ -156,7 +156,50 @@ export async function rejectAccessRequest(uid: string): Promise<void> {
   if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified) throw new Error("Hanya Admin Utama dengan email terverifikasi yang boleh menolak akses.");
   await updateDoc(doc(firestore, "access_requests", uid), { status: "rejected", rejectedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() });
 }
+export function subscribeAccessProfile(
+  user: User,
+  onProfile: (p: AccessProfile | null) => void,
+  onError?: (msg: string) => void
+): () => void {
+  const email = (user.email || "").toLowerCase();
+  (async () => {
+    try {
+      await user.getIdToken(true);
+      if (email === ADMIN_EMAIL && !user.emailVerified) {
+        onError?.("Email Admin Utama belum diverifikasi.");
+        return;
+      }
+      await createAccessRequest(user);
+      const snap = await getDoc(doc(firestore, "users", user.uid));
+      if (snap.exists()) onProfile({ uid: user.uid, ...snap.data() } as AccessProfile);
+      else {
+        const req = await getDoc(doc(firestore, "access_requests", user.uid));
+        onProfile(req.exists() ? ({ uid: user.uid, role: req.data().requestedRole || "Guru", ...req.data() } as AccessProfile) : null);
+      }
+    } catch (e: any) {
+      onError?.(e?.message || "Gagal memeriksa hak akses.");
+    }
+  })();
+  const u1 = onSnapshot(doc(firestore, "users", user.uid), (s) => {
+    if (s.exists()) onProfile({ uid: user.uid, ...s.data() } as AccessProfile);
+  });
+  const u2 = onSnapshot(doc(firestore, "access_requests", user.uid), (s) => {
+    if (s.exists()) onProfile({ uid: user.uid, role: s.data().requestedRole || "Guru", ...s.data() } as AccessProfile);
+  });
+  return () => { u1(); u2(); };
+}
 
+export async function deactivateUserAccount(uid: string, email: string, name: string, role: string) {
+  if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified)
+    throw new Error("Hanya Admin Utama terverifikasi yang boleh menonaktifkan akun.");
+  await setDoc(doc(firestore, "users", uid), { uid, email, name, role, status: "disabled", updatedAt: serverTimestamp() }, { merge: true });
+}
+
+export async function reactivateUserAccount(uid: string, email: string, name: string, role: string) {
+  if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified)
+    throw new Error("Hanya Admin Utama terverifikasi yang boleh mengaktifkan akun.");
+  await setDoc(doc(firestore, "users", uid), { uid, email, name, role, status: "approved", updatedAt: serverTimestamp() }, { merge: true });
+}
 /**
  * Sign out from Firebase Auth and clear local credentials
  */
