@@ -152,30 +152,45 @@ export default function App() {
   const [config, setConfig] = useState<Pengaturan>(DEFAULT_CONFIG);
 
   // Listen to Firebase Auth state changes
-  useEffect(() => {
-    const unsub = onAuthUserChanged(async (user) => {
-      setAuthChecking(true);
-      setAccessError("");
-      if (user) {
-        setCurrentUid(user.uid);
-        try {
-          const profile = await getAccessProfile(user);
-          setAccessProfile(profile);
-          setIsAuthenticated(profile?.status === "approved");
-        } catch (error: any) {
-          setAccessProfile(null);
-          setIsAuthenticated(false);
-          setAccessError(error?.message || "Tidak dapat memeriksa hak akses. Periksa Firestore Rules.");
-        }
-      } else {
-        setCurrentUid("default_user");
+useEffect(() => {
+  let unsubscribeProfile: (() => void) | undefined;
+
+  const unsub = onAuthUserChanged((user) => {
+    setAuthChecking(true);
+    setAccessError("");
+    unsubscribeProfile?.();
+    unsubscribeProfile = undefined;
+
+    if (!user) {
+      setCurrentUid("default_user");
+      setAccessProfile(null);
+      setIsAuthenticated(false);
+      setAuthChecking(false);
+      return;
+    }
+
+    setCurrentUid(user.uid);
+    unsubscribeProfile = subscribeAccessProfile(
+      user,
+      (profile) => {
+        setAccessProfile(profile);
+        setIsAuthenticated(profile?.status === "approved");
+        setAuthChecking(false);
+      },
+      (message) => {
         setAccessProfile(null);
         setIsAuthenticated(false);
+        setAccessError(message || "Tidak dapat memeriksa hak akses.");
+        setAuthChecking(false);
       }
-      setAuthChecking(false);
-    });
-    return () => unsub();
-  }, []);
+    );
+  });
+
+  return () => {
+    unsub();
+    unsubscribeProfile?.();
+  };
+}, []);
 
   // Subscribe to Firebase real-time collections for the active Google account UID
   useEffect(() => {
