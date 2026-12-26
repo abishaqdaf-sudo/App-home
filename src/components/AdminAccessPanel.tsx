@@ -1,11 +1,32 @@
 import React, { useEffect, useState } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
-import { firestore, approveAccessRequest, rejectAccessRequest } from "../lib/firebase";
+import { firestore, auth, ADMIN_EMAIL, approveAccessRequest, rejectAccessRequest } from "../lib/firebase";
 import { Check, X, Users } from "lucide-react";
 type Request = { uid:string; email:string; name:string; requestedRole:string; status:string };
 export const AdminAccessPanel: React.FC = () => {
  const [open,setOpen]=useState(false); const [items,setItems]=useState<Request[]>([]); const [busy,setBusy]=useState(""); const [message,setMessage]=useState("");
- useEffect(()=>onSnapshot(collection(firestore,"access_requests"),snap=>setItems(snap.docs.map(d=>({uid:d.id,...d.data()} as Request))),e=>setMessage(e.message)),[]);
+ useEffect(()=>{
+  let unsubscribe: (()=>void) | undefined;
+  let cancelled = false;
+  const start = async () => {
+   try {
+    const user = auth.currentUser;
+    if (!user) { setMessage("Sesi Admin belum aktif. Silakan keluar lalu masuk kembali."); return; }
+    if ((user.email || "").trim().toLowerCase() !== ADMIN_EMAIL || !user.emailVerified) {
+     setMessage("Panel ini hanya untuk Admin Utama abishaqdaf@gmail.com dengan email terverifikasi."); return;
+    }
+    // Pastikan klaim email_verified terbaru sudah ada sebelum Firestore Rules dievaluasi.
+    await user.getIdToken(true);
+    if (cancelled) return;
+    unsubscribe = onSnapshot(collection(firestore,"access_requests"),
+     snap => { setItems(snap.docs.map(d=>({uid:d.id,...d.data()} as Request))); setMessage(""); },
+     e => setMessage("Gagal memuat permintaan anggota: " + e.message + ". Periksa Rules Firestore pada proyek adminpkbm-54583 dan pastikan Admin sudah verifikasi email.")
+    );
+   } catch (e:any) { if (!cancelled) setMessage(e?.message || "Gagal menyiapkan sesi Admin."); }
+  };
+  start();
+  return ()=>{ cancelled=true; unsubscribe?.(); };
+ },[]);
  const pending=items.filter(x=>x.status==="pending");
  const approve=async(r:Request)=>{const role=window.prompt("Tetapkan jabatan anggota:",r.requestedRole||"Guru");if(!role)return;setBusy(r.uid);setMessage("");try{await approveAccessRequest(r.uid,r.email,r.name,role);setMessage(`Akses ${r.email} disetujui.`);}catch(e:any){setMessage(e.message||"Gagal menyetujui.");}finally{setBusy("");}};
  const reject=async(r:Request)=>{if(!window.confirm(`Tolak permintaan ${r.email}?`))return;setBusy(r.uid);try{await rejectAccessRequest(r.uid);setMessage(`Permintaan ${r.email} ditolak.`);}catch(e:any){setMessage(e.message||"Gagal menolak.");}finally{setBusy("");}};
