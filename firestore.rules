@@ -1,46 +1,68 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isAdmin() {
-      return signedIn()
-        && request.auth.token.email == 'abishaqdaf@gmail.com'
-        && request.auth.token.email_verified == true;
-    }
-    function isApprovedUser() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'approved';
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    match /access_requests/{uid} {
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.uid == uid
-        && request.resource.data.status == 'pending'
-        && request.resource.data.email.lower() == request.auth.token.email.lower();
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      // Hanya Admin Utama yang dapat mengubah status permintaan.
-      // Anggota tidak dapat mengubah permintaan yang ditolak menjadi pending kembali.
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+    function isMainAdmin() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == "abishaqdaf@gmail.com";
     }
 
+    // Anggota yang sudah disetujui berdasarkan dokumen permintaan akses.
+    function isApprovedMember(uid) {
+      return exists(/databases/$(database)/documents/darul_hikam_access_requests/$(uid))
+        && get(/databases/$(database)/documents/darul_hikam_access_requests/$(uid)).data.status == "disetujui";
+    }
+
+    match /darul_hikam_posts/{postId} {
+      allow read: if (resource.data.status != "draft" && resource.data.published != false) || isMainAdmin();
+      allow create, update, delete: if isMainAdmin();
+    }
+
+    match /darul_hikam_psb/{psbId} {
+      allow create: if request.resource.data.keys().hasAll([
+          "namaSantri", "jenjang", "asrama", "namaWali", "noWa", "asalSekolah", "status"
+        ])
+        && request.resource.data.namaSantri is string
+        && request.resource.data.namaSantri.size() > 0
+        && request.resource.data.namaSantri.size() <= 120
+        && request.resource.data.status == "baru";
+      allow read, update, delete: if isMainAdmin();
+    }
+
+    // Skema pengajuan hak akses sesuai Rules yang diberikan pengguna.
+    match /darul_hikam_access_requests/{reqId} {
+      // reqId adalah UID pemohon; izinkan pengguna memeriksa dokumennya sendiri,
+      // termasuk saat dokumen belum ada pada pemeriksaan awal.
+      allow read: if isMainAdmin() || (isSignedIn() && reqId == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == "menunggu"
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0
+        && request.resource.data.nama.size() <= 100
+        && request.resource.data.jabatan is string
+        && request.resource.data.jabatan.size() > 0;
+      allow update, delete: if isMainAdmin();
+    }
+
+    // Data aplikasi guru disimpan per UID. Hanya pemilik yang sudah disetujui
+    // atau Admin Utama yang dapat mengakses data sesuai cakupan ini.
     match /users/{uid} {
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create: if isAdmin() && request.resource.data.status == 'approved'
-        && request.resource.data.uid == uid
-        && (uid != request.auth.uid || (request.resource.data.email == 'abishaqdaf@gmail.com' && request.resource.data.role == 'Admin Utama'));
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
-        && resource.data.status == 'approved'
-        && request.resource.data.status == resource.data.status
-        && request.resource.data.role == resource.data.role);
-      allow delete: if isAdmin();
+      allow read: if isMainAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow create, update, delete: if isMainAdmin();
 
       match /{collectionName}/{documentId} {
-        allow read, write: if signedIn() && request.auth.uid == uid && isApprovedUser();
+        allow read, write: if isMainAdmin()
+          || (isSignedIn() && request.auth.uid == uid && isApprovedMember(uid));
       }
     }
 
-    match /{document=**} { allow read, write: if false; }
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }
