@@ -4,21 +4,26 @@ import {
   GoogleAuthProvider, 
   signInWithPopup, 
   signOut, 
-  onAuthStateChanged, 
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  sendEmailVerification,
   User 
 } from "firebase/auth";
 import { 
-  getFirestore, 
-  initializeFirestore,
+  getFirestore,
   collection, 
   doc, 
   setDoc, 
   deleteDoc, 
   onSnapshot, 
   getDocs,
-  writeBatch
+  writeBatch,
+  getDoc,
+  updateDoc,
+  serverTimestamp
 } from "firebase/firestore";
-import firebaseConfigData from "../../firebase-applet-config.json";
 import { 
   Siswa, 
   Mapel, 
@@ -31,16 +36,18 @@ import {
   Pengaturan 
 } from "../types";
 
-// Firebase Configuration dynamically resolved from Environment Variables
+// Firebase project PKBM Darul Hikam (project baru)
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_PENGATURAN_FIREBASE_API_KEY || import.meta.env.VITE_FIREBASE_API_KEY || firebaseConfigData.apiKey,
-  authDomain: import.meta.env.VITE_PENGATURAN_FIREBASE_AUTH_DOMAIN || import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || firebaseConfigData.authDomain,
-  projectId: import.meta.env.VITE_PENGATURAN_FIREBASE_PROJECT_ID || import.meta.env.VITE_FIREBASE_PROJECT_ID || firebaseConfigData.projectId,
-  storageBucket: import.meta.env.VITE_PENGATURAN_FIREBASE_STORAGE_BUCKET || import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || firebaseConfigData.storageBucket,
-  messagingSenderId: import.meta.env.VITE_PENGATURAN_FIREBASE_MESSAGING_SENDER_ID || import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseConfigData.messagingSenderId,
-  appId: import.meta.env.VITE_PENGATURAN_FIREBASE_APP_ID || import.meta.env.VITE_FIREBASE_APP_ID || firebaseConfigData.appId
+  apiKey: "AIzaSyCfxev_he7MZlZIcOntrjbyrxorw7URgVU",
+  authDomain: "adminpkbm-54583.firebaseapp.com",
+  projectId: "adminpkbm-54583",
+  storageBucket: "adminpkbm-54583.firebasestorage.app",
+  messagingSenderId: "221346832682",
+  appId: "1:221346832682:web:08c7177296853550f2be53",
+  measurementId: "G-MYX2PBP9DQ"
 };
 
+export const ADMIN_EMAIL = "abishaqdaf@gmail.com";
 // Initialize Firebase
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
@@ -76,32 +83,58 @@ export function getCurrentUserUid(): string {
  * Sign in with Google Popup via Firebase Authentication (Spark Plan compatible)
  */
 export async function signInWithGoogle(): Promise<User> {
-  try {
-    const result = await signInWithPopup(auth, googleProvider);
-    const user = result.user;
-    
-    // Store user session and UID in localStorage
-    const token = await user.getIdToken();
-    localStorage.setItem("edadmin_auth_token", token);
-    localStorage.setItem("edadmin_user_uid", user.uid);
-    localStorage.setItem("edadmin_user", JSON.stringify({
-      uid: user.uid,
-      email: user.email,
-      name: user.displayName || user.email || "Pengguna Google",
-      photoURL: user.photoURL || "",
-      provider: "google"
-    }));
+  const result = await signInWithPopup(auth, googleProvider);
+  await createAccessRequest(result.user);
+  return result.user;
+}
 
-    // Trigger storage event for cross-component sync
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("storage"));
-    }
+export type AccessProfile = { uid: string; email: string; name: string; role: string; status: "pending" | "approved" | "rejected" };
 
-    return user;
-  } catch (error: any) {
-    console.error("Firebase Google Sign-In error:", error);
-    throw error;
+export async function signInWithEmail(email: string, password: string): Promise<User> {
+  return (await signInWithEmailAndPassword(auth, email.trim(), password)).user;
+}
+
+export async function registerWithEmail(email: string, password: string, name: string, requestedRole: string): Promise<User> {
+  const user = (await createUserWithEmailAndPassword(auth, email.trim(), password)).user;
+  await sendEmailVerification(user);
+  await createAccessRequest(user, name, requestedRole);
+  return user;
+}
+
+export async function resetUserPassword(email: string): Promise<void> { await sendPasswordResetEmail(auth, email.trim()); }
+
+export async function createAccessRequest(user: User, name?: string, requestedRole = "Guru"): Promise<void> {
+  const email = (user.email || "").toLowerCase();
+  const profileRef = doc(firestore, "users", user.uid);
+  if (email === ADMIN_EMAIL && user.emailVerified) {
+    await setDoc(profileRef, { uid: user.uid, email, name: name || user.displayName || "Admin Utama", role: "Admin Utama", status: "approved", updatedAt: serverTimestamp() }, { merge: true });
+    return;
   }
+  const existing = await getDoc(profileRef);
+  if (existing.exists()) return;
+  await setDoc(doc(firestore, "access_requests", user.uid), { uid: user.uid, email, name: name || user.displayName || "", requestedRole, status: "pending", createdAt: serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true });
+}
+
+export async function getAccessProfile(user: User): Promise<AccessProfile | null> {
+  await createAccessRequest(user);
+  if ((user.email || "").toLowerCase() === ADMIN_EMAIL && !user.emailVerified) {
+    throw new Error("Email Admin Utama belum diverifikasi. Buka email dari Firebase lalu verifikasi, kemudian masuk kembali.");
+  }
+  const snap = await getDoc(doc(firestore, "users", user.uid));
+  if (snap.exists()) return ({ uid: user.uid, ...snap.data() } as AccessProfile);
+  const requestSnap = await getDoc(doc(firestore, "access_requests", user.uid));
+  return requestSnap.exists() ? ({ uid: user.uid, role: requestSnap.data().requestedRole || "Guru", ...requestSnap.data() } as AccessProfile) : null;
+}
+
+export async function approveAccessRequest(uid: string, email: string, name: string, role: string): Promise<void> {
+  if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified) throw new Error("Hanya Admin Utama dengan email terverifikasi yang boleh menyetujui akses.");
+  await setDoc(doc(firestore, "users", uid), { uid, email, name, role, status: "approved", approvedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() }, { merge: true });
+  await updateDoc(doc(firestore, "access_requests", uid), { status: "approved", approvedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() });
+}
+
+export async function rejectAccessRequest(uid: string): Promise<void> {
+  if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified) throw new Error("Hanya Admin Utama dengan email terverifikasi yang boleh menolak akses.");
+  await updateDoc(doc(firestore, "access_requests", uid), { status: "rejected", rejectedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() });
 }
 
 /**
@@ -141,27 +174,13 @@ export function onAuthUserChanged(callback: (user: User | null) => void) {
   });
 }
 
-// Use explicit firestoreDatabaseId with auto detect long polling for iframe stability
-const dbId = import.meta.env.VITE_FIREBASE_DATABASE_ID || firebaseConfigData.firestoreDatabaseId || "(default)";
-
-// Original Owner & Master Database Identifiers
-const PRIMARY_DATABASE_ID = firebaseConfigData.firestoreDatabaseId || "ai-studio-aplikasiguruai-962ea492-3615-4bc9-9964-b191b29c1a68";
-const PRIMARY_APPLET_ID = "962ea492-3615-4bc9-9964-b191b29c1a68";
+// Gunakan database Firestore (default) pada proyek Firebase baru.
+export const firestore = getFirestore(app);
 
 /**
  * Detects whether the application is running in a remixed / cloned workspace environment.
  */
 export function isRemixInstance(): boolean {
-  if (typeof window !== "undefined") {
-    const currentHost = window.location.href || "";
-    if (currentHost.includes("ais-") && !currentHost.includes(PRIMARY_APPLET_ID)) {
-      return true;
-    }
-  }
-  const envAppletId = import.meta.env.VITE_APPLET_ID;
-  if (envAppletId && envAppletId !== PRIMARY_APPLET_ID) {
-    return true;
-  }
   return false;
 }
 
@@ -171,23 +190,13 @@ export function isRemixInstance(): boolean {
  * completely protecting the original author's database.
  */
 function isIsolatedRemix(): boolean {
-  return isRemixInstance() && dbId === PRIMARY_DATABASE_ID;
+  return false;
 }
 
 export function checkDatabaseAuthorization(): { authorized: boolean; reason?: string } {
   return { authorized: true };
 }
 
-let firestoreInstance;
-try {
-  firestoreInstance = initializeFirestore(app, {
-    experimentalAutoDetectLongPolling: true
-  }, dbId);
-} catch {
-  firestoreInstance = getFirestore(app, dbId);
-}
-
-export const firestore = firestoreInstance;
 
 // Collections references
 export const COLLECTIONS = {

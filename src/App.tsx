@@ -45,6 +45,7 @@ import { PusatLaporanView } from "./components/PusatLaporanView";
 import { PengaturanView } from "./components/PengaturanView";
 import { ResetDatabaseView } from "./components/ResetDatabaseView";
 import { LoginView } from "./components/LoginView";
+import { AdminAccessPanel } from "./components/AdminAccessPanel";
 
 import { 
   subscribeCollection, 
@@ -53,6 +54,8 @@ import {
   savePengaturan,
   logOut,
   onAuthUserChanged,
+  getAccessProfile,
+  AccessProfile,
   getCurrentUserUid,
   COLLECTIONS 
 } from "./lib/firebase";
@@ -109,9 +112,10 @@ const LAPORAN_ITEMS = [
 ];
 
 export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return Boolean(localStorage.getItem("edadmin_auth_token"));
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authChecking, setAuthChecking] = useState(true);
+  const [accessProfile, setAccessProfile] = useState<AccessProfile | null>(null);
+  const [accessError, setAccessError] = useState("");
   const [currentUid, setCurrentUid] = useState<string>(() => getCurrentUserUid());
   const [activeTab, setActiveTab] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -147,17 +151,26 @@ export default function App() {
 
   // Listen to Firebase Auth state changes
   useEffect(() => {
-    const unsub = onAuthUserChanged((user) => {
+    const unsub = onAuthUserChanged(async (user) => {
+      setAuthChecking(true);
+      setAccessError("");
       if (user) {
         setCurrentUid(user.uid);
-        setIsAuthenticated(true);
-      } else {
-        const storedUid = getCurrentUserUid();
-        setCurrentUid(storedUid);
-        if (!localStorage.getItem("edadmin_auth_token")) {
+        try {
+          const profile = await getAccessProfile(user);
+          setAccessProfile(profile);
+          setIsAuthenticated(profile?.status === "approved");
+        } catch (error: any) {
+          setAccessProfile(null);
           setIsAuthenticated(false);
+          setAccessError(error?.message || "Tidak dapat memeriksa hak akses. Periksa Firestore Rules.");
         }
+      } else {
+        setCurrentUid("default_user");
+        setAccessProfile(null);
+        setIsAuthenticated(false);
       }
+      setAuthChecking(false);
     });
     return () => unsub();
   }, []);
@@ -316,18 +329,27 @@ export default function App() {
     setIsAuthenticated(false);
   };
 
+  if (authChecking) {
+    return <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-300">Memeriksa akun dan hak akses...</div>;
+  }
+
+  if (!isAuthenticated && accessProfile) {
+    return <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950 p-5"><div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl p-7 shadow-xl text-center"><div className="text-4xl mb-3">{accessProfile.status === "rejected" ? "✕" : "⌛"}</div><h1 className="text-xl font-black dark:text-white">{accessProfile.status === "rejected" ? "Permintaan Ditolak" : "Menunggu Persetujuan"}</h1><p className="text-sm text-slate-500 mt-3">Akun <b>{accessProfile.email}</b> belum memiliki izin membuka aplikasi. Admin Utama <b>abishaqdaf@gmail.com</b> akan memeriksa permintaan Anda.</p><button onClick={handleLogout} className="mt-6 px-5 py-2.5 rounded-xl bg-blue-700 text-white font-bold">Keluar</button></div></div>;
+  }
+
   if (!isAuthenticated) {
     return (
-      <LoginView
+      <div>{accessError && <div className="p-3 text-center text-xs text-red-600">{accessError}</div>}<LoginView
         onLoginSuccess={() => setIsAuthenticated(true)}
         isDarkMode={isDarkMode}
         onToggleDarkMode={() => setIsDarkMode(!isDarkMode)}
-      />
+      /></div>
     );
   }
 
   return (
     <div className={`min-h-screen flex bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans transition-colors ${isDarkMode ? "dark" : ""}`}>
+      {accessProfile?.role === "Admin Utama" && <AdminAccessPanel />}
       {/* Navigation Sidebar */}
       <Sidebar
         activeTab={activeTab}
