@@ -294,6 +294,17 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
 .wa-body.dark .wa-empty{color:#cfd8dc}
 .wa-shell.wa-open .wa-wp{top:calc(var(--hh,56px) + 4px)}
 .avatar{overflow:hidden}
+.sb-user{display:none}
+@media(max-width:650px){
+ .sidebar{overflow-y:auto}
+ .sb-user{display:flex;align-items:center;gap:10px;background:var(--navy2);border-radius:12px;padding:10px;margin:0 0 6px}
+ .sb-av{flex:none;width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:700;overflow:hidden}
+ .sb-av img{width:100%;height:100%;object-fit:cover}
+ .sb-info{flex:1;min-width:0}.sb-info b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-info small{color:#bdc8d9;font-size:11px;text-transform:capitalize}
+ .sb-user button{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:9px;background:#df5d63;color:#fff;padding:9px 11px;font-size:12px;font-weight:700;cursor:pointer}
+ .profile #logoutButton{display:none}
+ .brand{padding-bottom:16px}
+}
 </style>
 </head>
 <body>
@@ -337,6 +348,13 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
  <div class="brand">
   <div class="logo"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="Logo Darul Hikam"></div>
   <div><strong>DARUL HIKAM</strong><small>KEUANGAN WALISANTRI</small></div>
+ </div>
+ <div class="sb-user" id="sidebarUser">
+  <div class="sb-av" id="sidebarAvatar">?</div>
+  <div class="sb-info"><b id="sidebarName">Pengguna</b><small id="sidebarRole"></small></div>
+  <button type="button" id="sidebarLogout" title="Keluar dari akun">
+   <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M10 17l1.41-1.41L8.83 13H20v-2H8.83l2.58-2.59L10 7l-5 5 5 5zM4 5h8V3H4a2 2 0 00-2 2v14a2 2 0 002 2h8v-2H4V5z"/></svg>Keluar
+  </button>
  </div>
  <div class="nav">
   <div class="nav-title">MENU UTAMA</div>
@@ -706,7 +724,10 @@ let currentProfile = null;
 const $ = id => document.getElementById(id);
 function message(text,type="error"){const el=$("authMessage");el.textContent=text;el.className="auth-message "+type;}
 function showGate(panel){$("authGate").classList.add("visible");["loginPanel","requestPanel","pendingPanel"].forEach(id=>$(id).hidden=id!==panel);}
-function showApp(profile){currentProfile=profile;document.body.classList.add("authenticated");$("authGate").classList.remove("visible");const isMainAdmin=auth.currentUser?.uid===ADMIN_UID&&String(auth.currentUser?.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase()&&profile.role==="admin";$("accessMenu").style.display=isMainAdmin?"flex":"none";const name=profile.name||auth.currentUser?.displayName||"Pengguna";document.querySelector(".profile").innerHTML=`<div class="avatar" id="topAvatar">${escapeHtml(name.slice(0,1).toUpperCase())}</div><div><b>${escapeHtml(name)}</b><br><span style="color:#8993a4">${escapeHtml(profile.role||"Pengguna")}</span></div><button class="btn light" id="logoutButton" style="margin-left:10px">Keluar</button>`;$("logoutButton").addEventListener("click",()=>signOut(auth));loadOwnPhoto();}
+function showApp(profile){currentProfile=profile;document.body.classList.add("authenticated");$("authGate").classList.remove("visible");const isMainAdmin=auth.currentUser?.uid===ADMIN_UID&&String(auth.currentUser?.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase()&&profile.role==="admin";$("accessMenu").style.display=isMainAdmin?"flex":"none";const name=profile.name||auth.currentUser?.displayName||"Pengguna";document.querySelector(".profile").innerHTML=`<div class="avatar" id="topAvatar">${escapeHtml(name.slice(0,1).toUpperCase())}</div><div><b>${escapeHtml(name)}</b><br><span style="color:#8993a4">${escapeHtml(profile.role||"Pengguna")}</span></div><button class="btn light" id="logoutButton" style="margin-left:10px">Keluar</button>`;$("logoutButton").addEventListener("click",()=>signOut(auth));
+ $("sidebarName").textContent=name;$("sidebarRole").textContent=profile.role||"Pengguna";$("sidebarAvatar").textContent=name.slice(0,1).toUpperCase();
+ $("sidebarLogout").onclick=()=>{if(confirm("Keluar dari akun ini?")){$("sidebar").classList.remove("open");signOut(auth);}};
+ loadOwnPhoto();}
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function friendlyError(e){
  const code=e?.code||"";
@@ -800,6 +821,7 @@ function chatFormat(t){
 }
 let chatPhotos={}, chatLastMsgs=[];
 function setTopAvatar(url){
+ const sa=$("sidebarAvatar");if(sa){const u0=safeUrl(url);sa.innerHTML=u0?`<img src="${u0}" alt="" referrerpolicy="no-referrer">`:escapeHtml((currentProfile?.name||auth.currentUser?.displayName||"P").slice(0,1).toUpperCase());}
  const el=$("topAvatar");if(!el)return;const u=safeUrl(url),name=currentProfile?.name||auth.currentUser?.displayName||"P";
  el.innerHTML=u?`<img src="${u}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:escapeHtml(name.slice(0,1).toUpperCase());
 }
