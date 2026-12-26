@@ -646,7 +646,7 @@ function render(){
  document.getElementById("jumlahSantri").textContent=students.length;
  document.getElementById("lapMasuk").textContent=rupiah(masuk);
  document.getElementById("lapKeluar").textContent=rupiah(keluar);
- document.getElementById("studentRows").innerHTML=students.map(s=>`<tr><td>${s.name}</td><td>${s.nis}</td><td>${s.kelas}</td><td><b>${rupiah(s.saldo)}</b></td></tr>`).join("");
+ if(window.renderStudentRecords)window.renderStudentRecords();
  document.getElementById("recentRows").innerHTML=transactions.length?transactions.slice(-5).reverse().map(t=>`<tr><td>${t.student}</td><td>${t.note}</td><td class="${t.type==="masuk"?"green":"red"}">${t.type==="masuk"?"+":"-"}${rupiah(t.amount)}</td><td><span class="pill">Tercatat</span></td></tr>`).join(""):`<tr><td colspan="4" class="empty">Belum ada transaksi.</td></tr>`;
  document.getElementById("transactionRows").innerHTML=transactions.slice().reverse().map(t=>`<tr><td>${t.date}</td><td>${t.student}</td><td>${t.type==="masuk"?"Masuk":"Keluar"}</td><td>${t.note}</td><td>${rupiah(t.amount)}</td></tr>`).join("");
  document.getElementById("reportRows").innerHTML=transactions.slice().reverse().map(t=>`<tr><td>${t.date}</td><td>${t.student}</td><td>${t.type==="masuk"?"Masuk":"Keluar"}</td><td>${t.note}</td><td>${rupiah(t.amount)}</td></tr>`).join("");
@@ -1265,8 +1265,9 @@ function renderStudentRecords(){
  $("addStudentButton").style.display=canManage?"inline-block":"none";
  $("studentActionHeader").style.display=canManage?"table-cell":"none";
  if(!studentRecords.length){tbody.innerHTML='<tr><td colspan="5" class="empty">Belum ada data santri. Silakan tambah data santri.</td></tr>';return;}
- tbody.innerHTML=studentRecords.map(x=>`<tr><td>${escapeHtml(x.name||"-")}</td><td>${escapeHtml(x.nis||"-")}</td><td>${escapeHtml(x.kelas||"-")}</td><td><b>${rupiah(Number(x.saldo)||0)}</b></td>${canManage?`<td><button class="btn light" data-student-edit="${x.id}">Edit</button> <button class="btn light" data-student-delete="${x.id}">Hapus</button></td>`:""}</tr>`).join("");
+ tbody.innerHTML=studentRecords.map(x=>`<tr><td>${escapeHtml(x.name||"-")}</td><td>${escapeHtml(x.nis||"-")}</td><td>${escapeHtml(x.kelas||"-")}</td><td><b>${rupiah(Number(x.saldo)||0)}</b></td>${canManage?`<td style="white-space:nowrap"><button class="btn light" data-student-edit="${x.id}">Edit</button> <button class="btn light" style="background:#fdecec;color:#b4232c" data-student-delete="${x.id}">🗑 Hapus</button></td>`:""}</tr>`).join("");
 }
+window.renderStudentRecords=renderStudentRecords;
 window.loadStudentsData=async function(){
  if(!auth.currentUser)return;
  setStudentMessage("Menghubungkan data santri real-time...");
@@ -1334,7 +1335,7 @@ $("studentRows").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-student-edit]");
  const del=e.target.closest("[data-student-delete]");
  if(edit){const record=studentRecords.find(x=>x.id===edit.dataset.studentEdit);if(record)window.openStudentForm(record);}
- if(del){if(currentProfile?.role!=="admin")return;const id=del.dataset.studentDelete;const record=studentRecords.find(x=>x.id===id);if(!record||!confirm(`Hapus data santri ${record.name}? Tindakan ini tidak dapat dibatalkan.`))return;try{await deleteDoc(doc(db,"santri",id));await window.loadStudentsData();}catch(err){alert("Gagal menghapus data: "+friendlyError(err));}}
+ if(del){if(currentProfile?.role!=="admin")return;const id=del.dataset.studentDelete;const record=studentRecords.find(x=>x.id===id);if(!record)return;const sal=Number(record.saldo)||0;if(!confirm(`Hapus data santri ${record.name} (NIS ${record.nis||"-"})?`+(sal>0?`\n\nPERINGATAN: santri ini masih memiliki saldo ${rupiah(sal)}.`:"")+`\n\nTindakan ini tidak dapat dibatalkan.`))return;try{await deleteDoc(doc(db,"santri",id));setStudentMessage("Data santri "+record.name+" berhasil dihapus.");}catch(err){alert("Gagal menghapus data: "+friendlyError(err));}}
 });
 
 
