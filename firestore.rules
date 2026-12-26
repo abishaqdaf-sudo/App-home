@@ -4,7 +4,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() {
       return signedIn()
-        && request.auth.token.email == 'abishaqdaf@gmail.com'
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'abishaqdaf@gmail.com'
         && request.auth.token.email_verified == true;
     }
     function isApprovedUser() {
@@ -30,10 +31,8 @@ service cloud.firestore {
       allow create: if isAdmin() && request.resource.data.status == 'approved'
         && request.resource.data.uid == uid
         && (uid != request.auth.uid || (request.resource.data.email == 'abishaqdaf@gmail.com' && request.resource.data.role == 'Admin Utama'));
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
-        && resource.data.status == 'approved'
-        && request.resource.data.status == resource.data.status
-        && request.resource.data.role == resource.data.role);
+      // Profil/role/status hanya boleh diubah oleh Admin Utama.
+      allow update: if isAdmin();
       allow delete: if isAdmin();
 
       match /{collectionName}/{documentId} {

@@ -162,31 +162,50 @@ export function subscribeAccessProfile(
   onError?: (msg: string) => void
 ): () => void {
   const email = (user.email || "").toLowerCase();
+  let userProfile: AccessProfile | null = null;
+  let requestProfile: AccessProfile | null = null;
+  let userLoaded = false;
+  let requestLoaded = false;
+  let stopped = false;
+
+  // Profil users/{uid} selalu menjadi sumber utama. Dengan begitu, status
+  // disabled tidak dapat tertimpa status approved lama pada access_requests.
+  const publish = () => {
+    if (stopped) return;
+    if (userProfile) onProfile(userProfile);
+    else if (requestProfile) onProfile(requestProfile);
+    else if (userLoaded && requestLoaded) onProfile(null);
+  };
+
+  const u1 = onSnapshot(doc(firestore, "users", user.uid), (snap) => {
+    userLoaded = true;
+    userProfile = snap.exists() ? ({ uid: user.uid, ...snap.data() } as AccessProfile) : null;
+    publish();
+  }, (error) => onError?.(error.message || "Gagal membaca profil pengguna."));
+
+  const u2 = onSnapshot(doc(firestore, "access_requests", user.uid), (snap) => {
+    requestLoaded = true;
+    requestProfile = snap.exists()
+      ? ({ uid: user.uid, role: snap.data().requestedRole || "Guru", ...snap.data() } as AccessProfile)
+      : null;
+    publish();
+  }, (error) => onError?.(error.message || "Gagal membaca permintaan akses."));
+
   (async () => {
     try {
       await user.getIdToken(true);
+      if (stopped) return;
       if (email === ADMIN_EMAIL && !user.emailVerified) {
         onError?.("Email Admin Utama belum diverifikasi.");
         return;
       }
       await createAccessRequest(user);
-      const snap = await getDoc(doc(firestore, "users", user.uid));
-      if (snap.exists()) onProfile({ uid: user.uid, ...snap.data() } as AccessProfile);
-      else {
-        const req = await getDoc(doc(firestore, "access_requests", user.uid));
-        onProfile(req.exists() ? ({ uid: user.uid, role: req.data().requestedRole || "Guru", ...req.data() } as AccessProfile) : null);
-      }
     } catch (e: any) {
-      onError?.(e?.message || "Gagal memeriksa hak akses.");
+      if (!stopped) onError?.(e?.message || "Gagal memeriksa hak akses.");
     }
   })();
-  const u1 = onSnapshot(doc(firestore, "users", user.uid), (s) => {
-    if (s.exists()) onProfile({ uid: user.uid, ...s.data() } as AccessProfile);
-  });
-  const u2 = onSnapshot(doc(firestore, "access_requests", user.uid), (s) => {
-    if (s.exists()) onProfile({ uid: user.uid, role: s.data().requestedRole || "Guru", ...s.data() } as AccessProfile);
-  });
-  return () => { u1(); u2(); };
+
+  return () => { stopped = true; u1(); u2(); };
 }
 
 export async function deactivateUserAccount(uid: string, email: string, name: string, role: string) {

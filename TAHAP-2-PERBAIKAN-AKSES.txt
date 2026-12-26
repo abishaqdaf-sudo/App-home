@@ -1,0 +1,17 @@
+TAHAP 2 - PERBAIKAN HAK AKSES DAN KEAMANAN
+
+Perubahan:
+1. Status profil users/{uid} sekarang menjadi sumber utama dibanding access_requests/{uid}.
+   Ini mencegah status lama 'approved' pada permintaan akses menimpa status akun 'disabled'.
+2. Listener profil memprioritaskan profil pengguna dan menunggu kedua dokumen terbaca sebelum menyatakan profil kosong.
+3. Firestore Rules menormalkan email Admin Utama menjadi huruf kecil.
+4. Dokumen users/{uid} hanya dapat dibuat/diubah/dihapus oleh Admin Utama terverifikasi.
+5. Data aplikasi tetap berada pada subkoleksi users/{uid}/... dan hanya dapat diakses oleh pemilik akun yang statusnya approved.
+6. Koleksi permintaan akses tetap konsisten menggunakan access_requests/{uid}.
+
+PENTING:
+- Setelah deploy, salin isi firestore.rules ke Firebase Console > Firestore Database > Rules, lalu Publish.
+- Pastikan Authentication > Sign-in method mengaktifkan Google dan Email/Password.
+- Pastikan domain hosting ditambahkan pada Authentication > Settings > Authorized domains.
+- Admin Utama harus masuk dengan abishaqdaf@gmail.com dan emailnya sudah terverifikasi.
+- Perubahan kode belum dapat diuji build/live pada lingkungan ini karena paket npm tidak tersedia di cache dan registry tidak dapat dijangkau. Jalankan `npm install` lalu `npm run build:web` sebelum deploy.
