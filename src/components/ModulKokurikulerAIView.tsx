@@ -165,7 +165,7 @@ export const ModulKokurikulerAIView: React.FC<ModulKokurikulerAIViewProps> = ({ 
   const [modulMarkdown, setModulMarkdown] = useState<string>("");
 
   const [formData, setFormData] = useState({
-    school: config.Nama_Sekolah || "PKBM DARUL HIKAM",
+    school: config.Nama_Sekolah || "SMP NEGERI 3 KERINCI",
     grade: "Kelas VIII",
     topic: "Peduli Lingkungan & Pengelolaan Sampah Organik Menjadi Kompos",
     duration: "4 JP (4 x 40 Menit)",
@@ -199,7 +199,7 @@ export const ModulKokurikulerAIView: React.FC<ModulKokurikulerAIViewProps> = ({ 
 
   const handleFillSample = () => {
     setFormData({
-      school: config.Nama_Sekolah || "PKBM DARUL HIKAM",
+      school: config.Nama_Sekolah || "SMP NEGERI 3 KERINCI",
       grade: "Kelas VIII",
       topic: "Peduli Lingkungan & Pengelolaan Sampah Organik Menjadi Kompos",
       duration: "4 JP (4 x 40 Menit)",
@@ -484,7 +484,7 @@ export const ModulKokurikulerAIView: React.FC<ModulKokurikulerAIViewProps> = ({ 
               value={formData.school}
               onChange={(e) => setFormData({ ...formData, school: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
-              placeholder="Contoh: PKBM DARUL HIKAM"
+              placeholder="Contoh: SMP NEGERI 3 KERINCI"
             />
           </div>
 

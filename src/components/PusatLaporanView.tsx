@@ -91,7 +91,7 @@ export const PusatLaporanView: React.FC<PusatLaporanViewProps> = ({
     const pemerintah = (config.Pemerintah || "PEMERINTAH PROVINSI / KABUPATEN").toUpperCase();
     const sekolah = (config.Nama_Sekolah || "SMA NEGERI 1 KOTA").toUpperCase();
     const alamat = config.Alamat_Sekolah || "Jalan Pendidikan No. 1";
-    const logoUrl = config.Logo_Kiri || config.Logo_Kanan || "";
+    const logoUrl = config.Logo_Kiri || config.Logo_Kanan || "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU";
 
     // Top-Left School Logo Image (Positioned close to centered header text)
     if (logoUrl) {

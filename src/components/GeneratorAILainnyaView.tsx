@@ -1,42 +1,124 @@
 import React from "react";
-import { Bot, Sparkles, FileQuestion, FileText, ClipboardList, BookOpen, ArrowRight, Wand2 } from "lucide-react";
+import { Bot, ExternalLink, Globe, Sparkles, Compass, ShieldCheck } from "lucide-react";
 
-interface Props { onNavigate: (tab: string) => void; }
+export const GeneratorAILainnyaView: React.FC = () => {
+  const targetUrl = "https://website-kerinciberbagi.blogspot.com/";
 
-export const GeneratorAILainnyaView: React.FC<Props> = ({ onNavigate }) => {
-  const tools = [
-    { id: "soalai", title: "Generator Soal AI", desc: "Susun soal, lembar jawaban, dan kunci jawaban siap cetak.", icon: FileQuestion, tone: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" },
-    { id: "lkpdai", title: "Generator LKPD AI", desc: "Buat lembar kerja peserta didik sesuai materi dan jenjang.", icon: ClipboardList, tone: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" },
-    { id: "modulai", title: "Modul Ajar AI", desc: "Rancang modul ajar dan kegiatan pembelajaran.", icon: BookOpen, tone: "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300" },
-    { id: "perangkat_ai", title: "Perangkat Ajar AI", desc: "Buat perangkat pembelajaran secara terstruktur.", icon: FileText, tone: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300" },
-    { id: "kokurikuler_ai", title: "Modul Kokurikuler", desc: "Susun rancangan kegiatan kokurikuler lintas mata pelajaran.", icon: Sparkles, tone: "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300" },
-    { id: "asistenai", title: "Asisten Guru AI", desc: "Diskusikan materi, strategi mengajar, dan kebutuhan kelas.", icon: Bot, tone: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300" },
-    { id: "perangkat_kbc", title: "Perangkat Ajar KBC", desc: "Susun perangkat ajar berbasis Kurikulum Berbasis Cinta.", icon: Wand2, tone: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300" },
+  const handleOpenLink = (url: string = targetUrl) => {
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const externalLinks = [
+    {
+      title: "Portal Generator AI Kerinci Berbagi",
+      description: "Akses lengkap kumpulan alat bantu Generator AI, template perangkat pembelajaran, dan media edukasi terpadu.",
+      url: "https://website-kerinciberbagi.blogspot.com/",
+      badge: "Rekomendasi Utama",
+      icon: Globe,
+      color: "from-emerald-500 to-teal-700"
+    },
+    {
+      title: "Bank Prompt & Modul AI Edukasi",
+      description: "Koleksi panduan prompt AI praktis untuk penyusunan modul ajar, asesmen Kurikulum Merdeka, dan media pembelajaran.",
+      url: "https://website-kerinciberbagi.blogspot.com/",
+      badge: "Resource Guru",
+      icon: Sparkles,
+      color: "from-blue-500 to-indigo-700"
+    },
+    {
+      title: "Media Pembelajaran Interaktif",
+      description: "Pranala luar ke berbagai instrumen dan aplikasi pendukung kegiatan mengajar interaktif berbasis AI.",
+      url: "https://website-kerinciberbagi.blogspot.com/",
+      badge: "Aplikasi Eksternal",
+      icon: Compass,
+      color: "from-purple-500 to-violet-700"
+    }
   ];
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-900 p-6 sm:p-8 text-white shadow-xl">
-        <div className="max-w-3xl space-y-3">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-blue-100"><Sparkles className="h-4 w-4" /> RUANG KERJA AI PKBM DARUL HIKAM</span>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Pusat Perangkat Pembelajaran AI</h2>
-          <p className="text-sm leading-relaxed text-blue-100">Pilih alat bantu pembelajaran yang tersedia di dalam aplikasi. Seluruh menu dibuka di portal PKBM Darul Hikam tanpa mengarahkan Anda ke situs pihak lain.</p>
+      {/* Header Banner */}
+      <div className="bg-gradient-to-r from-slate-900 via-teal-950 to-emerald-950 text-white rounded-2xl p-6 md:p-8 shadow-xl border border-teal-800/60">
+        <div className="max-w-3xl space-y-4">
+          <div className="inline-flex items-center space-x-2 bg-emerald-400 text-slate-950 font-black px-3 py-1 rounded-full text-xs uppercase tracking-wider shadow-xs">
+            <Bot className="w-4 h-4" />
+            <span>Kumpulan AI Edukasi Eksternal</span>
+          </div>
+
+          <h2 className="text-2xl md:text-3xl font-black tracking-tight text-emerald-300">
+            Generator AI Lainnya
+          </h2>
+
+          <p className="text-slate-200 text-sm md:text-base leading-relaxed">
+            Semua pranala pada halaman ini akan diarahkan secara langsung ke situs web resmi eksternal di luar aplikasi (tab baru), memberikan akses cepat tanpa batasan sematan.
+          </p>
+
+          <div className="pt-2">
+            <button
+              onClick={() => handleOpenLink(targetUrl)}
+              className="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl shadow-lg hover:shadow-emerald-400/20 transition-all flex items-center space-x-3 text-sm md:text-base cursor-pointer transform active:scale-95"
+            >
+              <Globe className="w-5 h-5" />
+              <span>Buka Portal Generator AI (Tab Baru)</span>
+              <ExternalLink className="w-4 h-4 ml-1" />
+            </button>
+          </div>
         </div>
-      </section>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {tools.map((tool) => {
-          const Icon = tool.icon;
-          return <article key={tool.id} className="flex min-h-[190px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-700 dark:bg-slate-800">
-            <div className="flex items-start justify-between gap-3">
-              <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tool.tone}`}><Icon className="h-6 w-6" /></div>
-              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">AI Tool</span>
+      </div>
+
+      {/* Info Notice Badge */}
+      <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl flex items-center space-x-3 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-medium">
+        <ShieldCheck className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <span>
+          Tautan di bawah ini aman dan akan membuka portal resmi Kerinci Berbagi secara langsung di peramban Anda.
+        </span>
+      </div>
+
+      {/* External Cards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {externalLinks.map((item, index) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={index}
+              className="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-md hover:shadow-xl transition-all flex flex-col justify-between group"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform`}>
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-600 uppercase tracking-wider">
+                    {item.badge}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-6 mt-4 border-t border-slate-100 dark:border-slate-700/60">
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-emerald-600 dark:hover:bg-emerald-600 text-white font-bold text-xs transition-all active:scale-95 shadow-xs"
+                >
+                  <span>Kunjungi Situs Luar</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
-            <h3 className="mt-4 font-bold text-slate-900 dark:text-white">{tool.title}</h3>
-            <p className="mt-1 flex-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{tool.desc}</p>
-            <button onClick={() => onNavigate(tool.id)} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700 active:scale-[0.98]">Buka Fitur <ArrowRight className="h-4 w-4" /></button>
-          </article>;
+          );
         })}
       </div>
     </div>
   );
 };
+

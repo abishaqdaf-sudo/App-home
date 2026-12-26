@@ -135,7 +135,7 @@ export const GeneratorSoalAIView: React.FC<GeneratorSoalAIViewProps> = ({ config
   const [isGeneratingKartu, setIsGeneratingKartu] = useState(false);
   const [kartuSoalMarkdown, setKartuSoalMarkdown] = useState<string>("");
   const [kartuFormData, setKartuFormData] = useState({
-    school: config.Nama_Sekolah || "PKBM DARUL HIKAM",
+    school: config.Nama_Sekolah || "SMP NEGERI 3 KERINCI",
     subject: "Bahasa Indonesia",
     level: "Kelas VIII / Fase D",
     curriculum: "Kurikulum Merdeka",
@@ -164,7 +164,7 @@ export const GeneratorSoalAIView: React.FC<GeneratorSoalAIViewProps> = ({ config
   });
 
   const [naskahFormData, setNaskahFormData] = useState({
-    school: config.Nama_Sekolah || "PKBM DARUL HIKAM",
+    school: config.Nama_Sekolah || "SMP NEGERI 3 KERINCI",
     subject: "Bahasa Indonesia",
     level: "Fase D / Kelas VIII",
     examType: "Asesmen Sumatif Akhir Semester (SAS)",
@@ -172,12 +172,12 @@ export const GeneratorSoalAIView: React.FC<GeneratorSoalAIViewProps> = ({ config
     examDate: "Senin, 1 Desember 2026",
     duration: "90 Menit",
     totalQuestions: "30 Butir Soal (20 PG, 5 Isian Singkat, 5 Uraian)",
-    teacher: config.Nama_Guru || "Guru Pengampu",
+    teacher: config.Nama_Guru || "Drs. Yefri Haryanto, M.Pd.",
     nipTeacher: config.NIP_Guru || "19850312 201001 1 008",
-    cityDate: `${config.Tempat_Tanda_Tangan || "Lingkungan sekitar peserta didik"}, 1 Desember 2026`,
+    cityDate: `${config.Tempat_Tanda_Tangan || "Kerinci"}, 1 Desember 2026`,
     principal: config.Nama_Kepsek || "Hamdani, S.Pd., M.Si.",
     nipPrincipal: config.NIP_Kepsek || "19780514 200212 1 003",
-    logoUrl: config.Logo_Kiri || config.Logo_Kanan || "",
+    logoUrl: config.Logo_Kiri || config.Logo_Kanan || "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
     sumberMateri: ""
   });
 
@@ -358,7 +358,7 @@ export const GeneratorSoalAIView: React.FC<GeneratorSoalAIViewProps> = ({ config
   const sanitizeHtmlForOutput = (rawHtml: string) => {
     if (!rawHtml) return "";
     let clean = rawHtml;
-    const defaultLogoTag = `<img src="${config.Logo_Kiri || config.Logo_Kanan || ''}" alt="Logo Sekolah" class="logo-sekolah" style="max-height: 70px; width: auto; float: left; margin-right: 15px; object-fit: contain;" />`;
+    const defaultLogoTag = `<img src="${config.Logo_Kiri || config.Logo_Kanan || 'https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU'}" alt="Logo Sekolah" class="logo-sekolah" style="max-height: 70px; width: auto; float: left; margin-right: 15px; object-fit: contain;" />`;
     
     clean = clean.replace(/\[\s*LOGO[^\n\]]*\]/gi, defaultLogoTag);
     clean = clean.replace(/\[\s*Gambar Logo[^\n\]]*\]/gi, defaultLogoTag);
@@ -736,7 +736,7 @@ export const GeneratorSoalAIView: React.FC<GeneratorSoalAIViewProps> = ({ config
                   value={kartuFormData.school}
                   onChange={(e) => setKartuFormData({ ...kartuFormData, school: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500 outline-none"
-                  placeholder="Contoh: PKBM DARUL HIKAM"
+                  placeholder="Contoh: SMP NEGERI 3 KERINCI"
                 />
               </div>
 
@@ -1098,7 +1098,7 @@ export const GeneratorSoalAIView: React.FC<GeneratorSoalAIViewProps> = ({ config
                   value={naskahFormData.school}
                   onChange={(e) => setNaskahFormData({ ...naskahFormData, school: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500 outline-none"
-                  placeholder="Contoh: PKBM DARUL HIKAM"
+                  placeholder="Contoh: SMP NEGERI 3 KERINCI"
                 />
               </div>
 

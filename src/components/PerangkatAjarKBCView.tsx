@@ -51,17 +51,17 @@ export const PerangkatAjarKBCView: React.FC<PerangkatAjarKBCViewProps> = ({ conf
 
   // Data Form untuk Administrasi (Dokumen 1-6: ACP, TP, ATP, Prota, Prosem, KKTP)
   const [formData, setFormData] = useState({
-    schoolName: config.Nama_Sekolah || "PKBM DARUL HIKAM",
-    kemenagOffice: "INSTANSI PEMBINA PKBM",
+    schoolName: config.Nama_Sekolah || "MAN 1 Kerinci",
+    kemenagOffice: "KANTOR KEMENTERIAN AGAMA KABUPATEN KERINCI",
     subject: "Akidah Akhlak",
     singkatanMapel: "AA",
     level: "Fase E / Kelas X",
     year: "2026/2027",
     totalJp: "72 JP / Tahun",
     jpPerMinggu: "2 JP/Minggu",
-    teacher: config.Nama_Guru || "Guru Pengampu",
+    teacher: config.Nama_Guru || "Drs. Yefri Haryanto, M.Pd.",
     nipTeacher: config.NIP_Guru || "19850312 201001 1 008",
-    cityDate: `${config.Tempat_Tanda_Tangan || "Lingkungan sekitar peserta didik"}, 14 Juli 2026`,
+    cityDate: `${config.Tempat_Tanda_Tangan || "Kerinci"}, 14 Juli 2026`,
     principal: config.Nama_Kepsek || "Hamdani, S.Pd., M.Si.",
     nipPrincipal: config.NIP_Kepsek || "19780514 200212 1 003",
     learningModel: "Discovery Learning",
@@ -78,25 +78,25 @@ Peserta didik mampu menerapkan adab islami terhadap orang tua, guru, sesama manu
 
   // Data Form KHUSUS Modul Ajar, LKPD, & Rubrik (Dokumen 7-9)
   const [formDataModul, setFormDataModul] = useState({
-    kemenagOffice: "INSTANSI PEMBINA PKBM",
-    schoolName: config.Nama_Sekolah || "PKBM DARUL HIKAM",
-    schoolAddress: "Alamat PKBM Darul Hikam",
+    kemenagOffice: "KANTOR KEMENTERIAN AGAMA KABUPATEN KERINCI",
+    schoolName: config.Nama_Sekolah || "MAN 1 Kerinci",
+    schoolAddress: "Jl. Raya Semurup No. 45, Semurup, Kabupaten Kerinci",
     subject: "Akidah Akhlak",
     level: "Fase E / Kelas X",
     year: "2026/2027",
-    teacher: config.Nama_Guru || "Guru Pengampu",
+    teacher: config.Nama_Guru || "Drs. Yefri Haryanto, M.Pd.",
     nipTeacher: config.NIP_Guru || "19850312 201001 1 008",
-    cityDate: `${config.Tempat_Tanda_Tangan || "Lingkungan sekitar peserta didik"}, 14 Juli 2026`,
+    cityDate: `${config.Tempat_Tanda_Tangan || "Kerinci"}, 14 Juli 2026`,
     principal: config.Nama_Kepsek || "Hamdani, S.Pd., M.Si.",
     nipPrincipal: config.NIP_Kepsek || "19780514 200212 1 003",
     kodeTp: "TP.AA.ELE.10.01",
-    rumusanTp: "Peserta didik mampu menganalisis konsep tauhid dan Asmaul Husna secara mendalam, serta menginternalisasi nilai kasih sayang Allah Swt. dalam kehidupan sehari-hari dan kearifan lokal daerah peserta didik.",
+    rumusanTp: "Peserta didik mampu menganalisis konsep tauhid dan Asmaul Husna secara mendalam, serta menginternalisasi nilai kasih sayang Allah Swt. dalam kehidupan sehari-hari dan kearifan lokal Kerinci.",
     elemenCp: "Akidah",
     learningModel: "Discovery Learning",
     sintakModel: "1. Stimulasi/Pemberian Rangsangan, 2. Identifikasi Masalah, 3. Pengumpulan Data, 4. Pengolahan Data, 5. Pembuktian, 6. Penarikan Kesimpulan",
     jumlahPertemuan: "3",
     jpPerPertemuan: "2",
-    topikLokal: "Pelestarian lingkungan dan budaya lokal daerah peserta didik (Panca Cinta & PPRA)"
+    topikLokal: "Pelestarian Lingkungan Hutan TNKS & Budaya Adat Mudik Kerinci (Panca Cinta & PPRA)"
   });
 
   const docTypeList = [
@@ -122,17 +122,17 @@ Peserta didik mampu menerapkan adab islami terhadap orang tua, guru, sesama manu
 
   const handleFillSample = () => {
     setFormData({
-      schoolName: config.Nama_Sekolah || "PKBM DARUL HIKAM",
-      kemenagOffice: "INSTANSI PEMBINA PKBM",
+      schoolName: config.Nama_Sekolah || "MAN 1 Kerinci",
+      kemenagOffice: "KANTOR KEMENTERIAN AGAMA KABUPATEN KERINCI",
       subject: "Akidah Akhlak",
       singkatanMapel: "AA",
       level: "Fase E / Kelas X",
       year: "2026/2027",
       totalJp: "72 JP / Tahun",
       jpPerMinggu: "2 JP/Minggu",
-      teacher: config.Nama_Guru || "Guru Pengampu",
+      teacher: config.Nama_Guru || "Drs. Yefri Haryanto, M.Pd.",
       nipTeacher: config.NIP_Guru || "19850312 201001 1 008",
-      cityDate: `${config.Tempat_Tanda_Tangan || "Lingkungan sekitar peserta didik"}, 14 Juli 2026`,
+      cityDate: `${config.Tempat_Tanda_Tangan || "Kerinci"}, 14 Juli 2026`,
       principal: config.Nama_Kepsek || "Hamdani, S.Pd., M.Si.",
       nipPrincipal: config.NIP_Kepsek || "19780514 200212 1 003",
       learningModel: "Discovery Learning",
@@ -151,25 +151,25 @@ Peserta didik mampu menerapkan adab islami terhadap orang tua, guru, sesama manu
 
   const handleFillSampleModul = () => {
     setFormDataModul({
-      kemenagOffice: "INSTANSI PEMBINA PKBM",
-      schoolName: config.Nama_Sekolah || "PKBM DARUL HIKAM",
-      schoolAddress: "Alamat PKBM Darul Hikam",
+      kemenagOffice: "KANTOR KEMENTERIAN AGAMA KABUPATEN KERINCI",
+      schoolName: config.Nama_Sekolah || "MAN 1 Kerinci",
+      schoolAddress: "Jl. Raya Semurup No. 45, Semurup, Kabupaten Kerinci",
       subject: "Akidah Akhlak",
       level: "Fase E / Kelas X",
       year: "2026/2027",
-      teacher: config.Nama_Guru || "Guru Pengampu",
+      teacher: config.Nama_Guru || "Drs. Yefri Haryanto, M.Pd.",
       nipTeacher: config.NIP_Guru || "19850312 201001 1 008",
-      cityDate: `${config.Tempat_Tanda_Tangan || "Lingkungan sekitar peserta didik"}, 14 Juli 2026`,
+      cityDate: `${config.Tempat_Tanda_Tangan || "Kerinci"}, 14 Juli 2026`,
       principal: config.Nama_Kepsek || "Hamdani, S.Pd., M.Si.",
       nipPrincipal: config.NIP_Kepsek || "19780514 200212 1 003",
       kodeTp: "TP.AA.ELE.10.01",
-      rumusanTp: "Peserta didik mampu menganalisis konsep tauhid dan Asmaul Husna secara mendalam, serta menginternalisasi nilai kasih sayang Allah Swt. dalam kehidupan sehari-hari dan kearifan lokal daerah peserta didik.",
+      rumusanTp: "Peserta didik mampu menganalisis konsep tauhid dan Asmaul Husna secara mendalam, serta menginternalisasi nilai kasih sayang Allah Swt. dalam kehidupan sehari-hari dan kearifan lokal Kerinci.",
       elemenCp: "Akidah",
       learningModel: "Discovery Learning",
       sintakModel: "1. Stimulasi/Pemberian Rangsangan, 2. Identifikasi Masalah, 3. Pengumpulan Data, 4. Pengolahan Data, 5. Pembuktian, 6. Penarikan Kesimpulan",
       jumlahPertemuan: "3",
       jpPerPertemuan: "2",
-      topikLokal: "Pelestarian lingkungan dan budaya lokal daerah peserta didik (Panca Cinta & PPRA)"
+      topikLokal: "Pelestarian Lingkungan Hutan TNKS & Budaya Adat Mudik Kerinci (Panca Cinta & PPRA)"
     });
     notifySimpanSuccess("Contoh data Khusus Modul Ajar, LKPD & Rubrik KBC berhasil dimuat!");
   };
@@ -177,7 +177,7 @@ Peserta didik mampu menerapkan adab islami terhadap orang tua, guru, sesama manu
   const sanitizeHtmlForOutput = (rawHtml: string) => {
     if (!rawHtml) return "";
     let clean = rawHtml;
-    const defaultLogoTag = `<img src="${config.Logo_Kiri || config.Logo_Kanan || ''}" alt="Logo Kemenag/Sekolah" class="logo-sekolah" style="max-height: 70px; width: auto; float: left; margin-right: 15px; object-fit: contain;" />`;
+    const defaultLogoTag = `<img src="${config.Logo_Kiri || config.Logo_Kanan || 'https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU'}" alt="Logo Kemenag/Sekolah" class="logo-sekolah" style="max-height: 70px; width: auto; float: left; margin-right: 15px; object-fit: contain;" />`;
     
     clean = clean.replace(/\[\s*LOGO[^\n\]]*\]/gi, defaultLogoTag);
     clean = clean.replace(/\[\s*Gambar Logo[^\n\]]*\]/gi, defaultLogoTag);
@@ -877,13 +877,13 @@ Peserta didik mampu menerapkan adab islami terhadap orang tua, guru, sesama manu
 
               <div className="md:col-span-3">
                 <label className="font-bold text-slate-800 dark:text-slate-200 block mb-1">
-                  Topik / Konteks Lokal Relevan (Kearifan Lokal / Isu Lingkungan / Budaya)
+                  Topik / Konteks Lokal Relevan (Kearifan Lokal Kerinci / Isu Lingkungan / Budaya)
                 </label>
                 <textarea
                   rows={2}
                   value={formDataModul.topikLokal}
                   onChange={(e) => setFormDataModul({ ...formDataModul, topikLokal: e.target.value })}
-                  placeholder="misal: Isu lingkungan sekitar, budaya gotong royong, tradisi lokal..."
+                  placeholder="misal: Isu lingkungan Hutan TNKS Kerinci, Budaya Gotong Royong Adat Kerinci, Tradisi Mudik Kerinci..."
                   className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-semibold leading-relaxed"
                 />
               </div>
