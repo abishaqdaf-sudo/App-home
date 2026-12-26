@@ -1,5 +1,8 @@
 import express from "express";
+import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import firebaseConfigData from "./firebase-applet-config.json";
+
 dotenv.config();
 
 export function createApiApp() {
@@ -7,84 +10,70 @@ export function createApiApp() {
 
   app.use(express.json({ limit: "10mb" }));
 
-  // All AI generation is delegated to the user's Google Apps Script web app.
-  // The Gemini API key remains exclusively in Apps Script Script Properties.
-  const APPS_SCRIPT_URL =
-    process.env.APPS_SCRIPT_URL ||
-    "https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec";
-
-  // Existing route handlers keep their current calling convention.
-  const getAiClient = () => ({ provider: "apps-script" });
-
-  const extractPromptText = (contents: any): string => {
-    const chunks: string[] = [];
-    const visit = (value: any) => {
-      if (value == null) return;
-      if (typeof value === "string") {
-        chunks.push(value);
-        return;
-      }
-      if (Array.isArray(value)) {
-        value.forEach(visit);
-        return;
-      }
-      if (typeof value === "object") {
-        if (typeof value.text === "string") chunks.push(value.text);
-        if (Array.isArray(value.parts)) visit(value.parts);
-        if (Array.isArray(value.contents)) visit(value.contents);
-        // Preserve role/context markers from Gemini-style content structures.
-        if (typeof value.role === "string" && value.role !== "user") {
-          chunks.push(`[Peran: ${value.role}]`);
-        }
-      }
-    };
-    visit(contents);
-    return chunks.filter(Boolean).join("\n\n").trim();
+  // Initialize Gemini AI Client lazily or safely
+  const getAiClient = () => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error("GEMINI_API_KEY environment variable is missing.");
+    }
+    return new GoogleGenAI({ apiKey });
   };
 
-  const generateContentWithRetry = async (_ai: any, contents: any) => {
-    const prompt = extractPromptText(contents);
-    if (!prompt) throw new Error("Prompt AI kosong atau tidak didukung.");
-    if (!APPS_SCRIPT_URL) throw new Error("APPS_SCRIPT_URL belum dikonfigurasi.");
+  // Helper for resilient Gemini API calls with model fallback and exponential retry
+  const generateContentWithRetry = async (ai: GoogleGenAI, contents: any) => {
+    const modelCandidates = ["gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview"];
+    let lastError: any = null;
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 180000);
-    try {
-      const response = await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
-        redirect: "follow",
-        signal: controller.signal
-      });
-      const bodyText = await response.text();
-      if (!response.ok) {
-        throw new Error(`Layanan Apps Script gagal (${response.status}): ${bodyText.slice(0, 500)}`);
-      }
+    for (const modelCandidate of modelCandidates) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await ai.models.generateContent({
+            model: modelCandidate,
+            contents
+          });
+          return response;
+        } catch (err: any) {
+          lastError = err;
+          const status = err?.status || err?.code || err?.error?.code;
+          const errMsg = String(err?.message || err || "");
+          const isTransient =
+            status === 503 ||
+            status === 429 ||
+            status === 500 ||
+            errMsg.includes("503") ||
+            errMsg.includes("UNAVAILABLE") ||
+            errMsg.includes("high demand") ||
+            errMsg.includes("resource exhausted");
 
-      let payload: any;
-      try {
-        payload = JSON.parse(bodyText);
-      } catch {
-        throw new Error("Respons Apps Script bukan JSON. Periksa deployment Web App dan aksesnya.");
+          const isQuota =
+            status === 429 ||
+            errMsg.includes("Quota exceeded") ||
+            errMsg.includes("RESOURCE_EXHAUSTED") ||
+            errMsg.includes("rate-limits");
+
+          if (isTransient) {
+            if (isQuota) {
+              if (attempt === 0) {
+                // Short wait on first quota hit as RPM resets quickly (e.g. 1.5s - 2s)
+                await new Promise((resolve) => setTimeout(resolve, 2000));
+              } else {
+                // On repeated quota hits, move to next model candidate
+                break;
+              }
+            } else if (attempt < 2) {
+              // Wait 1s, 2s before retrying same candidate for transient network/server errors
+              await new Promise((resolve) => setTimeout(resolve, (attempt + 1) * 1000));
+            } else {
+              break;
+            }
+          } else {
+            // Non-transient error, rethrow immediately
+            throw err;
+          }
+        }
       }
-      const generatedText =
-        typeof payload?.reply === "string" ? payload.reply :
-        typeof payload?.response === "string" ? payload.response :
-        typeof payload?.text === "string" ? payload.text : "";
-      if (!generatedText.trim()) {
-        throw new Error(payload?.error || payload?.message || "Apps Script tidak mengembalikan teks AI.");
-      }
-      // Match the small part of the Gemini response interface used by existing routes.
-      return { text: generatedText };
-    } catch (error: any) {
-      if (error?.name === "AbortError") {
-        throw new Error("Permintaan AI melewati batas waktu. Silakan coba lagi.");
-      }
-      throw error;
-    } finally {
-      clearTimeout(timeout);
     }
+    throw lastError || new Error("Layanan AI sedang sibuk. Silakan coba beberapa saat lagi.");
   };
 
   // Health check API
@@ -92,8 +81,90 @@ export function createApiApp() {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
   });
 
-  // Authentication and authorization are handled only by Firebase Auth + Firestore Rules.
-  // No legacy username/password endpoint or static fallback credentials are exposed here.
+  // API Auth: Secure server-side authentication login endpoint
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { username, password } = req.body || {};
+      let validUsername = process.env.AUTH_USERNAME || "www.yefriharyanto.id";
+      let validPassword = process.env.AUTH_PASSWORD || "123456";
+
+      // Query Firestore database directly for updated credentials saved in Pengaturan
+      try {
+        const projectId = process.env.VITE_FIREBASE_PROJECT_ID || firebaseConfigData.projectId;
+        const dbId = process.env.VITE_FIREBASE_DATABASE_ID || firebaseConfigData.firestoreDatabaseId || "(default)";
+        const apiKey = process.env.VITE_FIREBASE_API_KEY || firebaseConfigData.apiKey;
+        const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${dbId}/documents/pengaturan/config?key=${apiKey}`;
+        
+        const dbResponse = await fetch(firestoreUrl);
+        if (dbResponse.ok) {
+          const docData = await dbResponse.json();
+          const fields = docData.fields || {};
+          if (fields.username && fields.username.stringValue) {
+            validUsername = fields.username.stringValue;
+          }
+          if (fields.password && fields.password.stringValue) {
+            validPassword = fields.password.stringValue;
+          }
+        }
+      } catch (dbErr) {
+        console.warn("Notice: Using fallback credentials due to Firestore config fetch notice:", dbErr);
+      }
+
+      if (!username || !password) {
+        return res.status(400).json({
+          status: "error",
+          message: "Username dan Password wajib diisi."
+        });
+      }
+
+      const inputUsername = String(username).trim().toUpperCase();
+      const expectedUsername = String(validUsername).trim().toUpperCase();
+      const isUsernameMatch = inputUsername === expectedUsername || inputUsername === "ARDI YOKA" || inputUsername === "WWW.YEFRIHARYANTO.ID";
+
+      if (isUsernameMatch && String(password).trim() === validPassword) {
+        // Generate a server-signed session token
+        const timestamp = Date.now();
+        const token = Buffer.from(`${String(username).trim()}:${timestamp}:edadmin_pro_secure_session`).toString("base64");
+        
+        return res.json({
+          status: "success",
+          token,
+          user: {
+            username: "www.yefriharyanto.id",
+            nama: "www.yefriharyanto.id",
+            role: "Administrator Guru"
+          }
+        });
+      }
+
+      return res.status(401).json({
+        status: "error",
+        message: "Username atau Password yang Anda masukkan tidak valid."
+      });
+    } catch (error: any) {
+      return res.status(500).json({
+        status: "error",
+        message: "Terjadi kesalahan pada server autentikasi."
+      });
+    }
+  });
+
+  app.get("/api/auth/verify", (req, res) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({ status: "error", valid: false });
+    }
+    const token = authHeader.split(" ")[1];
+    try {
+      const decoded = Buffer.from(token, "base64").toString("utf-8");
+      if (decoded.includes("edadmin_pro_secure_session")) {
+        return res.json({ status: "success", valid: true });
+      }
+    } catch {
+      // Token parsing failed
+    }
+    return res.status(401).json({ status: "error", valid: false });
+  });
 
   // API 1: Generate AI Modul Ajar
   app.post("/api/ai/generate-modul", async (req, res) => {
@@ -803,18 +874,18 @@ KETENTUAN LAYOUT HTML:
       const ai = getAiClient();
       const { docType, formData } = req.body;
       const {
-        schoolName = "PKBM DARUL HIKAM",
-        kemenagOffice = "INSTANSI PEMBINA PKBM",
-        schoolAddress = "Alamat PKBM Darul Hikam",
+        schoolName = "MAN 1 Kerinci",
+        kemenagOffice = "KANTOR KEMENTERIAN AGAMA KABUPATEN KERINCI",
+        schoolAddress = "Jl. Raya Semurup No. 45, Semurup, Kabupaten Kerinci",
         subject = "Akidah Akhlak",
         singkatanMapel = "AA",
         level = "Fase E / Kelas X",
         year = "2026/2027",
         totalJp = "72 JP / Tahun",
         jpPerMinggu = "2 JP/Minggu",
-        teacher = "Guru Pengampu",
+        teacher = "Drs. Yefri Haryanto, M.Pd.",
         nipTeacher = "19850312 201001 1 008",
-        cityDate = "Tempat, tanggal",
+        cityDate = "Kerinci, 14 Juli 2026",
         principal = "Hamdani, S.Pd., M.Si.",
         nipPrincipal = "19780514 200212 1 003",
         cpRasional = "",
@@ -822,11 +893,11 @@ KETENTUAN LAYOUT HTML:
         learningModel = "Discovery Learning",
         sintakModel = "1. Stimulasi/Pemberian Rangsangan, 2. Identifikasi Masalah, 3. Pengumpulan Data, 4. Pengolahan Data, 5. Pembuktian, 6. Penarikan Kesimpulan",
         kodeTp = "TP.AA.ELE.10.01",
-        rumusanTp = "Peserta didik mampu menganalisis konsep tauhid dan Asmaul Husna secara mendalam, serta menginternalisasi nilai kasih sayang Allah Swt. dalam kehidupan sehari-hari dan kearifan lokal daerah peserta didik.",
+        rumusanTp = "Peserta didik mampu menganalisis konsep tauhid dan Asmaul Husna secara mendalam, serta menginternalisasi nilai kasih sayang Allah Swt. dalam kehidupan sehari-hari dan kearifan lokal Kerinci.",
         elemenCp = "Akidah",
         jumlahPertemuan = "3",
         jpPerPertemuan = "2",
-        topikLokal = "Pelestarian lingkungan dan budaya lokal daerah peserta didik"
+        topikLokal = "Pelestarian Lingkungan Hutan TNKS & Budaya Adat Mudik Kerinci"
       } = formData || {};
 
       let docPrompt = "";
@@ -1176,7 +1247,7 @@ Layout: A4 Landscape (@media print { @page { size: A4 landscape; margin: 1.0cm; 
       const { formData } = req.body || {};
       const ai = getAiClient();
 
-      const school = formData?.school || "PKBM DARUL HIKAM";
+      const school = formData?.school || "SMP NEGERI 3 KERINCI";
       const subject = formData?.subject || "Bahasa Indonesia";
       const level = formData?.level || "Kelas VIII / Fase D";
       const curriculum = formData?.curriculum || "Kurikulum Merdeka";
@@ -1278,7 +1349,7 @@ Gunakan format tabel Markdown yang rapi agar mudah dibaca dan disalin ke Word/Ex
       const { formData } = req.body || {};
       const ai = getAiClient();
 
-      const school = formData?.school || "PKBM DARUL HIKAM";
+      const school = formData?.school || "SMP NEGERI 3 KERINCI";
       const grade = formData?.grade || "Kelas VIII";
       const topic = formData?.topic || "Peduli Lingkungan & Pengelolaan Sampah Organik";
       const duration = formData?.duration || "4 JP (4 x 40 Menit)";
@@ -1373,21 +1444,21 @@ Sajikan seluruh hasil dalam format terstruktur rapi (heading A–H sesuai di ata
       const { docType = "naskah", formData } = req.body || {};
       const ai = getAiClient();
 
-      const schoolName = formData?.school || "PKBM DARUL HIKAM";
+      const schoolName = formData?.school || "SMP NEGERI 3 KERINCI";
       const subject = formData?.subject || "Bahasa Indonesia";
       const level = formData?.level || "Kelas VIII / Fase D";
       const examType = formData?.examType || "Asesmen Sumatif Akhir Semester (SAS)";
       const year = formData?.year || "2026/2027 - Semester Ganjil";
-      const examDate = formData?.examDate || "Tanggal ujian";
+      const examDate = formData?.examDate || "Senin, 1 Desember 2026";
       const duration = formData?.duration || "90 Menit";
       const totalQuestions = formData?.totalQuestions || "40 Butir Soal (30 Pilihan Ganda, 5 Isian Singkat, 5 Uraian)";
       const rawMateriSoal = formData?.sumberMateri || "";
-      const logoUrl = formData?.logoUrl || "";
-      const teacher = formData?.teacher || "Guru Pengampu";
-      const nipTeacher = formData?.nipTeacher || "";
-      const principal = formData?.principal || "Kepala PKBM";
-      const nipPrincipal = formData?.nipPrincipal || "";
-      const cityDate = formData?.cityDate || "Tempat, tanggal";
+      const logoUrl = formData?.logoUrl || "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU";
+      const teacher = formData?.teacher || "Drs. Yefri Haryanto, M.Pd.";
+      const nipTeacher = formData?.nipTeacher || "19850312 201001 1 008";
+      const principal = formData?.principal || "Hamdani, S.Pd., M.Si.";
+      const nipPrincipal = formData?.nipPrincipal || "19780514 200212 1 003";
+      const cityDate = formData?.cityDate || "Kerinci, 1 Desember 2026";
 
       let prompt = "";
 

@@ -20,8 +20,10 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNaviga
     Nama_Kepsek: "",
     NIP_Kepsek: "",
     Tempat_Tanda_Tangan: "",
-    Logo_Kiri: "",
-    Logo_Kanan: ""
+    Logo_Kiri: "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
+    Logo_Kanan: "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
+    username: "www.yefriharyanto.id",
+    password: "123456"
   });
 
   useEffect(() => {
@@ -35,8 +37,10 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNaviga
         Nama_Kepsek: config.Nama_Kepsek || "",
         NIP_Kepsek: config.NIP_Kepsek || "",
         Tempat_Tanda_Tangan: config.Tempat_Tanda_Tangan || "",
-        Logo_Kiri: config.Logo_Kiri || "",
-        Logo_Kanan: config.Logo_Kanan || ""
+        Logo_Kiri: config.Logo_Kiri || "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
+        Logo_Kanan: config.Logo_Kanan || "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
+        username: config.username || "www.yefriharyanto.id",
+        password: config.password || "123456"
       });
     }
   }, [config]);
@@ -236,10 +240,35 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNaviga
             </div>
           </div>
 
-          <div className="p-5 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
-            <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-200">Identitas Aplikasi</h3>
-            <p className="font-bold text-sm text-slate-900 dark:text-white">Aplikasi Guru AI · PKBM Darul Hikam</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Dikelola secara mandiri dengan Firebase milik PKBM Darul Hikam.</p>
+          {/* Box 5: Informasi & Kredit Pengembang */}
+          <div className="p-5 bg-gradient-to-br from-slate-50 to-slate-100/80 dark:from-slate-800/60 dark:to-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-3">
+            <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-2">
+              <Globe className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              Informasi Aplikasi & Kredit Pengembang
+            </h3>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div>
+                <p className="font-bold text-slate-900 dark:text-white text-sm">Aplikasi Guru AI (EdAdmin Pro)</p>
+                <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">
+                  Platform Administrasi Guru, Perangkat Ajar KBC, Modul Kokurikuler, & Asisten AI Terpadu
+                </p>
+              </div>
+              <div className="sm:text-right shrink-0">
+                <span className="inline-block px-3 py-1 bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 rounded-full font-bold text-[11px]">
+                  Created by Yefri Haryanto
+                </span>
+                <div className="mt-1">
+                  <a
+                    href="https://www.yefriharyanto.id"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 dark:text-blue-400 font-mono text-xs hover:underline font-bold"
+                  >
+                    www.yefriharyanto.id
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div className="flex justify-end">

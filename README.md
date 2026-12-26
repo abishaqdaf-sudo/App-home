@@ -1,22 +1,20 @@
-# PKBM Darul Hikam — Website Mandiri
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-Aplikasi web berbasis React + Vite, Firebase Authentication/Firestore, Express API, dan proxy Cloudflare Pages Functions.
+# Run and deploy your AI Studio app
 
-## Mulai lokal
+This contains everything you need to run your app locally.
 
-```bash
-npm install
-npm run dev
-```
+View your app in AI Studio: https://ai.studio/apps/b2047a58-adde-4e02-8e5d-46a80072ed2e
 
-## Build frontend
+## Run Locally
 
-```bash
-npm run build:web
-```
+**Prerequisites:**  Node.js
 
-## Deployment
 
-Ikuti panduan lengkap di [`DEPLOY-TAHAP-4.md`](./DEPLOY-TAHAP-4.md). Untuk Cloudflare Pages + Render, pertahankan folder `functions/` dan konfigurasi `render.yaml`.
-
-**Penting:** paket belum otomatis ter-deploy ke akun pengguna. Build dan pengujian langsung harus dilakukan setelah dependensi dipasang dan layanan dikonfigurasi.
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

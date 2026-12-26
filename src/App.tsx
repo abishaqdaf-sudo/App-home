@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { 
-  subscribeAccessProfile,
   PieChart, 
   GraduationCap, 
   Sparkles, 
@@ -46,20 +45,16 @@ import { PusatLaporanView } from "./components/PusatLaporanView";
 import { PengaturanView } from "./components/PengaturanView";
 import { ResetDatabaseView } from "./components/ResetDatabaseView";
 import { LoginView } from "./components/LoginView";
-import { AdminAccessPanel } from "./components/AdminAccessPanel";
 
 import { 
-  ADMIN_EMAIL,
   subscribeCollection, 
   subscribePengaturan, 
+  batchSaveDocuments, 
   savePengaturan,
   logOut,
   onAuthUserChanged,
-  getAccessProfile,
-  AccessProfile,
   getCurrentUserUid,
-  COLLECTIONS,
-  auth
+  COLLECTIONS 
 } from "./lib/firebase";
 
 import { 
@@ -75,16 +70,16 @@ import {
 } from "./types";
 
 const DEFAULT_CONFIG: Pengaturan = {
-  Nama_Guru: "",
-  NIP_Guru: "",
-  Pemerintah: "PKBM DARUL HIKAM",
-  Nama_Sekolah: "PKBM DARUL HIKAM",
-  Alamat_Sekolah: "",
-  Nama_Kepsek: "",
-  NIP_Kepsek: "",
-  Tempat_Tanda_Tangan: "",
-  Logo_Kiri: "",
-  Logo_Kanan: ""
+  Nama_Guru: "Drs. Yefri Haryanto, M.Pd.",
+  NIP_Guru: "19850312 201001 1 008",
+  Pemerintah: "PEMERINTAH PROVINSI JAMBI",
+  Nama_Sekolah: "SMP NEGERI 3 KERINCI",
+  Alamat_Sekolah: "Jalan Raya Lintas Sungai Penuh, Telp: (0748) 21102",
+  Nama_Kepsek: "Hamdani, S.Pd., M.Si.",
+  NIP_Kepsek: "19780514 200212 1 003",
+  Tempat_Tanda_Tangan: "Kerinci",
+  Logo_Kiri: "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
+  Logo_Kanan: "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU"
 };
 
 // Sub-Menu Categories Definitions for Complete Android Navigation
@@ -114,10 +109,9 @@ const LAPORAN_ITEMS = [
 ];
 
 export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [authChecking, setAuthChecking] = useState(true);
-  const [accessProfile, setAccessProfile] = useState<AccessProfile | null>(null);
-  const [accessError, setAccessError] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return Boolean(localStorage.getItem("edadmin_auth_token"));
+  });
   const [currentUid, setCurrentUid] = useState<string>(() => getCurrentUserUid());
   const [activeTab, setActiveTab] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -152,47 +146,21 @@ export default function App() {
   const [config, setConfig] = useState<Pengaturan>(DEFAULT_CONFIG);
 
   // Listen to Firebase Auth state changes
-useEffect(() => {
-  let unsubscribeProfile: (() => void) | undefined;
-
-  const unsub = onAuthUserChanged((user) => {
-    setAuthChecking(true);
-    setAccessError("");
-    unsubscribeProfile?.();
-    unsubscribeProfile = undefined;
-
-    if (!user) {
-      setCurrentUid("default_user");
-      setAccessProfile(null);
-      setIsAuthenticated(false);
-      setAuthChecking(false);
-      return;
-    }
-
-    setCurrentUid(user.uid);
-    unsubscribeProfile = subscribeAccessProfile(
-      user,
-      (profile) => {
-        setAccessProfile(profile);
-        setIsAuthenticated(profile?.status === "approved");
-        setAuthChecking(false);
-      },
-      (message) => {
-        setAccessProfile(null);
-        setIsAuthenticated(false);
-        setAccessError(message || "Tidak dapat memeriksa hak akses.");
-        // Jangan biarkan layar pemeriksaan berputar selamanya jika Firestore
-        // menolak pembacaan profil atau terjadi gangguan jaringan.
-        setAuthChecking(false);
+  useEffect(() => {
+    const unsub = onAuthUserChanged((user) => {
+      if (user) {
+        setCurrentUid(user.uid);
+        setIsAuthenticated(true);
+      } else {
+        const storedUid = getCurrentUserUid();
+        setCurrentUid(storedUid);
+        if (!localStorage.getItem("edadmin_auth_token")) {
+          setIsAuthenticated(false);
+        }
       }
-    );
-  });
-
-  return () => {
-    unsub();
-    unsubscribeProfile?.();
-  };
-}, []);
+    });
+    return () => unsub();
+  }, []);
 
   // Subscribe to Firebase real-time collections for the active Google account UID
   useEffect(() => {
@@ -254,15 +222,70 @@ useEffect(() => {
     };
   }, [isAuthenticated, currentUid]);
 
-  // Inisialisasi hanya profil kosong untuk akun baru. Data siswa, mapel, dan jadwal
-  // tidak diisi contoh otomatis agar dashboard tidak menampilkan data fiktif.
+  // Seed initial sample data for new user if user's database is empty
   useEffect(() => {
-    if (!isAuthenticated || !currentUid || !isConnected || config.Nama_Sekolah) return;
-    const userRaw = localStorage.getItem("edadmin_user");
-    let accountName = "";
-    try { accountName = userRaw ? (JSON.parse(userRaw).name || "") : ""; } catch {}
-    void savePengaturan({ ...DEFAULT_CONFIG, Nama_Guru: accountName }, currentUid);
-  }, [isAuthenticated, currentUid, isConnected, config.Nama_Sekolah]);
+    if (!isAuthenticated || !currentUid) return;
+
+    const seedInitialData = async () => {
+      // Do not re-seed sample data if database was explicitly cleared/wiped by this user
+      if (
+        localStorage.getItem(`edadmin_database_cleared_${currentUid}`) === "true" ||
+        config?.isDatabaseCleared === true
+      ) {
+        return;
+      }
+
+      // Seed Siswa if empty
+      if (siswaList.length === 0 && isConnected) {
+        const sampleSiswa: Siswa[] = [
+          { id: "1001", nisn: "0012345678", nama: "Ahmad Fulan", kelas: "VII A" },
+          { id: "1002", nisn: "0012345679", nama: "Siti Aminah", kelas: "VII A" },
+          { id: "1003", nisn: "0012345680", nama: "Budi Pratama", kelas: "VII B" },
+          { id: "1004", nisn: "0012345681", nama: "Rizky Febrian", kelas: "VII B" }
+        ];
+        await batchSaveDocuments(COLLECTIONS.SISWA, sampleSiswa, currentUid);
+      }
+
+      // Seed Mapel if empty
+      if (mapelList.length === 0 && isConnected) {
+        const sampleMapel: Mapel[] = [
+          { id: "m1", namaMapel: "Informatika", semester: "Ganjil", tahunAjaran: "2026/2027" },
+          { id: "m2", namaMapel: "Matematika", semester: "Ganjil", tahunAjaran: "2026/2027" },
+          { id: "m3", namaMapel: "Bahasa Indonesia", semester: "Ganjil", tahunAjaran: "2026/2027" },
+          { id: "m4", namaMapel: "IPA Terpadu", semester: "Ganjil", tahunAjaran: "2026/2027" }
+        ];
+        await batchSaveDocuments(COLLECTIONS.MAPEL, sampleMapel, currentUid);
+      }
+
+      // Seed Jadwal if empty
+      if (jadwalList.length === 0 && isConnected) {
+        const sampleJadwal: Jadwal[] = [
+          { id: "j1", hari: "Senin", jam: "07:30 - 09:00", kelas: "VII A", mapel: "Informatika" },
+          { id: "j2", hari: "Selasa", jam: "09:15 - 10:45", kelas: "VII B", mapel: "Informatika" }
+        ];
+        await batchSaveDocuments(COLLECTIONS.JADWAL, sampleJadwal, currentUid);
+      }
+
+      // Save initial config personalized to Google account if empty
+      if (!config.Nama_Guru && isConnected) {
+        let defaultName = DEFAULT_CONFIG.Nama_Guru;
+        try {
+          const userRaw = localStorage.getItem("edadmin_user");
+          if (userRaw) {
+            const userObj = JSON.parse(userRaw);
+            if (userObj.name) defaultName = userObj.name;
+          }
+        } catch {}
+
+        await savePengaturan({
+          ...DEFAULT_CONFIG,
+          Nama_Guru: defaultName
+        }, currentUid);
+      }
+    };
+
+    seedInitialData();
+  }, [isAuthenticated, currentUid, isConnected, siswaList.length, mapelList.length, jadwalList.length, config.Nama_Guru, config.isDatabaseCleared]);
 
   const handleSuccessReset = () => {
     if (currentUid) {
@@ -293,72 +316,18 @@ useEffect(() => {
     setIsAuthenticated(false);
   };
 
-  if (authChecking) {
-    return <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-300">Memeriksa akun dan hak akses...</div>;
-  }
-
-if (!isAuthenticated && accessProfile) {
-  const refreshAccess = async () => {
-    if (!auth.currentUser) return;
-    setAuthChecking(true);
-    try {
-      const latest = await getAccessProfile(auth.currentUser);
-      setAccessProfile(latest);
-      setIsAuthenticated(latest?.status === "approved");
-    } catch (error: any) {
-      setAccessError(error?.message || "Gagal memeriksa status akses.");
-    } finally {
-      setAuthChecking(false);
-    }
-  };
-
-  const title =
-    accessProfile.status === "disabled"
-      ? "Akun Dinonaktifkan"
-      : accessProfile.status === "rejected"
-        ? "Permintaan Ditolak"
-        : "Menunggu Persetujuan";
-
-  const icon = accessProfile.status === "disabled" ? "⛔" : accessProfile.status === "rejected" ? "✕" : "⌛";
-
-  const description =
-    accessProfile.status === "disabled"
-      ? `Akun ${accessProfile.email} telah dinonaktifkan oleh Admin. Hubungi Admin Utama jika ini kesalahan.`
-      : `Akun ${accessProfile.email} belum memiliki izin membuka aplikasi. Admin Utama ${ADMIN_EMAIL} akan memeriksa permintaan Anda.`;
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950 p-5">
-      <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl p-7 shadow-xl text-center">
-        <div className="text-4xl mb-3">{icon}</div>
-        <h1 className="text-xl font-black dark:text-white">{title}</h1>
-        <p className="text-sm text-slate-500 mt-3">{description}</p>
-        {accessError && <p className="text-xs text-red-600 mt-3">{accessError}</p>}
-        <div className="flex gap-2 justify-center mt-6">
-          <button onClick={refreshAccess} className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold">
-            Periksa Status
-          </button>
-          <button onClick={handleLogout} className="px-4 py-2.5 rounded-xl bg-blue-700 text-white font-bold">
-            Keluar
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
   if (!isAuthenticated) {
     return (
-      <div>{accessError && <div className="p-3 text-center text-xs text-red-600">{accessError}</div>}<LoginView
+      <LoginView
         onLoginSuccess={() => setIsAuthenticated(true)}
         isDarkMode={isDarkMode}
         onToggleDarkMode={() => setIsDarkMode(!isDarkMode)}
-      /></div>
+      />
     );
   }
 
   return (
     <div className={`min-h-screen flex bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans transition-colors ${isDarkMode ? "dark" : ""}`}>
-      {accessProfile?.role === "Admin Utama" && <AdminAccessPanel />}
       {/* Navigation Sidebar */}
       <Sidebar
         activeTab={activeTab}
@@ -539,7 +508,7 @@ if (!isAuthenticated && accessProfile) {
             />
           )}
 
-          {activeTab === "downloadperangkat" && <DownloadPerangkatAjarView onNavigate={setActiveTab} />}
+          {activeTab === "downloadperangkat" && <DownloadPerangkatAjarView />}
 
           {activeTab === "perangkat_kbc" && <PerangkatAjarKBCView config={config} />}
 
@@ -555,7 +524,7 @@ if (!isAuthenticated && accessProfile) {
 
           {activeTab === "soalai" && <GeneratorSoalAIView config={config} />}
 
-          {activeTab === "ailainnya" && <GeneratorAILainnyaView onNavigate={setActiveTab} />}
+          {activeTab === "ailainnya" && <GeneratorAILainnyaView />}
 
           {activeTab === "laporan" && (
             <PusatLaporanView
@@ -585,7 +554,16 @@ if (!isAuthenticated && accessProfile) {
             <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-4 py-2 rounded-2xl bg-white/70 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 shadow-xs backdrop-blur-xs text-xs text-slate-600 dark:text-slate-400">
               <span className="font-semibold text-slate-800 dark:text-slate-200">Aplikasi Guru AI</span>
               <span className="text-slate-300 dark:text-slate-600">&bull;</span>
-              <span className="font-semibold text-blue-600 dark:text-blue-400">Portal Administrasi & Pembelajaran</span>
+              <span>Created by <strong className="text-blue-600 dark:text-blue-400 font-bold">Yefri Haryanto</strong></span>
+              <span className="text-slate-300 dark:text-slate-600">&bull;</span>
+              <a
+                href="https://www.yefriharyanto.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-mono font-medium hover:underline"
+              >
+                www.yefriharyanto.id
+              </a>
             </div>
           </footer>
         </main>
