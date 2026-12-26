@@ -88,7 +88,7 @@ export async function signInWithGoogle(): Promise<User> {
   return result.user;
 }
 
-export type AccessProfile = { uid: string; email: string; name: string; role: string; status: "pending" | "approved" | "rejected" };
+export type AccessProfile = { uid: string; email: string; name: string; role: string; status: "pending" | "approved" | "rejected" | "disabled" };
 
 export async function signInWithEmail(email: string, password: string): Promise<User> {
   return (await signInWithEmailAndPassword(auth, email.trim(), password)).user;

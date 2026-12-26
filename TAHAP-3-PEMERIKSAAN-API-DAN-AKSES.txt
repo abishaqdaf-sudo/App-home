@@ -1,0 +1,31 @@
+TAHAP 3 — PEMERIKSAAN ALUR AKSES DAN API
+PKBM DARUL HIKAM
+
+Perbaikan yang dilakukan:
+1. Tipe status profil kini mencakup `disabled`, sesuai status yang benar-benar dipakai saat Admin menonaktifkan akun.
+2. Penanganan error pemeriksaan hak akses memastikan layar loading berhenti jika pembacaan Firestore gagal, sehingga pengguna dapat melihat pesan error dan mencoba kembali.
+3. Pemeriksaan statis rute API: seluruh endpoint AI yang dipanggil dari frontend memiliki handler di server-app.ts.
+4. Panel Hak Akses tetap hanya dirender untuk profil dengan role Admin Utama; tindakan persetujuan, penolakan, aktivasi, dan penonaktifan juga memeriksa email Admin terverifikasi di fungsi Firebase.
+5. Status pada `users/{uid}` tetap menjadi sumber utama; status disabled tidak dapat tertimpa status approved lama pada `access_requests/{uid}`.
+
+Endpoint frontend yang dicocokkan:
+- /api/ai/chat-asisten
+- /api/ai/generate-kartu-soal
+- /api/ai/generate-modul
+- /api/ai/generate-modul-kokurikuler
+- /api/ai/generate-perangkat-ajar
+- /api/ai/generate-perangkat-ajar-kbc
+- /api/ai/generate-soal-ujian
+
+Catatan pengujian:
+- Pemeriksaan file dan pencocokan endpoint dilakukan secara lokal.
+- Build penuh dan uji login langsung belum dapat dijalankan karena dependensi npm tidak tersedia di lingkungan kerja ini.
+- ZIP diuji integritasnya setelah dibuat.
+
+Langkah saat deployment:
+1. Upload folder proyek ke GitHub.
+2. Cloudflare Pages: build command `npm run build:web`, output directory `dist`.
+3. Render backend: gunakan konfigurasi `render.yaml`, health check `/api/health`.
+4. Atur environment variable `BACKEND_ORIGIN` pada Cloudflare Pages ke URL layanan Render (tanpa garis miring di akhir).
+5. Tempel dan Publish `firestore.rules` pada Firebase Console.
+6. Tambahkan domain Cloudflare ke Firebase Authentication > Settings > Authorized domains.

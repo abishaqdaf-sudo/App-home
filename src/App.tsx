@@ -181,6 +181,8 @@ useEffect(() => {
         setAccessProfile(null);
         setIsAuthenticated(false);
         setAccessError(message || "Tidak dapat memeriksa hak akses.");
+        // Jangan biarkan layar pemeriksaan berputar selamanya jika Firestore
+        // menolak pembacaan profil atau terjadi gangguan jaringan.
         setAuthChecking(false);
       }
     );
