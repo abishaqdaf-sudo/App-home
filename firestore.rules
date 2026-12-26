@@ -19,11 +19,9 @@ service cloud.firestore {
         && request.resource.data.status == 'pending'
         && request.resource.data.email == request.auth.token.email;
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
-        && resource.data.status == 'pending'
-        && request.resource.data.status == 'pending'
-        && request.resource.data.uid == uid
-        && request.resource.data.email == request.auth.token.email);
+      // Hanya Admin Utama yang dapat mengubah status permintaan.
+      // Anggota tidak dapat mengubah permintaan yang ditolak menjadi pending kembali.
+      allow update: if isAdmin();
       allow delete: if isAdmin();
     }
 

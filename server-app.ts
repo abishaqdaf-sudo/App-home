@@ -1,5 +1,4 @@
 import express from "express";
-import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import firebaseConfigData from "./firebase-applet-config.json";
 
@@ -10,70 +9,84 @@ export function createApiApp() {
 
   app.use(express.json({ limit: "10mb" }));
 
-  // Initialize Gemini AI Client lazily or safely
-  const getAiClient = () => {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      throw new Error("GEMINI_API_KEY environment variable is missing.");
-    }
-    return new GoogleGenAI({ apiKey });
-  };
+  // All AI generation is delegated to the user's Google Apps Script web app.
+  // The Gemini API key remains exclusively in Apps Script Script Properties.
+  const APPS_SCRIPT_URL =
+    process.env.APPS_SCRIPT_URL ||
+    "https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec";
 
-  // Helper for resilient Gemini API calls with model fallback and exponential retry
-  const generateContentWithRetry = async (ai: GoogleGenAI, contents: any) => {
-    const modelCandidates = ["gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview"];
-    let lastError: any = null;
+  // Existing route handlers keep their current calling convention.
+  const getAiClient = () => ({ provider: "apps-script" });
 
-    for (const modelCandidate of modelCandidates) {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          const response = await ai.models.generateContent({
-            model: modelCandidate,
-            contents
-          });
-          return response;
-        } catch (err: any) {
-          lastError = err;
-          const status = err?.status || err?.code || err?.error?.code;
-          const errMsg = String(err?.message || err || "");
-          const isTransient =
-            status === 503 ||
-            status === 429 ||
-            status === 500 ||
-            errMsg.includes("503") ||
-            errMsg.includes("UNAVAILABLE") ||
-            errMsg.includes("high demand") ||
-            errMsg.includes("resource exhausted");
-
-          const isQuota =
-            status === 429 ||
-            errMsg.includes("Quota exceeded") ||
-            errMsg.includes("RESOURCE_EXHAUSTED") ||
-            errMsg.includes("rate-limits");
-
-          if (isTransient) {
-            if (isQuota) {
-              if (attempt === 0) {
-                // Short wait on first quota hit as RPM resets quickly (e.g. 1.5s - 2s)
-                await new Promise((resolve) => setTimeout(resolve, 2000));
-              } else {
-                // On repeated quota hits, move to next model candidate
-                break;
-              }
-            } else if (attempt < 2) {
-              // Wait 1s, 2s before retrying same candidate for transient network/server errors
-              await new Promise((resolve) => setTimeout(resolve, (attempt + 1) * 1000));
-            } else {
-              break;
-            }
-          } else {
-            // Non-transient error, rethrow immediately
-            throw err;
-          }
+  const extractPromptText = (contents: any): string => {
+    const chunks: string[] = [];
+    const visit = (value: any) => {
+      if (value == null) return;
+      if (typeof value === "string") {
+        chunks.push(value);
+        return;
+      }
+      if (Array.isArray(value)) {
+        value.forEach(visit);
+        return;
+      }
+      if (typeof value === "object") {
+        if (typeof value.text === "string") chunks.push(value.text);
+        if (Array.isArray(value.parts)) visit(value.parts);
+        if (Array.isArray(value.contents)) visit(value.contents);
+        // Preserve role/context markers from Gemini-style content structures.
+        if (typeof value.role === "string" && value.role !== "user") {
+          chunks.push(`[Peran: ${value.role}]`);
         }
       }
+    };
+    visit(contents);
+    return chunks.filter(Boolean).join("\n\n").trim();
+  };
+
+  const generateContentWithRetry = async (_ai: any, contents: any) => {
+    const prompt = extractPromptText(contents);
+    if (!prompt) throw new Error("Prompt AI kosong atau tidak didukung.");
+    if (!APPS_SCRIPT_URL) throw new Error("APPS_SCRIPT_URL belum dikonfigurasi.");
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 180000);
+    try {
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+        redirect: "follow",
+        signal: controller.signal
+      });
+      const bodyText = await response.text();
+      if (!response.ok) {
+        throw new Error(`Layanan Apps Script gagal (${response.status}): ${bodyText.slice(0, 500)}`);
+      }
+
+      let payload: any;
+      try {
+        payload = JSON.parse(bodyText);
+      } catch {
+        throw new Error("Respons Apps Script bukan JSON. Periksa deployment Web App dan aksesnya.");
+      }
+      const generatedText =
+        typeof payload?.reply === "string" ? payload.reply :
+        typeof payload?.response === "string" ? payload.response :
+        typeof payload?.text === "string" ? payload.text : "";
+      if (!generatedText.trim()) {
+        throw new Error(payload?.error || payload?.message || "Apps Script tidak mengembalikan teks AI.");
+      }
+      // Match the small part of the Gemini response interface used by existing routes.
+      return { text: generatedText };
+    } catch (error: any) {
+      if (error?.name === "AbortError") {
+        throw new Error("Permintaan AI melewati batas waktu. Silakan coba lagi.");
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeout);
     }
-    throw lastError || new Error("Layanan AI sedang sibuk. Silakan coba beberapa saat lagi.");
   };
 
   // Health check API

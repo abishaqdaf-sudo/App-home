@@ -105,6 +105,9 @@ export async function resetUserPassword(email: string): Promise<void> { await se
 
 export async function createAccessRequest(user: User, name?: string, requestedRole = "Guru"): Promise<void> {
   const email = (user.email || "").toLowerCase();
+  if (email === ADMIN_EMAIL && !user.emailVerified) {
+    throw new Error("Email Admin Utama belum diverifikasi. Buka email dari Firebase lalu verifikasi, kemudian masuk kembali.");
+  }
   const profileRef = doc(firestore, "users", user.uid);
   if (email === ADMIN_EMAIL && user.emailVerified) {
     await setDoc(profileRef, { uid: user.uid, email, name: name || user.displayName || "Admin Utama", role: "Admin Utama", status: "approved", updatedAt: serverTimestamp() }, { merge: true });
@@ -112,14 +115,29 @@ export async function createAccessRequest(user: User, name?: string, requestedRo
   }
   const existing = await getDoc(profileRef);
   if (existing.exists()) return;
-  await setDoc(doc(firestore, "access_requests", user.uid), { uid: user.uid, email, name: name || user.displayName || "", requestedRole, status: "pending", createdAt: serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true });
+
+  // Permintaan yang sudah pernah dibuat tidak ditimpa saat pengguna login kembali.
+  // Khususnya, status rejected tidak boleh otomatis berubah menjadi pending.
+  const requestRef = doc(firestore, "access_requests", user.uid);
+  const existingRequest = await getDoc(requestRef);
+  if (existingRequest.exists()) return;
+
+  await setDoc(requestRef, {
+    uid: user.uid,
+    email,
+    name: name || user.displayName || "",
+    requestedRole,
+    status: "pending",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
 }
 
 export async function getAccessProfile(user: User): Promise<AccessProfile | null> {
-  await createAccessRequest(user);
   if ((user.email || "").toLowerCase() === ADMIN_EMAIL && !user.emailVerified) {
     throw new Error("Email Admin Utama belum diverifikasi. Buka email dari Firebase lalu verifikasi, kemudian masuk kembali.");
   }
+  await createAccessRequest(user);
   const snap = await getDoc(doc(firestore, "users", user.uid));
   if (snap.exists()) return ({ uid: user.uid, ...snap.data() } as AccessProfile);
   const requestSnap = await getDoc(doc(firestore, "access_requests", user.uid));

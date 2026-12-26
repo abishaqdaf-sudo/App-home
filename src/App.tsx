@@ -57,7 +57,8 @@ import {
   getAccessProfile,
   AccessProfile,
   getCurrentUserUid,
-  COLLECTIONS 
+  COLLECTIONS,
+  auth
 } from "./lib/firebase";
 
 import { 
@@ -334,7 +335,20 @@ export default function App() {
   }
 
   if (!isAuthenticated && accessProfile) {
-    return <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950 p-5"><div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl p-7 shadow-xl text-center"><div className="text-4xl mb-3">{accessProfile.status === "rejected" ? "✕" : "⌛"}</div><h1 className="text-xl font-black dark:text-white">{accessProfile.status === "rejected" ? "Permintaan Ditolak" : "Menunggu Persetujuan"}</h1><p className="text-sm text-slate-500 mt-3">Akun <b>{accessProfile.email}</b> belum memiliki izin membuka aplikasi. Admin Utama <b>abishaqdaf@gmail.com</b> akan memeriksa permintaan Anda.</p><button onClick={handleLogout} className="mt-6 px-5 py-2.5 rounded-xl bg-blue-700 text-white font-bold">Keluar</button></div></div>;
+    const refreshAccess = async () => {
+      if (!auth.currentUser) return;
+      setAuthChecking(true);
+      try {
+        const latest = await getAccessProfile(auth.currentUser);
+        setAccessProfile(latest);
+        setIsAuthenticated(latest?.status === "approved");
+      } catch (error: any) {
+        setAccessError(error?.message || "Gagal memeriksa status akses.");
+      } finally {
+        setAuthChecking(false);
+      }
+    };
+    return <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950 p-5"><div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl p-7 shadow-xl text-center"><div className="text-4xl mb-3">{accessProfile.status === "rejected" ? "✕" : "⌛"}</div><h1 className="text-xl font-black dark:text-white">{accessProfile.status === "rejected" ? "Permintaan Ditolak" : "Menunggu Persetujuan"}</h1><p className="text-sm text-slate-500 mt-3">Akun <b>{accessProfile.email}</b> belum memiliki izin membuka aplikasi. Admin Utama <b>abishaqdaf@gmail.com</b> akan memeriksa permintaan Anda.</p>{accessError && <p className="text-xs text-red-600 mt-3">{accessError}</p>}<div className="flex gap-2 justify-center mt-6"><button onClick={refreshAccess} className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold">Periksa Status</button><button onClick={handleLogout} className="px-4 py-2.5 rounded-xl bg-blue-700 text-white font-bold">Keluar</button></div></div></div>;
   }
 
   if (!isAuthenticated) {

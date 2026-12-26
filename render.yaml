@@ -3,7 +3,6 @@ services:
     name: darul-hikam-api
     runtime: node
     plan: free
-    rootDir: App-home-adminpkbm
     buildCommand: npm install && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
