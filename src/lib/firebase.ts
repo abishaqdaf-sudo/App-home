@@ -88,7 +88,7 @@ export async function signInWithGoogle(): Promise<User> {
   return result.user;
 }
 
-export type AccessProfile = { uid: string; email: string; name: string; role: string; status: "pending" | "approved" | "rejected" | "disabled" };
+export type AccessProfile = { uid: string; email: string; name: string; role: string; status: "pending" | "approved" | "rejected" };
 
 export async function signInWithEmail(email: string, password: string): Promise<User> {
   return (await signInWithEmailAndPassword(auth, email.trim(), password)).user;
@@ -161,55 +161,32 @@ export function subscribeAccessProfile(
   onProfile: (p: AccessProfile | null) => void,
   onError?: (msg: string) => void
 ): () => void {
-  const email = (user.email || "").trim().toLowerCase();
-  let userProfile: AccessProfile | null = null;
-  let requestProfile: AccessProfile | null = null;
-  let usersReady = false;
-  let requestReady = false;
-  let requestEnsured = false;
-  let stopped = false;
-  const publish = () => {
-    if (stopped || !usersReady || !requestReady || !requestEnsured) return;
-    // Profil users yang sudah disetujui selalu mengalahkan status permintaan lama.
-    onProfile(userProfile?.status === "approved" || userProfile?.status === "disabled"
-      ? userProfile
-      : userProfile || requestProfile);
-  };
-
-  const u1 = onSnapshot(doc(firestore, "users", user.uid), (s) => {
-    usersReady = true;
-    userProfile = s.exists() ? ({ uid: user.uid, ...s.data() } as AccessProfile) : null;
-    publish();
-  }, (e) => onError?.(e.message || "Gagal membaca profil akun."));
-  const u2 = onSnapshot(doc(firestore, "access_requests", user.uid), (s) => {
-    requestReady = true;
-    requestProfile = s.exists()
-      ? ({ uid: user.uid, role: s.data().requestedRole || "Guru", ...s.data() } as AccessProfile)
-      : null;
-    publish();
-  }, (e) => onError?.(e.message || "Gagal membaca permintaan akses."));
-
+  const email = (user.email || "").toLowerCase();
   (async () => {
     try {
       await user.getIdToken(true);
-      if (stopped) return;
       if (email === ADMIN_EMAIL && !user.emailVerified) {
-        onError?.("Email Admin Utama belum diverifikasi. Buka email verifikasi Firebase, lalu masuk kembali.");
+        onError?.("Email Admin Utama belum diverifikasi.");
         return;
       }
       await createAccessRequest(user);
-      requestEnsured = true;
-      publish();
+      const snap = await getDoc(doc(firestore, "users", user.uid));
+      if (snap.exists()) onProfile({ uid: user.uid, ...snap.data() } as AccessProfile);
+      else {
+        const req = await getDoc(doc(firestore, "access_requests", user.uid));
+        onProfile(req.exists() ? ({ uid: user.uid, role: req.data().requestedRole || "Guru", ...req.data() } as AccessProfile) : null);
+      }
     } catch (e: any) {
-      if (!stopped) onError?.(e?.message || "Gagal memeriksa hak akses.");
+      onError?.(e?.message || "Gagal memeriksa hak akses.");
     }
   })();
-
-  return () => {
-    stopped = true;
-    u1();
-    u2();
-  };
+  const u1 = onSnapshot(doc(firestore, "users", user.uid), (s) => {
+    if (s.exists()) onProfile({ uid: user.uid, ...s.data() } as AccessProfile);
+  });
+  const u2 = onSnapshot(doc(firestore, "access_requests", user.uid), (s) => {
+    if (s.exists()) onProfile({ uid: user.uid, role: s.data().requestedRole || "Guru", ...s.data() } as AccessProfile);
+  });
+  return () => { u1(); u2(); };
 }
 
 export async function deactivateUserAccount(uid: string, email: string, name: string, role: string) {
