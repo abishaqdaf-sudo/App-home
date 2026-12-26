@@ -1,0 +1,33 @@
+import React, { useState } from "react";
+import { GraduationCap, Sun, Moon, Mail, Lock, User, ShieldCheck, AlertCircle } from "lucide-react";
+import { signInWithGoogle, signInWithEmail, registerWithEmail, resetUserPassword } from "../lib/firebase";
+
+interface LoginViewProps { onLoginSuccess: () => void; isDarkMode: boolean; onToggleDarkMode: () => void; }
+export const LoginView: React.FC<LoginViewProps> = ({ isDarkMode, onToggleDarkMode }) => {
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
+  const [name, setName] = useState(""); const [role, setRole] = useState("Guru");
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [info, setInfo] = useState("");
+  const run = async (fn: () => Promise<unknown>) => { setBusy(true); setError(""); setInfo(""); try { await fn(); } catch (e: any) { const messages: Record<string,string> = {"auth/invalid-credential":"Email atau kata sandi salah.","auth/email-already-in-use":"Email sudah terdaftar. Silakan masuk.","auth/weak-password":"Kata sandi minimal 6 karakter.","auth/invalid-email":"Format email tidak valid.","auth/unauthorized-domain":"Domain belum diizinkan di Firebase Authentication → Settings → Authorized domains.","auth/popup-closed-by-user":"Jendela Google ditutup sebelum login selesai."}; setError(messages[e?.code] || e?.message || "Proses gagal. Silakan coba lagi."); } finally { setBusy(false); } };
+  const doRegister = () => run(async () => { await registerWithEmail(email, password, name, role); setInfo("Pendaftaran berhasil dikirim. Akun Anda menunggu persetujuan Admin Utama."); });
+  const doLogin = () => run(async () => { await signInWithEmail(email, password); });
+  const doGoogle = () => run(async () => { await signInWithGoogle(); });
+  const doReset = () => run(async () => { await resetUserPassword(email); setInfo("Link reset kata sandi telah dikirim jika email terdaftar."); });
+  return <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-950 p-4 sm:p-6 font-sans">
+    <header className="w-full max-w-5xl mx-auto flex justify-between items-center py-2"><div className="flex items-center gap-3"><div className="w-10 h-10 rounded-xl bg-amber-400 flex items-center justify-center"><GraduationCap className="w-6 h-6 text-slate-950"/></div><div><b className="text-slate-900 dark:text-white">Aplikasi Guru AI</b><div className="text-xs text-slate-500">PKBM Darul Hikam</div></div></div><button onClick={onToggleDarkMode} className="p-2 rounded-xl bg-white dark:bg-slate-800">{isDarkMode ? <Sun/> : <Moon/>}</button></header>
+    <main className="w-full max-w-md mx-auto my-auto py-8"><div className="text-center mb-6"><h1 className="text-2xl font-black text-slate-900 dark:text-white">Portal Masuk Guru</h1><p className="text-sm text-slate-500 mt-1">Login Email atau Akun Google</p></div>
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+        <div className="grid grid-cols-2 rounded-xl bg-slate-100 dark:bg-slate-800 p-1"><button onClick={()=>setMode("login")} className={`py-2 rounded-lg text-sm font-bold ${mode==="login"?"bg-white dark:bg-slate-700 shadow":"text-slate-500"}`}>Masuk</button><button onClick={()=>setMode("register")} className={`py-2 rounded-lg text-sm font-bold ${mode==="register"?"bg-white dark:bg-slate-700 shadow":"text-slate-500"}`}>Daftar Akun</button></div>
+        {mode==="register" && <><label className="block text-xs font-bold text-slate-600 dark:text-slate-300">Nama lengkap</label><div className="flex items-center gap-2 border rounded-xl px-3 dark:border-slate-700"><User className="w-4 h-4 text-slate-400"/><input value={name} onChange={e=>setName(e.target.value)} className="w-full py-3 bg-transparent outline-none text-sm" placeholder="Nama lengkap"/></div><label className="block text-xs font-bold text-slate-600 dark:text-slate-300">Jabatan yang diminta</label><select value={role} onChange={e=>setRole(e.target.value)} className="w-full p-3 rounded-xl border dark:border-slate-700 dark:bg-slate-800 text-sm">{["Kepala Sekolah","Guru","Wali Kelas","Operator","Bendahara"].map(r=><option key={r}>{r}</option>)}</select></>}
+        <label className="block text-xs font-bold text-slate-600 dark:text-slate-300">Email</label><div className="flex items-center gap-2 border rounded-xl px-3 dark:border-slate-700"><Mail className="w-4 h-4 text-slate-400"/><input type="email" value={email} onChange={e=>setEmail(e.target.value)} className="w-full py-3 bg-transparent outline-none text-sm" placeholder="nama@email.com" autoComplete="email"/></div>
+        <label className="block text-xs font-bold text-slate-600 dark:text-slate-300">Kata sandi</label><div className="flex items-center gap-2 border rounded-xl px-3 dark:border-slate-700"><Lock className="w-4 h-4 text-slate-400"/><input type="password" value={password} onChange={e=>setPassword(e.target.value)} className="w-full py-3 bg-transparent outline-none text-sm" placeholder="Minimal 6 karakter" autoComplete={mode==="login"?"current-password":"new-password"}/></div>
+        {error && <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs flex gap-2"><AlertCircle className="w-4 h-4 shrink-0"/>{error}</div>}{info && <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs">{info}</div>}
+        <button disabled={busy || !email || !password || (mode==="register" && !name.trim())} onClick={mode==="login"?doLogin:doRegister} className="w-full py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold disabled:opacity-50">{busy?"Memproses...":mode==="login"?"Masuk dengan Email":"Kirim Permintaan Akses"}</button>
+        {mode==="login" && <button onClick={doReset} disabled={busy || !email} className="w-full text-xs text-blue-600 font-semibold">Lupa kata sandi?</button>}
+        <div className="flex items-center gap-3 text-xs text-slate-400"><div className="h-px bg-slate-200 dark:bg-slate-700 flex-1"/>ATAU<div className="h-px bg-slate-200 dark:bg-slate-700 flex-1"/></div>
+        <button disabled={busy} onClick={doGoogle} className="w-full py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 font-bold text-sm dark:text-white disabled:opacity-50">G  Lanjutkan dengan Google / Gmail</button>
+        <div className="pt-3 border-t dark:border-slate-800 text-[11px] text-slate-500 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-emerald-500"/>Akses anggota aktif setelah disetujui Admin Utama.</div>
+      </div>
+    </main>
+  </div>;
+};
