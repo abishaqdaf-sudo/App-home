@@ -607,6 +607,17 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
     <div class="actions"><button class="btn gold" id="saveProfileButton" type="button">Simpan Profil</button></div>
     <p id="profileSaveMessage" class="card-note" role="status">Data profil disimpan terpisah dari data akun login.</p>
    </div>
+   <div class="panel" id="deleteAccountPanel" style="border-color:#f3c6c9">
+    <div class="panel-head"><h3 style="color:#b4232c">Zona Berbahaya</h3></div>
+    <p class="card-note" style="line-height:1.7">Menghapus akun akan menghapus akses login, data profil, dan jabatan Anda secara permanen. Riwayat transaksi, data santri, dan percakapan yang sudah ada tidak ikut dihapus. Tindakan ini tidak dapat dibatalkan.</p>
+    <button class="btn" id="deleteAccountOpen" type="button" style="background:#df5d63">Hapus Akun Saya</button>
+    <div id="deleteAccountForm" hidden style="margin-top:14px;padding:14px;background:#fdf3f3;border-radius:10px">
+     <div class="field" id="deleteAccountPwField" style="margin-bottom:12px"><label for="deleteAccountPassword">Password saat ini</label><input id="deleteAccountPassword" type="password" autocomplete="current-password" placeholder="Masukkan password untuk konfirmasi"></div>
+     <div class="field"><label for="deleteAccountConfirm">Ketik <b>HAPUS</b> untuk melanjutkan</label><input id="deleteAccountConfirm" autocomplete="off" placeholder="HAPUS"></div>
+     <div class="actions"><button class="btn light" id="deleteAccountCancel" type="button">Batal</button><button class="btn" id="deleteAccountSubmit" type="button" style="background:#b4232c">Hapus Permanen</button></div>
+     <p id="deleteAccountMessage" class="card-note" role="status"></p>
+    </div>
+   </div>
   </section>
 
    <section class="page" id="akses">
@@ -673,7 +684,7 @@ render();
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, where, serverTimestamp, updateDoc, deleteDoc, runTransaction, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1551,6 +1562,41 @@ $("saveProfileButton")?.addEventListener("click",async()=>{
  finally{btn.disabled=false;}
 });
 
+const delAccMsg=(t,err=true)=>{const el=$("deleteAccountMessage");el.textContent=t;el.style.color=err?"#b4232c":"#657187";};
+$("deleteAccountOpen")?.addEventListener("click",()=>{
+ const user=auth.currentUser;if(!user)return;
+ if(user.uid===ADMIN_UID){alert("Akun Admin utama tidak dapat dihapus dari halaman ini.");return;}
+ const usesPassword=user.providerData.some(p=>p.providerId==="password");
+ $("deleteAccountPwField").style.display=usesPassword?"":"none";
+ $("deleteAccountPassword").value="";$("deleteAccountConfirm").value="";delAccMsg("",false);
+ $("deleteAccountForm").hidden=false;$("deleteAccountOpen").hidden=true;
+});
+$("deleteAccountCancel")?.addEventListener("click",()=>{$("deleteAccountForm").hidden=true;$("deleteAccountOpen").hidden=false;});
+$("deleteAccountSubmit")?.addEventListener("click",async()=>{
+ const user=auth.currentUser;if(!user||user.uid===ADMIN_UID)return;
+ if($("deleteAccountConfirm").value.trim()!=="HAPUS"){delAccMsg('Ketik "HAPUS" (huruf kapital) untuk melanjutkan.');return;}
+ const usesPassword=user.providerData.some(p=>p.providerId==="password");
+ const btn=$("deleteAccountSubmit");btn.disabled=true;
+ try{
+  delAccMsg("Memverifikasi identitas...",false);
+  if(usesPassword){
+   const pw=$("deleteAccountPassword").value;if(!pw){delAccMsg("Masukkan password Anda.");return;}
+   await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,pw));
+  }else await reauthenticateWithPopup(user,googleProvider);
+  if(!confirm("Yakin ingin menghapus akun Anda secara permanen?"))return;
+  delAccMsg("Menghapus data akun...",false);
+  const uid=user.uid;
+  try{await deleteDoc(doc(db,"waliProfiles",uid));}catch(e){if(e.code!=="not-found")throw new Error("Data profil tidak dapat dihapus ("+friendlyError(e)+"). Akun belum dihapus.");}
+  try{await deleteDoc(doc(db,"users",uid));}catch(e){throw new Error("Data jabatan tidak dapat dihapus ("+friendlyError(e)+"). Akun login belum dihapus. Rules Firestore perlu mengizinkan pemilik akun menghapus dokumen miliknya.");}
+  try{await deleteDoc(doc(db,"accessRequests",uid));}catch(_){}
+  if(unsubscribeChatList)unsubscribeChatList();if(unsubscribeChatMessages)unsubscribeChatMessages();
+  await deleteUser(user);
+  alert("Akun Anda berhasil dihapus.");location.reload();
+ }catch(e){
+  const m=e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Password salah.":e.code==="auth/popup-closed-by-user"?"Verifikasi Google dibatalkan.":(e.message&&!e.code?e.message:friendlyError(e));
+  delAccMsg("Gagal menghapus akun: "+m);
+ }finally{btn.disabled=false;}
+});
 async function reviewTransfer(requestId,status){
  if(!["admin","pengurus"].includes(currentProfile?.role))return;
  const request=transferRecords.find(x=>x.id===requestId);if(!request||request.status!=="pending")return;
