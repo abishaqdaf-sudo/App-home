@@ -17,7 +17,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.email == request.auth.token.email;
+        && request.resource.data.email.lower() == request.auth.token.email.lower();
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       // Hanya Admin Utama yang dapat mengubah status permintaan.
       // Anggota tidak dapat mengubah permintaan yang ditolak menjadi pending kembali.

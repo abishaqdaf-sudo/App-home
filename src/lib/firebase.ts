@@ -134,6 +134,8 @@ export async function createAccessRequest(user: User, name?: string, requestedRo
 }
 
 export async function getAccessProfile(user: User): Promise<AccessProfile | null> {
+  // Segarkan klaim autentikasi agar email_verified terbaru dibaca Firestore Rules.
+  await user.getIdToken(true);
   if ((user.email || "").toLowerCase() === ADMIN_EMAIL && !user.emailVerified) {
     throw new Error("Email Admin Utama belum diverifikasi. Buka email dari Firebase lalu verifikasi, kemudian masuk kembali.");
   }
