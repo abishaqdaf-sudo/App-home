@@ -1,34 +1,61 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
-  <title>Aplikasi Guru AI - PKBM Darul Hikam</title>
-  <style>
-    *{box-sizing:border-box}
-    html,body{margin:0;width:100%;height:100%;background:#0f172a;font-family:Arial,sans-serif}
-    .app{position:fixed;inset:0;display:flex;flex-direction:column}
-    .bar{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;
-      padding:0 12px;color:#e5e7eb;background:#0f172a;font-size:13px}
-    .bar a{color:#93c5fd;text-decoration:none}
-    iframe{border:0;width:100%;height:calc(100% - 42px);background:#fff;flex:1}
-    @media(max-width:600px){.bar{height:36px;flex-basis:36px}iframe{height:calc(100% - 36px)}}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f172a">
+<title>Aplikasi Guru AI · PKBM Darul Hikam</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif;background:#0f172a;color:#e5e7eb}.app{min-height:100%;display:flex;flex-direction:column}.bar{min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#0b1220;border-bottom:1px solid #263244}.bar strong{font-size:14px}.bar button,.bar a{color:#bfdbfe;background:transparent;border:0;text-decoration:none;cursor:pointer;font-size:13px}.center{flex:1;display:grid;place-items:center;padding:22px}.panel{width:min(100%,430px);background:#fff;color:#172033;border-radius:18px;padding:25px;box-shadow:0 20px 60px #0005}.panel h1{font-size:22px;margin:0 0 8px}.muted{color:#64748b;font-size:13px;line-height:1.5}.field{display:block;margin-top:14px;font-size:13px;font-weight:600}.field input,.field select{width:100%;margin-top:6px;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px}.btn{width:100%;border:0;border-radius:9px;padding:12px;margin-top:12px;background:#1d4ed8;color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#e2e8f0;color:#172033}.btn.google{background:#fff;color:#172033;border:1px solid #cbd5e1}.status{padding:11px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:13px;margin-top:14px;line-height:1.5}.error{background:#fef2f2;color:#991b1b}.hidden{display:none!important}iframe{border:0;width:100%;flex:1;min-height:calc(100vh - 46px);background:#fff}.adminbox{background:#111c2e;padding:12px 16px;border-bottom:1px solid #334155}.request{background:#fff;color:#172033;padding:12px;border-radius:10px;margin-top:9px;font-size:13px}.request select{padding:8px;border:1px solid #cbd5e1;border-radius:7px;margin:8px 0;width:100%}.request button{padding:8px 12px;background:#15803d;color:white;border:0;border-radius:7px;cursor:pointer}.small{font-size:12px;color:#94a3b8}@media(max-width:600px){.bar{min-height:42px}.panel{padding:20px}.center{padding:14px}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-  <main class="app">
-    <div class="bar">
-      <strong>Aplikasi Guru AI · PKBM Darul Hikam</strong>
-      <a href="https://pkbm-darul-hikam-b5nn.vercel.app/" target="_blank" rel="noopener">Buka di tab baru ↗</a>
-    </div>
-    <iframe
-      src="https://pkbm-darul-hikam-b5nn.vercel.app/"
-      title="Aplikasi Guru AI - PKBM Darul Hikam"
-      allow="camera; microphone; clipboard-read; clipboard-write; fullscreen"
-      allowfullscreen
-      loading="eager">
-    </iframe>
-  </main>
-</body>
-</html>
+<main class="app">
+ <header class="bar"><strong>Aplikasi Guru AI · PKBM Darul Hikam</strong><span id="topActions" class="hidden"><button id="adminToggle" class="hidden">Permintaan Anggota</button> <button id="logoutBtn">Keluar</button></span></header>
+ <section id="authView" class="center"><div class="panel">
+  <h1>Login Aplikasi</h1><p class="muted">Masuk menggunakan akun yang telah terdaftar. Anggota baru harus mengajukan akses dan menunggu persetujuan Admin PKBM.</p>
+  <label class="field">Email<input id="email" type="email" autocomplete="username" placeholder="nama@email.com"></label>
+  <label class="field">Password<input id="password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter"></label>
+  <button id="loginBtn" class="btn">Masuk</button><button id="registerBtn" class="btn secondary">Daftar Akun Baru</button><button id="googleBtn" class="btn google">Masuk dengan Google</button>
+  <div id="authMsg" class="status hidden"></div>
+ </div></section>
+ <section id="requestView" class="center hidden"><div class="panel">
+  <h1>Permintaan Akses</h1><p class="muted">Lengkapi data berikut. Permintaan akan dikirim kepada Admin <b>abishaqdaf@gmail.com</b>.</p>
+  <label class="field">Nama lengkap<input id="fullName" type="text" placeholder="Nama lengkap"></label>
+  <label class="field">Jabatan yang diminta<select id="requestedRole"><option value="Guru">Guru</option><option value="Wali Kelas">Wali Kelas</option><option value="Operator">Operator</option><option value="Akademik">Akademik</option><option value="Bendahara">Bendahara</option><option value="Lainnya">Lainnya</option></select></label>
+  <button id="sendRequestBtn" class="btn">Kirim Permintaan Akses</button><button id="requestLogoutBtn" class="btn secondary">Keluar</button><div id="requestMsg" class="status hidden"></div>
+ </div></section>
+ <section id="waitingView" class="center hidden"><div class="panel"><h1>Menunggu Persetujuan</h1><p class="muted">Permintaan akses Anda sudah tercatat. Aplikasi akan terbuka setelah Admin menyetujui akun Anda.</p><div id="waitingMsg" class="status">Status: menunggu persetujuan Admin.</div><button id="checkBtn" class="btn">Periksa Status</button><button id="waitingLogoutBtn" class="btn secondary">Keluar</button></div></section>
+ <section id="deniedView" class="center hidden"><div class="panel"><h1>Akses Belum Disetujui</h1><div id="deniedMsg" class="status error">Permintaan akses ditolak. Hubungi Admin PKBM.</div><button id="deniedLogoutBtn" class="btn secondary">Keluar</button></div></section>
+ <section id="adminBox" class="adminbox hidden"><b>Panel Admin · Permintaan Anggota</b><div id="requestList" class="small" style="margin-top:8px">Memuat permintaan...</div></section>
+ <iframe id="appFrame" class="hidden" src="about:blank" title="Aplikasi Guru AI - PKBM Darul Hikam" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe>
+</main>
+<script>
+(function(){
+ const firebaseConfig={apiKey:"AIzaSyCfxev_he7MZlZIcOntrjbyrxorw7URgVU",authDomain:"adminpkbm-54583.firebaseapp.com",projectId:"adminpkbm-54583",storageBucket:"adminpkbm-54583.firebasestorage.app",messagingSenderId:"221346832682",appId:"1:221346832682:web:08c7177296853550f2be53",measurementId:"G-MYX2PBP9DQ"};
+ const ADMIN_EMAIL="abishaqdaf@gmail.com", APP_URL="https://pkbm-darul-hikam-b5nn.vercel.app/";
+ firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
+ const $=id=>document.getElementById(id);let currentUser=null,isAdmin=false;
+ const views=['authView','requestView','waitingView','deniedView','adminBox','appFrame'];
+ function show(which){views.forEach(id=>$(id).classList.toggle('hidden',id!==which && !(which==='appFrame'&&id==='adminBox'&&isAdmin)));$('topActions').classList.toggle('hidden',!currentUser);$('adminToggle').classList.toggle('hidden',!isAdmin);}
+ function msg(id,text,error=false){$(id).textContent=text;$(id).classList.remove('hidden');$(id).classList.toggle('error',error)}
+ function errText(e){return e&&e.message?e.message:String(e)}
+ async function ensureAdmin(u){const ref=db.collection('users').doc(u.uid),snap=await ref.get();if(!snap.exists){await ref.set({uid:u.uid,email:u.email,name:u.displayName||'Admin Utama',role:'admin',status:'approved',createdAt:firebase.firestore.FieldValue.serverTimestamp()});}return true}
+ async function routeUser(u){currentUser=u;isAdmin=(u.email||'').toLowerCase()===ADMIN_EMAIL;
+  if(isAdmin){try{await ensureAdmin(u)}catch(e){show('authView');msg('authMsg','Gagal menyiapkan akun Admin: '+errText(e),true);return}show('appFrame');$('appFrame').src=APP_URL;loadRequests();return}
+  try{const snap=await db.collection('users').doc(u.uid).get();if(snap.exists&&snap.data().status==='approved'){show('appFrame');$('appFrame').src=APP_URL;return}if(snap.exists&&snap.data().status==='rejected'){show('deniedView');return}
+   const req=await db.collection('accessRequests').doc(u.uid).get();if(req.exists&&req.data().status==='rejected'){show('deniedView');return}if(req.exists){show('waitingView');return}show('requestView');
+  }catch(e){show('authView');msg('authMsg','Tidak dapat memeriksa status akun: '+errText(e),true)}
+ }
+ async function loadRequests(){if(!isAdmin)return;try{const snap=await db.collection('accessRequests').where('status','==','pending').get();if(snap.empty){$('requestList').textContent='Belum ada permintaan akses.';return}$('requestList').innerHTML='';snap.forEach(doc=>{const d=doc.data(),el=document.createElement('div');el.className='request';const title=document.createElement('b');title.textContent=(d.name||'Tanpa nama')+' · '+(d.email||'');const info=document.createElement('div');info.textContent='Meminta jabatan: '+(d.requestedRole||'-');const select=document.createElement('select');['Guru','Wali Kelas','Operator','Akademik','Bendahara','Pengurus'].forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;o.selected=r===(d.requestedRole||'Guru');select.appendChild(o)});const btn=document.createElement('button');btn.textContent='Setujui';btn.onclick=()=>approve(doc.id,d,select.value,btn);el.append(title,info,select,btn);$('requestList').appendChild(el)})}catch(e){$('requestList').textContent='Gagal memuat permintaan: '+errText(e)}}
+ async function approve(uid,d,role,btn){btn.disabled=true;try{await db.collection('users').doc(uid).set({uid,email:d.email||'',name:d.name||'',role,status:'approved',approvedAt:firebase.firestore.FieldValue.serverTimestamp(),approvedBy:currentUser.uid},{merge:true});await db.collection('accessRequests').doc(uid).update({status:'approved',approvedRole:role,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:currentUser.uid});loadRequests()}catch(e){alert('Gagal menyetujui: '+errText(e));btn.disabled=false}}
+ $('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value)}catch(e){msg('authMsg',errText(e),true)}};
+ $('registerBtn').onclick=async()=>{try{if(!$('email').value.trim()||$('password').value.length<6)throw new Error('Isi email dan password minimal 6 karakter.');await auth.createUserWithEmailAndPassword($('email').value.trim(),$('password').value)}catch(e){msg('authMsg',errText(e),true)}};
+ $('googleBtn').onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){msg('authMsg',errText(e),true)}};
+ $('sendRequestBtn').onclick=async()=>{try{if(!$('fullName').value.trim())throw new Error('Nama lengkap wajib diisi.');await db.collection('accessRequests').doc(currentUser.uid).set({uid:currentUser.uid,email:currentUser.email,name:$('fullName').value.trim(),requestedRole:$('requestedRole').value,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});show('waitingView')}catch(e){msg('requestMsg','Gagal mengirim permintaan: '+errText(e),true)}};
+ $('checkBtn').onclick=()=>routeUser(currentUser);$('adminToggle').onclick=()=>{$('adminBox').classList.toggle('hidden');loadRequests()};$('logoutBtn').onclick=$('requestLogoutBtn').onclick=$('waitingLogoutBtn').onclick=$('deniedLogoutBtn').onclick=()=>auth.signOut();
+ auth.onAuthStateChanged(u=>{if(!u){currentUser=null;isAdmin=false;$('appFrame').src='about:blank';show('authView')}else routeUser(u)});
+})();
+</script>
+</body></html>
