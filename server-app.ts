@@ -1,10 +1,6 @@
 import express from "express";
 import dotenv from "dotenv";
-const firebaseConfigData = {
-  projectId: "adminpkbm-54583",
-  firestoreDatabaseId: "(default)",
-  apiKey: "AIzaSyCfxev_he7MZlZIcOntrjbyrxorw7URgVU"
-};
+import firebaseConfigData from "./firebase-applet-config.json";
 
 dotenv.config();
 
