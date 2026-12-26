@@ -80,179 +80,149 @@ export function getCurrentUserUid(): string {
 }
 
 /**
- * Hak akses menggunakan skema Firestore Darul Hikam:
- * darul_hikam_access_requests/{uid}
- * field: uid, email, nama, jabatan, status (menunggu/disetujui/ditolak)
+ * Sign in with Google Popup via Firebase Authentication (Spark Plan compatible)
  */
-export type AccessProfile = {
-  uid: string;
-  email: string;
-  name: string;
-  role: string;
-  status: "pending" | "approved" | "rejected" | "disabled";
-};
-
-function isMainAdminUser(user: User | null): boolean {
-  return !!user && (user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
-}
-
-function mapAccessRequest(uid: string, data: Record<string, any>): AccessProfile {
-  const rawStatus = String(data.status || "").toLowerCase();
-  const status: AccessProfile["status"] =
-    rawStatus === "disetujui" || rawStatus === "approved" ? "approved" :
-    rawStatus === "ditolak" || rawStatus === "rejected" ? "rejected" :
-    rawStatus === "dinonaktifkan" || rawStatus === "disabled" ? "disabled" : "pending";
-  return {
-    uid,
-    email: String(data.email || ""),
-    name: String(data.nama || data.name || ""),
-    role: String(data.jabatan || data.requestedRole || "Guru"),
-    status
-  };
-}
-
 export async function signInWithGoogle(): Promise<User> {
   const result = await signInWithPopup(auth, googleProvider);
   await createAccessRequest(result.user);
   return result.user;
 }
 
+export type AccessProfile = { uid: string; email: string; name: string; role: string; status: "pending" | "approved" | "rejected" | "disabled" };
+
 export async function signInWithEmail(email: string, password: string): Promise<User> {
-  const user = (await signInWithEmailAndPassword(auth, email.trim(), password)).user;
-  await createAccessRequest(user);
-  return user;
+  return (await signInWithEmailAndPassword(auth, email.trim(), password)).user;
 }
 
 export async function registerWithEmail(email: string, password: string, name: string, requestedRole: string): Promise<User> {
   const user = (await createUserWithEmailAndPassword(auth, email.trim(), password)).user;
   await sendEmailVerification(user);
-  if (!isMainAdminUser(user)) {
-    await createAccessRequest(user, name, requestedRole);
-  }
+  await createAccessRequest(user, name, requestedRole);
   return user;
 }
 
-export async function resetUserPassword(email: string): Promise<void> {
-  await sendPasswordResetEmail(auth, email.trim());
-}
+export async function resetUserPassword(email: string): Promise<void> { await sendPasswordResetEmail(auth, email.trim()); }
 
 export async function createAccessRequest(user: User, name?: string, requestedRole = "Guru"): Promise<void> {
-  const email = (user.email || "").trim().toLowerCase();
-  if (!email) throw new Error("Akun Firebase tidak memiliki alamat email.");
-
-  if (isMainAdminUser(user)) {
-    if (!user.emailVerified) {
-      throw new Error("Email Admin Utama belum diverifikasi. Buka email verifikasi Firebase, lalu masuk kembali.");
-    }
+  const email = (user.email || "").toLowerCase();
+  if (email === ADMIN_EMAIL && !user.emailVerified) {
+    throw new Error("Email Admin Utama belum diverifikasi. Buka email dari Firebase lalu verifikasi, kemudian masuk kembali.");
+  }
+  const profileRef = doc(firestore, "users", user.uid);
+  if (email === ADMIN_EMAIL && user.emailVerified) {
+    await setDoc(profileRef, { uid: user.uid, email, name: name || user.displayName || "Admin Utama", role: "Admin Utama", status: "approved", updatedAt: serverTimestamp() }, { merge: true });
     return;
   }
+  const existing = await getDoc(profileRef);
+  if (existing.exists()) return;
 
-  const requestRef = doc(firestore, "darul_hikam_access_requests", user.uid);
-  const displayName = (name || user.displayName || email.split("@")[0] || "Anggota").trim();
-  const requestData = {
+  // Permintaan yang sudah pernah dibuat tidak ditimpa saat pengguna login kembali.
+  // Khususnya, status rejected tidak boleh otomatis berubah menjadi pending.
+  const requestRef = doc(firestore, "access_requests", user.uid);
+  const existingRequest = await getDoc(requestRef);
+  if (existingRequest.exists()) return;
+
+  await setDoc(requestRef, {
     uid: user.uid,
     email,
-    nama: displayName.slice(0, 100),
-    jabatan: (requestedRole || "Guru").trim().slice(0, 100),
-    status: "menunggu",
+    name: name || user.displayName || "",
+    requestedRole,
+    status: "pending",
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
-  };
-
-  // Rules Darul Hikam mengizinkan CREATE untuk dokumen milik sendiri.
-  // Jangan getDoc lebih dahulu: pada dokumen yang belum ada, rule read berbasis
-  // resource.data.uid dapat menolak pembacaan sebelum permintaan sempat dibuat.
-  try {
-    await setDoc(requestRef, requestData);
-  } catch (createError: any) {
-    // Jika permintaan sudah pernah dibuat, create akan ditolak sebagai update.
-    // Pastikan dokumen memang sudah ada dan milik akun ini; jika tidak, teruskan error.
-    const existing = await getDoc(requestRef);
-    if (!existing.exists() || existing.data().uid !== user.uid) {
-      throw createError;
-    }
-  }
+  });
 }
 
 export async function getAccessProfile(user: User): Promise<AccessProfile | null> {
+  // Segarkan klaim autentikasi agar email_verified terbaru dibaca Firestore Rules.
   await user.getIdToken(true);
-  if (isMainAdminUser(user)) {
-    if (!user.emailVerified) {
-      throw new Error("Email Admin Utama belum diverifikasi. Buka email verifikasi Firebase, lalu masuk kembali.");
-    }
-    return { uid: user.uid, email: user.email || ADMIN_EMAIL, name: user.displayName || "Admin Utama", role: "Admin Utama", status: "approved" };
+  if ((user.email || "").toLowerCase() === ADMIN_EMAIL && !user.emailVerified) {
+    throw new Error("Email Admin Utama belum diverifikasi. Buka email dari Firebase lalu verifikasi, kemudian masuk kembali.");
   }
-
   await createAccessRequest(user);
-  const requestSnap = await getDoc(doc(firestore, "darul_hikam_access_requests", user.uid));
-  return requestSnap.exists() ? mapAccessRequest(user.uid, requestSnap.data()) : null;
+  const snap = await getDoc(doc(firestore, "users", user.uid));
+  if (snap.exists()) return ({ uid: user.uid, ...snap.data() } as AccessProfile);
+  const requestSnap = await getDoc(doc(firestore, "access_requests", user.uid));
+  return requestSnap.exists() ? ({ uid: user.uid, role: requestSnap.data().requestedRole || "Guru", ...requestSnap.data() } as AccessProfile) : null;
 }
 
 export async function approveAccessRequest(uid: string, email: string, name: string, role: string): Promise<void> {
-  const admin = auth.currentUser;
-  if (!isMainAdminUser(admin) || !admin?.emailVerified) {
-    throw new Error("Hanya Admin Utama terverifikasi yang boleh menyetujui akses.");
-  }
-  await admin.getIdToken(true);
-  await updateDoc(doc(firestore, "darul_hikam_access_requests", uid), {
-    status: "disetujui",
-    email: email.trim().toLowerCase(),
-    nama: name,
-    jabatan: role,
-    approvedBy: ADMIN_EMAIL,
-    updatedAt: serverTimestamp()
-  });
+  if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified) throw new Error("Hanya Admin Utama dengan email terverifikasi yang boleh menyetujui akses.");
+  await setDoc(doc(firestore, "users", uid), { uid, email, name, role, status: "approved", approvedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() }, { merge: true });
+  await updateDoc(doc(firestore, "access_requests", uid), { status: "approved", approvedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() });
 }
 
 export async function rejectAccessRequest(uid: string): Promise<void> {
-  const admin = auth.currentUser;
-  if (!isMainAdminUser(admin) || !admin?.emailVerified) {
-    throw new Error("Hanya Admin Utama terverifikasi yang boleh menolak akses.");
-  }
-  await admin.getIdToken(true);
-  await updateDoc(doc(firestore, "darul_hikam_access_requests", uid), {
-    status: "ditolak",
-    rejectedBy: ADMIN_EMAIL,
-    updatedAt: serverTimestamp()
-  });
+  if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified) throw new Error("Hanya Admin Utama dengan email terverifikasi yang boleh menolak akses.");
+  await updateDoc(doc(firestore, "access_requests", uid), { status: "rejected", rejectedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() });
 }
-
 export function subscribeAccessProfile(
   user: User,
   onProfile: (p: AccessProfile | null) => void,
   onError?: (msg: string) => void
 ): () => void {
-  let unsubscribe: (() => void) | undefined;
-  let cancelled = false;
+  const email = (user.email || "").trim().toLowerCase();
+  let userProfile: AccessProfile | null = null;
+  let requestProfile: AccessProfile | null = null;
+  let usersReady = false;
+  let requestReady = false;
+  let requestEnsured = false;
+  let stopped = false;
+  const publish = () => {
+    if (stopped || !usersReady || !requestReady || !requestEnsured) return;
+    // Profil users yang sudah disetujui selalu mengalahkan status permintaan lama.
+    onProfile(userProfile?.status === "approved" || userProfile?.status === "disabled"
+      ? userProfile
+      : userProfile || requestProfile);
+  };
+
+  const u1 = onSnapshot(doc(firestore, "users", user.uid), (s) => {
+    usersReady = true;
+    userProfile = s.exists() ? ({ uid: user.uid, ...s.data() } as AccessProfile) : null;
+    publish();
+  }, (e) => onError?.(e.message || "Gagal membaca profil akun."));
+  const u2 = onSnapshot(doc(firestore, "access_requests", user.uid), (s) => {
+    requestReady = true;
+    requestProfile = s.exists()
+      ? ({ uid: user.uid, role: s.data().requestedRole || "Guru", ...s.data() } as AccessProfile)
+      : null;
+    publish();
+  }, (e) => onError?.(e.message || "Gagal membaca permintaan akses."));
 
   (async () => {
     try {
       await user.getIdToken(true);
-      if (isMainAdminUser(user)) {
-        if (!user.emailVerified) throw new Error("Email Admin Utama belum diverifikasi.");
-        if (!cancelled) {
-          onProfile({ uid: user.uid, email: user.email || ADMIN_EMAIL, name: user.displayName || "Admin Utama", role: "Admin Utama", status: "approved" });
-        }
+      if (stopped) return;
+      if (email === ADMIN_EMAIL && !user.emailVerified) {
+        onError?.("Email Admin Utama belum diverifikasi. Buka email verifikasi Firebase, lalu masuk kembali.");
         return;
       }
-
-      if (cancelled) return;
-      unsubscribe = onSnapshot(
-        doc(firestore, "darul_hikam_access_requests", user.uid),
-        (snap) => onProfile(snap.exists() ? mapAccessRequest(user.uid, snap.data()) : null),
-        (error) => onError?.(error?.message || "Gagal membaca status permintaan hak akses.")
-      );
+      await createAccessRequest(user);
+      requestEnsured = true;
+      publish();
     } catch (e: any) {
-      if (!cancelled) onError?.(e?.message || "Gagal memeriksa hak akses.");
+      if (!stopped) onError?.(e?.message || "Gagal memeriksa hak akses.");
     }
   })();
 
   return () => {
-    cancelled = true;
-    unsubscribe?.();
+    stopped = true;
+    u1();
+    u2();
   };
 }
 
+export async function deactivateUserAccount(uid: string, email: string, name: string, role: string) {
+  if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified)
+    throw new Error("Hanya Admin Utama terverifikasi yang boleh menonaktifkan akun.");
+  await setDoc(doc(firestore, "users", uid), { uid, email, name, role, status: "disabled", updatedAt: serverTimestamp() }, { merge: true });
+}
+
+export async function reactivateUserAccount(uid: string, email: string, name: string, role: string) {
+  if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified)
+    throw new Error("Hanya Admin Utama terverifikasi yang boleh mengaktifkan akun.");
+  await setDoc(doc(firestore, "users", uid), { uid, email, name, role, status: "approved", updatedAt: serverTimestamp() }, { merge: true });
+}
 /**
  * Sign out from Firebase Auth and clear local credentials
  */
