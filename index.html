@@ -1,17 +1,34 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="theme-color" content="#0f172a" />
-    <title>Aplikasi Guru AI</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Aplikasi Guru AI - PKBM Darul Hikam</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;background:#0f172a;font-family:Arial,sans-serif}
+    .app{position:fixed;inset:0;display:flex;flex-direction:column}
+    .bar{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;
+      padding:0 12px;color:#e5e7eb;background:#0f172a;font-size:13px}
+    .bar a{color:#93c5fd;text-decoration:none}
+    iframe{border:0;width:100%;height:calc(100% - 42px);background:#fff;flex:1}
+    @media(max-width:600px){.bar{height:36px;flex-basis:36px}iframe{height:calc(100% - 36px)}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="bar">
+      <strong>Aplikasi Guru AI · PKBM Darul Hikam</strong>
+      <a href="https://pkbm-darul-hikam-b5nn.vercel.app/" target="_blank" rel="noopener">Buka di tab baru ↗</a>
+    </div>
+    <iframe
+      src="https://pkbm-darul-hikam-b5nn.vercel.app/"
+      title="Aplikasi Guru AI - PKBM Darul Hikam"
+      allow="camera; microphone; clipboard-read; clipboard-write; fullscreen"
+      allowfullscreen
+      loading="eager">
+    </iframe>
+  </main>
+</body>
 </html>
-
