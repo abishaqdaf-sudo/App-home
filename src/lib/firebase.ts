@@ -103,50 +103,58 @@ export async function registerWithEmail(email: string, password: string, name: s
 
 export async function resetUserPassword(email: string): Promise<void> { await sendPasswordResetEmail(auth, email.trim()); }
 
-// Semua permohonan menggunakan skema Rules Darul Hikam:
-// darul_hikam_access_requests/{uid}: uid, email, nama, jabatan, status=menunggu.
 export async function createAccessRequest(user: User, name?: string, requestedRole = "Guru"): Promise<void> {
-  const email = (user.email || "").trim().toLowerCase();
-  if (email === ADMIN_EMAIL) return; // Admin Utama tidak perlu mengajukan permohonan.
-  const requestRef = doc(firestore, "darul_hikam_access_requests", user.uid);
+  const email = (user.email || "").toLowerCase();
+  if (email === ADMIN_EMAIL && !user.emailVerified) {
+    throw new Error("Email Admin Utama belum diverifikasi. Buka email dari Firebase lalu verifikasi, kemudian masuk kembali.");
+  }
+  const profileRef = doc(firestore, "users", user.uid);
+  if (email === ADMIN_EMAIL && user.emailVerified) {
+    await setDoc(profileRef, { uid: user.uid, email, name: name || user.displayName || "Admin Utama", role: "Admin Utama", status: "approved", updatedAt: serverTimestamp() }, { merge: true });
+    return;
+  }
+  const existing = await getDoc(profileRef);
+  if (existing.exists()) return;
+
+  // Permintaan yang sudah pernah dibuat tidak ditimpa saat pengguna login kembali.
+  // Khususnya, status rejected tidak boleh otomatis berubah menjadi pending.
+  const requestRef = doc(firestore, "access_requests", user.uid);
   const existingRequest = await getDoc(requestRef);
-  if (existingRequest.exists()) return; // Jangan menimpa keputusan Admin.
+  if (existingRequest.exists()) return;
+
   await setDoc(requestRef, {
     uid: user.uid,
     email,
-    nama: name || user.displayName || "",
-    jabatan: requestedRole,
-    status: "menunggu",
+    name: name || user.displayName || "",
+    requestedRole,
+    status: "pending",
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   });
 }
 
 export async function getAccessProfile(user: User): Promise<AccessProfile | null> {
+  // Segarkan klaim autentikasi agar email_verified terbaru dibaca Firestore Rules.
   await user.getIdToken(true);
-  const email = (user.email || "").trim().toLowerCase();
-  if (email === ADMIN_EMAIL) {
-    if (!user.emailVerified) throw new Error("Email Admin Utama belum diverifikasi. Buka email Firebase lalu verifikasi, kemudian masuk kembali.");
-    return { uid: user.uid, email, name: user.displayName || "Admin Utama", role: "Admin Utama", status: "approved" };
+  if ((user.email || "").toLowerCase() === ADMIN_EMAIL && !user.emailVerified) {
+    throw new Error("Email Admin Utama belum diverifikasi. Buka email dari Firebase lalu verifikasi, kemudian masuk kembali.");
   }
   await createAccessRequest(user);
-  const snap = await getDoc(doc(firestore, "darul_hikam_access_requests", user.uid));
-  if (!snap.exists()) return null;
-  const d = snap.data();
-  const status = d.status === "disetujui" ? "approved" : d.status === "ditolak" ? "rejected" : "pending";
-  return { uid: user.uid, email: d.email || email, name: d.nama || user.displayName || "", role: d.jabatan || "Guru", status };
+  const snap = await getDoc(doc(firestore, "users", user.uid));
+  if (snap.exists()) return ({ uid: user.uid, ...snap.data() } as AccessProfile);
+  const requestSnap = await getDoc(doc(firestore, "access_requests", user.uid));
+  return requestSnap.exists() ? ({ uid: user.uid, role: requestSnap.data().requestedRole || "Guru", ...requestSnap.data() } as AccessProfile) : null;
 }
 
 export async function approveAccessRequest(uid: string, email: string, name: string, role: string): Promise<void> {
-  const admin = auth.currentUser;
-  if ((admin?.email || "").trim().toLowerCase() !== ADMIN_EMAIL || !admin?.emailVerified) throw new Error("Hanya Admin Utama terverifikasi yang boleh menyetujui akses.");
-  await updateDoc(doc(firestore, "darul_hikam_access_requests", uid), { status: "disetujui", jabatan: role, approvedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() });
+  if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified) throw new Error("Hanya Admin Utama dengan email terverifikasi yang boleh menyetujui akses.");
+  await setDoc(doc(firestore, "users", uid), { uid, email, name, role, status: "approved", approvedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() }, { merge: true });
+  await updateDoc(doc(firestore, "access_requests", uid), { status: "approved", approvedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() });
 }
 
 export async function rejectAccessRequest(uid: string): Promise<void> {
-  const admin = auth.currentUser;
-  if ((admin?.email || "").trim().toLowerCase() !== ADMIN_EMAIL || !admin?.emailVerified) throw new Error("Hanya Admin Utama terverifikasi yang boleh menolak akses.");
-  await updateDoc(doc(firestore, "darul_hikam_access_requests", uid), { status: "ditolak", rejectedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() });
+  if ((auth.currentUser?.email || "").toLowerCase() !== ADMIN_EMAIL || !auth.currentUser?.emailVerified) throw new Error("Hanya Admin Utama dengan email terverifikasi yang boleh menolak akses.");
+  await updateDoc(doc(firestore, "access_requests", uid), { status: "rejected", rejectedBy: ADMIN_EMAIL, updatedAt: serverTimestamp() });
 }
 
 /**
