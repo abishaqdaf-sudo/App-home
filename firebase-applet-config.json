@@ -1,11 +1,10 @@
+
 {
-  apiKey: "AIzaSyCfxev_he7MZlZIcOntrjbyrxorw7URgVU",
-  authDomain: "adminpkbm-54583.firebaseapp.com",
-  projectId: "adminpkbm-54583",
-  storageBucket: "adminpkbm-54583.firebasestorage.app",
-  messagingSenderId: "221346832682",
-  appId: "1:221346832682:web:08c7177296853550f2be53",
-  measurementId: "G-MYX2PBP9DQ"
+  "apiKey": "AIzaSyCfxev_he7MZlZIcOntrjbyrxorw7URgVU",
+  "authDomain":"adminpkbm-54583.firebaseapp.com",
+  "projectId": "adminpkbm-54583",
+  "storageBucket": "adminpkbm-54583.firebasestorage.app", "...",
+  "messagingSenderId": "221346832682",
+  "appId": "1:221346832682:web:08c7177296853550f2be53",
+  "firestoreDatabaseId": "G-MYX2PBP9DQ"
 }
-
-
