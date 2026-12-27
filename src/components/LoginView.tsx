@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { GraduationCap, ShieldCheck, AlertCircle, Sun, Moon, Sparkles, CheckCircle2, Database, Lock, ArrowRight, UserCheck } from "lucide-react";
-import { signInWithGoogle } from "../lib/firebase";
+import { GraduationCap, ShieldCheck, AlertCircle, Sun, Moon, Sparkles, CheckCircle2, Database, Lock, ArrowRight, UserCheck, Clock, Send } from "lucide-react";
+import { signInWithGoogle, checkUserApprovalStatus, requestUserAccess, logOut } from "../lib/firebase";
 
 interface LoginViewProps {
   onLoginSuccess: () => void;
@@ -15,14 +15,43 @@ export const LoginView: React.FC<LoginViewProps> = ({
 }) => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pendingUser, setPendingUser] = useState<{ email: string; name: string; photoURL?: string } | null>(null);
+  const [requestSent, setRequestSent] = useState(false);
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
     setErrorMsg(null);
+    setPendingUser(null);
+    setRequestSent(false);
+
     try {
       const user = await signInWithGoogle();
-      if (user) {
-        onLoginSuccess();
+      if (user && user.email) {
+        const email = user.email.toLowerCase();
+        
+        // Admin bypasses approval check
+        if (email === "abishaqdaf@gmail.com") {
+          onLoginSuccess();
+          return;
+        }
+
+        // Check user approval status in Firestore
+        const status = await checkUserApprovalStatus(user.email);
+        
+        if (status === "AKTIF") {
+          onLoginSuccess();
+        } else if (status === "MENUNGGU") {
+          await logOut();
+          setPendingUser({ email: user.email, name: user.displayName || user.email, photoURL: user.photoURL || undefined });
+          setErrorMsg("Akun Anda sedang MENUNGGU persetujuan aktivasi dari Admin (abishaqdaf@gmail.com). Silakan hubungi admin atau tunggu hingga diaktifkan.");
+        } else if (status === "NON AKTIF") {
+          await logOut();
+          setErrorMsg("Akun Anda telah dinonaktifkan oleh Admin.");
+        } else {
+          // BELUM_MENGAJUKAN
+          setPendingUser({ email: user.email, name: user.displayName || user.email, photoURL: user.photoURL || undefined });
+          setErrorMsg("Akun Google Anda belum memiliki hak akses. Klik tombol di bawah untuk meminta akses guru ke Admin.");
+        }
       }
     } catch (err: any) {
       console.error("Google Sign-In failed:", err);
@@ -35,6 +64,20 @@ export const LoginView: React.FC<LoginViewProps> = ({
       } else {
         setErrorMsg(err?.message || "Gagal masuk dengan Akun Google. Pastikan popup tidak diblokir browser.");
       }
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  const handleRequestAccess = async () => {
+    if (!pendingUser) return;
+    setGoogleLoading(true);
+    try {
+      await requestUserAccess(pendingUser);
+      setRequestSent(true);
+      setErrorMsg("Pengajuan hak akses berhasil dikirim! Status Anda saat ini MENUNGGU aktivasi dari Admin (abishaqdaf@gmail.com).");
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Gagal mengirim permintaan hak akses.");
     } finally {
       setGoogleLoading(false);
     }
@@ -92,10 +135,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Portal Masuk Guru
+              Portal Masuk PKBM Darul Hikam
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
-              Sistem Administrasi Guru, Perangkat Ajar & Asisten AI
+              Sistem Administrasi Guru & Persetujuan Akses Terpadu
             </p>
           </div>
         </div>
@@ -111,15 +154,32 @@ export const LoginView: React.FC<LoginViewProps> = ({
               Masuk dengan Akun Google
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              API Database Firestore & layanan aplikasi terhubung otomatis langsung ke Akun Google Anda.
+              Hanya akun terverifikasi admin (abishaqdaf@gmail.com) atau yang telah diaktifkan yang dapat masuk.
             </p>
           </div>
 
-          {/* Error Alert */}
+          {/* Error Alert / Access Notice */}
           {errorMsg && (
-            <div className="p-3.5 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/70 rounded-xl flex items-start space-x-3 text-red-700 dark:text-red-300 text-xs animate-shake">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
-              <span className="font-medium leading-relaxed">{errorMsg}</span>
+            <div className={`p-4 rounded-2xl border flex items-start space-x-3 text-xs animate-shake ${
+              requestSent 
+                ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200" 
+                : "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-200"
+            }`}>
+              {requestSent ? <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" /> : <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />}
+              <div className="space-y-2 flex-1">
+                <p className="font-medium leading-relaxed">{errorMsg}</p>
+                {pendingUser && !requestSent && (
+                  <button
+                    type="button"
+                    onClick={handleRequestAccess}
+                    disabled={googleLoading}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-md transition-all flex items-center justify-center space-x-2 w-full cursor-pointer"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Minta Hak Akses Guru</span>
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
@@ -134,7 +194,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
               {googleLoading ? (
                 <>
                   <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                  <span>Menghubungkan Akun Google...</span>
+                  <span>Memeriksa Akses Akun...</span>
                 </>
               ) : (
                 <>
@@ -166,20 +226,16 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <div className="p-4 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 border border-blue-200/80 dark:border-blue-900/50 rounded-2xl space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
               <div className="flex items-center space-x-2 font-bold text-blue-900 dark:text-blue-300 text-xs">
                 <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-                <span>Integrasi Kunci API & Akun Google:</span>
+                <span>Sistem Kontrol Akses Terproteksi:</span>
               </div>
               <ul className="space-y-2 text-[11px] text-slate-600 dark:text-slate-400">
                 <li className="flex items-start gap-2">
                   <Database className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                  <span><strong>Database Cloud Firestore:</strong> Tersinkron otomatis ke cloud Firebase dengan Spark Plan aktif.</span>
+                  <span><strong>Akses Eksklusif:</strong> Hanya admin utama (abishaqdaf@gmail.com) dan guru teraktivasi yang dapat masuk.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <span><strong>Kunci API Terproteksi:</strong> Akses data terenkripsi dan terikat penuh ke token autentikasi Google Anda.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
-                  <span><strong>Multi-Device:</strong> Data siswa, nilai, & modul tersimpan aman dan dapat dibuka dari perangkat mana pun.</span>
+                  <span><strong>Minta Hak Akses:</strong> Anggota baru dapat mengajukan aktivasi akun secara instan dari halaman login.</span>
                 </li>
               </ul>
             </div>
@@ -188,7 +244,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
           {/* Security Badge */}
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center space-x-2 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
             <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-            <span>Terproteksi Firebase Auth & Google Identity Services</span>
+            <span>Terproteksi Firebase Auth & Admin Verification</span>
           </div>
         </div>
       </main>
@@ -196,7 +252,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       {/* Footer Credit Section */}
       <footer className="w-full max-w-md mx-auto text-center z-10 py-3 space-y-1">
         <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-          Aplikasi Guru AI &bull; Created by <span className="text-blue-600 dark:text-blue-400 font-bold">Abi Shaqdaf</span>
+          PKBM Darul Hikam &bull; Created by <span className="text-blue-600 dark:text-blue-400 font-bold">Abi Shaqdaf</span>
         </p>
         <a
           href="https://www.darul-hikam.pages.dev"
@@ -210,4 +266,3 @@ export const LoginView: React.FC<LoginViewProps> = ({
     </div>
   );
 };
-

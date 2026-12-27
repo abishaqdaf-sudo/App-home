@@ -100,6 +100,16 @@ export interface Pengaturan {
   isDatabaseCleared?: boolean;
 }
 
+export interface UserApproval {
+  id: string; // email
+  email: string;
+  name: string;
+  photoURL?: string;
+  status: "MENUNGGU" | "AKTIF" | "NON AKTIF";
+  requestedAt: number;
+  updatedAt?: number;
+}
+
 export interface ModulFormState {
   namaGuru: string;
   namaSekolah: string;

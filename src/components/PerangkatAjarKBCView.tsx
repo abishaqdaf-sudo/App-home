@@ -177,7 +177,7 @@ Peserta didik mampu menerapkan adab islami terhadap orang tua, guru, sesama manu
   const sanitizeHtmlForOutput = (rawHtml: string) => {
     if (!rawHtml) return "";
     let clean = rawHtml;
-    const defaultLogoTag = `<img src="${config.Logo_Kiri || config.Logo_Kanan || 'https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png'}" alt="Logo Kemenag/Sekolah" class="logo-sekolah" style="max-height: 70px; width: auto; float: left; margin-right: 15px; object-fit: contain;" />`;
+    const defaultLogoTag = `<img src="${config.Logo_Kiri || config.Logo_Kanan || 'https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png'}" alt="Logo Kemenag/Sekolah" class="logo-sekolah" onerror="this.onerror=null;this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" style="max-height: 70px; width: auto; float: left; margin-right: 15px; object-fit: contain;" />`;
     
     clean = clean.replace(/\[\s*LOGO[^\n\]]*\]/gi, defaultLogoTag);
     clean = clean.replace(/\[\s*Gambar Logo[^\n\]]*\]/gi, defaultLogoTag);
