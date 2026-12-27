@@ -21,7 +21,7 @@ export function createApiApp() {
 
   // Helper for resilient Gemini API calls with model fallback and exponential retry
   const generateContentWithRetry = async (ai: GoogleGenAI, contents: any) => {
-    const modelCandidates = ["gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview"];
+    const modelCandidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-1.5-flash", "gemini-2.5-pro"];
     let lastError: any = null;
 
     for (const modelCandidate of modelCandidates) {

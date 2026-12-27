@@ -43,7 +43,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
         if (status === "AKTIF") {
           onLoginSuccess();
         } else if (status === "MENUNGGU") {
-          await logOut();
           setPendingUser({ uid: user.uid, email: user.email, name: user.displayName || user.email, photoURL: user.photoURL || undefined });
           setErrorMsg("Akun Anda sedang MENUNGGU persetujuan aktivasi dari Admin (abishaqdaf@gmail.com). Silakan hubungi admin atau tunggu hingga diaktifkan.");
         } else if (status === "NON AKTIF") {
