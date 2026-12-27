@@ -531,16 +531,26 @@ export async function requestUserAccess(user: { email: string; name: string; pho
   }, { merge: true });
 }
 
-export function subscribeUserApprovals(callback: (approvals: any[]) => void) {
+export function subscribeUserApprovals(
+  callback: (approvals: any[]) => void,
+  onError?: (err: any) => void
+) {
   const colRef = collection(firestore, "user_approvals");
   return onSnapshot(colRef, (snapshot) => {
     const items: any[] = [];
     snapshot.forEach((docSnap) => {
       items.push({ id: docSnap.id, ...docSnap.data() });
     });
+    // Urutkan dari pengajuan terbaru
+    items.sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0));
     callback(items);
   }, (err) => {
     console.warn("User approvals subscription error:", err);
+    // PENTING: tetap panggil callback agar loading spinner tidak berputar selamanya.
+    // Jika query collection ditolak oleh Firestore Rules (mis. permission-denied),
+    // halaman sebelumnya akan macet di "Memuat..." tanpa batas.
+    callback([]);
+    if (onError) onError(err);
   });
 }
 

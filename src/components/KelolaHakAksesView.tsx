@@ -7,13 +7,30 @@ import { notifySimpanSuccess, notifySimpanError } from "../lib/swal";
 export const KelolaHakAksesView: React.FC = () => {
   const [approvals, setApprovals] = useState<UserApproval[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
 
   useEffect(() => {
-    const unsub = subscribeUserApprovals((data) => {
-      setApprovals(data);
-      setLoading(false);
-    });
+    setLoading(true);
+    setError(null);
+    const unsub = subscribeUserApprovals(
+      (data) => {
+        setApprovals(data);
+        setLoading(false);
+        setError(null);
+      },
+      (err) => {
+        setLoading(false);
+        const code = err?.code || "";
+        if (code === "permission-denied") {
+          setError(
+            "Akses ke database ditolak (permission-denied). Pastikan Firestore Rules sudah di-deploy dan Anda masuk sebagai admin (abishaqdaf@gmail.com). Buka Console Firebase > Firestore > Rules, tempel rules dari file firestore.rules, lalu klik Publish."
+          );
+        } else {
+          setError(err?.message || "Gagal memuat data pengajuan hak akses. Periksa koneksi internet lalu muat ulang halaman.");
+        }
+      }
+    );
     return () => unsub();
   }, []);
 
@@ -69,6 +86,20 @@ export const KelolaHakAksesView: React.FC = () => {
           <div className="p-12 text-center text-slate-500 flex items-center justify-center gap-2">
             <RefreshCw className="w-5 h-5 animate-spin text-blue-600" />
             <span className="text-xs font-semibold">Memuat daftar pengajuan akses...</span>
+          </div>
+        ) : error ? (
+          <div className="p-12 text-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto font-bold">
+              <AlertCircle className="w-6 h-6" />
+            </div>
+            <p className="text-xs font-bold text-red-600 dark:text-red-400">Gagal memuat data hak akses.</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-md mx-auto">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-colors cursor-pointer"
+            >
+              Muat Ulang Halaman
+            </button>
           </div>
         ) : filteredApprovals.length === 0 ? (
           <div className="p-12 text-center space-y-3">
