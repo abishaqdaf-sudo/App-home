@@ -15,8 +15,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
 }) => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [pendingUser, setPendingUser] = useState<{ email: string; name: string; photoURL?: string } | null>(null);
+  const [pendingUser, setPendingUser] = useState<{ uid: string; email: string; name: string; photoURL?: string } | null>(null);
   const [requestSent, setRequestSent] = useState(false);
+  const [requestRole, setRequestRole] = useState("Guru");
+  const [requestReason, setRequestReason] = useState("");
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
@@ -36,20 +38,20 @@ export const LoginView: React.FC<LoginViewProps> = ({
         }
 
         // Check user approval status in Firestore
-        const status = await checkUserApprovalStatus(user.email);
+        const status = await checkUserApprovalStatus(user.email, user.uid);
         
         if (status === "AKTIF") {
           onLoginSuccess();
         } else if (status === "MENUNGGU") {
           await logOut();
-          setPendingUser({ email: user.email, name: user.displayName || user.email, photoURL: user.photoURL || undefined });
+          setPendingUser({ uid: user.uid, email: user.email, name: user.displayName || user.email, photoURL: user.photoURL || undefined });
           setErrorMsg("Akun Anda sedang MENUNGGU persetujuan aktivasi dari Admin (abishaqdaf@gmail.com). Silakan hubungi admin atau tunggu hingga diaktifkan.");
         } else if (status === "NON AKTIF") {
           await logOut();
           setErrorMsg("Akun Anda telah dinonaktifkan oleh Admin.");
         } else {
           // BELUM_MENGAJUKAN
-          setPendingUser({ email: user.email, name: user.displayName || user.email, photoURL: user.photoURL || undefined });
+          setPendingUser({ uid: user.uid, email: user.email, name: user.displayName || user.email, photoURL: user.photoURL || undefined });
           setErrorMsg("Akun Google Anda belum memiliki hak akses. Klik tombol di bawah untuk meminta akses guru ke Admin.");
         }
       }
@@ -73,7 +75,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
     if (!pendingUser) return;
     setGoogleLoading(true);
     try {
-      await requestUserAccess(pendingUser);
+      await requestUserAccess({ ...pendingUser, role: requestRole, reason: requestReason });
       setRequestSent(true);
       setErrorMsg("Pengajuan hak akses berhasil dikirim! Status Anda saat ini MENUNGGU aktivasi dari Admin (abishaqdaf@gmail.com).");
     } catch (err: any) {
@@ -180,6 +182,24 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   </button>
                 )}
               </div>
+            </div>
+          )}
+
+          {pendingUser && !requestSent && (
+            <div className="p-4 rounded-2xl border border-blue-200 dark:border-blue-900 bg-blue-50/70 dark:bg-blue-950/30 space-y-3">
+              <div className="text-xs font-bold text-slate-800 dark:text-slate-100">Formulir Permohonan Akses</div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-300">Akun: {pendingUser.email}</div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Nama lengkap
+                <input value={pendingUser.name} readOnly className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+              </label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Jabatan / hubungan
+                <select value={requestRole} onChange={(e) => setRequestRole(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
+                  <option>Guru</option><option>Operator</option><option>Tenaga Kependidikan</option><option>Wali Santri</option><option>Lainnya</option>
+                </select>
+              </label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Alasan permohonan
+                <textarea value={requestReason} onChange={(e) => setRequestReason(e.target.value)} rows={2} maxLength={500} placeholder="Jelaskan keperluan akses aplikasi..." className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+              </label>
             </div>
           )}
 

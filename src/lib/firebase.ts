@@ -500,13 +500,13 @@ export async function clearAllDatabaseCollections(uid?: string) {
   }
 }
 
-export async function checkUserApprovalStatus(email: string): Promise<string> {
+export async function checkUserApprovalStatus(email: string, uid?: string): Promise<string> {
   if (!email) return "NON AKTIF";
   if (email.toLowerCase() === "abishaqdaf@gmail.com") {
     return "AKTIF";
   }
   try {
-    const docRef = doc(firestore, "user_approvals", email.replace(/[@.]/g, "_"));
+    const docRef = doc(firestore, "user_approvals", uid || auth.currentUser?.uid || "");
     const snap = await getDoc(docRef);
     if (snap.exists()) {
       return snap.data().status || "MENUNGGU";
@@ -518,14 +518,18 @@ export async function checkUserApprovalStatus(email: string): Promise<string> {
   }
 }
 
-export async function requestUserAccess(user: { email: string; name: string; photoURL?: string }) {
-  const emailId = user.email.replace(/[@.]/g, "_");
+export async function requestUserAccess(user: { uid: string; email: string; name: string; photoURL?: string; role?: string; reason?: string }) {
+  const emailId = user.uid;
   const docRef = doc(firestore, "user_approvals", emailId);
+  const existing = await getDoc(docRef);
+  if (existing.exists() && existing.data().status === "AKTIF") return;
   await setDoc(docRef, {
     id: emailId,
-    email: user.email,
+    email: user.email.toLowerCase(),
     name: user.name,
     photoURL: user.photoURL || "",
+    role: user.role || "Belum diisi",
+    reason: user.reason || "",
     status: "MENUNGGU",
     requestedAt: Date.now()
   }, { merge: true });
