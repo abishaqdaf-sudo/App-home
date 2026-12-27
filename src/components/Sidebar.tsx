@@ -76,7 +76,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       group: "SISTEM & OUTPUT",
       items: [
         { id: "laporan", label: "Pusat Laporan", icon: Printer },
-        { id: "hak_akses", label: "Kelola Hak Akses", icon: ShieldCheck, highlight: true },
+        { id: "hak_akses", label: "Penerimaan Akun", icon: ShieldCheck, highlight: true },
         { id: "pengaturan", label: "Pengaturan", icon: Settings },
         { id: "resetdb", label: "Hapus Isi Database", icon: Trash2, dangerous: true },
       ]

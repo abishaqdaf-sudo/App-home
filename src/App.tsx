@@ -44,7 +44,7 @@ import { GeneratorAILainnyaView } from "./components/GeneratorAILainnyaView";
 import { PusatLaporanView } from "./components/PusatLaporanView";
 import { PengaturanView } from "./components/PengaturanView";
 import { ResetDatabaseView } from "./components/ResetDatabaseView";
-import { KelolaHakAksesView } from "./components/KelolaHakAksesView";
+import { AktivasiAkunMenu } from "./components/AktivasiAkunMenu";
 import { LoginView } from "./components/LoginView";
 
 import { 
@@ -557,7 +557,7 @@ export default function App() {
           )}
 
           {activeTab === "hak_akses" && (
-            <KelolaHakAksesView />
+            <AktivasiAkunMenu />
           )}
 
           {activeTab === "resetdb" && (
