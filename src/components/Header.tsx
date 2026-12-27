@@ -92,7 +92,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
           <div className="flex flex-col min-w-0 leading-tight justify-center shrink-0">
             <span className="font-black text-slate-900 dark:text-white text-sm sm:text-base lg:text-lg tracking-tight block whitespace-nowrap">
-              Aplikasi Guru AI
+              PKBM DARUL HIKAM
             </span>
             {activeTab !== "dashboard" && TAB_TITLES[activeTab] && (
               <span className="text-[10px] sm:text-xs text-blue-600 dark:text-blue-400 font-semibold truncate max-w-[120px] sm:max-w-xs block">

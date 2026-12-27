@@ -20,9 +20,9 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNaviga
     Nama_Kepsek: "",
     NIP_Kepsek: "",
     Tempat_Tanda_Tangan: "",
-    Logo_Kiri: "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
-    Logo_Kanan: "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
-    username: "www.yefriharyanto.id",
+    Logo_Kiri: "https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png",
+    Logo_Kanan: "https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png",
+    username: "www.darul-hikam.pages.dev",
     password: "123456"
   });
 
@@ -37,9 +37,9 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNaviga
         Nama_Kepsek: config.Nama_Kepsek || "",
         NIP_Kepsek: config.NIP_Kepsek || "",
         Tempat_Tanda_Tangan: config.Tempat_Tanda_Tangan || "",
-        Logo_Kiri: config.Logo_Kiri || "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
-        Logo_Kanan: config.Logo_Kanan || "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
-        username: config.username || "www.yefriharyanto.id",
+        Logo_Kiri: config.Logo_Kiri || "https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png",
+        Logo_Kanan: config.Logo_Kanan || "https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png",
+        username: config.username || "www.darul-hikam.pages.dev",
         password: config.password || "123456"
       });
     }
@@ -255,16 +255,16 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNaviga
               </div>
               <div className="sm:text-right shrink-0">
                 <span className="inline-block px-3 py-1 bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 rounded-full font-bold text-[11px]">
-                  Created by Yefri Haryanto
+                  Created by Abi Shaqdaf
                 </span>
                 <div className="mt-1">
                   <a
-                    href="https://www.yefriharyanto.id"
+                    href="https://www.darul-hikam.pages.dev"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-blue-600 dark:text-blue-400 font-mono text-xs hover:underline font-bold"
                   >
-                    www.yefriharyanto.id
+                    www.darul-hikam.pages.dev
                   </a>
                 </div>
               </div>

@@ -32,11 +32,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
         setErrorMsg("Proses autentikasi Google dibatalkan.");
       } else if (err?.code === "auth/network-request-failed") {
         setErrorMsg("Koneksi jaringan terputus. Pastikan perangkat Anda terhubung ke internet.");
-      } else if (err?.code === "auth/unauthorized-domain") {
-        const currentHost = typeof window !== "undefined" ? window.location.hostname : "domain ini";
-        setErrorMsg(
-          `Domain "${currentHost}" belum diizinkan oleh Firebase Authentication. Tambahkan "${currentHost}" di Firebase Console → Authentication → Settings → Authorized domains.`
-        );
       } else {
         setErrorMsg(err?.message || "Gagal masuk dengan Akun Google. Pastikan popup tidak diblokir browser.");
       }
@@ -59,7 +54,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
           </div>
           <div>
             <span className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
-              Aplikasi Guru AI
+              PKBM DARUL HIKAM
             </span>
             <span className="hidden sm:inline-block ml-2 px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 text-[10px] font-bold">
               EdAdmin Pro
@@ -197,6 +192,21 @@ export const LoginView: React.FC<LoginViewProps> = ({
           </div>
         </div>
       </main>
+
+      {/* Footer Credit Section */}
+      <footer className="w-full max-w-md mx-auto text-center z-10 py-3 space-y-1">
+        <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+          Aplikasi Guru AI &bull; Created by <span className="text-blue-600 dark:text-blue-400 font-bold">Abi Shaqdaf</span>
+        </p>
+        <a
+          href="https://www.darul-hikam.pages.dev"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center text-[11px] text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 font-mono hover:underline transition-colors font-medium"
+        >
+          www.darul-hikam.pages.dev
+        </a>
+      </footer>
     </div>
   );
 };

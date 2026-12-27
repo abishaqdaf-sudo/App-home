@@ -73,13 +73,13 @@ const DEFAULT_CONFIG: Pengaturan = {
   Nama_Guru: "Drs. Yefri Haryanto, M.Pd.",
   NIP_Guru: "19850312 201001 1 008",
   Pemerintah: "PEMERINTAH PROVINSI JAMBI",
-  Nama_Sekolah: "SMP NEGERI 3 KERINCI",
+  Nama_Sekolah: "PKBM DARUL HIKAM",
   Alamat_Sekolah: "Jalan Raya Lintas Sungai Penuh, Telp: (0748) 21102",
   Nama_Kepsek: "Hamdani, S.Pd., M.Si.",
   NIP_Kepsek: "19780514 200212 1 003",
   Tempat_Tanda_Tangan: "Kerinci",
-  Logo_Kiri: "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU",
-  Logo_Kanan: "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU"
+  Logo_Kiri: "https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png",
+  Logo_Kanan: "https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png"
 };
 
 // Sub-Menu Categories Definitions for Complete Android Navigation
@@ -552,17 +552,19 @@ export default function App() {
           {/* Creator Credit Footer */}
           <footer className="mt-12 mb-4 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 text-center select-none">
             <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-4 py-2 rounded-2xl bg-white/70 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 shadow-xs backdrop-blur-xs text-xs text-slate-600 dark:text-slate-400">
-              <span className="font-semibold text-slate-800 dark:text-slate-200">Aplikasi Guru AI</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">PKBM DARUL HIKAM</span>
               <span className="text-slate-300 dark:text-slate-600">&bull;</span>
-              <span>Created by <strong className="text-blue-600 dark:text-blue-400 font-bold">Yefri Haryanto</strong></span>
+              <span>Aplikasi Guru AI</span>
+              <span className="text-slate-300 dark:text-slate-600">&bull;</span>
+              <span>Created by <strong className="text-blue-600 dark:text-blue-400 font-bold">Abi Shaqdaf</strong></span>
               <span className="text-slate-300 dark:text-slate-600">&bull;</span>
               <a
-                href="https://www.yefriharyanto.id"
+                href="https://www.darul-hikam.pages.dev"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-mono font-medium hover:underline"
               >
-                www.yefriharyanto.id
+                www.darul-hikam.pages.dev
               </a>
             </div>
           </footer>

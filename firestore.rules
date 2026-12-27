@@ -1,64 +1,30 @@
-
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
+    
+    // Admin check function (abishaqdaf@gmail.com)
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'abishaqdaf@gmail.com';
+    }
 
-    // CEK LOGIN
-    function signedIn() {
+    // Authenticated check function
+    function isAuthenticated() {
       return request.auth != null;
     }
 
-    // ADMIN UTAMA
-    function isAdmin() {
-      return signedIn()
-        && request.auth.token.email == 'abishaqdaf@gmail.com'
-        && request.auth.token.email_verified == true;
+    // User data collections: users/{userId}/{document=**}
+    match /users/{userId}/{document=**} {
+      allow read, write: if isAdmin() || (isAuthenticated() && request.auth.uid == userId);
     }
 
-    // CEK STATUS ANGGOTA
-    function isApprovedUser() {
-      return signedIn()
-        && exists(
-          /databases/$(database)/documents/users/$(request.auth.uid)
-        )
-        && get(
-          /databases/$(database)/documents/users/$(request.auth.uid)
-        ).data.status == 'approved';
+    // User approvals / activation collection
+    match /user_approvals/{emailId} {
+      allow read, write: if isAdmin() || (isAuthenticated() && request.auth.token.email == emailId);
     }
 
-    // USERS
-    match /users/{uid} {
-
-      // Admin semua akses, anggota hanya membaca profil sendiri
-      allow read: if isAdmin()
-        || (signedIn() && request.auth.uid == uid);
-
-      // Hanya Admin yang boleh mengubah status dan data akun
-      allow create, update, delete: if isAdmin();
-    }
-
-    // PERMINTAAN HAK AKSES
-    match /access_requests/{uid} {
-
-      // Admin melihat semua, anggota melihat permintaannya sendiri
-      allow read: if isAdmin()
-        || (signedIn() && request.auth.uid == uid);
-
-      // Anggota hanya boleh mengajukan permintaan sendiri
-      allow create: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.status == 'pending';
-
-      // Persetujuan hanya oleh Admin
-      allow update, delete: if isAdmin();
-    }
-
-    // SELURUH DATA APLIKASI
+    // Default rule
     match /{document=**} {
-      allow read, write: if isAdmin() || isApprovedUser();
+      allow read, write: if isAdmin();
     }
   }
 }

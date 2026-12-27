@@ -107,7 +107,7 @@ Peserta didik mampu menulis gagasan, pikiran, pandangan, arahan atau pesan tertu
   const sanitizeHtmlForOutput = (rawHtml: string) => {
     if (!rawHtml) return "";
     let clean = rawHtml;
-    const defaultLogoTag = `<img src="${config.Logo_Kiri || config.Logo_Kanan || 'https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU'}" alt="Logo Sekolah" class="logo-sekolah" style="max-height: 70px; width: auto; float: left; margin-right: 15px; object-fit: contain;" />`;
+    const defaultLogoTag = `<img src="${config.Logo_Kiri || config.Logo_Kanan || 'https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png'}" alt="Logo Sekolah" class="logo-sekolah" style="max-height: 70px; width: auto; float: left; margin-right: 15px; object-fit: contain;" />`;
     
     // Replace logo placeholders with top-left header logo
     clean = clean.replace(/\[\s*LOGO[^\n\]]*\]/gi, defaultLogoTag);
