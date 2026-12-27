@@ -53,7 +53,7 @@ async function startServer() {
       console.warn("Notice: Custom Apps Script endpoint fallback to SDK:", scriptErr);
     }
 
-    const modelCandidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-1.5-flash", "gemini-2.5-pro"];
+    const modelCandidates = ["gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview"];
     let lastError: any = null;
 
     for (const modelCandidate of modelCandidates) {

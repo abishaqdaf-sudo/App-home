@@ -163,12 +163,11 @@ export default function App() {
       try {
         const status = await checkUserApprovalStatus(email, user.uid);
         setIsAuthenticated(status === "AKTIF");
-        if (status === "NON AKTIF") {
-          await logOut();
-        }
+        if (status !== "AKTIF") await logOut();
       } catch (error) {
         console.error("Gagal memverifikasi hak akses:", error);
         setIsAuthenticated(false);
+        await logOut();
       }
     });
     return () => unsub();

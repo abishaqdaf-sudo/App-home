@@ -32,15 +32,15 @@ import {
   Pengaturan 
 } from "../types";
 
-// Firebase Configuration
+// Firebase Configuration dynamically resolved from Environment Variables
 const firebaseConfig = {
-  apiKey: "AIzaSyCFu2A9LvGbx-mYhFZXREZQ_ohHN29eEB8",
-  authDomain: "inspired-verve-515700-q9.firebaseapp.com",
-  projectId: "inspired-verve-515700-q9",
-  storageBucket: "inspired-verve-515700-q9.firebasestorage.app",
-  messagingSenderId: "864468460362",
-  appId: "1:864468460362:web:35c968482c9b916f8f97b3",
-  measurementId: "G-1KY7SRSNSV"
+  apiKey: import.meta.env.VITE_PENGATURAN_FIREBASE_API_KEY || import.meta.env.VITE_FIREBASE_API_KEY || firebaseConfigData.apiKey,
+  authDomain: import.meta.env.VITE_PENGATURAN_FIREBASE_AUTH_DOMAIN || import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || firebaseConfigData.authDomain,
+  projectId: import.meta.env.VITE_PENGATURAN_FIREBASE_PROJECT_ID || import.meta.env.VITE_FIREBASE_PROJECT_ID || firebaseConfigData.projectId,
+  storageBucket: import.meta.env.VITE_PENGATURAN_FIREBASE_STORAGE_BUCKET || import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || firebaseConfigData.storageBucket,
+  messagingSenderId: import.meta.env.VITE_PENGATURAN_FIREBASE_MESSAGING_SENDER_ID || import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseConfigData.messagingSenderId,
+  appId: import.meta.env.VITE_PENGATURAN_FIREBASE_APP_ID || import.meta.env.VITE_FIREBASE_APP_ID || firebaseConfigData.appId,
+  measurementId: firebaseConfigData.measurementId
 };
 
 // Initialize Firebase
