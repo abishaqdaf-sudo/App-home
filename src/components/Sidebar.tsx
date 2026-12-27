@@ -73,16 +73,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ]
     },
     {
-group: "SISTEM & OUTPUT",
+      group: "SISTEM & OUTPUT",
       items: [
         { id: "laporan", label: "Pusat Laporan", icon: Printer },
         { id: "hak_akses", label: "Kelola Hak Akses", icon: ShieldCheck, highlight: true },
-        { id: "aktivasi_akun", label: "Aktivasi Akun", icon: UserCheck },
         { id: "pengaturan", label: "Pengaturan", icon: Settings },
         { id: "resetdb", label: "Hapus Isi Database", icon: Trash2, dangerous: true },
       ]
     }
   ];
+
   return (
     <>
       {/* Drawer backdrop */}
