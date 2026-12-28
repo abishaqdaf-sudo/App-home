@@ -256,7 +256,3 @@ body.is-authenticated.sidebar-collapsed .sidebar-reopen {
 /* Google logo visibility fix */
 .google-auth-btn .google-logo{display:inline-block!important;visibility:visible!important;opacity:1!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;flex:0 0 22px!important;overflow:visible!important;vertical-align:middle!important}
 .google-auth-btn .google-logo path{visibility:visible!important;opacity:1!important}
-
-.post-owner-actions{margin-left:auto;display:flex;gap:6px}
-.post-owner-actions .text-btn{font-size:12px}
-.danger-text{color:#d93025}

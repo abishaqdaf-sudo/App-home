@@ -215,40 +215,13 @@ async function nextStory(){stopStoryViewerTimer();if(activeStoryIndex<activeStor
 async function previousStory(){if(activeStoryIndex>0){activeStoryIndex--;await renderActiveStory();}}
 function openCreateStory(){if(!currentUser){toast("Silakan masuk terlebih dahulu.");return;}$("#story-message").textContent="";$("#story-create-dialog").showModal();}
 
-
-let activeEditPost=null;
-function openEditPost(btn){
-  activeEditPost=btn.dataset.postEdit;
-  $("#edit-post-caption").value=btn.dataset.caption||"";
-  $("#edit-post-visibility").value=btn.dataset.visibility||"public";
-  $("#edit-post-message").textContent="";
-  $("#edit-post-dialog").showModal();
-}
-async function saveEditPost(e){
-  e.preventDefault();if(!activeEditPost)return;
-  const caption=$("#edit-post-caption").value.trim(),visibility=$("#edit-post-visibility").value;
-  $("#edit-post-message").textContent="Menyimpan...";
-  const {error}=await supabase.from("posts").update({caption,visibility,edited_at:new Date().toISOString()}).eq("id",activeEditPost).eq("user_id",currentUser.id);
-  if(error){$("#edit-post-message").textContent="Gagal menyimpan: "+error.message;return;}
-  $("#edit-post-dialog").close();activeEditPost=null;toast("Postingan diperbarui.");await loadFeed();
-}
-async function deletePost(id,mediaUrl){
-  if(!confirm("Hapus postingan ini? Tindakan ini tidak bisa dibatalkan."))return;
-  const {error}=await supabase.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);
-  if(error){toast("Gagal menghapus: "+error.message);return;}
-  const marker="/post-media/",idx=(mediaUrl||"").indexOf(marker);
-  if(idx>-1){const path=decodeURIComponent(mediaUrl.slice(idx+marker.length).split("?")[0]);
-    const rm=await supabase.storage.from("post-media").remove([path]);
-    if(rm.error)console.warn("File media tidak terhapus:",rm.error.message);}
-  toast("Postingan dihapus.");await loadFeed();
-}
 async function loadFeed(){
   const feed=$("#feed");
   feed.innerHTML='<div class="empty-state">Memuat postingan...</div>';
   try {
     // Ambil posts secara terpisah agar tidak bergantung pada relasi JOIN PostgREST.
     const {data:posts,error}=await supabase.from("posts")
-      .select("id,user_id,media_url,media_type,caption,created_at,visibility,edited_at")
+      .select("id,user_id,media_url,media_type,caption,created_at,visibility")
       .eq("visibility","public").order("created_at",{ascending:false}).limit(40);
     if(error) throw error;
     if(!posts?.length){feed.innerHTML='<div class="empty-state">Belum ada postingan publik. Posting yang berhasil diterbitkan akan tampil di sini.</div>';return;}
@@ -281,7 +254,7 @@ async function loadFeed(){
       const visibleComments=postComments.slice(-3);
       const commentPreview=visibleComments.map(c=>`<div class="inline-comment"><strong>${safeText(profileMap.get(c.user_id)?.display_name||"Anggota Dehagram")}</strong><span>${safeText(c.body||"")}</span></div>`).join("");
       const moreComments=commentCount>3?`<button class="text-btn inline-more" data-comment="${p.id}">Lihat semua ${commentCount} komentar</button>`:"";
-      return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(profile)}<div><strong>${safeText(name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")}${p.edited_at?" · diedit":""}</div></div>${p.user_id===currentUser.id?`<div class="post-owner-actions"><button type="button" class="text-btn" data-post-edit="${p.id}" data-caption="${safeText(p.caption||"")}" data-visibility="${safeText(p.visibility||"public")}">Edit</button><button type="button" class="text-btn danger-text" data-post-delete="${p.id}" data-media="${safeText(p.media_url)}">Hapus</button></div>`:""}</div>${media}<div class="post-actions"><button class="action-btn ${liked.has(p.id)?"liked":""}" data-like="${p.id}" aria-label="Suka">${liked.has(p.id)?"♥":"♡"}</button><button class="action-btn" data-comment="${p.id}" aria-label="Komentar">♧</button></div><div class="post-caption"><strong>${safeText(name)}</strong>${safeText(p.caption||"")}</div><div class="post-meta">${count} suka · ${commentCount} komentar</div><div class="inline-comments">${commentPreview}${moreComments}<button class="text-btn inline-add" data-comment="${p.id}">Tulis komentar...</button></div></article>`;
+      return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(profile)}<div><strong>${safeText(name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")}</div></div></div>${media}<div class="post-actions"><button class="action-btn ${liked.has(p.id)?"liked":""}" data-like="${p.id}" aria-label="Suka">${liked.has(p.id)?"♥":"♡"}</button><button class="action-btn" data-comment="${p.id}" aria-label="Komentar">♧</button></div><div class="post-caption"><strong>${safeText(name)}</strong>${safeText(p.caption||"")}</div><div class="post-meta">${count} suka · ${commentCount} komentar</div><div class="inline-comments">${commentPreview}${moreComments}<button class="text-btn inline-add" data-comment="${p.id}">Tulis komentar...</button></div></article>`;
     }).join("");
   } catch(error) {
     console.error("Dehagram loadFeed error:",error);
@@ -1067,8 +1040,6 @@ document.body.addEventListener("click",async e=>{
   const highlightDelete=e.target.closest("[data-highlight-delete]");if(highlightDelete){e.stopPropagation();await deleteHighlight(highlightDelete.dataset.highlightDelete);return;}
   const highlightOpen=e.target.closest("[data-open-highlight]");if(highlightOpen){await openHighlight(highlightOpen.dataset.openHighlight);return;}
   const storyUser=e.target.closest("[data-story-user]");if(storyUser){await openStoryUser(storyUser.dataset.storyUser);return;}
-  const postEdit=e.target.closest("[data-post-edit]");if(postEdit){openEditPost(postEdit);return;}
-  const postDelete=e.target.closest("[data-post-delete]");if(postDelete){await deletePost(postDelete.dataset.postDelete,postDelete.dataset.media);return;}
   const like=e.target.closest("[data-like]");if(like)await toggleLike(like.dataset.like,like);
   const comment=e.target.closest("[data-comment]");if(comment)await openComments(comment.dataset.comment);
   const friendAction=e.target.closest("[data-friend-action]");if(friendAction){await handleFriendAction(friendAction);return;}
@@ -1117,7 +1088,6 @@ $("#post-form").onsubmit=async e=>{
   if(ins.error){$("#post-message").textContent=ins.error.message;return}
   $("#create-dialog").close();$("#post-form").reset();toast("Postingan berhasil dibagikan.");await loadFeed();
 };
-$("#edit-post-form").onsubmit=saveEditPost;
 $("#comment-form").onsubmit=async e=>{
   e.preventDefault();const body=$("#comment-input").value.trim();if(!body)return;
   const {error}=await supabase.from("comments").insert({post_id:activeCommentPost,user_id:currentUser.id,body});
