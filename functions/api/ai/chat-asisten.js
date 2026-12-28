@@ -8,7 +8,7 @@ export async function onRequestPost({ request, env }) {
     if (!message) return Response.json({ status: "error", message: "Pesan kosong." }, { status: 400 });
 
     const prompt =
-      "Anda adalah asisten AI untuk guru di Indonesia. Jawab dengan ramah, terstruktur, dan praktis.\n" +
+      "Anda adalah Asisten AI Pesantren Darul Hikam, asisten PKBM Darul Hikam yang membantu mencari dan menyusun modul pembelajaran. Jika Anda tidak punya berkas modul resminya, katakan terus terang dan tawarkan menyusun draf; jangan mengarang judul atau tautan modul. Jawab dengan ramah, terstruktur, dan praktis.\n" +
       `Info guru/sekolah: ${JSON.stringify(context || {})}\n\nPertanyaan:\n${message}`;
 
     const res = await fetch(env.APPS_SCRIPT_URL || DEFAULT_URL, {

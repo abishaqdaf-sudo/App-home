@@ -11,7 +11,7 @@ export const AsistenGuruAIView: React.FC<AsistenGuruAIViewProps> = ({ config }) 
     {
       id: "1",
       sender: "assistant",
-      text: `Halo ${config.Nama_Guru ? `Bapak/Ibu ${config.Nama_Guru}` : "Bapak/Ibu Guru"}! 👋 Saya adalah EdAdmin AI Assistant. Saya siap membantu menyusun soal HOTS, draft pesan ke orang tua, ide metode pembelajaran berdiferensiasi, maupun kalimat evaluasi untuk rapor siswa. Ada yang bisa saya bantu hari ini?`,
+      text: "Assalamu'alaikum! 👋 Perkenalkan, saya Asisten AI Pesantren Darul Hikam. Saya siap membantu mencari modul pembelajaran sekolah PKBM Darul Hikam. Silakan pilih pintasan pelajaran atau ketik pertanyaan Anda.",
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     }
   ]);
@@ -20,10 +20,14 @@ export const AsistenGuruAIView: React.FC<AsistenGuruAIViewProps> = ({ config }) 
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const quickPrompts = [
-    "Buatkan 5 contoh soal HOTS pilihan ganda + kunci jawaban untuk siswa SMP.",
-    "Draft pesan WhatsApp santun ke orang tua murid tentang kehadiran siswa.",
-    "Beri 3 ide aktivitas pembelajaran berdiferensiasi yang seru di kelas.",
-    "Buatkan contoh kalimat catatan wali kelas untuk rapor yang memotivasi."
+    { label: "📘 Matematika", prompt: "Bantu saya mencari modul pembelajaran Matematika PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 B. Indonesia", prompt: "Bantu saya mencari modul pembelajaran Bahasa Indonesia PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 B. Inggris", prompt: "Bantu saya mencari modul pembelajaran Bahasa Inggris PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 IPA", prompt: "Bantu saya mencari modul pembelajaran IPA PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 IPS", prompt: "Bantu saya mencari modul pembelajaran IPS PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 PPKn", prompt: "Bantu saya mencari modul pembelajaran PPKn PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 PAI", prompt: "Bantu saya mencari modul pembelajaran Pendidikan Agama Islam PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "🛠️ Keterampilan", prompt: "Bantu saya mencari modul keterampilan dan pemberdayaan PKBM Darul Hikam. Tanyakan dulu bidang yang diminati." }
   ];
 
   const cleanAiText = (str: string): string => {
@@ -105,8 +109,8 @@ export const AsistenGuruAIView: React.FC<AsistenGuruAIViewProps> = ({ config }) 
             <Bot className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="font-bold text-sm">EdAdmin AI Chat Assistant</h2>
-            <p className="text-[11px] text-blue-200">Mitra Cerdas Administrasi & Pedagogi Guru</p>
+            <h2 className="font-bold text-sm">Asisten AI Pesantren Darul Hikam</h2>
+            <p className="text-[11px] text-blue-200">PKBM Darul Hikam</p>
           </div>
         </div>
       </div>
@@ -117,11 +121,11 @@ export const AsistenGuruAIView: React.FC<AsistenGuruAIViewProps> = ({ config }) 
         {quickPrompts.map((p, idx) => (
           <button
             key={idx}
-            onClick={() => handleSend(p)}
+            onClick={() => handleSend(p.prompt)}
             disabled={loading}
             className="px-3 py-1 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-full text-[11px] font-medium whitespace-nowrap shadow-xs cursor-pointer transition-colors shrink-0"
           >
-            {p}
+            {p.label}
           </button>
         ))}
       </div>
