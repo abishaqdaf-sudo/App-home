@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { auth } from "../lib/firebase";
+import { auth, subscribeUserApprovals, updateUserApprovalStatus } from "../lib/firebase";
 import { RefreshCw, ShieldCheck, UserCheck, UserX, Clock3, AlertCircle } from "lucide-react";
 
 type Account = {
@@ -15,7 +15,9 @@ type Account = {
 };
 
 export function AktivasiAkunMenu() {
-  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [authAccounts, setAuthAccounts] = useState<Account[]>([]);
+  const [approvals, setApprovals] = useState<any[]>([]);
+  const [apiWarning, setApiWarning] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyUid, setBusyUid] = useState("");
   const [error, setError] = useState("");
@@ -34,11 +36,13 @@ export function AktivasiAkunMenu() {
         headers: { Authorization: `Bearer ${idToken}` },
         cache: "no-store",
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Gagal memuat daftar akun.");
-      setAccounts(data.accounts || []);
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.accounts) throw new Error(data?.error || `Endpoint /api/admin/accounts tidak tersedia (${response.status}).`);
+      setAuthAccounts(data.accounts);
+      setApiWarning("");
     } catch (err: any) {
-      setError(err?.message || "Gagal menghubungi server penerimaan akun.");
+      setAuthAccounts([]);
+      setApiWarning(err?.message || "Gagal menghubungi server penerimaan akun.");
     } finally {
       setLoading(false);
     }
@@ -47,6 +51,30 @@ export function AktivasiAkunMenu() {
   useEffect(() => {
     loadAccounts();
   }, [loadAccounts]);
+
+  // Pengajuan akun dibaca realtime dari Firestore, jadi pendaftar baru langsung muncul.
+  useEffect(() => subscribeUserApprovals(
+    setApprovals,
+    (err) => setError(`Gagal membaca pengajuan akun: ${err?.message || err}`)
+  ), []);
+
+  // Gabungkan akun Authentication (jika server tersedia) dengan pengajuan di Firestore.
+  const merged = new Map<string, Account>(authAccounts.map((item) => [item.uid, item]));
+  for (const item of approvals) {
+    const existing = merged.get(item.id);
+    if (existing?.isAdmin) continue;
+    merged.set(item.id, {
+      ...existing,
+      uid: item.id,
+      email: item.email || existing?.email || "",
+      name: item.name || existing?.name,
+      photoURL: item.photoURL || existing?.photoURL,
+      createdAt: existing?.createdAt || item.requestedAt,
+      status: item.status || "MENUNGGU",
+      role: item.role || existing?.role,
+    });
+  }
+  const accounts = Array.from(merged.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
 
   const changeStatus = async (account: Account, status: "AKTIF" | "NON AKTIF") => {
     if (account.isAdmin) return;
@@ -59,20 +87,24 @@ export function AktivasiAkunMenu() {
     setError("");
     setNotice("");
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) throw new Error("Sesi admin berakhir. Silakan masuk kembali.");
-      const idToken = await currentUser.getIdToken(true);
-      const response = await fetch("/api/admin/accounts", {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ uid: account.uid, status }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Gagal mengubah status akun.");
-      setAccounts((prev) => prev.map((item) => item.uid === account.uid ? { ...item, status } : item));
+      if (approvals.some((item) => item.id === account.uid)) {
+        await updateUserApprovalStatus(account.uid, status);
+      } else {
+        const currentUser = auth.currentUser;
+        if (!currentUser) throw new Error("Sesi admin berakhir. Silakan masuk kembali.");
+        const idToken = await currentUser.getIdToken(true);
+        const response = await fetch("/api/admin/accounts", {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ uid: account.uid, status }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Gagal mengubah status akun.");
+        setAuthAccounts((prev) => prev.map((item) => item.uid === account.uid ? { ...item, status } : item));
+      }
       setNotice(`${account.email} berhasil diubah menjadi ${status}.`);
     } catch (err: any) {
       setError(err?.message || "Gagal mengubah status akun.");
@@ -101,7 +133,7 @@ export function AktivasiAkunMenu() {
               <h2 className="text-lg font-bold text-slate-800 dark:text-white">Penerimaan Akun Guru</h2>
             </div>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Semua akun yang terdaftar di Firebase Authentication ditampilkan di halaman ini.
+              Akun yang mendaftar atau mengajukan akses tampil di halaman ini.
             </p>
           </div>
           <button
@@ -137,6 +169,11 @@ export function AktivasiAkunMenu() {
           <span>{error}</span>
         </div>
       )}
+      {apiWarning && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+          Hanya pengajuan dari database yang ditampilkan. Daftar lengkap Authentication belum bisa dimuat: {apiWarning}
+        </div>
+      )}
       {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">{notice}</div>}
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
@@ -154,8 +191,8 @@ export function AktivasiAkunMenu() {
           </select>
         </div>
 
-        {loading ? (
-          <div className="p-10 text-center text-sm text-slate-500">Memuat seluruh akun Firebase Authentication...</div>
+        {loading && accounts.length === 0 ? (
+          <div className="p-10 text-center text-sm text-slate-500">Memuat daftar akun...</div>
         ) : filtered.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-500">Tidak ada akun pada kategori ini.</div>
         ) : (

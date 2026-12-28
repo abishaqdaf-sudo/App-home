@@ -81,12 +81,38 @@ export function getCurrentUserUid(): string {
 }
 
 /**
+ * Pastikan akun punya dokumen user_approvals agar muncul di Penerimaan Akun.
+ * Dokumen yang sudah ada tidak diubah. Kegagalan tidak menghentikan login/daftar.
+ */
+async function ensureApprovalRequest(user: User, name?: string): Promise<void> {
+  const email = (user.email || "").toLowerCase();
+  if (!email || email === "abishaqdaf@gmail.com") return;
+  try {
+    const docRef = doc(firestore, "user_approvals", user.uid);
+    if ((await getDoc(docRef)).exists()) return;
+    await setDoc(docRef, {
+      id: user.uid,
+      email,
+      name: name || user.displayName || email,
+      photoURL: user.photoURL || "",
+      role: "Guru",
+      reason: "",
+      status: "MENUNGGU",
+      requestedAt: Date.now()
+    });
+  } catch (error) {
+    console.warn("Gagal membuat pengajuan akses:", error);
+  }
+}
+
+/**
  * Sign in with Google Popup via Firebase Authentication (Spark Plan compatible)
  */
 export async function signInWithGoogle(): Promise<User> {
   try {
     const result = await signInWithPopup(auth, googleProvider);
     const user = result.user;
+    await ensureApprovalRequest(user);
     
     // Store user session and UID in localStorage
     const token = await user.getIdToken();
@@ -118,6 +144,7 @@ export async function signInWithGoogle(): Promise<User> {
 export async function signInWithEmail(email: string, password: string): Promise<User> {
   const result = await signInWithEmailAndPassword(auth, email.trim(), password);
   const user = result.user;
+  await ensureApprovalRequest(user);
   const token = await user.getIdToken();
   localStorage.setItem("edadmin_auth_token", token);
   localStorage.setItem("edadmin_user_uid", user.uid);
@@ -138,6 +165,7 @@ export async function signInWithEmail(email: string, password: string): Promise<
 export async function registerWithEmail(email: string, password: string, fullName: string): Promise<User> {
   const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
   if (fullName.trim()) await updateProfile(result.user, { displayName: fullName.trim() });
+  await ensureApprovalRequest(result.user, fullName.trim());
   await sendEmailVerification(result.user);
   await logOut();
   return result.user;
