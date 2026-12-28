@@ -73,7 +73,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
             <GraduationCap className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white flex items-center justify-center gap-2">
-            Aplikasi Guru AI <Sparkles className="w-5 h-5 text-amber-400" />
+            PKBM DARUL HIKAM <Sparkles className="w-5 h-5 text-amber-400" />
           </h1>
           <p className="text-slate-400 text-sm mt-1">
             Sistem Administrasi Guru Digital & Asisten Cerdas
