@@ -81,7 +81,7 @@ async function verifyAdmin(request) {
   if (!response.ok) return null;
   const data = await response.json();
   const user = data.users?.[0];
-  if (!user || String(user.email || "").toLowerCase() !== ADMIN_EMAIL || user.emailVerified !== true) return null;
+  if (!user || String(user.email || "").toLowerCase() !== ADMIN_EMAIL) return null;
   return user;
 }
 

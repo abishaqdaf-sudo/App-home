@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { GraduationCap, ShieldCheck, AlertCircle, Sun, Moon, Sparkles, CheckCircle2, Database, Lock, ArrowRight, UserCheck, Clock, Send, Mail, KeyRound, Eye, EyeOff } from "lucide-react";
-import { signInWithGoogle, signInWithEmail, registerWithEmail, resetEmailPassword, resendCurrentEmailVerification, checkUserApprovalStatus, requestUserAccess, logOut } from "../lib/firebase";
+import { GraduationCap, ShieldCheck, AlertCircle, Sun, Moon, Sparkles, CheckCircle2, Database, Lock, ArrowRight, UserCheck, Clock, Send } from "lucide-react";
+import { signInWithGoogle, checkUserApprovalStatus, requestUserAccess, logOut } from "../lib/firebase";
 
 interface LoginViewProps {
   onLoginSuccess: () => void;
@@ -14,94 +14,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
   onToggleDarkMode,
 }) => {
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [emailLoading, setEmailLoading] = useState(false);
-  const [authMode, setAuthMode] = useState<"login" | "register">("login");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [pendingUser, setPendingUser] = useState<{ uid: string; email: string; name: string; photoURL?: string } | null>(null);
   const [requestSent, setRequestSent] = useState(false);
   const [requestRole, setRequestRole] = useState("Guru");
   const [requestReason, setRequestReason] = useState("");
-
-  const handleEmailAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setEmailLoading(true);
-    setErrorMsg(null);
-    setPendingUser(null);
-    setRequestSent(false);
-    try {
-      if (authMode === "register") {
-        if (!fullName.trim()) throw new Error("Nama lengkap wajib diisi.");
-        if (password.length < 6) throw new Error("Kata sandi minimal 6 karakter.");
-        await registerWithEmail(email, password, fullName);
-        setAuthMode("login");
-        setPassword("");
-        setErrorMsg("Pendaftaran berhasil. Kami telah mengirim tautan verifikasi ke email Anda. Verifikasi email, lalu masuk kembali untuk mengajukan hak akses.");
-        return;
-      }
-
-      const user = await signInWithEmail(email, password);
-      if (!user.email) throw new Error("Akun ini tidak memiliki alamat email.");
-      if (!user.emailVerified) {
-        try { await resendCurrentEmailVerification(); } catch {}
-        await logOut();
-        setErrorMsg("Email belum diverifikasi. Tautan verifikasi telah dikirim ulang jika memungkinkan. Periksa Inbox atau Spam, lalu masuk kembali.");
-        return;
-      }
-
-      const normalizedEmail = user.email.toLowerCase();
-      if (normalizedEmail === "abishaqdaf@gmail.com") {
-        onLoginSuccess();
-        return;
-      }
-
-      const status = await checkUserApprovalStatus(user.email, user.uid);
-      if (status === "AKTIF") {
-        onLoginSuccess();
-      } else if (status === "MENUNGGU") {
-        setPendingUser({ uid: user.uid, email: user.email, name: user.displayName || user.email });
-        setErrorMsg("Akun Anda sedang menunggu persetujuan Admin.");
-      } else if (status === "NON AKTIF") {
-        await logOut();
-        setErrorMsg("Akun Anda telah dinonaktifkan oleh Admin.");
-      } else {
-        setPendingUser({ uid: user.uid, email: user.email, name: user.displayName || fullName || user.email });
-        setErrorMsg("Akun belum memiliki hak akses. Silakan ajukan akses kepada Admin.");
-      }
-    } catch (err: any) {
-      const code = err?.code || "";
-      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
-        setErrorMsg("Email atau kata sandi tidak sesuai.");
-      } else if (code === "auth/email-already-in-use") {
-        setErrorMsg("Email sudah terdaftar. Silakan gunakan menu Masuk.");
-      } else if (code === "auth/weak-password") {
-        setErrorMsg("Kata sandi terlalu lemah. Gunakan minimal 6 karakter.");
-      } else {
-        setErrorMsg(err?.message || "Proses email gagal. Periksa koneksi dan pengaturan Firebase Authentication.");
-      }
-    } finally {
-      setEmailLoading(false);
-    }
-  };
-
-  const handleForgotPassword = async () => {
-    if (!email.trim()) {
-      setErrorMsg("Masukkan alamat email terlebih dahulu untuk reset kata sandi.");
-      return;
-    }
-    setEmailLoading(true);
-    try {
-      await resetEmailPassword(email);
-      setErrorMsg("Tautan reset kata sandi telah dikirim. Periksa Inbox atau Spam.");
-    } catch (err: any) {
-      setErrorMsg(err?.message || "Gagal mengirim tautan reset kata sandi.");
-    } finally {
-      setEmailLoading(false);
-    }
-  };
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
@@ -126,13 +43,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
         if (status === "AKTIF") {
           onLoginSuccess();
         } else if (status === "MENUNGGU") {
+          await logOut();
           setPendingUser({ uid: user.uid, email: user.email, name: user.displayName || user.email, photoURL: user.photoURL || undefined });
           setErrorMsg("Akun Anda sedang MENUNGGU persetujuan aktivasi dari Admin (abishaqdaf@gmail.com). Silakan hubungi admin atau tunggu hingga diaktifkan.");
         } else if (status === "NON AKTIF") {
           await logOut();
           setErrorMsg("Akun Anda telah dinonaktifkan oleh Admin.");
         } else {
-          // BELUM_MENGAJUKAN: pertahankan sesi agar permintaan dapat ditulis ke Firestore.
+          // BELUM_MENGAJUKAN
           setPendingUser({ uid: user.uid, email: user.email, name: user.displayName || user.email, photoURL: user.photoURL || undefined });
           setErrorMsg("Akun Google Anda belum memiliki hak akses. Klik tombol di bawah untuk meminta akses guru ke Admin.");
         }
@@ -159,7 +77,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
     try {
       await requestUserAccess({ ...pendingUser, role: requestRole, reason: requestReason });
       setRequestSent(true);
-      await logOut();
       setErrorMsg("Pengajuan hak akses berhasil dikirim! Status Anda saat ini MENUNGGU aktivasi dari Admin (abishaqdaf@gmail.com).");
     } catch (err: any) {
       setErrorMsg(err?.message || "Gagal mengirim permintaan hak akses.");
@@ -233,13 +150,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
           <div className="space-y-1.5 text-center">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold">
               <UserCheck className="w-3.5 h-3.5" />
-              <span>Pilih Metode Masuk: Email atau Gmail</span>
+              <span>Autentikasi Khusus Akun Google</span>
             </div>
             <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white pt-1">
-              Masuk ke Aplikasi Guru AI
+              Masuk dengan Akun Google
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Masuk menggunakan email dan kata sandi atau akun Google. Anggota baru harus mengajukan hak akses dan menunggu persetujuan Admin.
+              Hanya akun terverifikasi admin (abishaqdaf@gmail.com) atau yang telah diaktifkan yang dapat masuk.
             </p>
           </div>
 
@@ -286,47 +203,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </div>
           )}
 
-          {/* EMAIL / PASSWORD AUTHENTICATION */}
-          <form onSubmit={handleEmailAuth} className="space-y-3">
-            {authMode === "register" && (
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Nama lengkap
-                <input value={fullName} onChange={(e) => setFullName(e.target.value)} required autoComplete="name" placeholder="Nama lengkap Anda" className="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
-              </label>
-            )}
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Email
-              <span className="relative block mt-1">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="nama@email.com" className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-10 pr-3 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
-              </span>
-            </label>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Kata sandi
-              <span className="relative block mt-1">
-                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} autoComplete={authMode === "login" ? "current-password" : "new-password"} placeholder="Minimal 6 karakter" className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-10 pr-11 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" aria-label="Tampilkan kata sandi">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
-              </span>
-            </label>
-            <button type="submit" disabled={emailLoading || googleLoading} className="w-full py-3.5 px-4 bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold text-sm rounded-2xl shadow-md flex items-center justify-center gap-2">
-              {emailLoading ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Mail className="w-4 h-4" />}
-              {authMode === "login" ? "Masuk dengan Email" : "Daftar dengan Email"}
-            </button>
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <button type="button" onClick={() => { setAuthMode(authMode === "login" ? "register" : "login"); setErrorMsg(null); }} className="font-bold text-blue-700 dark:text-blue-400 hover:underline">
-                {authMode === "login" ? "Belum punya akun? Daftar" : "Sudah punya akun? Masuk"}
-              </button>
-              {authMode === "login" && <button type="button" onClick={handleForgotPassword} disabled={emailLoading} className="text-slate-500 hover:text-blue-600 hover:underline">Lupa kata sandi?</button>}
-            </div>
-          </form>
-
-          <div className="flex items-center gap-3 text-[10px] font-bold text-slate-400">
-            <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-            ATAU
-            <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-          </div>
-
           {/* GOOGLE SIGN-IN PRIMARY BUTTON */}
           <div className="space-y-4">
             <button
@@ -360,7 +236,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
                     />
                   </svg>
-                  <span className="font-extrabold text-sm text-slate-800 dark:text-white">Masuk dengan Gmail / Google</span>
+                  <span className="font-extrabold text-sm text-slate-800 dark:text-white">Lanjutkan dengan Google</span>
                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform ml-auto" />
                 </>
               )}

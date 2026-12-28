@@ -3,11 +3,6 @@ import {
   getAuth, 
   GoogleAuthProvider, 
   signInWithPopup, 
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  updateProfile,
   signOut, 
   onAuthStateChanged, 
   User 
@@ -39,15 +34,13 @@ import {
 
 // Firebase Configuration dynamically resolved from Environment Variables
 const firebaseConfig = {
-  // Gunakan project Firebase aplikasi Guru AI yang baru.
-  // Kredensial wajib diisi melalui environment variables; jangan fallback ke config lama di ZIP.
-  apiKey: import.meta.env.VITE_PENGATURAN_FIREBASE_API_KEY || import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCfxev_he7MZlZIcOntrjbyrxorw7URgVU",
-  authDomain: import.meta.env.VITE_PENGATURAN_FIREBASE_AUTH_DOMAIN || import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "adminpkbm-54583.firebaseapp.com",
-  projectId: import.meta.env.VITE_PENGATURAN_FIREBASE_PROJECT_ID || import.meta.env.VITE_FIREBASE_PROJECT_ID || "adminpkbm-54583",
-  storageBucket: import.meta.env.VITE_PENGATURAN_FIREBASE_STORAGE_BUCKET || import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "adminpkbm-54583.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_PENGATURAN_FIREBASE_MESSAGING_SENDER_ID || import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "",
-  appId: import.meta.env.VITE_PENGATURAN_FIREBASE_APP_ID || import.meta.env.VITE_FIREBASE_APP_ID || "",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || undefined
+  apiKey: import.meta.env.VITE_PENGATURAN_FIREBASE_API_KEY || import.meta.env.VITE_FIREBASE_API_KEY || firebaseConfigData.apiKey,
+  authDomain: import.meta.env.VITE_PENGATURAN_FIREBASE_AUTH_DOMAIN || import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || firebaseConfigData.authDomain,
+  projectId: import.meta.env.VITE_PENGATURAN_FIREBASE_PROJECT_ID || import.meta.env.VITE_FIREBASE_PROJECT_ID || firebaseConfigData.projectId,
+  storageBucket: import.meta.env.VITE_PENGATURAN_FIREBASE_STORAGE_BUCKET || import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || firebaseConfigData.storageBucket,
+  messagingSenderId: import.meta.env.VITE_PENGATURAN_FIREBASE_MESSAGING_SENDER_ID || import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseConfigData.messagingSenderId,
+  appId: import.meta.env.VITE_PENGATURAN_FIREBASE_APP_ID || import.meta.env.VITE_FIREBASE_APP_ID || firebaseConfigData.appId,
+  measurementId: firebaseConfigData.measurementId
 };
 
 // Initialize Firebase
@@ -111,49 +104,6 @@ export async function signInWithGoogle(): Promise<User> {
     console.error("Firebase Google Sign-In error:", error);
     throw error;
   }
-}
-
-/**
- * Login menggunakan email dan kata sandi Firebase.
- */
-export async function signInWithEmail(email: string, password: string): Promise<User> {
-  const result = await signInWithEmailAndPassword(auth, email.trim(), password);
-  const user = result.user;
-  const token = await user.getIdToken();
-  localStorage.setItem("edadmin_auth_token", token);
-  localStorage.setItem("edadmin_user_uid", user.uid);
-  localStorage.setItem("edadmin_user", JSON.stringify({
-    uid: user.uid,
-    email: user.email,
-    name: user.displayName || user.email || "Pengguna",
-    photoURL: user.photoURL || "",
-    provider: "password"
-  }));
-  if (typeof window !== "undefined") window.dispatchEvent(new Event("storage"));
-  return user;
-}
-
-/**
- * Pendaftaran email/password. Pengguna wajib memverifikasi email sebelum akses.
- */
-export async function registerWithEmail(email: string, password: string, fullName: string): Promise<User> {
-  const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
-  if (fullName.trim()) await updateProfile(result.user, { displayName: fullName.trim() });
-  await sendEmailVerification(result.user);
-  await logOut();
-  return result.user;
-}
-
-export async function resendCurrentEmailVerification(): Promise<void> {
-  if (!auth.currentUser) throw new Error("Silakan masuk kembali untuk mengirim verifikasi.");
-  await sendEmailVerification(auth.currentUser);
-}
-
-/**
- * Kirim tautan reset kata sandi ke email pengguna.
- */
-export async function resetEmailPassword(email: string): Promise<void> {
-  await sendPasswordResetEmail(auth, email.trim());
 }
 
 /**

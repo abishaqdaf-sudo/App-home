@@ -157,15 +157,13 @@ export default function App() {
       setCurrentUid(user.uid);
       const email = (user.email || "").toLowerCase();
       if (email === "abishaqdaf@gmail.com") {
-        setIsAuthenticated(user.emailVerified === true);
-        if (!user.emailVerified) await logOut();
+        setIsAuthenticated(true);
         return;
       }
       try {
         const status = await checkUserApprovalStatus(email, user.uid);
-        // Pengguna belum disetujui tetap berada di layar login agar dapat mengirim
-        // permintaan akses miliknya sendiri ke user_approvals.
         setIsAuthenticated(status === "AKTIF");
+        if (status !== "AKTIF") await logOut();
       } catch (error) {
         console.error("Gagal memverifikasi hak akses:", error);
         setIsAuthenticated(false);
