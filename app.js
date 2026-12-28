@@ -1,8 +1,18 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, updateProfile, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { firebaseConfig, SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
 const $ = (s) => document.querySelector(s);
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const firebaseApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const firebaseAuth = getAuth(firebaseApp);
+let firebaseUser = null;
+// Supabase memakai Firebase ID token sebagai Third-Party Auth JWT.
+// Aktifkan integrasi Firebase di Supabase Dashboard sebelum deploy.
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  accessToken: async () => firebaseUser ? await firebaseUser.getIdToken() : null
+});
 let currentUser = null, currentProfile = null, signUpMode = false, activeCommentPost = null;
 let notificationChannel = null, messageChannel = null, activeChatUser = null;
 let presenceChannel = null, typingChannel = null, typingStopTimer = null, remoteTypingTimer = null;
@@ -23,7 +33,7 @@ async function loadProfile(){
   const {data,error}=await supabase.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
   if(error) throw error;
   currentProfile=data;
-  if(!data){const name=currentUser.user_metadata?.display_name||currentUser.email.split("@")[0];const res=await supabase.from("profiles").upsert({id:currentUser.id,display_name:name}).select().single();if(res.error)throw res.error;currentProfile=res.data}
+  if(!data){const name=currentUser.displayName||currentUser.email.split("@")[0];const res=await supabase.from("profiles").upsert({id:currentUser.id,display_name:name}).select().single();if(res.error)throw res.error;currentProfile=res.data}
   $("#mini-name").textContent=currentProfile.display_name||"Pengguna";$("#mini-email").textContent=currentUser.email;$("#mini-avatar").innerHTML=currentProfile.avatar_url?`<img src="${safeText(currentProfile.avatar_url)}" alt="Foto profil">`:safeText(initials(currentProfile.display_name));
 }
 async function refresh(){
@@ -926,17 +936,34 @@ async function openComments(postId){
     `<div class="comment"><strong>${safeText(names.get(c.user_id)||"Anggota Dehagram")}</strong>${safeText(c.body)}</div>`
   ).join("");
 }
-$("#toggle-auth").onclick=()=>{signUpMode=!signUpMode;$("#name-field").classList.toggle("hidden",!signUpMode);$("#auth-submit").textContent=signUpMode?"Daftar":"Masuk";$("#toggle-auth").textContent=signUpMode?"Masuk":"Daftar";$("#auth-prompt").textContent=signUpMode?"Sudah punya akun?":"Belum punya akun?";$("#auth-message").textContent=""};
+$("#toggle-auth").onclick=()=>{signUpMode=!signUpMode;$("#name-field").classList.toggle("hidden",!signUpMode);$("#auth-submit").textContent=signUpMode?"Daftar dengan Email":"Masuk dengan Email";$("#toggle-auth").textContent=signUpMode?"Masuk":"Daftar";$("#auth-prompt").textContent=signUpMode?"Sudah punya akun?":"Belum punya akun?";$("#auth-message").textContent=""};
 $("#auth-form").onsubmit=async e=>{
-  e.preventDefault();$("#auth-message").textContent="Memproses...";
+  e.preventDefault();const message=$("#auth-message");message.textContent="Memproses...";
   const email=$("#email").value.trim(),password=$("#password").value;
-  let result;
-  if(signUpMode)result=await supabase.auth.signUp({email,password,options:{data:{display_name:$("#display-name").value.trim()||email.split("@")[0]}}});
-  else result=await supabase.auth.signInWithPassword({email,password});
-  if(result.error){$("#auth-message").textContent=result.error.message;return}
-  if(signUpMode&&!result.data.session){$("#auth-message").textContent="Pendaftaran berhasil. Periksa email untuk verifikasi, lalu masuk.";return}
-  currentUser=result.data.user;await startApp();
+  try{
+    if(signUpMode){
+      const credential=await createUserWithEmailAndPassword(firebaseAuth,email,password);
+      const displayName=$("#display-name").value.trim()||email.split("@")[0];
+      await updateProfile(credential.user,{displayName});
+      try{await sendEmailVerification(credential.user)}catch(verificationError){console.warn("Email verifikasi tidak terkirim:",verificationError)}
+      message.textContent="Akun berhasil dibuat. Silakan periksa email untuk verifikasi.";
+    }else{
+      await signInWithEmailAndPassword(firebaseAuth,email,password);
+      message.textContent="Login berhasil. Membuka Dehagram...";
+    }
+  }catch(error){message.textContent=authErrorMessage(error)}
 };
+const googleProvider=new GoogleAuthProvider();
+googleProvider.setCustomParameters({prompt:"select_account"});
+$("#google-login-btn").onclick=async()=>{
+  const message=$("#auth-message");message.textContent="Membuka login Google...";
+  try{await signInWithPopup(firebaseAuth,googleProvider);message.textContent="Login Google berhasil. Membuka Dehagram..."}
+  catch(error){message.textContent=authErrorMessage(error)}
+};
+function authErrorMessage(error){
+  const messages={"auth/email-already-in-use":"Email sudah terdaftar. Silakan masuk.","auth/invalid-email":"Format email tidak valid.","auth/weak-password":"Password minimal 6 karakter.","auth/invalid-credential":"Email atau password salah.","auth/user-not-found":"Akun tidak ditemukan. Silakan daftar terlebih dahulu.","auth/popup-closed-by-user":"Jendela login Google ditutup sebelum selesai.","auth/unauthorized-domain":"Domain website belum ditambahkan ke Firebase Authentication → Settings → Authorized domains."};
+  return messages[error?.code]||error?.message||"Login gagal. Silakan coba lagi.";
+}
 function setSidebarCollapsed(collapsed){
   const isCollapsed=Boolean(collapsed&&currentUser);
   document.body.classList.toggle("sidebar-collapsed",isCollapsed);
@@ -957,7 +984,7 @@ async function startApp(){
     await refresh();
   }catch(e){toast(e.message);showAuth()}
 }
-$("#logout-btn").onclick=async()=>{closeLiveResources();closeMobileMenu();if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){supabase.removeChannel(presenceChannel);presenceChannel=null;}closeTypingChannel();onlineUserIds=new Set();await supabase.auth.signOut();currentUser=null;showAuth()};
+$("#logout-btn").onclick=async()=>{closeLiveResources();closeMobileMenu();if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){supabase.removeChannel(presenceChannel);presenceChannel=null;}closeTypingChannel();onlineUserIds=new Set();await signOut(firebaseAuth);currentUser=null;showAuth()};
 $("#story-form").onsubmit=async e=>{
   e.preventDefault();
   const file=$("#story-file").files[0];if(!file)return;
@@ -1098,5 +1125,7 @@ $("#profile-form").onsubmit=async e=>{
   if(coverFile&&oldCoverUrl&&oldCoverUrl.includes("/cover-media/")){const oldPath=oldCoverUrl.split("/cover-media/").pop().split("?")[0];if(oldPath)await supabase.storage.from("cover-media").remove([decodeURIComponent(oldPath)]);}
   if(file&&oldUrl&&oldUrl.includes("/avatar-media/")){const oldPath=oldUrl.split("/avatar-media/").pop().split("?")[0];if(oldPath)await supabase.storage.from("avatar-media").remove([decodeURIComponent(oldPath)]);}
 };
-const {data:{session}}=await supabase.auth.getSession();currentUser=session?.user||null;await startApp();
-supabase.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(currentUser)startApp();else showAuth()});
+onAuthStateChanged(firebaseAuth,async user=>{
+  firebaseUser=user;currentUser=user;
+  if(user){$("#auth-message").textContent="";await startApp()}else{currentProfile=null;showAuth()}
+});

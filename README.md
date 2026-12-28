@@ -160,3 +160,16 @@ Catatan: hadiah tahap ini hanya apresiasi virtual tanpa koin, uang, atau pembaya
 - Fitur memakai WebRTC peer-to-peer dan Supabase Realtime Broadcast; tidak memerlukan migrasi SQL tambahan.
 - Untuk uji coba, gunakan HTTPS dan dua akun/perangkat. Koneksi lintas jaringan yang ketat mungkin membutuhkan TURN server; implementasi beta ini hanya mengonfigurasi STUN publik.
 - Host dapat mengakhiri siaran untuk menutup seluruh koneksi. Co-host dapat keluar dengan meninggalkan ruang Live.
+
+
+## Login Firebase (Email/Password dan Google)
+Aplikasi ini menggunakan Firebase Authentication untuk login dan Supabase tetap digunakan untuk database, Realtime, serta Storage. Supabase menerima Firebase ID token sebagai Third-Party Auth JWT.
+
+**Wajib disiapkan sebelum hosting:**
+1. Firebase Console → Authentication → Get started → aktifkan Email/Password dan Google.
+2. Firebase Console → Authentication → Settings → Authorized domains: tambahkan domain hosting, misalnya `dehagram.darul-hikam.pages.dev` (tambahkan domain preview bila diperlukan).
+3. Supabase Dashboard untuk proyek `tbfvrmxaodgupinvnucy` → Authentication → Sign In / Providers atau Third-Party Auth → Firebase: aktifkan Firebase integration dan masukkan Firebase Project ID `darulhikam-1938e`. Nama menu dapat berbeda menurut versi dashboard.
+4. Pastikan RLS policies Supabase mengizinkan pengguna dengan JWT Firebase dan `auth.uid()` sesuai UID Firebase. Jangan mematikan RLS.
+5. Deploy isi folder `App-home-dehagram` ke hosting statis (root harus berisi `index.html`, `app.js`, `config.js`, dan `styles.css`). Tidak perlu build command.
+
+**Catatan:** Jika langkah integrasi Firebase pada Supabase belum dilakukan, pengguna mungkin berhasil login ke Firebase tetapi permintaan data Dehagram akan ditolak oleh Supabase. Pengaturan Dashboard tersebut tidak dapat dilakukan hanya dengan mengubah HTML.
