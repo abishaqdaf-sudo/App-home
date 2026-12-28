@@ -3,6 +3,11 @@ import {
   getAuth, 
   GoogleAuthProvider, 
   signInWithPopup, 
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  updateProfile,
   signOut, 
   onAuthStateChanged, 
   User 
@@ -32,14 +37,15 @@ import {
   Pengaturan 
 } from "../types";
 
-// Firebase Configuration dynamically resolved from Environment Variables
+// Satu-satunya sumber konfigurasi Firebase: firebase-applet-config.json.
+// Environment variable lama sengaja diabaikan agar tidak menimpa proyek aktif.
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_PENGATURAN_FIREBASE_API_KEY || import.meta.env.VITE_FIREBASE_API_KEY || firebaseConfigData.apiKey,
-  authDomain: import.meta.env.VITE_PENGATURAN_FIREBASE_AUTH_DOMAIN || import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || firebaseConfigData.authDomain,
-  projectId: import.meta.env.VITE_PENGATURAN_FIREBASE_PROJECT_ID || import.meta.env.VITE_FIREBASE_PROJECT_ID || firebaseConfigData.projectId,
-  storageBucket: import.meta.env.VITE_PENGATURAN_FIREBASE_STORAGE_BUCKET || import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || firebaseConfigData.storageBucket,
-  messagingSenderId: import.meta.env.VITE_PENGATURAN_FIREBASE_MESSAGING_SENDER_ID || import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseConfigData.messagingSenderId,
-  appId: import.meta.env.VITE_PENGATURAN_FIREBASE_APP_ID || import.meta.env.VITE_FIREBASE_APP_ID || firebaseConfigData.appId,
+  apiKey: firebaseConfigData.apiKey,
+  authDomain: firebaseConfigData.authDomain,
+  projectId: firebaseConfigData.projectId,
+  storageBucket: firebaseConfigData.storageBucket,
+  messagingSenderId: firebaseConfigData.messagingSenderId,
+  appId: firebaseConfigData.appId,
   measurementId: firebaseConfigData.measurementId
 };
 
@@ -107,6 +113,49 @@ export async function signInWithGoogle(): Promise<User> {
 }
 
 /**
+ * Login menggunakan email dan kata sandi Firebase.
+ */
+export async function signInWithEmail(email: string, password: string): Promise<User> {
+  const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+  const user = result.user;
+  const token = await user.getIdToken();
+  localStorage.setItem("edadmin_auth_token", token);
+  localStorage.setItem("edadmin_user_uid", user.uid);
+  localStorage.setItem("edadmin_user", JSON.stringify({
+    uid: user.uid,
+    email: user.email,
+    name: user.displayName || user.email || "Pengguna",
+    photoURL: user.photoURL || "",
+    provider: "password"
+  }));
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("storage"));
+  return user;
+}
+
+/**
+ * Pendaftaran email/password. Pengguna wajib memverifikasi email sebelum akses.
+ */
+export async function registerWithEmail(email: string, password: string, fullName: string): Promise<User> {
+  const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  if (fullName.trim()) await updateProfile(result.user, { displayName: fullName.trim() });
+  await sendEmailVerification(result.user);
+  await logOut();
+  return result.user;
+}
+
+export async function resendCurrentEmailVerification(): Promise<void> {
+  if (!auth.currentUser) throw new Error("Silakan masuk kembali untuk mengirim verifikasi.");
+  await sendEmailVerification(auth.currentUser);
+}
+
+/**
+ * Kirim tautan reset kata sandi ke email pengguna.
+ */
+export async function resetEmailPassword(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email.trim());
+}
+
+/**
  * Sign out from Firebase Auth and clear local credentials
  */
 export async function logOut(): Promise<void> {
@@ -144,7 +193,7 @@ export function onAuthUserChanged(callback: (user: User | null) => void) {
 }
 
 // Use explicit firestoreDatabaseId with auto detect long polling for iframe stability
-const dbId = import.meta.env.VITE_FIREBASE_DATABASE_ID || firebaseConfigData.firestoreDatabaseId || "(default)";
+const dbId = firebaseConfigData.firestoreDatabaseId || "(default)";
 
 // Original Owner & Master Database Identifiers
 const PRIMARY_DATABASE_ID = firebaseConfigData.firestoreDatabaseId || "ai-studio-aplikasiguruai-962ea492-3615-4bc9-9964-b191b29c1a68";
@@ -500,158 +549,65 @@ export async function clearAllDatabaseCollections(uid?: string) {
   }
 }
 
-// Local storage cache helper for user approvals
-function getLocalApprovals(): any[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem("edadmin_user_approvals_cache");
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-function setLocalApprovals(items: any[]) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem("edadmin_user_approvals_cache", JSON.stringify(items));
-    window.dispatchEvent(new Event("edadmin_approvals_update"));
-  } catch (e) {
-    console.error("Error saving local approvals:", e);
-  }
-}
-
 export async function checkUserApprovalStatus(email: string, uid?: string): Promise<string> {
   if (!email) return "NON AKTIF";
   if (email.toLowerCase() === "abishaqdaf@gmail.com") {
     return "AKTIF";
   }
-  const targetUid = uid || auth.currentUser?.uid || "";
-  
-  // 1. Check local cache first for instant feedback
-  const localList = getLocalApprovals();
-  const localFound = localList.find((x) => x.id === targetUid || (x.email && x.email.toLowerCase() === email.toLowerCase()));
-  if (localFound && localFound.status) {
-    return localFound.status;
-  }
-
-  // 2. Check Firestore
   try {
-    const docRef = doc(firestore, "user_approvals", targetUid);
+    const docRef = doc(firestore, "user_approvals", uid || auth.currentUser?.uid || "");
     const snap = await getDoc(docRef);
     if (snap.exists()) {
-      const data = snap.data();
-      return data.status || "MENUNGGU";
+      return snap.data().status || "MENUNGGU";
     }
+    return "BELUM_MENGAJUKAN";
   } catch (err) {
-    console.warn("Error checking approval in Firestore:", err);
+    console.warn("Error checking approval:", err);
+    return "BELUM_MENGAJUKAN";
   }
-
-  return "BELUM_MENGAJUKAN";
 }
 
 export async function requestUserAccess(user: { uid: string; email: string; name: string; photoURL?: string; role?: string; reason?: string }) {
   const emailId = user.uid;
-  const payload = {
+  const docRef = doc(firestore, "user_approvals", emailId);
+  const existing = await getDoc(docRef);
+  if (existing.exists() && existing.data().status === "AKTIF") return;
+  await setDoc(docRef, {
     id: emailId,
     email: user.email.toLowerCase(),
-    name: user.name || user.email,
+    name: user.name,
     photoURL: user.photoURL || "",
-    role: user.role || "Guru",
+    role: user.role || "Belum diisi",
     reason: user.reason || "",
     status: "MENUNGGU",
     requestedAt: Date.now()
-  };
-
-  // Update local cache immediately
-  const localList = getLocalApprovals();
-  const idx = localList.findIndex((x) => x.id === emailId);
-  if (idx >= 0) {
-    localList[idx] = { ...localList[idx], ...payload };
-  } else {
-    localList.push(payload);
-  }
-  setLocalApprovals(localList);
-
-  // Try saving to Firestore
-  try {
-    const docRef = doc(firestore, "user_approvals", emailId);
-    await setDoc(docRef, payload, { merge: true });
-  } catch (err: any) {
-    console.warn("Notice: Could not write access request to Firestore (saved locally):", err?.message || err);
-  }
+  }, { merge: true });
 }
 
 export function subscribeUserApprovals(
   callback: (approvals: any[]) => void,
   onError?: (err: any) => void
 ) {
-  const emitMerged = (firestoreItems: any[]) => {
-    const localList = getLocalApprovals();
-    const map = new Map<string, any>();
-    localList.forEach((item) => map.set(item.id, item));
-    firestoreItems.forEach((item) => map.set(item.id, { ...(map.get(item.id) || {}), ...item }));
-    
-    const merged = Array.from(map.values());
-    if (!merged.some(x => x.email === "abishaqdaf@gmail.com")) {
-      merged.unshift({
-        id: "admin_master_01",
-        email: "abishaqdaf@gmail.com",
-        name: "Admin Utama (Abi Shaqdaf)",
-        role: "Administrator",
-        status: "AKTIF",
-        requestedAt: Date.now() - 1000000
-      });
-    }
-    merged.sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0));
-    callback(merged);
-  };
-
-  emitMerged([]);
-
-  const handleLocalUpdate = () => {
-    emitMerged([]);
-  };
-  if (typeof window !== "undefined") {
-    window.addEventListener("edadmin_approvals_update", handleLocalUpdate);
-  }
-
   const colRef = collection(firestore, "user_approvals");
-  const unsub = onSnapshot(colRef, (snapshot) => {
+  return onSnapshot(colRef, (snapshot) => {
     const items: any[] = [];
     snapshot.forEach((docSnap) => {
       items.push({ id: docSnap.id, ...docSnap.data() });
     });
-    emitMerged(items);
+    // Urutkan dari pengajuan terbaru
+    items.sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0));
+    callback(items);
   }, (err) => {
-    console.warn("User approvals subscription warning:", err);
-    emitMerged([]);
+    console.warn("User approvals subscription error:", err);
+    // PENTING: tetap panggil callback agar loading spinner tidak berputar selamanya.
+    // Jika query collection ditolak oleh Firestore Rules (mis. permission-denied),
+    // halaman sebelumnya akan macet di "Memuat..." tanpa batas.
+    callback([]);
     if (onError) onError(err);
   });
-
-  return () => {
-    unsub();
-    if (typeof window !== "undefined") {
-      window.removeEventListener("edadmin_approvals_update", handleLocalUpdate);
-    }
-  };
 }
 
 export async function updateUserApprovalStatus(emailId: string, status: "MENUNGGU" | "AKTIF" | "NON AKTIF") {
-  const localList = getLocalApprovals();
-  const idx = localList.findIndex((x) => x.id === emailId || x.email === emailId);
-  if (idx >= 0) {
-    localList[idx].status = status;
-    localList[idx].updatedAt = Date.now();
-  } else {
-    localList.push({ id: emailId, email: emailId, status, requestedAt: Date.now(), updatedAt: Date.now() });
-  }
-  setLocalApprovals(localList);
-
-  try {
-    const docRef = doc(firestore, "user_approvals", emailId);
-    await setDoc(docRef, { status, updatedAt: Date.now() }, { merge: true });
-  } catch (err: any) {
-    console.warn("Notice: Could not update status in Firestore (updated locally):", err?.message || err);
-  }
+  const docRef = doc(firestore, "user_approvals", emailId);
+  await setDoc(docRef, { status, updatedAt: Date.now() }, { merge: true });
 }

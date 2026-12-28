@@ -15,6 +15,6 @@ UNTUK DEPLOY KE HOSTING STATIS:
 - Output/build directory: dist
 - Root directory: App-home-adminpkbm
 
-Firebase Authentication/Firestore yang digunakan kode frontend: adminpkbm-54583.
+Firebase Authentication/Firestore yang digunakan kode frontend: darulhikam-c9ec7.
 Admin Utama: abishaqdaf@gmail.com.
-Jangan menghapus authDomain adminpkbm-54583.firebaseapp.com; itu domain autentikasi Firebase milik proyek sendiri.
+Jangan menghapus authDomain darulhikam-c9ec7.firebaseapp.com; itu domain autentikasi Firebase milik proyek sendiri.

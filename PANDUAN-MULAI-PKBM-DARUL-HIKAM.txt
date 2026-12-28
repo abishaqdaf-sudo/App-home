@@ -2,7 +2,7 @@ APLIKASI GURU AI - PKBM DARUL HIKAM
 
 Isi paket:
 - Frontend React + Vite dengan seluruh modul administrasi, akademik, AI, dan laporan yang tersedia pada proyek sumber.
-- Firebase Authentication dan Firestore memakai proyek adminpkbm-54583.
+- Firebase Authentication dan Firestore memakai proyek darulhikam-c9ec7.
 - Email Admin Utama: abishaqdaf@gmail.com.
 - Pengajuan akses anggota melalui Firebase Auth dan koleksi access_requests; persetujuan dilakukan Admin Utama melalui panel admin.
 
@@ -20,7 +20,7 @@ DEPLOY KE CLOUDFLARE PAGES (FRONTEND)
 
 CATATAN PENTING
 - Jangan membuka index.html dengan klik dua kali. Ini proyek React/Vite; jalankan melalui Vite atau deploy hasil build.
-- Pastikan Google dan Email/Password Authentication aktif pada Firebase project adminpkbm-54583.
+- Pastikan Google dan Email/Password Authentication aktif pada Firebase project darulhikam-c9ec7.
 - Pastikan domain hosting ditambahkan pada Firebase Authentication > Settings > Authorized domains.
 - Firestore Rules harus sesuai dengan koleksi users dan access_requests serta subkoleksi data pengguna yang digunakan aplikasi.
 - Nilai profil sekolah dan guru dapat diisi melalui menu Pengaturan. Data siswa, mata pelajaran, dan jadwal tidak dibuat otomatis sebagai data contoh.

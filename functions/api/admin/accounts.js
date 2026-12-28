@@ -1,5 +1,7 @@
-const PROJECT_ID = "adminpkbm-54583";
-const WEB_API_KEY = "AIzaSyCfxev_he7MZlZIcOntrjbyrxorw7URgVU";
+import firebaseConfig from "../../../firebase-applet-config.json";
+
+const PROJECT_ID = firebaseConfig.projectId;
+const WEB_API_KEY = firebaseConfig.apiKey;
 const ADMIN_EMAIL = "abishaqdaf@gmail.com";
 const OAUTH_URL = "https://oauth2.googleapis.com/token";
 let cachedAccessToken = null;
@@ -31,6 +33,7 @@ async function getGoogleAccessToken(env) {
   if (cachedAccessToken && Date.now() < cachedAccessTokenExpiry - 60000) return cachedAccessToken;
   if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) throw new Error("Secret FIREBASE_SERVICE_ACCOUNT_JSON belum dipasang di Cloudflare.");
   const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  if (sa.project_id !== PROJECT_ID) throw new Error(`Service account milik proyek ${sa.project_id}, seharusnya ${PROJECT_ID}. Ganti secret di Cloudflare.`);
   if (!sa.client_email || !sa.private_key) throw new Error("Isi service account tidak lengkap.");
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
@@ -81,7 +84,7 @@ async function verifyAdmin(request) {
   if (!response.ok) return null;
   const data = await response.json();
   const user = data.users?.[0];
-  if (!user || String(user.email || "").toLowerCase() !== ADMIN_EMAIL) return null;
+  if (!user || String(user.email || "").toLowerCase() !== ADMIN_EMAIL || user.emailVerified !== true) return null;
   return user;
 }
 

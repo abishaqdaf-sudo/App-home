@@ -5,7 +5,8 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn()
         && request.auth.token.email != null
-        && request.auth.token.email.lower() == 'abishaqdaf@gmail.com';
+        && request.auth.token.email.lower() == 'abishaqdaf@gmail.com'
+        && request.auth.token.email_verified == true;
     }
     function isApproved() {
       return signedIn() && exists(/databases/$(database)/documents/user_approvals/$(request.auth.uid))

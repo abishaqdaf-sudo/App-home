@@ -122,9 +122,9 @@ async function startServer() {
 
       // Query Firestore database directly for updated credentials saved in Pengaturan
       try {
-        const projectId = process.env.VITE_FIREBASE_PROJECT_ID || firebaseConfigData.projectId;
-        const dbId = process.env.VITE_FIREBASE_DATABASE_ID || firebaseConfigData.firestoreDatabaseId || "(default)";
-        const apiKey = process.env.VITE_FIREBASE_API_KEY || firebaseConfigData.apiKey;
+        const projectId = firebaseConfigData.projectId;
+        const dbId = firebaseConfigData.firestoreDatabaseId || "(default)";
+        const apiKey = firebaseConfigData.apiKey;
         const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${dbId}/documents/pengaturan/config?key=${apiKey}`;
         
         const dbResponse = await fetch(firestoreUrl);

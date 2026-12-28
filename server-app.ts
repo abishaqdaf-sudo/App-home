@@ -10,71 +10,106 @@ export function createApiApp() {
 
   app.use(express.json({ limit: "10mb" }));
 
-  // Initialize Gemini AI Client lazily or safely
-  const getAiClient = () => {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      throw new Error("GEMINI_API_KEY environment variable is missing.");
+  // Google Apps Script Web App: semua permintaan AI diteruskan melalui server.
+  // API key Gemini tetap berada di Apps Script Script Properties, bukan di frontend.
+  const APPS_SCRIPT_URL =
+    process.env.APPS_SCRIPT_URL ||
+    "https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec";
+
+  // Shim agar kontrak endpoint generator lama tetap berjalan tanpa mengubah UI.
+  const getAiClient = () => ({});
+
+  const extractPromptText = (value: any): string => {
+    if (typeof value === "string") return value;
+    if (Array.isArray(value)) return value.map(extractPromptText).filter(Boolean).join("\n");
+    if (value && typeof value === "object") {
+      if (typeof value.text === "string") return value.text;
+      return Object.entries(value)
+        .filter(([key]) => !["role", "inlineData", "fileData"].includes(key))
+        .map(([, child]) => extractPromptText(child))
+        .filter(Boolean)
+        .join("\n");
     }
-    return new GoogleGenAI({ apiKey });
+    return "";
   };
 
-  // Helper for resilient Gemini API calls with model fallback and exponential retry
-  const generateContentWithRetry = async (ai: GoogleGenAI, contents: any) => {
-    const modelCandidates = ["gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview"];
-    let lastError: any = null;
-
-    for (const modelCandidate of modelCandidates) {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          const response = await ai.models.generateContent({
-            model: modelCandidate,
-            contents
-          });
-          return response;
-        } catch (err: any) {
-          lastError = err;
-          const status = err?.status || err?.code || err?.error?.code;
-          const errMsg = String(err?.message || err || "");
-          const isTransient =
-            status === 503 ||
-            status === 429 ||
-            status === 500 ||
-            errMsg.includes("503") ||
-            errMsg.includes("UNAVAILABLE") ||
-            errMsg.includes("high demand") ||
-            errMsg.includes("resource exhausted");
-
-          const isQuota =
-            status === 429 ||
-            errMsg.includes("Quota exceeded") ||
-            errMsg.includes("RESOURCE_EXHAUSTED") ||
-            errMsg.includes("rate-limits");
-
-          if (isTransient) {
-            if (isQuota) {
-              if (attempt === 0) {
-                // Short wait on first quota hit as RPM resets quickly (e.g. 1.5s - 2s)
-                await new Promise((resolve) => setTimeout(resolve, 2000));
-              } else {
-                // On repeated quota hits, move to next model candidate
-                break;
-              }
-            } else if (attempt < 2) {
-              // Wait 1s, 2s before retrying same candidate for transient network/server errors
-              await new Promise((resolve) => setTimeout(resolve, (attempt + 1) * 1000));
-            } else {
-              break;
-            }
-          } else {
-            // Non-transient error, rethrow immediately
-            throw err;
-          }
-        }
+  const readAppsScriptReply = async (response: Response): Promise<string> => {
+    const raw = await response.text();
+    if (!response.ok) {
+      throw new Error(`Apps Script HTTP ${response.status}: ${raw.slice(0, 500)}`);
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed?.error || parsed?.status === "error") {
+        throw new Error(parsed.error || parsed.message || "Apps Script mengembalikan status error.");
+      }
+      const reply = parsed?.reply ?? parsed?.response ?? parsed?.text ?? parsed?.output;
+      if (typeof reply === "string" && reply.trim()) return reply.trim();
+      if (typeof parsed === "string" && parsed.trim()) return parsed.trim();
+    } catch (error: any) {
+      // Jika bukan JSON, respons teks biasa dari deployment tetap dapat dipakai.
+      if (error instanceof SyntaxError) {
+        if (raw.trim()) return raw.trim();
+      } else {
+        throw error;
       }
     }
-    throw lastError || new Error("Layanan AI sedang sibuk. Silakan coba beberapa saat lagi.");
+    throw new Error("Respons Apps Script kosong atau tidak memiliki field reply/response/text.");
   };
+
+  // Kompatibilitas dengan fungsi generator lama: hasil selalu berbentuk { text }.
+  const generateContentWithRetry = async (_ai: any, contents: any) => {
+    const prompt = extractPromptText(contents).trim();
+    if (!prompt) throw new Error("Prompt AI kosong.");
+
+    let postError: any = null;
+    try {
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+      const text = await readAppsScriptReply(response);
+      return { text };
+    } catch (error: any) {
+      postError = error;
+      console.warn("Apps Script POST gagal, mencoba kompatibilitas doGet:", error?.message || error);
+    }
+
+    // Beberapa deployment Apps Script lama hanya menyediakan doGet(e).
+    // Fallback ini membuat parameter prompt dan menerima balasan {reply: "..."}.
+    try {
+      const url = new URL(APPS_SCRIPT_URL);
+      url.searchParams.set("prompt", prompt);
+      url.searchParams.set("action", "generate");
+      const response = await fetch(url.toString(), { method: "GET" });
+      const text = await readAppsScriptReply(response);
+      return { text };
+    } catch (getError: any) {
+      throw new Error(
+        `Gagal menghubungi Apps Script. POST: ${postError?.message || postError}; doGet: ${getError?.message || getError}`
+      );
+    }
+  };
+
+  // Pemeriksaan ringan untuk memastikan deployment Apps Script memiliki doGet yang merespons.
+  app.get("/api/ai/health", async (_req, res) => {
+    try {
+      const url = new URL(APPS_SCRIPT_URL);
+      url.searchParams.set("action", "health");
+      const response = await fetch(url.toString(), { method: "GET" });
+      const raw = await response.text();
+      let payload: any = raw;
+      try { payload = JSON.parse(raw); } catch {}
+      res.status(response.ok ? 200 : 502).json({
+        status: response.ok ? "success" : "error",
+        appsScriptHttpStatus: response.status,
+        response: payload
+      });
+    } catch (error: any) {
+      res.status(502).json({ status: "error", message: error?.message || "Apps Script tidak dapat dihubungi." });
+    }
+  });
 
   // Health check API
   app.get("/api/health", (_req, res) => {
@@ -90,9 +125,9 @@ export function createApiApp() {
 
       // Query Firestore database directly for updated credentials saved in Pengaturan
       try {
-        const projectId = process.env.VITE_FIREBASE_PROJECT_ID || firebaseConfigData.projectId;
-        const dbId = process.env.VITE_FIREBASE_DATABASE_ID || firebaseConfigData.firestoreDatabaseId || "(default)";
-        const apiKey = process.env.VITE_FIREBASE_API_KEY || firebaseConfigData.apiKey;
+        const projectId = firebaseConfigData.projectId;
+        const dbId = firebaseConfigData.firestoreDatabaseId || "(default)";
+        const apiKey = firebaseConfigData.apiKey;
         const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${dbId}/documents/pengaturan/config?key=${apiKey}`;
         
         const dbResponse = await fetch(firestoreUrl);

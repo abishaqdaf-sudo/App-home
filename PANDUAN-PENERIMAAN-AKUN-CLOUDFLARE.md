@@ -14,7 +14,7 @@ Perubahan ini menambahkan halaman Penerimaan Akun yang mengambil daftar akun lan
 ## PENTING: siapkan kredensial backend
 Daftar semua akun Authentication tidak bisa dibaca aman dari browser. Backend membutuhkan Service Account Firebase. Jangan masukkan private key ke file frontend, GitHub, atau chat.
 
-1. Buka Google Cloud Console untuk project `adminpkbm-54583`.
+1. Buka Google Cloud Console untuk project `darulhikam-c9ec7`.
 2. Buka IAM & Admin → Service Accounts.
 3. Pilih/buat service account khusus untuk halaman penerimaan akun.
 4. Berikan role:
