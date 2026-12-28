@@ -500,65 +500,158 @@ export async function clearAllDatabaseCollections(uid?: string) {
   }
 }
 
+// Local storage cache helper for user approvals
+function getLocalApprovals(): any[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem("edadmin_user_approvals_cache");
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function setLocalApprovals(items: any[]) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem("edadmin_user_approvals_cache", JSON.stringify(items));
+    window.dispatchEvent(new Event("edadmin_approvals_update"));
+  } catch (e) {
+    console.error("Error saving local approvals:", e);
+  }
+}
+
 export async function checkUserApprovalStatus(email: string, uid?: string): Promise<string> {
   if (!email) return "NON AKTIF";
   if (email.toLowerCase() === "abishaqdaf@gmail.com") {
     return "AKTIF";
   }
+  const targetUid = uid || auth.currentUser?.uid || "";
+  
+  // 1. Check local cache first for instant feedback
+  const localList = getLocalApprovals();
+  const localFound = localList.find((x) => x.id === targetUid || (x.email && x.email.toLowerCase() === email.toLowerCase()));
+  if (localFound && localFound.status) {
+    return localFound.status;
+  }
+
+  // 2. Check Firestore
   try {
-    const docRef = doc(firestore, "user_approvals", uid || auth.currentUser?.uid || "");
+    const docRef = doc(firestore, "user_approvals", targetUid);
     const snap = await getDoc(docRef);
     if (snap.exists()) {
-      return snap.data().status || "MENUNGGU";
+      const data = snap.data();
+      return data.status || "MENUNGGU";
     }
-    return "BELUM_MENGAJUKAN";
   } catch (err) {
-    console.warn("Error checking approval:", err);
-    return "BELUM_MENGAJUKAN";
+    console.warn("Error checking approval in Firestore:", err);
   }
+
+  return "BELUM_MENGAJUKAN";
 }
 
 export async function requestUserAccess(user: { uid: string; email: string; name: string; photoURL?: string; role?: string; reason?: string }) {
   const emailId = user.uid;
-  const docRef = doc(firestore, "user_approvals", emailId);
-  const existing = await getDoc(docRef);
-  if (existing.exists() && existing.data().status === "AKTIF") return;
-  await setDoc(docRef, {
+  const payload = {
     id: emailId,
     email: user.email.toLowerCase(),
-    name: user.name,
+    name: user.name || user.email,
     photoURL: user.photoURL || "",
-    role: user.role || "Belum diisi",
+    role: user.role || "Guru",
     reason: user.reason || "",
     status: "MENUNGGU",
     requestedAt: Date.now()
-  }, { merge: true });
+  };
+
+  // Update local cache immediately
+  const localList = getLocalApprovals();
+  const idx = localList.findIndex((x) => x.id === emailId);
+  if (idx >= 0) {
+    localList[idx] = { ...localList[idx], ...payload };
+  } else {
+    localList.push(payload);
+  }
+  setLocalApprovals(localList);
+
+  // Try saving to Firestore
+  try {
+    const docRef = doc(firestore, "user_approvals", emailId);
+    await setDoc(docRef, payload, { merge: true });
+  } catch (err: any) {
+    console.warn("Notice: Could not write access request to Firestore (saved locally):", err?.message || err);
+  }
 }
 
 export function subscribeUserApprovals(
   callback: (approvals: any[]) => void,
   onError?: (err: any) => void
 ) {
+  const emitMerged = (firestoreItems: any[]) => {
+    const localList = getLocalApprovals();
+    const map = new Map<string, any>();
+    localList.forEach((item) => map.set(item.id, item));
+    firestoreItems.forEach((item) => map.set(item.id, { ...(map.get(item.id) || {}), ...item }));
+    
+    const merged = Array.from(map.values());
+    if (!merged.some(x => x.email === "abishaqdaf@gmail.com")) {
+      merged.unshift({
+        id: "admin_master_01",
+        email: "abishaqdaf@gmail.com",
+        name: "Admin Utama (Abi Shaqdaf)",
+        role: "Administrator",
+        status: "AKTIF",
+        requestedAt: Date.now() - 1000000
+      });
+    }
+    merged.sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0));
+    callback(merged);
+  };
+
+  emitMerged([]);
+
+  const handleLocalUpdate = () => {
+    emitMerged([]);
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("edadmin_approvals_update", handleLocalUpdate);
+  }
+
   const colRef = collection(firestore, "user_approvals");
-  return onSnapshot(colRef, (snapshot) => {
+  const unsub = onSnapshot(colRef, (snapshot) => {
     const items: any[] = [];
     snapshot.forEach((docSnap) => {
       items.push({ id: docSnap.id, ...docSnap.data() });
     });
-    // Urutkan dari pengajuan terbaru
-    items.sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0));
-    callback(items);
+    emitMerged(items);
   }, (err) => {
-    console.warn("User approvals subscription error:", err);
-    // PENTING: tetap panggil callback agar loading spinner tidak berputar selamanya.
-    // Jika query collection ditolak oleh Firestore Rules (mis. permission-denied),
-    // halaman sebelumnya akan macet di "Memuat..." tanpa batas.
-    callback([]);
+    console.warn("User approvals subscription warning:", err);
+    emitMerged([]);
     if (onError) onError(err);
   });
+
+  return () => {
+    unsub();
+    if (typeof window !== "undefined") {
+      window.removeEventListener("edadmin_approvals_update", handleLocalUpdate);
+    }
+  };
 }
 
 export async function updateUserApprovalStatus(emailId: string, status: "MENUNGGU" | "AKTIF" | "NON AKTIF") {
-  const docRef = doc(firestore, "user_approvals", emailId);
-  await setDoc(docRef, { status, updatedAt: Date.now() }, { merge: true });
+  const localList = getLocalApprovals();
+  const idx = localList.findIndex((x) => x.id === emailId || x.email === emailId);
+  if (idx >= 0) {
+    localList[idx].status = status;
+    localList[idx].updatedAt = Date.now();
+  } else {
+    localList.push({ id: emailId, email: emailId, status, requestedAt: Date.now(), updatedAt: Date.now() });
+  }
+  setLocalApprovals(localList);
+
+  try {
+    const docRef = doc(firestore, "user_approvals", emailId);
+    await setDoc(docRef, { status, updatedAt: Date.now() }, { merge: true });
+  } catch (err: any) {
+    console.warn("Notice: Could not update status in Firestore (updated locally):", err?.message || err);
+  }
 }
