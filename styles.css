@@ -251,4 +251,4 @@ body.is-authenticated.sidebar-collapsed .sidebar-reopen {
   }
 }
 
-.google-auth-btn{width:100%;border:1px solid #dce5df;background:#fff;color:#26352d;padding:12px 16px;border-radius:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}.google-auth-btn:hover{background:#f6f9f7}.google-auth-btn span{font-size:18px;font-weight:800;color:#4285f4}
+.google-auth-btn{width:100%;border:1px solid #dce5df;background:#fff;color:#26352d;padding:12px 16px;border-radius:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}.google-auth-btn:hover{background:#f6f9f7}.google-auth-btn .google-logo{width:20px;height:20px;flex:0 0 20px}
