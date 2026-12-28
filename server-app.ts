@@ -38,6 +38,9 @@ export function createApiApp() {
     if (!response.ok) {
       throw new Error(`Apps Script HTTP ${response.status}: ${raw.slice(0, 500)}`);
     }
+    if (/^\s*</.test(raw)) {
+      throw new Error("Apps Script mengembalikan halaman HTML, bukan JSON. Periksa doGet/doPost dan deployment.");
+    }
     try {
       const parsed = JSON.parse(raw);
       if (parsed?.error || parsed?.status === "error") {

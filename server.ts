@@ -9,29 +9,27 @@ dotenv.config();
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: "10mb" }));
 
   // Initialize Gemini AI Client lazily or safely
   const getAiClient = () => {
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      throw new Error("GEMINI_API_KEY environment variable is missing.");
-    }
+    if (!apiKey) return null; // tanpa key, pakai Apps Script saja
     return new GoogleGenAI({ apiKey });
   };
 
-  const GEMINI_SCRIPT_URL = process.env.GEMINI_SCRIPT_URL || "https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec";
+  const GEMINI_SCRIPT_URL = process.env.APPS_SCRIPT_URL || process.env.GEMINI_SCRIPT_URL || "https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec";
 
   // Helper for resilient Gemini API calls with model fallback and exponential retry
-  const generateContentWithRetry = async (ai: GoogleGenAI, contents: any) => {
+  const generateContentWithRetry = async (ai: GoogleGenAI | null, contents: any) => {
     // Try custom Google Apps Script endpoint first
     try {
       const promptText = typeof contents === "string" 
         ? contents 
         : Array.isArray(contents) 
-          ? contents.map(c => typeof c === 'string' ? c : (c.text || JSON.stringify(c))).join("\n")
+          ? contents.map(c => typeof c === 'string' ? c : (c.text || c.parts?.map((p: any) => p.text || "").join("\n") || JSON.stringify(c))).join("\n")
           : JSON.stringify(contents);
 
       const scriptRes = await fetch(GEMINI_SCRIPT_URL, {
@@ -42,7 +40,8 @@ async function startServer() {
 
       if (scriptRes.ok) {
         const data = await scriptRes.json();
-        const textResult = data.text || data.response || data.result || (typeof data === 'string' ? data : JSON.stringify(data));
+        if (data.status === "error") throw new Error(data.message || "Apps Script error");
+        const textResult = data.reply || data.text || data.response || data.result || (typeof data === 'string' ? data : JSON.stringify(data));
         if (textResult) {
           return {
             text: textResult
@@ -52,6 +51,8 @@ async function startServer() {
     } catch (scriptErr) {
       console.warn("Notice: Custom Apps Script endpoint fallback to SDK:", scriptErr);
     }
+
+    if (!ai) throw new Error("Apps Script tidak memberi jawaban. Periksa deployment-nya.");
 
     const modelCandidates = ["gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview"];
     let lastError: any = null;
