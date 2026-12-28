@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { auth, subscribeUserApprovals, updateUserApprovalStatus } from "../lib/firebase";
+import React, { useEffect, useState } from "react";
+import { subscribeUserApprovals, updateUserApprovalStatus } from "../lib/firebase";
 import { RefreshCw, ShieldCheck, UserCheck, UserX, Clock3, AlertCircle } from "lucide-react";
 
 type Account = {
@@ -15,66 +15,37 @@ type Account = {
 };
 
 export function AktivasiAkunMenu() {
-  const [authAccounts, setAuthAccounts] = useState<Account[]>([]);
   const [approvals, setApprovals] = useState<any[]>([]);
-  const [apiWarning, setApiWarning] = useState("");
   const [loading, setLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
   const [busyUid, setBusyUid] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [filter, setFilter] = useState("SEMUA");
 
-  const loadAccounts = useCallback(async () => {
+  // Pengajuan akun dibaca realtime dari Firestore, jadi pendaftar baru langsung muncul.
+  useEffect(() => {
     setLoading(true);
     setError("");
-    setNotice("");
-    try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) throw new Error("Sesi admin tidak ditemukan. Silakan keluar lalu masuk kembali.");
-      const idToken = await currentUser.getIdToken(true);
-      const response = await fetch("/api/admin/accounts", {
-        headers: { Authorization: `Bearer ${idToken}` },
-        cache: "no-store",
-      });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data?.accounts) throw new Error(data?.error || `Endpoint /api/admin/accounts tidak tersedia (${response.status}).`);
-      setAuthAccounts(data.accounts);
-      setApiWarning("");
-    } catch (err: any) {
-      setAuthAccounts([]);
-      setApiWarning(err?.message || "Gagal menghubungi server penerimaan akun.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    return subscribeUserApprovals(
+      (items) => { setApprovals(items); setLoading(false); },
+      (err) => setError(`Gagal membaca pengajuan akun: ${err?.message || err}`)
+    );
+  }, [reloadKey]);
 
-  useEffect(() => {
-    loadAccounts();
-  }, [loadAccounts]);
-
-  // Pengajuan akun dibaca realtime dari Firestore, jadi pendaftar baru langsung muncul.
-  useEffect(() => subscribeUserApprovals(
-    setApprovals,
-    (err) => setError(`Gagal membaca pengajuan akun: ${err?.message || err}`)
-  ), []);
-
-  // Gabungkan akun Authentication (jika server tersedia) dengan pengajuan di Firestore.
-  const merged = new Map<string, Account>(authAccounts.map((item) => [item.uid, item]));
-  for (const item of approvals) {
-    const existing = merged.get(item.id);
-    if (existing?.isAdmin) continue;
-    merged.set(item.id, {
-      ...existing,
+  const accounts: Account[] = approvals.map((item) => {
+    const isAdmin = String(item.email || "").toLowerCase() === "abishaqdaf@gmail.com";
+    return {
       uid: item.id,
-      email: item.email || existing?.email || "",
-      name: item.name || existing?.name,
-      photoURL: item.photoURL || existing?.photoURL,
-      createdAt: existing?.createdAt || item.requestedAt,
-      status: item.status || "MENUNGGU",
-      role: item.role || existing?.role,
-    });
-  }
-  const accounts = Array.from(merged.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      email: item.email || "",
+      name: item.name,
+      photoURL: item.photoURL,
+      createdAt: item.requestedAt,
+      status: isAdmin ? "AKTIF" : (item.status || "MENUNGGU"),
+      role: item.role,
+      isAdmin,
+    };
+  });
 
   const changeStatus = async (account: Account, status: "AKTIF" | "NON AKTIF") => {
     if (account.isAdmin) return;
@@ -87,24 +58,7 @@ export function AktivasiAkunMenu() {
     setError("");
     setNotice("");
     try {
-      if (approvals.some((item) => item.id === account.uid)) {
-        await updateUserApprovalStatus(account.uid, status);
-      } else {
-        const currentUser = auth.currentUser;
-        if (!currentUser) throw new Error("Sesi admin berakhir. Silakan masuk kembali.");
-        const idToken = await currentUser.getIdToken(true);
-        const response = await fetch("/api/admin/accounts", {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${idToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ uid: account.uid, status }),
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Gagal mengubah status akun.");
-        setAuthAccounts((prev) => prev.map((item) => item.uid === account.uid ? { ...item, status } : item));
-      }
+      await updateUserApprovalStatus(account.uid, status);
       setNotice(`${account.email} berhasil diubah menjadi ${status}.`);
     } catch (err: any) {
       setError(err?.message || "Gagal mengubah status akun.");
@@ -138,7 +92,7 @@ export function AktivasiAkunMenu() {
           </div>
           <button
             type="button"
-            onClick={loadAccounts}
+            onClick={() => setReloadKey((key) => key + 1)}
             disabled={loading}
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
           >
@@ -169,11 +123,6 @@ export function AktivasiAkunMenu() {
           <span>{error}</span>
         </div>
       )}
-      {apiWarning && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-          Hanya pengajuan dari database yang ditampilkan. Daftar lengkap Authentication belum bisa dimuat: {apiWarning}
-        </div>
-      )}
       {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">{notice}</div>}
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
@@ -191,7 +140,7 @@ export function AktivasiAkunMenu() {
           </select>
         </div>
 
-        {loading && accounts.length === 0 ? (
+        {loading ? (
           <div className="p-10 text-center text-sm text-slate-500">Memuat daftar akun...</div>
         ) : filtered.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-500">Tidak ada akun pada kategori ini.</div>
