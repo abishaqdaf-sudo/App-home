@@ -6,6 +6,7 @@ Proyek ini menggunakan Firebase project `adminpkbm-54583` dan Firestore database
 - Login email + kata sandi.
 - Pendaftaran email + kata sandi dan email verifikasi.
 - Login Google/Gmail.
+- Login email + kata sandi, pendaftaran email, verifikasi email, dan reset kata sandi.
 - Reset kata sandi melalui email.
 - Akun anggota baru masuk ke `access_requests/{uid}` dengan status `pending`.
 - Hanya email Admin Utama `abishaqdaf@gmail.com` yang telah terverifikasi yang dapat menyetujui/menolak permintaan.
@@ -14,11 +15,12 @@ Proyek ini menggunakan Firebase project `adminpkbm-54583` dan Firestore database
 
 ## Langkah pemasangan
 1. Pastikan Authentication mengaktifkan provider **Email/Password** dan **Google**.
-2. Pada Authentication → Settings → Authorized domains, tambahkan domain tempat aplikasi dijalankan (misalnya domain Blogger, domain Vercel, dan domain hosting sendiri).
-3. Pastikan Firestore Database `(default)` sudah dibuat.
-4. Firebase Console → Firestore Database → Rules: salin isi `firestore.rules`, lalu klik **Publish**. Aturan ini menggantikan rules lama yang mengizinkan semua orang membaca/menulis.
-5. Pastikan akun `abishaqdaf@gmail.com` memang akun Admin dan emailnya sudah terverifikasi. Masuk memakai Google/Gmail atau email-kata sandi yang telah diverifikasi.
-6. Deploy ulang aplikasi frontend setelah mengganti source.
+2. Untuk deployment project `adminpkbm-54583`, isi seluruh variabel `VITE_FIREBASE_*` dari Firebase Console sesuai `.env.example`. ZIP sumber ini membawa konfigurasi fallback project lama `darulhikam-c9ec7`; jangan deploy tanpa override konfigurasi tersebut.
+3. Pada Authentication → Settings → Authorized domains, tambahkan domain tempat aplikasi dijalankan (misalnya domain Blogger, domain Vercel, dan domain hosting sendiri).
+4. Pastikan Firestore Database `(default)` sudah dibuat.
+5. Firebase Console → Firestore Database → Rules: salin isi `firestore.rules`, lalu klik **Publish**. Aturan ini menggantikan rules lama yang mengizinkan semua orang membaca/menulis.
+6. Pastikan akun `abishaqdaf@gmail.com` memang akun Admin dan emailnya sudah terverifikasi. Masuk memakai Google/Gmail atau email-kata sandi yang telah diverifikasi.
+7. Deploy ulang aplikasi frontend setelah mengganti source.
 
 ## Struktur data
 - `access_requests/{uid}`: data permintaan, status `pending`, `approved`, atau `rejected`.

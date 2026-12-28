@@ -1,16 +1,34 @@
-# Integrasi Asisten AI Darul Hikam
+# Integrasi Asisten AI melalui Google Apps Script
 
-Semua endpoint AI pada `server-app.ts` kini meneruskan prompt ke Google Apps Script Web App yang telah diberikan pengguna. Kontrak endpoint aplikasi dipertahankan; respons `{reply: "..."}` dipetakan ke format teks internal yang dipakai generator.
+Aplikasi meneruskan seluruh permintaan AI dari endpoint server ke Google Apps Script Web App berikut:
+
+`https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec`
+
+## Cara kerja
+
+- Frontend tetap memanggil endpoint internal `/api/ai/...`; URL Apps Script dan rahasia tidak ditaruh di browser.
+- `server-app.ts` mengirim prompt dengan HTTP POST JSON: `{"prompt":"..."}`.
+- Server membaca jawaban dari properti `reply`, `response`, `text`, atau `output`.
+- Jika POST tidak tersedia, server mencoba GET (`doGet(e)`) dengan parameter `prompt` dan `action=generate`.
+- Format internal server tetap `{ text: ... }`, sehingga komponen generator dan chat lama tidak perlu dirombak.
+- Endpoint `/api/ai/health` menguji apakah deployment Apps Script merespons GET (`doGet`).
 
 ## Konfigurasi
 
-- `APPS_SCRIPT_URL` (opsional): URL deployment Apps Script. Jika tidak diisi, aplikasi memakai URL deployment yang telah diberikan.
-- Kunci Gemini tetap disimpan di **Apps Script > Project Settings > Script Properties** dengan nama `GOOGLE_API_KEY`.
-- Jangan menaruh API key di HTML, GitHub, atau Cloudflare environment variable.
+Opsional, atur environment variable server:
 
-## Penting
+`APPS_SCRIPT_URL=https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec`
 
-- Proxy berjalan di server (`server-app.ts`), bukan browser, sehingga browser tidak perlu memanggil Apps Script lintas-domain secara langsung.
-- Apps Script saat ini menerima `{prompt}` dan mengembalikan `{reply}`. Kode juga mengenali respons `{response}` atau `{text}`.
-- Jalur ini mengirim teks prompt. Fitur AI yang memerlukan unggahan gambar/binary langsung perlu dukungan tambahan pada Apps Script.
-- Paket ini belum menjadi paket Cloudflare Pages statis siap-deploy: Express backend masih perlu dipindahkan ke Pages Functions/Workers sebelum deployment Cloudflare Pages. Jangan deploy sebagai static-only sebelum migrasi backend tersebut selesai.
+Kunci Gemini tetap disimpan di Apps Script > Project Settings > Script Properties, bukan di frontend atau GitHub.
+
+## Catatan doGet / doPost dan reply
+
+Aplikasi sudah memiliki adapter untuk `doGet` dan `doPost` serta beberapa nama field jawaban. Namun, URL deployment saja tidak memberi akses untuk mengedit kode sumber Apps Script yang tersimpan di akun Google. Jika fungsi `doGet(e)` atau `doPost(e)` pada project Apps Script perlu diubah, buka project sumber Apps Script dan sesuaikan deployment. Kontrak yang didukung:
+
+- `doPost(e)` menerima JSON dengan field `prompt`.
+- `doGet(e)` menerima query parameter `prompt` dan `action`.
+- Keduanya sebaiknya mengembalikan JSON seperti `{"reply":"Jawaban AI..."}`.
+
+## Batasan
+
+Permintaan yang berasal dari data multimodal akan diratakan menjadi teks sebelum dikirim. Endpoint Apps Script yang sekarang didokumentasikan menerima prompt teks; unggahan gambar/binary tidak diteruskan sebagai file.
