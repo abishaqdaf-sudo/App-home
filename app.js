@@ -216,6 +216,7 @@ async function previousStory(){if(activeStoryIndex>0){activeStoryIndex--;await r
 function openCreateStory(){if(!currentUser){toast("Silakan masuk terlebih dahulu.");return;}$("#story-message").textContent="";$("#story-create-dialog").showModal();}
 
 
+function myId(){return currentProfile?.id||currentUser?.id||currentUser?.uid||null}
 let activeEditPost=null;
 function openEditPost(btn){
   activeEditPost=btn.dataset.postEdit;
@@ -228,13 +229,13 @@ async function saveEditPost(e){
   e.preventDefault();if(!activeEditPost)return;
   const caption=$("#edit-post-caption").value.trim(),visibility=$("#edit-post-visibility").value;
   $("#edit-post-message").textContent="Menyimpan...";
-  const {error}=await supabase.from("posts").update({caption,visibility,edited_at:new Date().toISOString()}).eq("id",activeEditPost).eq("user_id",currentUser.id);
+  const {error}=await supabase.from("posts").update({caption,visibility,edited_at:new Date().toISOString()}).eq("id",activeEditPost).eq("user_id",myId());
   if(error){$("#edit-post-message").textContent="Gagal menyimpan: "+error.message;return;}
   $("#edit-post-dialog").close();activeEditPost=null;toast("Postingan diperbarui.");await loadFeed();
 }
 async function deletePost(id,mediaUrl){
   if(!confirm("Hapus postingan ini? Tindakan ini tidak bisa dibatalkan."))return;
-  const {error}=await supabase.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);
+  const {error}=await supabase.from("posts").delete().eq("id",id).eq("user_id",myId());
   if(error){toast("Gagal menghapus: "+error.message);return;}
   const marker="/post-media/",idx=(mediaUrl||"").indexOf(marker);
   if(idx>-1){const path=decodeURIComponent(mediaUrl.slice(idx+marker.length).split("?")[0]);
@@ -281,7 +282,7 @@ async function loadFeed(){
       const visibleComments=postComments.slice(-3);
       const commentPreview=visibleComments.map(c=>`<div class="inline-comment"><strong>${safeText(profileMap.get(c.user_id)?.display_name||"Anggota Dehagram")}</strong><span>${safeText(c.body||"")}</span></div>`).join("");
       const moreComments=commentCount>3?`<button class="text-btn inline-more" data-comment="${p.id}">Lihat semua ${commentCount} komentar</button>`:"";
-      return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(profile)}<div><strong>${safeText(name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")}${p.edited_at?" · diedit":""}</div></div>${p.user_id===currentUser.id?`<div class="post-owner-actions"><button type="button" class="text-btn" data-post-edit="${p.id}" data-caption="${safeText(p.caption||"")}" data-visibility="${safeText(p.visibility||"public")}">Edit</button><button type="button" class="text-btn danger-text" data-post-delete="${p.id}" data-media="${safeText(p.media_url)}">Hapus</button></div>`:""}</div>${media}<div class="post-actions"><button class="action-btn ${liked.has(p.id)?"liked":""}" data-like="${p.id}" aria-label="Suka">${liked.has(p.id)?"♥":"♡"}</button><button class="action-btn" data-comment="${p.id}" aria-label="Komentar">♧</button></div><div class="post-caption"><strong>${safeText(name)}</strong>${safeText(p.caption||"")}</div><div class="post-meta">${count} suka · ${commentCount} komentar</div><div class="inline-comments">${commentPreview}${moreComments}<button class="text-btn inline-add" data-comment="${p.id}">Tulis komentar...</button></div></article>`;
+      return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(profile)}<div><strong>${safeText(name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")}${p.edited_at?" · diedit":""}</div></div>${String(p.user_id)===String(myId())?`<div class="post-owner-actions"><button type="button" class="text-btn" data-post-edit="${p.id}" data-caption="${safeText(p.caption||"")}" data-visibility="${safeText(p.visibility||"public")}">Edit</button><button type="button" class="text-btn danger-text" data-post-delete="${p.id}" data-media="${safeText(p.media_url)}">Hapus</button></div>`:""}</div>${media}<div class="post-actions"><button class="action-btn ${liked.has(p.id)?"liked":""}" data-like="${p.id}" aria-label="Suka">${liked.has(p.id)?"♥":"♡"}</button><button class="action-btn" data-comment="${p.id}" aria-label="Komentar">♧</button></div><div class="post-caption"><strong>${safeText(name)}</strong>${safeText(p.caption||"")}</div><div class="post-meta">${count} suka · ${commentCount} komentar</div><div class="inline-comments">${commentPreview}${moreComments}<button class="text-btn inline-add" data-comment="${p.id}">Tulis komentar...</button></div></article>`;
     }).join("");
   } catch(error) {
     console.error("Dehagram loadFeed error:",error);
