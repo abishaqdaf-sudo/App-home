@@ -46,7 +46,7 @@ export async function onRequestPost({ request }) {
     }
 
     const answer = result?.text ?? result?.response ?? result?.result ??
-      result?.content ?? result?.answer ?? result?.jawaban ??
+      result?.content ?? result?.reply ?? result?.answer ?? result?.jawaban ??
       result?.output ?? result?.message;
 
     if (typeof answer === "string" && answer.trim()) {
