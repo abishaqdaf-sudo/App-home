@@ -1,220 +1,159 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { auth } from "../lib/firebase";
-import { RefreshCw, ShieldCheck, UserCheck, UserX, Clock3, AlertCircle } from "lucide-react";
+import React, { useEffect, useState } from 'react';
+import { collection, getDocs, updateDoc, doc, db, ADMIN_EMAIL } from '../lib/firebase';
+import { UserApproval } from '../types';
+import { UserCheck, ShieldCheck, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import Swal from 'sweetalert2';
 
-type Account = {
-  uid: string;
-  email: string;
-  name?: string;
-  photoURL?: string;
-  createdAt?: number | null;
-  lastLoginAt?: number | null;
-  status: "MENUNGGU" | "AKTIF" | "NON AKTIF";
-  role?: string;
-  isAdmin?: boolean;
-};
+interface AktivasiAkunMenuProps {
+  currentUser: any;
+}
 
-export function AktivasiAkunMenu() {
-  const [accounts, setAccounts] = useState<Account[]>([]);
+export const AktivasiAkunMenu: React.FC<AktivasiAkunMenuProps> = ({ currentUser }) => {
+  const [accounts, setAccounts] = useState<UserApproval[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busyUid, setBusyUid] = useState("");
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [filter, setFilter] = useState("SEMUA");
 
-  const loadAccounts = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    setNotice("");
+  const isAdmin = currentUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+  const fetchAccounts = async () => {
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) throw new Error("Sesi admin tidak ditemukan. Silakan keluar lalu masuk kembali.");
-      const idToken = await currentUser.getIdToken(true);
-      const response = await fetch("/api/admin/accounts", {
-        headers: { Authorization: `Bearer ${idToken}` },
-        cache: "no-store",
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Gagal memuat daftar akun.");
-      setAccounts(data.accounts || []);
-    } catch (err: any) {
-      setError(err?.message || "Gagal menghubungi server penerimaan akun.");
+      setLoading(true);
+      const snapshot = await getDocs(collection(db, 'user_approvals'));
+      const list: UserApproval[] = snapshot.docs.map(d => ({
+        id: d.id,
+        ...(d.data() as any)
+      }));
+      setAccounts(list);
+    } catch (err) {
+      console.error('Error fetching accounts:', err);
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
-    loadAccounts();
-  }, [loadAccounts]);
+    fetchAccounts();
+  }, []);
 
-  const changeStatus = async (account: Account, status: "AKTIF" | "NON AKTIF") => {
-    if (account.isAdmin) return;
-    const prompt = status === "AKTIF"
-      ? `Aktifkan akun ${account.email}?`
-      : `Nonaktifkan akun ${account.email}?`;
-    if (!window.confirm(prompt)) return;
-
-    setBusyUid(account.uid);
-    setError("");
-    setNotice("");
+  const handleUpdateStatus = async (id: string, newStatus: 'AKTIF' | 'NON AKTIF') => {
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) throw new Error("Sesi admin berakhir. Silakan masuk kembali.");
-      const idToken = await currentUser.getIdToken(true);
-      const response = await fetch("/api/admin/accounts", {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ uid: account.uid, status }),
+      await updateDoc(doc(db, 'user_approvals', id), {
+        status: newStatus,
+        updatedAt: Date.now()
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Gagal mengubah status akun.");
-      setAccounts((prev) => prev.map((item) => item.uid === account.uid ? { ...item, status } : item));
-      setNotice(`${account.email} berhasil diubah menjadi ${status}.`);
+      Swal.fire('Berhasil', `Status akun diubah menjadi ${newStatus}.`, 'success');
+      fetchAccounts();
     } catch (err: any) {
-      setError(err?.message || "Gagal mengubah status akun.");
-    } finally {
-      setBusyUid("");
+      Swal.fire('Gagal', err.message, 'error');
     }
   };
 
-  const filtered = accounts.filter((account) => filter === "SEMUA" || account.status === filter);
-  const waiting = accounts.filter((account) => !account.isAdmin && account.status === "MENUNGGU").length;
-  const active = accounts.filter((account) => account.status === "AKTIF").length;
-
-  const dateLabel = (value?: number | null) => {
-    if (!value) return "-";
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "-" : date.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-  };
-
   return (
-    <div className="space-y-5 p-1 sm:p-2">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-blue-600" />
-              <h2 className="text-lg font-bold text-slate-800 dark:text-white">Penerimaan Akun Guru</h2>
-            </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Semua akun yang terdaftar di Firebase Authentication ditampilkan di halaman ini.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={loadAccounts}
-            disabled={loading}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            Muat Ulang
-          </button>
+    <div className="p-8 space-y-8 bg-slate-950 min-h-screen text-white">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 shadow-xl flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold flex items-center gap-2">
+            <UserCheck className="w-7 h-7 text-indigo-400" /> Penerimaan & Hak Akses Akun Guru
+          </h1>
+          <p className="text-slate-400 text-sm mt-1">Kelola perizinan dan aktivasi akun guru pengajar pada platform.</p>
         </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-900">
-            <p className="text-xs text-slate-500">Total akun</p>
-            <p className="mt-1 text-2xl font-bold text-slate-800 dark:text-white">{accounts.length}</p>
-          </div>
-          <div className="rounded-xl bg-amber-50 p-4 dark:bg-amber-950/30">
-            <p className="text-xs text-amber-700 dark:text-amber-300">Menunggu aktivasi</p>
-            <p className="mt-1 text-2xl font-bold text-amber-800 dark:text-amber-200">{waiting}</p>
-          </div>
-          <div className="rounded-xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
-            <p className="text-xs text-emerald-700 dark:text-emerald-300">Aktif</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-800 dark:text-emerald-200">{active}</p>
-          </div>
+        <div className="hidden sm:flex items-center gap-2 bg-indigo-500/20 px-3 py-1.5 rounded-xl border border-indigo-500/30 text-xs font-semibold text-indigo-300">
+          <ShieldCheck className="w-4 h-4 text-emerald-400" /> Admin Utama: {ADMIN_EMAIL}
         </div>
       </div>
 
-      {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+      {!isAdmin && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-3xl p-6 flex items-center gap-4 text-amber-300">
+          <AlertCircle className="w-6 h-6 flex-shrink-0" />
+          <p className="text-sm">
+            Anda login sebagai <strong>{currentUser?.email}</strong>. Hanya Admin Utama ({ADMIN_EMAIL}) yang dapat mengubah status aktivasi akun guru.
+          </p>
         </div>
       )}
-      {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">{notice}</div>}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4 dark:border-slate-700">
-          <h3 className="font-bold text-slate-800 dark:text-white">Daftar Akun Terdaftar</h3>
-          <select
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
-          >
-            <option value="SEMUA">Semua Status</option>
-            <option value="MENUNGGU">Menunggu</option>
-            <option value="AKTIF">Aktif</option>
-            <option value="NON AKTIF">Nonaktif</option>
-          </select>
+      <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+        <h2 className="text-lg font-bold flex items-center gap-2">
+          <UserCheck className="w-5 h-5 text-indigo-400" /> Daftar Pengguna & Permintaan Akses
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm text-slate-300">
+            <thead className="bg-slate-800/50 text-slate-400 uppercase text-xs font-semibold border-b border-slate-800">
+              <tr>
+                <th className="py-3.5 px-4">Nama Pengajar</th>
+                <th className="py-3.5 px-4">Email</th>
+                <th className="py-3.5 px-4">Peran</th>
+                <th className="py-3.5 px-4">Status</th>
+                <th className="py-3.5 px-4 text-center w-40">Otorisasi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60">
+              {loading ? (
+                <tr><td colSpan={5} className="text-center py-8 text-slate-500">Memuat daftar akun...</td></tr>
+              ) : accounts.length === 0 ? (
+                <tr><td colSpan={5} className="text-center py-8 text-slate-500">Belum ada permintaan akun terdaftar.</td></tr>
+              ) : (
+                accounts.map((acc) => {
+                  const isMainAdmin = acc.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+                  return (
+                    <tr key={acc.id} className="hover:bg-slate-800/40 transition">
+                      <td className="py-3.5 px-4 font-semibold text-white flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-slate-700 overflow-hidden flex items-center justify-center font-bold text-xs">
+                          {acc.photoURL ? (
+                            <img src={acc.photoURL} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            (acc.name || acc.email || 'G')[0].toUpperCase()
+                          )}
+                        </div>
+                        <span>{acc.name || 'Guru Pengajar'}</span>
+                      </td>
+                      <td className="py-3.5 px-4 text-indigo-300 font-mono">{acc.email}</td>
+                      <td className="py-3.5 px-4">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                          {isMainAdmin ? 'Admin Utama' : (acc.role || 'Guru')}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                          acc.status === 'AKTIF' || isMainAdmin ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
+                          acc.status === 'MENUNGGU' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' :
+                          'bg-red-500/20 text-red-300 border border-red-500/30'
+                        }`}>
+                          {isMainAdmin ? 'AKTIF' : (acc.status || 'MENUNGGU')}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-center">
+                        {isMainAdmin ? (
+                          <span className="text-xs text-slate-500 italic">Dilindungi</span>
+                        ) : isAdmin ? (
+                          <div className="flex items-center justify-center gap-2">
+                            {acc.status !== 'AKTIF' && (
+                              <button
+                                onClick={() => handleUpdateStatus(acc.id, 'AKTIF')}
+                                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
+                              >
+                                <CheckCircle className="w-3.5 h-3.5" /> Aktifkan
+                              </button>
+                            )}
+                            {acc.status !== 'NON AKTIF' && (
+                              <button
+                                onClick={() => handleUpdateStatus(acc.id, 'NON AKTIF')}
+                                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition"
+                              >
+                                <XCircle className="w-3.5 h-3.5" /> Nonaktifkan
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-500">Akses Terbatas</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
-
-        {loading ? (
-          <div className="p-10 text-center text-sm text-slate-500">Memuat seluruh akun Firebase Authentication...</div>
-        ) : filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500">Tidak ada akun pada kategori ini.</div>
-        ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-700">
-            {filtered.map((account) => (
-              <div key={account.uid} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex min-w-0 items-center gap-3">
-                  {account.photoURL ? (
-                    <img src={account.photoURL} alt="" className="h-10 w-10 rounded-full object-cover" />
-                  ) : (
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                      <UserCheck className="h-5 w-5" />
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-800 dark:text-white">{account.name || account.email || "Tanpa nama"}</p>
-                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">{account.email}</p>
-                    <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-400">
-                      <Clock3 className="h-3 w-3" /> Terdaftar: {dateLabel(account.createdAt)}
-                      {account.role ? ` · ${account.role}` : ""}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                  <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${
-                    account.status === "AKTIF"
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                      : account.status === "NON AKTIF"
-                      ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
-                      : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                  }`}>{account.isAdmin ? "ADMIN UTAMA" : account.status}</span>
-                  {!account.isAdmin && account.status !== "AKTIF" && (
-                    <button
-                      type="button"
-                      disabled={busyUid === account.uid}
-                      onClick={() => changeStatus(account, "AKTIF")}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
-                    >
-                      <UserCheck className="h-3.5 w-3.5" /> {busyUid === account.uid ? "Menyimpan..." : "Aktifkan"}
-                    </button>
-                  )}
-                  {!account.isAdmin && account.status === "AKTIF" && (
-                    <button
-                      type="button"
-                      disabled={busyUid === account.uid}
-                      onClick={() => changeStatus(account, "NON AKTIF")}
-                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/30"
-                    >
-                      <UserX className="h-3.5 w-3.5" /> {busyUid === account.uid ? "Menyimpan..." : "Nonaktifkan"}
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
-}
-
-export default AktivasiAkunMenu;
+};

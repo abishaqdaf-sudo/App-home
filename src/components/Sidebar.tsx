@@ -1,188 +1,120 @@
-import React from "react";
+import React from 'react';
 import { 
-  PieChart, 
+  LayoutDashboard, 
   Users, 
-  IdCard, 
   BookOpen, 
-  Clock, 
-  ClipboardCheck, 
-  Star, 
   Calendar, 
+  CheckSquare, 
+  Award, 
   HeartHandshake, 
-  Wand2, 
-  Bot, 
-  Sparkles,
-  Printer, 
+  Sparkles, 
+  UserCheck, 
   Settings, 
-  GraduationCap,
-  Trash2,
-  X,
-  FileCheck,
-  Download,
-  Globe,
-  FileQuestion,
-  Compass,
-  ShieldCheck
-} from "lucide-react";
+  LogOut 
+} from 'lucide-react';
+import { ADMIN_EMAIL } from '../lib/firebase';
 
 interface SidebarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
-  isOpen: boolean;
-  setIsOpen: (open: boolean) => void;
+  currentUser: any;
+  userRole: string;
+  onLogout: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({
-  activeTab,
-  setActiveTab,
-  isOpen,
-  setIsOpen
+export const Sidebar: React.FC<SidebarProps> = ({ 
+  activeTab, 
+  setActiveTab, 
+  currentUser, 
+  userRole, 
+  onLogout 
 }) => {
-  const navItems = [
-    {
-      group: "MENU UTAMA",
-      items: [
-        { id: "dashboard", label: "Dashboard", icon: PieChart },
-        { id: "siswa", label: "Kelola Siswa", icon: Users },
-        { id: "kartu", label: "Cetak Kartu QR", icon: IdCard },
-        { id: "mapel", label: "Kelola Mapel", icon: BookOpen },
-      ]
-    },
-    {
-      group: "AKADEMIK",
-      items: [
-        { id: "jadwal", label: "Jadwal Mengajar", icon: Clock },
-        { id: "absensi", label: "Input Absensi", icon: ClipboardCheck },
-        { id: "penilaian", label: "Input Penilaian", icon: Star },
-        { id: "agenda", label: "Agenda Mengajar", icon: Calendar },
-        { id: "bimbingan", label: "Bimbingan Guru Wali", icon: HeartHandshake },
-        { id: "downloadperangkat", label: "Download Perangkat Ajar", icon: Download },
-      ]
-    },
-    {
-      group: "KECERDASAN BUATAN (AI)",
-      items: [
-        { id: "perangkat_kbc", label: "Perangkat Ajar KBC", icon: HeartHandshake, highlight: true },
-        { id: "perangkat_ai", label: "Generator Perangkat Ajar AI", icon: FileCheck, highlight: true },
-        { id: "modulai", label: "Modul Ajar AI", icon: Wand2, highlight: true },
-        { id: "kokurikuler_ai", label: "Modul Kokurikuler AI", icon: Compass, highlight: true },
-        { id: "asistenai", label: "Asisten Guru AI", icon: Bot, highlight: true },
-        { id: "lkpdai", label: "Generator LKPD AI", icon: Sparkles, highlight: true },
-        { id: "soalai", label: "Generator Soal AI", icon: FileQuestion, highlight: true },
-        { id: "ailainnya", label: "Generator AI Lainnya", icon: Globe, highlight: true },
-      ]
-    },
-    {
-      group: "SISTEM & OUTPUT",
-      items: [
-        { id: "laporan", label: "Pusat Laporan", icon: Printer },
-        { id: "hak_akses", label: "Penerimaan Akun", icon: ShieldCheck, highlight: true },
-        { id: "pengaturan", label: "Pengaturan", icon: Settings },
-        { id: "resetdb", label: "Hapus Isi Database", icon: Trash2, dangerous: true },
-      ]
-    }
+  const isAdmin = currentUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase() || userRole === 'Admin Utama';
+
+  const menuItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'siswa', label: 'Data Siswa', icon: Users },
+    { id: 'jadwal', label: 'Mapel & Jadwal', icon: BookOpen },
+    { id: 'jurnal', label: 'Jurnal & Agenda', icon: Calendar },
+    { id: 'absensi', label: 'Log Absensi', icon: CheckSquare },
+    { id: 'nilai', label: 'Data & Rekap Nilai', icon: Award },
+    { id: 'bimbingan', label: 'Catatan Bimbingan', icon: HeartHandshake },
+    { id: 'ai', label: 'Asisten AI Guru', icon: Sparkles, highlight: true },
+    { id: 'penerimaan', label: 'Penerimaan Akun', icon: UserCheck },
+    { id: 'pengaturan', label: 'Pengaturan Sekolah', icon: Settings },
   ];
 
   return (
-    <>
-      {/* Drawer backdrop */}
-      {isOpen && (
-        <div 
-          className="fixed inset-0 bg-slate-900/60 z-40 backdrop-blur-xs transition-opacity"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
+    <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col h-screen sticky top-0 text-white select-none">
+      <div className="p-5 border-b border-slate-800 flex items-center gap-3">
+        <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-600/30">
+          <GraduationCap className="w-6 h-6 text-white" />
+        </div>
+        <div>
+          <h2 className="font-bold text-base leading-tight">Aplikasi Guru AI</h2>
+          <span className="text-xs text-indigo-400 font-medium">PKBM Digital Admin</span>
+        </div>
+      </div>
 
-      {/* Sidebar drawer navigation (Laci Samping) */}
-      <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-slate-900 text-slate-100 flex flex-col shadow-2xl transition-transform duration-300 rounded-r-2xl ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        {/* Logo Header */}
-        <div className="h-16 flex items-center justify-between px-5 border-b border-slate-800 shrink-0">
-          <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 bg-amber-400 rounded-xl flex items-center justify-center text-slate-950 font-black shadow-lg">
-              <GraduationCap className="w-5 h-5 text-slate-950" />
-            </div>
-            <div>
-              <span className="font-extrabold text-lg tracking-tight text-white block leading-none">
-                PKBM DARUL HIKAM
-              </span>
-              <span className="text-[10px] text-slate-400 font-medium block mt-1">Administrasi Guru Terpadu</span>
-            </div>
+      <div className="p-4 border-b border-slate-800 bg-slate-950/40">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-slate-700 overflow-hidden flex items-center justify-center font-bold text-sm">
+            {currentUser?.photoURL ? (
+              <img src={currentUser.photoURL} alt="Avatar" className="w-full h-full object-cover" />
+            ) : (
+              (currentUser?.displayName || currentUser?.email || 'G')[0].toUpperCase()
+            )}
           </div>
-
-          <button 
-            className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-all"
-            onClick={() => setIsOpen(false)}
-            aria-label="Tutup Sidebar"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="overflow-hidden">
+            <p className="text-sm font-semibold truncate">{currentUser?.displayName || 'Guru Pengajar'}</p>
+            <p className="text-xs text-slate-400 truncate">{currentUser?.email}</p>
+          </div>
         </div>
-
-        {/* Navigation list */}
-        <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6 custom-scrollbar pb-safe">
-          {navItems.map((group, idx) => (
-            <div key={idx} className="space-y-1">
-              <p className="px-3 text-[10px] font-bold text-blue-400 uppercase tracking-wider mb-2">
-                {group.group}
-              </p>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      setActiveTab(item.id);
-                      setIsOpen(false);
-                    }}
-                    className={`w-full flex items-center space-x-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all duration-150 active:scale-[0.98] min-h-[44px] ${
-                      isActive
-                        ? (item as any).dangerous
-                          ? "bg-red-600 text-white shadow-md font-bold"
-                          : item.highlight
-                          ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md font-bold"
-                          : "bg-blue-600 text-white shadow-md font-bold"
-                        : (item as any).dangerous
-                        ? "text-red-400 hover:bg-red-950/50 hover:text-red-300"
-                        : item.highlight
-                        ? "text-amber-300 hover:bg-slate-800 hover:text-white"
-                        : "text-slate-300 hover:bg-slate-800 hover:text-white"
-                    }`}
-                  >
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : (item as any).dangerous ? "text-red-400" : item.highlight ? "text-amber-400" : "text-slate-400"}`} />
-                    <span className="truncate">{item.label}</span>
-                    {item.highlight && (
-                      <span className="ml-auto text-[9px] px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30 shrink-0">
-                        AI
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+        <div className="mt-2 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+          {userRole}
         </div>
+      </div>
 
-        {/* Footer info & Creator Credit */}
-        <div className="p-4 border-t border-slate-800 text-center text-[11px] text-slate-400 bg-slate-950/50 space-y-1">
-          <p className="font-semibold text-slate-300">Aplikasi Guru AI</p>
-          <p className="text-[11px] text-slate-400 font-medium">
-            Created by <span className="font-bold text-slate-200">Abi Shaqdaf</span>
-          </p>
-          <a
-            href="https://www.darul-hikam.pages.dev"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block text-[11px] text-blue-400 hover:text-blue-300 hover:underline transition-colors font-mono font-medium"
-          >
-            www.darul-hikam.pages.dev
-          </a>
-        </div>
-      </aside>
-    </>
+      <nav className="flex-1 overflow-y-auto p-3 space-y-1 custom-scrollbar">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                isActive 
+                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' 
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              } ${item.highlight && !isActive ? 'border border-indigo-500/40 bg-indigo-950/20 text-indigo-300' : ''}`}
+            >
+              <Icon className={`w-5 h-5 ${isActive ? 'text-white' : item.highlight ? 'text-indigo-400' : 'text-slate-400'}`} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="p-4 border-t border-slate-800">
+        <button
+          onClick={onLogout}
+          className="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-red-600/20 hover:text-red-400 text-slate-300 font-medium py-2.5 px-4 rounded-xl transition text-sm border border-slate-700/50 hover:border-red-500/40"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Keluar Aplikasi</span>
+        </button>
+      </div>
+    </aside>
   );
 };
+
+// Missing import inside Sidebar file
+function GraduationCap(props: any) {
+  return (
+    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+      <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+    </svg>
+  );
+}
