@@ -498,6 +498,14 @@ export const ModulKokurikulerAIView: React.FC<ModulKokurikulerAIViewProps> = ({ 
               onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
             >
+              <optgroup label="Jenjang SD">
+                <option value="Kelas I">Kelas I (SD)</option>
+                <option value="Kelas II">Kelas II (SD)</option>
+                <option value="Kelas III">Kelas III (SD)</option>
+                <option value="Kelas IV">Kelas IV (SD)</option>
+                <option value="Kelas V">Kelas V (SD)</option>
+                <option value="Kelas VI">Kelas VI (SD)</option>
+              </optgroup>
               <optgroup label="Jenjang SMP">
                 <option value="Kelas VII">Kelas VII (SMP)</option>
                 <option value="Kelas VIII">Kelas VIII (SMP)</option>

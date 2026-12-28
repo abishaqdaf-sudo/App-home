@@ -113,9 +113,9 @@ export const BimbinganMenu: React.FC<BimbinganMenuProps> = ({ currentUser }) => 
                   }}
                   className="w-full bg-slate-800 border border-slate-700 rounded-xl py-2.5 px-4 text-sm text-white focus:outline-none focus:border-indigo-500"
                 >
-                  <option value="Kelas 10">Kelas 10</option>
-                  <option value="Kelas 11">Kelas 11</option>
-                  <option value="Kelas 12">Kelas 12</option>
+                  {Array.from({ length: 12 }, (_, i) => `Kelas ${i + 1}`).map((k) => (
+                    <option key={k} value={k}>{k}</option>
+                  ))}
                 </select>
               </div>
               <div>
