@@ -1383,6 +1383,19 @@
                 bottom: 76px;
             }
         }
+
+        /* Edit Postingan */
+        .post-edited-label { font-size: 11px; color: var(--text-muted); font-style: italic; margin-left: 4px; }
+        .post-edit-btn { color: var(--islami-primary) !important; }
+        .modal-overlay { display: none; position: fixed; inset: 0; z-index: 300; background: rgba(11,61,46,0.55); align-items: center; justify-content: center; padding: 16px; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: var(--surface); width: 100%; max-width: 520px; border-radius: 18px; padding: 20px; border: 1px solid rgba(197,155,39,0.45); box-shadow: 0 14px 32px rgba(0,0,0,0.25); }
+        .modal-box h3 { margin-bottom: 12px; color: var(--islami-dark); }
+        .modal-box textarea { width: 100%; height: 130px; resize: vertical; border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px; font-size: 14px; background: var(--surface-soft); outline: none; margin-bottom: 8px; }
+        .modal-box textarea:focus { border-color: var(--islami-primary); background: #fff; }
+        .modal-media { text-align: center; margin-bottom: 10px; }
+        .modal-media img, .modal-media video { max-height: 160px; max-width: 100%; border-radius: 10px; display: block; margin: 0 auto 6px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -1897,6 +1910,22 @@
                 <span>🌿</span>Profil
             </button>
         </nav>
+    </div>
+
+    <!-- Modal Edit Postingan -->
+    <div class="modal-overlay" id="editPostModal" onclick="if(event.target===this) closeEditPost()">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editPostTitle">
+            <h3 id="editPostTitle">Edit Postingan</h3>
+            <textarea id="editPostInput" maxlength="2000" placeholder="Ubah isi postingan..."></textarea>
+            <div class="modal-media" id="editPostMedia" style="display:none;">
+                <div id="editPostMediaPreview"></div>
+                <button type="button" class="btn-danger-small" onclick="removeEditPostMedia()">✕ Hapus Media</button>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeEditPost()">Batal</button>
+                <button type="button" class="btn-primary" id="btnSaveEditPost" onclick="saveEditPost()">Simpan</button>
+            </div>
+        </div>
     </div>
 
     <!-- Notifikasi Toast -->
@@ -2427,9 +2456,10 @@
                 item.className = 'card';
                 item.style.marginBottom = '12px';
                 item.innerHTML = `
-                    <div class="post-time" style="margin-bottom:6px;">Pukul ${escapeHTML(timeFormatted)} • ${post.likes || 0} Suka</div>
+                    <div class="post-time" style="margin-bottom:6px;">Pukul ${escapeHTML(timeFormatted)} • ${post.likes || 0} Suka${post.editedAt ? ' • diedit' : ''}</div>
                     <div class="post-content" style="margin-bottom:8px;">${escapeHTML(post.content || '')}</div>
                     ${mediaHTML}
+                    <button type="button" class="btn-secondary" style="margin-top:8px;" onclick="openEditPost('${post.id}')">✏️ Edit</button>
                 `;
                 container.appendChild(item);
             });
@@ -3301,7 +3331,7 @@
                         <div class="post-avatar">${avatarContent}</div>
                         <div>
                             <div class="post-author">${escapeHTML(post.author || '')}</div>
-                            <div class="post-time">Pukul ${timeFormatted}</div>
+                            <div class="post-time">Pukul ${timeFormatted}${post.editedAt ? '<span class="post-edited-label">• diedit</span>' : ''}</div>
                         </div>
                     </div>
                     <div class="post-content">${escapeHTML(post.content)}</div>
@@ -3310,6 +3340,7 @@
                         <button onclick="likePost('${post.id}', ${likes})">Suka (${likes})</button>
                         <button type="button" class="comment-btn" onclick="toggleCommentBox(this, '${post.id}', ${latestCommentTs})">Komentar <span class="${badgeClass}">${escapeHTML(badgeText)}</span></button>
                         <button type="button" onclick="toggleShareMenu(this)">Bagikan</button>
+                        ${post.uid && post.uid === currentUid ? `<button type="button" class="post-edit-btn" onclick="openEditPost('${post.id}')">✏️ Edit</button>` : ''}
                     </div>
                     <div class="share-menu-box">
                         <div class="share-menu-title">Bagikan ke Media Sosial Lain:</div>
@@ -3331,6 +3362,92 @@
                 `;
                 feed.appendChild(article);
             });
+        });
+
+        // ============================================================
+        // EDIT POSTINGAN
+        // ============================================================
+        let editingPostId = null;
+        let editingMediaRemoved = false;
+
+        window.openEditPost = function(postId) {
+            const post = postsList.find(p => p.id === postId);
+            if (!post || !currentUid || post.uid !== currentUid) {
+                showToast("Anda hanya dapat mengedit postingan milik sendiri.");
+                return;
+            }
+            editingPostId = postId;
+            editingMediaRemoved = false;
+            document.getElementById('editPostInput').value = post.content || '';
+
+            const mediaBox = document.getElementById('editPostMedia');
+            const preview = document.getElementById('editPostMediaPreview');
+            if (post.mediaUrl) {
+                const isVideo = post.mediaType === 'video' || /\.(mp4|webm|mov|ogg)$/i.test(post.mediaUrl);
+                preview.innerHTML = isVideo
+                    ? `<video src="${escapeHTML(post.mediaUrl)}" controls></video>`
+                    : `<img src="${escapeHTML(post.mediaUrl)}" alt="Media">`;
+                mediaBox.style.display = 'block';
+            } else {
+                preview.innerHTML = '';
+                mediaBox.style.display = 'none';
+            }
+            document.getElementById('editPostModal').classList.add('open');
+            document.getElementById('editPostInput').focus();
+        };
+
+        window.removeEditPostMedia = function() {
+            editingMediaRemoved = true;
+            document.getElementById('editPostMediaPreview').innerHTML = '';
+            document.getElementById('editPostMedia').style.display = 'none';
+        };
+
+        window.closeEditPost = function() {
+            editingPostId = null;
+            editingMediaRemoved = false;
+            document.getElementById('editPostModal').classList.remove('open');
+        };
+
+        window.saveEditPost = function() {
+            if (!editingPostId) return;
+            const post = postsList.find(p => p.id === editingPostId);
+            if (!post || post.uid !== currentUid) {
+                showToast("Anda hanya dapat mengedit postingan milik sendiri.");
+                return;
+            }
+            const newText = document.getElementById('editPostInput').value.trim();
+            const hasMedia = Boolean(post.mediaUrl) && !editingMediaRemoved;
+
+            if (!newText && !hasMedia) {
+                showToast("Postingan tidak boleh kosong.");
+                return;
+            }
+            const mediaChanged = editingMediaRemoved && Boolean(post.mediaUrl);
+            if (newText === (post.content || '') && !mediaChanged) {
+                window.closeEditPost();
+                showToast("Tidak ada perubahan.");
+                return;
+            }
+
+            const patch = { content: newText, editedAt: Date.now() };
+            if (mediaChanged) {
+                patch.mediaUrl = "";
+                patch.mediaType = "";
+            }
+
+            const btn = document.getElementById('btnSaveEditPost');
+            btn.disabled = true;
+            update(ref(db, `posts/${editingPostId}`), patch)
+                .then(() => {
+                    window.closeEditPost();
+                    showToast("Postingan berhasil diperbarui!");
+                })
+                .catch((err) => showToast("Gagal mengedit: " + (err.message || "Periksa izin database.")))
+                .finally(() => { btn.disabled = false; });
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') window.closeEditPost();
         });
 
         // 4. Kirim Postingan ke Firebase
