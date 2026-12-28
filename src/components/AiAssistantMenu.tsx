@@ -68,9 +68,18 @@ export const AiAssistantMenu: React.FC = () => {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ prompt: userText })
       });
-      const data = await response.json();
+      const rawResponse = await response.text();
+      let data: any = {};
+      try {
+        data = rawResponse ? JSON.parse(rawResponse) : {};
+      } catch {
+        throw new Error('Server AI mengirim balasan yang tidak valid. Periksa koneksi endpoint /api/gemini.');
+      }
       if (!response.ok) {
         throw new Error(data.error || 'Gagal memanggil Asisten AI.');
+      }
+      if (typeof data.text !== 'string' || !data.text.trim()) {
+        throw new Error(data.error || 'Server AI belum mengirim jawaban. Periksa Google Apps Script.');
       }
       setMessages(prev => [...prev, { role: 'assistant', content: data.text }]);
     } catch (err: any) {

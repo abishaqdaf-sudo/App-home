@@ -1,0 +1,25 @@
+PANDUAN KONEKSI ASISTEN AI — PKBM DARUL HIKAM
+
+Perbaikan:
+- Menambahkan Cloudflare Pages Function di functions/api/gemini.js.
+- Halaman Asisten AI tetap memanggil /api/gemini.
+- Function meneruskan prompt ke Google Apps Script yang diberikan.
+- Parsing balasan dibuat lebih aman agar tidak muncul "Unexpected end of JSON input".
+
+Deploy:
+1. Unggah/push seluruh isi ZIP hasil perbaikan ke repository yang terhubung ke Cloudflare Pages.
+2. Pastikan Root directory adalah folder yang berisi package.json, src/, dan functions/.
+3. Build command: npm run build
+4. Build output directory: dist
+5. Deploy ulang (production).
+
+PENTING:
+- Di Google Apps Script, pastikan deployment adalah Web app.
+- Execute as: Me.
+- Who has access: Anyone (atau pilihan akses publik yang tersedia).
+- Jika mengubah kode Apps Script, pilih Deploy > Manage deployments > Edit > New version > Deploy.
+- Jangan bagikan API key Gemini di frontend atau repository.
+
+Catatan:
+Function mengirim JSON { "prompt": "..." } dan menerima jawaban dari properti text/response/result/content/answer/jawaban/output/message, atau teks biasa.
+Jika masih gagal, pesan error baru akan menunjukkan apakah balasan Apps Script kosong, HTML login, atau format JSON tidak sesuai.
