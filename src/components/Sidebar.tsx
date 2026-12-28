@@ -107,7 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <div>
               <span className="font-extrabold text-lg tracking-tight text-white block leading-none">
-                MADRASAH DINNIYAH DARUL HIKAM
+                PKBM DARUL HIKAM
               </span>
               <span className="text-[10px] text-slate-400 font-medium block mt-1">Administrasi Guru Terpadu</span>
             </div>

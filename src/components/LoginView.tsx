@@ -182,7 +182,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
           </div>
           <div>
             <span className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
-              MADRASAH DINNIYAH DARUL HIKAM
+              PKBM DARUL HIKAM
             </span>
             <span className="hidden sm:inline-block ml-2 px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 text-[10px] font-bold">
               EdAdmin Pro
@@ -220,7 +220,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Portal Masuk Madrasah Dinniyah Darul Hikam
+              Portal Masuk PKBM Darul Hikam
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
               Sistem Administrasi Guru & Persetujuan Akses Terpadu
@@ -396,7 +396,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       {/* Footer Credit Section */}
       <footer className="w-full max-w-md mx-auto text-center z-10 py-3 space-y-1">
         <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-          Madrasah Dinniyah Darul Hikam &bull; Created by <span className="text-blue-600 dark:text-blue-400 font-bold">Abi Shaqdaf</span>
+          PKBM Darul Hikam &bull; Created by <span className="text-blue-600 dark:text-blue-400 font-bold">Abi Shaqdaf</span>
         </p>
         <a
           href="https://www.darul-hikam.pages.dev"

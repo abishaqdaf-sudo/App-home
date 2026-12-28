@@ -75,7 +75,7 @@ const DEFAULT_CONFIG: Pengaturan = {
   Nama_Guru: "Drs. Yefri Haryanto, M.Pd.",
   NIP_Guru: "19850312 201001 1 008",
   Pemerintah: "PEMERINTAH PROVINSI JAMBI",
-  Nama_Sekolah: "MADRASAH DINNIYAH DARUL HIKAM",
+  Nama_Sekolah: "PKBM DARUL HIKAM",
   Alamat_Sekolah: "Jalan Raya Lintas Sungai Penuh, Telp: (0748) 21102",
   Nama_Kepsek: "Hamdani, S.Pd., M.Si.",
   NIP_Kepsek: "19780514 200212 1 003",
@@ -569,7 +569,7 @@ export default function App() {
           {/* Creator Credit Footer */}
           <footer className="mt-12 mb-4 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 text-center select-none">
             <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-4 py-2 rounded-2xl bg-white/70 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 shadow-xs backdrop-blur-xs text-xs text-slate-600 dark:text-slate-400">
-              <span className="font-semibold text-slate-800 dark:text-slate-200">MADRASAH DINNIYAH DARUL HIKAM</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">PKBM DARUL HIKAM</span>
               <span className="text-slate-300 dark:text-slate-600">&bull;</span>
               <span>Aplikasi Guru AI</span>
               <span className="text-slate-300 dark:text-slate-600">&bull;</span>
