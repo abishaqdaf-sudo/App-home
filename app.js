@@ -225,13 +225,33 @@ function openEditPost(btn){
   $("#edit-post-message").textContent="";
   $("#edit-post-dialog").showModal();
 }
+function ownerActionsHTML(p){
+  if(String(p.user_id)!==String(myId()))return "";
+  return `<div class="post-owner-actions"><button type="button" class="text-btn" data-post-edit="${p.id}" data-caption="${safeText(p.caption||"")}" data-visibility="${safeText(p.visibility||"public")}">Edit</button><button type="button" class="text-btn danger-text" data-post-delete="${p.id}" data-media="${safeText(p.media_url)}">Hapus</button></div>`;
+}
+// Daftar semua postingan milik sendiri (termasuk yang privat) di halaman Profil.
+function ownPostHTML(p){
+  const media=p.media_type==="video"?`<video class="post-video" src="${safeText(p.media_url)}" controls playsinline></video>`:`<img class="post-media" src="${safeText(p.media_url)}" alt="Postingan">`;
+  const label={public:"Publik",followers:"Pengikut",private:"Hanya saya"}[p.visibility]||"Publik";
+  return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(currentProfile)}<div><strong>${safeText(currentProfile.display_name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")} · ${label}${p.edited_at?" · diedit":""}</div></div>${ownerActionsHTML(p)}</div>${media}<div class="post-caption">${safeText(p.caption||"")}</div></article>`;
+}
+// Muat ulang halaman yang sedang dibuka, supaya pengguna tidak terlempar ke feed Beranda.
+async function refreshPostViews(){
+  const view=document.querySelector("[data-view].active")?.dataset.view;
+  if(view==="profile")await setView("profile");else await loadFeed();
+}
 async function saveEditPost(e){
   e.preventDefault();if(!activeEditPost)return;
   const caption=$("#edit-post-caption").value.trim(),visibility=$("#edit-post-visibility").value;
-  $("#edit-post-message").textContent="Menyimpan...";
-  const {error}=await supabase.from("posts").update({caption,visibility,edited_at:new Date().toISOString()}).eq("id",activeEditPost).eq("user_id",myId());
-  if(error){$("#edit-post-message").textContent="Gagal menyimpan: "+error.message;return;}
-  $("#edit-post-dialog").close();activeEditPost=null;toast("Postingan diperbarui.");await loadFeed();
+  const message=$("#edit-post-message"),button=$("#edit-post-form button[type=submit]");
+  message.textContent="Menyimpan...";button.disabled=true;
+  try{
+    // select() wajib: jika RLS menolak, Supabase tidak memberi error, hanya 0 baris.
+    const {data,error}=await supabase.from("posts").update({caption,visibility,edited_at:new Date().toISOString()}).eq("id",activeEditPost).eq("user_id",myId()).select("id");
+    if(error){message.textContent="Gagal menyimpan: "+error.message;return;}
+    if(!data?.length){message.textContent="Perubahan tidak tersimpan. Postingan tidak ditemukan atau Anda tidak punya izin.";return;}
+    $("#edit-post-dialog").close();activeEditPost=null;toast("Postingan diperbarui.");await refreshPostViews();
+  }finally{button.disabled=false;}
 }
 async function deletePost(id,mediaUrl){
   if(!confirm("Hapus postingan ini? Tindakan ini tidak bisa dibatalkan."))return;
@@ -241,7 +261,7 @@ async function deletePost(id,mediaUrl){
   if(idx>-1){const path=decodeURIComponent(mediaUrl.slice(idx+marker.length).split("?")[0]);
     const rm=await supabase.storage.from("post-media").remove([path]);
     if(rm.error)console.warn("File media tidak terhapus:",rm.error.message);}
-  toast("Postingan dihapus.");await loadFeed();
+  toast("Postingan dihapus.");await refreshPostViews();
 }
 async function loadFeed(){
   const feed=$("#feed");
@@ -282,7 +302,7 @@ async function loadFeed(){
       const visibleComments=postComments.slice(-3);
       const commentPreview=visibleComments.map(c=>`<div class="inline-comment"><strong>${safeText(profileMap.get(c.user_id)?.display_name||"Anggota Dehagram")}</strong><span>${safeText(c.body||"")}</span></div>`).join("");
       const moreComments=commentCount>3?`<button class="text-btn inline-more" data-comment="${p.id}">Lihat semua ${commentCount} komentar</button>`:"";
-      return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(profile)}<div><strong>${safeText(name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")}${p.edited_at?" · diedit":""}</div></div>${String(p.user_id)===String(myId())?`<div class="post-owner-actions"><button type="button" class="text-btn" data-post-edit="${p.id}" data-caption="${safeText(p.caption||"")}" data-visibility="${safeText(p.visibility||"public")}">Edit</button><button type="button" class="text-btn danger-text" data-post-delete="${p.id}" data-media="${safeText(p.media_url)}">Hapus</button></div>`:""}</div>${media}<div class="post-actions"><button class="action-btn ${liked.has(p.id)?"liked":""}" data-like="${p.id}" aria-label="Suka">${liked.has(p.id)?"♥":"♡"}</button><button class="action-btn" data-comment="${p.id}" aria-label="Komentar">♧</button></div><div class="post-caption"><strong>${safeText(name)}</strong>${safeText(p.caption||"")}</div><div class="post-meta">${count} suka · ${commentCount} komentar</div><div class="inline-comments">${commentPreview}${moreComments}<button class="text-btn inline-add" data-comment="${p.id}">Tulis komentar...</button></div></article>`;
+      return `<article class="post-card" data-post="${p.id}"><div class="post-head">${avatarHTML(profile)}<div><strong>${safeText(name)}</strong><div class="muted">${new Date(p.created_at).toLocaleString("id-ID")}${p.edited_at?" · diedit":""}</div></div>${ownerActionsHTML(p)}</div>${media}<div class="post-actions"><button class="action-btn ${liked.has(p.id)?"liked":""}" data-like="${p.id}" aria-label="Suka">${liked.has(p.id)?"♥":"♡"}</button><button class="action-btn" data-comment="${p.id}" aria-label="Komentar">♧</button></div><div class="post-caption"><strong>${safeText(name)}</strong>${safeText(p.caption||"")}</div><div class="post-meta">${count} suka · ${commentCount} komentar</div><div class="inline-comments">${commentPreview}${moreComments}<button class="text-btn inline-add" data-comment="${p.id}">Tulis komentar...</button></div></article>`;
     }).join("");
   } catch(error) {
     console.error("Dehagram loadFeed error:",error);
@@ -909,7 +929,7 @@ async function setView(view){
   if(view==="friends") await loadFriendsView();
   if(view==="messages") await loadChatHome();
   if(view==="notifications") await loadNotifications();
-  if(view==="profile"){const {data}=await supabase.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});$("#feed").innerHTML=`<div class="panel profile-main-card"><div class="profile-cover-banner" style="${currentProfile.cover_url?`background-image:url(\'${safeText(currentProfile.cover_url)}\')`:""}"></div><div class="profile-main-avatar">${avatarHTML(currentProfile)}</div><h2>${safeText(currentProfile.display_name)}</h2><p>${safeText(currentProfile.bio||"Belum ada bio.")}</p><button class="primary-btn" id="edit-profile">Edit profil</button><p class="muted tiny">${data?.length||0} postingan</p></div><div id="profile-reels-area" class="panel profile-reels-area"><div class="profile-reels-tabs"><button type="button" class="text-btn" id="profile-own-reels">Reels saya</button><button type="button" class="text-btn" id="profile-saved-reels">Reels tersimpan</button></div><div id="profile-reels-content"></div></div>`;$("#edit-profile").onclick=openProfile;const area=$("#profile-reels-content");await renderProfileReels(currentUser.id,area);$("#profile-saved-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area,{savedOnly:true});};$("#profile-own-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area);};}
+  if(view==="profile"){const {data,error}=await supabase.from("posts").select("*").eq("user_id",myId()).order("created_at",{ascending:false});$("#feed").innerHTML=`<div class="panel profile-main-card"><div class="profile-cover-banner" style="${currentProfile.cover_url?`background-image:url(\'${safeText(currentProfile.cover_url)}\')`:""}"></div><div class="profile-main-avatar">${avatarHTML(currentProfile)}</div><h2>${safeText(currentProfile.display_name)}</h2><p>${safeText(currentProfile.bio||"Belum ada bio.")}</p><button class="primary-btn" id="edit-profile">Edit profil</button><p class="muted tiny">${data?.length||0} postingan</p></div><div id="profile-reels-area" class="panel profile-reels-area"><div class="profile-reels-tabs"><button type="button" class="text-btn" id="profile-own-reels">Reels saya</button><button type="button" class="text-btn" id="profile-saved-reels">Reels tersimpan</button></div><div id="profile-reels-content"></div></div><section id="profile-posts"><h3>Postingan saya</h3>${error?`<div class="empty-state">Gagal memuat postingan: ${safeText(error.message)}</div>`:data?.length?data.map(ownPostHTML).join(""):'<div class="empty-state">Belum ada postingan.</div>'}</section>`;$("#edit-profile").onclick=openProfile;const area=$("#profile-reels-content");await renderProfileReels(currentUser.id,area);$("#profile-saved-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area,{savedOnly:true});};$("#profile-own-reels").onclick=()=>{area.innerHTML="";renderProfileReels(currentUser.id,area);};}
 }
 
 async function showMemberProfile(memberId){
