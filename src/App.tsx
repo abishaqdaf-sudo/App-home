@@ -12,7 +12,7 @@ import { BimbinganMenu } from './components/BimbinganMenu';
 import { AiAssistantMenu } from './components/AiAssistantMenu';
 import { AktivasiAkunMenu } from './components/AktivasiAkunMenu';
 import { PengaturanMenu } from './components/PengaturanMenu';
-import { ShieldAlert, LogOut, RefreshCw } from 'lucide-react';
+import { ShieldAlert, LogOut, RefreshCw, Menu } from 'lucide-react';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<any>(null);
@@ -20,6 +20,7 @@ export default function App() {
   const [approvalStatus, setApprovalStatus] = useState('AKTIF');
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -127,13 +128,35 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-950">
+    <div className="flex flex-col md:flex-row min-h-screen bg-slate-950">
+      {/* Mobile Header Bar with Hamburger Toggle Button */}
+      <div className="md:hidden bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between text-white sticky top-0 z-40">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-400"
+            title="Buka Menu Sidebar"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+          <div>
+            <h1 className="font-bold text-sm">Aplikasi Guru AI</h1>
+            <p className="text-[10px] text-indigo-400 font-medium">PKBM DARUL HIKAM</p>
+          </div>
+        </div>
+        <div className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+          {userRole}
+        </div>
+      </div>
+
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         currentUser={currentUser}
         userRole={userRole}
         onLogout={handleLogout}
+        mobileOpen={mobileOpen}
+        setMobileOpen={setMobileOpen}
       />
       <main className="flex-1 overflow-y-auto">
         {activeTab === 'dashboard' && <Dashboard currentUser={currentUser} userRole={userRole} setActiveTab={setActiveTab} />}
