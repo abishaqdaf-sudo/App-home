@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ChatDeHa</title>
+<title>ChatKu</title>
 <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
 <style>
 :root{--g:#00a884;--gd:#008069;--bg:#111b21;--panel:#202c33;--panel2:#2a3942;--in:#202c33;--out:#005c4b;--tx:#e9edef;--mut:#8696a0;--line:#2f3b43;--line2:#1a252c;--small:#ffffff99;--quote:#0004;--wall:#0b141a;--dots:#ffffff08;--link:#53bdeb;--loginbg:#0b141a}
@@ -16,7 +16,7 @@ input,textarea{font:inherit;color:var(--tx)}
 .hidden{display:none!important}
 #login{min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,var(--gd) 0 220px,var(--loginbg) 220px)}
 .card{width:100%;max-width:400px;background:var(--panel);border-radius:16px;padding:32px 28px;box-shadow:0 10px 40px #0005}
-.logo{width:60px;height:60px;border-radius:50%;background:#00a88400;display:grid;place-items:center;font-size:30px;margin:0 auto 12px}
+.logo{width:60px;height:60px;border-radius:50%;background:var(--g);display:grid;place-items:center;font-size:30px;margin:0 auto 12px}
 .card h1{text-align:center;font-size:24px}
 .sub{text-align:center;color:var(--mut);margin:4px 0 22px;font-size:14px}
 .field{margin-bottom:14px}
@@ -353,7 +353,7 @@ main{position:fixed;inset:0;transform:translateX(100%);transition:transform .25s
 
 <section id="login" class="hidden">
 <div class="card">
-<div class="logo"> <center>      <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 100%; height: auto;'/> </center></div>
+<div class="logo"><center>      <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 100%; height: auto;'/> </center></div>
 <h1>ChatDeHa</h1>
 <p class="sub">Fasilitas silaturohim antar wali santri Darul Hikam</p>
 <form id="form">
@@ -386,7 +386,7 @@ main{position:fixed;inset:0;transform:translateX(100%);transition:transform .25s
 <div id="list"></div>
 </aside>
 <main>
-<div class="empty" id="empty"><div class="big"> <center>      <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1798529196670-7d529485-3913-4d25-94da-ca8f1085c0cc.png' style='max-width: 30%; height: auto;'/> </center></div><h2>Chat Darul Hikam</h2><p>Pilih kontak untuk mulai mengobrol</p></div>
+<div class="empty" id="empty"><div class="big"><center>      <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1798529196670-7d529485-3913-4d25-94da-ca8f1085c0cc.png' style='max-width: 30%; height: auto;'/> </center></div><h2>ChatDeHa</h2><p>Pilih kontak untuk mulai mengobrol</p></div>
 <div id="chat" class="hidden">
 <div class="head">
 <button class="icon back" id="back">←</button>
@@ -482,6 +482,7 @@ main{position:fixed;inset:0;transform:translateX(100%);transition:transform .25s
 </form>
 <button class="btn2" id="pReset" type="button">Kirim email reset password</button>
 <button class="btn2 danger" id="pLogout" type="button">Keluar</button>
+<button class="btn2 danger" id="pDelete" type="button">Hapus akun permanen</button>
 </div>
 </div>
 </div>
@@ -506,7 +507,7 @@ main{position:fixed;inset:0;transform:translateX(100%);transition:transform .25s
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAnalytics} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,updateProfile,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,updateProfile,signOut,sendPasswordResetEmail,deleteUser,reauthenticateWithCredential,reauthenticateWithPopup,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,collection,addDoc,onSnapshot,query,orderBy,where,writeBatch,increment,deleteField,serverTimestamp,getDocs,limit,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
@@ -607,7 +608,7 @@ const ref=userRef(u.uid),s=await getDoc(ref),d=s.exists()?s.data():{};
 const fill={uid:u.uid,email:u.email,lastSeen:serverTimestamp()};
 if(!d.name)fill.name=u.displayName||u.email.split("@")[0];
 if(d.photoURL===undefined)fill.photoURL=u.photoURL||"";
-if(d.bio===undefined)fill.bio="Halo! Saya pakai ChatDeHa.";
+if(d.bio===undefined)fill.bio="Halo! Saya pakai ChatKu.";
 if(!s.exists())fill.createdAt=serverTimestamp();
 await setDoc(ref,fill,{merge:true});
 return(await getDoc(ref)).data();
@@ -668,7 +669,7 @@ hideIncoming();
 me=null;myProfile=null;current=null;metas={};users=[];
 lastListSig="";nodes.clear();dayNodes.clear();prevUnread={};chatsReady=false;
 unsubMsgs?.();unsubUsers?.();unsubChats?.();unsubCalls?.();clearInterval(hb);clearInterval(typTimer);
-document.title="ChatDeHa";
+document.title="ChatKu";
 ["pEdit","pView","app"].forEach(i=>$(i).classList.add("hidden"));
 $("login").classList.remove("hidden");
 return;
@@ -711,7 +712,7 @@ prevUnread[uid]=n;
 });
 chatsReady=true;
 const total=Object.values(metas).reduce((s,m)=>s+(m["unread_"+me.uid]||0),0);
-document.title=total?`(${total}) ChatDeHa`:"ChatDeHa";
+document.title=total?`(${total}) ChatKu`:"ChatKu";
 resetUnread();renderList();updHead();
 });
 unsubCalls=onSnapshot(query(collection(db,"calls"),where("to","==",me.uid),where("status","==","ringing")),snap=>{
@@ -2337,7 +2338,7 @@ async function sendAnn(){
 const text=$("annText").value.trim(),title=$("annTitle").value.trim();
 const editing=annEdit;
 if(!editing&&!text&&!annFile)return;
-if(!editing&&!confirm("Kirim pengumuman ini ke SEMUA pengguna ChatDeHa?"))return;
+if(!editing&&!confirm("Kirim pengumuman ini ke SEMUA pengguna ChatKu?"))return;
 const b=$("annSend");b.disabled=true;
 try{
 let media=editing&&annKeepMedia?(editing.media||""):"";
@@ -2387,6 +2388,69 @@ lastListSig="";renderList();
 });
 
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&annEdit)resetAnnForm()});
+
+/* HAPUS AKUN PERMANEN */
+async function wipeAccount(pw){
+const u=auth.currentUser;if(!u)throw new Error("Sesi berakhir. Silakan masuk lagi.");
+if(u.providerData.some(p=>p.providerId==="password")){
+if(!pw)throw new Error("Masukkan password Anda.");
+await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));
+}else await reauthenticateWithPopup(u,new GoogleAuthProvider());
+const uid=u.uid;
+const gs=await getDocs(query(collection(db,"chats"),where("members","array-contains",uid)));
+for(const g of gs.docs){
+const d=g.data();if(!d.isGroup)continue;
+const rest=(d.members||[]).filter(x=>x!==uid);
+try{
+if(!rest.length){
+const ms=await getDocs(collection(db,"chats",g.id,"messages"));
+for(let i=0;i<ms.docs.length;i+=400){const b=writeBatch(db);ms.docs.slice(i,i+400).forEach(m=>b.delete(m.ref));await b.commit()}
+await deleteDoc(g.ref);continue;
+}
+const adm=(d.admins||[d.admin]).filter(Boolean);
+const upd={members:rest};
+if(adm.includes(uid)){
+const na=adm.filter(x=>x!==uid),fin=na.length?na:[rest[0]];
+upd.admins=fin;upd.admin=fin[0];
+}
+await updateDoc(g.ref,upd);
+}catch(e){console.warn("Grup dilewati:",g.id,e)}
+}
+const pv=await getDocs(collection(db,"users",uid,"private"));
+for(const x of pv.docs)await deleteDoc(x.ref);
+await deleteDoc(userRef(uid));
+await deleteUser(u);
+}
+function askDeleteAccount(){
+const needPw=auth.currentUser.providerData.some(p=>p.providerId==="password");
+const o=document.createElement("div");
+o.style.cssText="position:fixed;inset:0;background:#000b;z-index:90;display:grid;place-items:center;padding:16px";
+o.innerHTML=`<div style="width:100%;max-width:400px;background:var(--bg);color:var(--tx);border-radius:16px;padding:20px;box-shadow:0 10px 40px #0007">
+<h3 style="margin:0 0 8px;color:#ff7b7b">Hapus akun permanen</h3>
+<p style="font-size:14px;line-height:1.5;margin:0 0 12px">Akun, profil, dan kontak pribadi Anda akan dihapus dan <b>tidak dapat dikembalikan</b>. Anda keluar dari semua grup. Pesan yang sudah Anda kirim tetap ada di percakapan orang lain.</p>
+<input id="daConf" placeholder="Ketik HAPUS untuk konfirmasi" autocomplete="off" style="margin-bottom:10px">
+${needPw?'<input id="daPw" type="password" placeholder="Password Anda" autocomplete="current-password" style="margin-bottom:10px">':'<p style="font-size:13px;margin:0 0 10px">Anda akan diminta masuk ulang dengan Google.</p>'}
+<div class="err" id="daErr"></div>
+<button class="btn2 danger" id="daOk" type="button">Hapus akun saya</button>
+<button class="btn2" id="daNo" type="button">Batal</button></div>`;
+document.body.appendChild(o);
+const err=o.querySelector("#daErr"),ok=o.querySelector("#daOk"),no=o.querySelector("#daNo");
+no.onclick=()=>o.remove();
+ok.onclick=async()=>{
+err.textContent="";
+if(o.querySelector("#daConf").value.trim().toUpperCase()!=="HAPUS"){err.textContent='Ketik "HAPUS" untuk melanjutkan.';return}
+ok.disabled=no.disabled=true;ok.textContent="Menghapus…";
+try{
+await wipeAccount(needPw?o.querySelector("#daPw").value:"");
+o.remove();
+}catch(er){
+const c=er.code||"";
+err.textContent=c==="auth/wrong-password"||c==="auth/invalid-credential"?"Password salah.":c==="auth/too-many-requests"?"Terlalu banyak percobaan. Coba lagi nanti.":c==="auth/popup-closed-by-user"?"Login Google dibatalkan.":c==="permission-denied"?"Izin ditolak. Perbarui Rules Firestore (izin hapus profil).":(er.message||"Gagal menghapus akun.");
+ok.disabled=no.disabled=false;ok.textContent="Hapus akun saya";
+}
+};
+}
+$("pDelete").onclick=askDeleteAccount;
 </script>
 </body>
 </html>
