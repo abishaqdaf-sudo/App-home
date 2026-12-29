@@ -528,7 +528,7 @@ const DOC_RE=/\.(pdf|docx?|xlsx?|pptx?|txt|zip)$/i;
 const DOC_ACCEPT=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip";
 const QUICK=["👍","❤️","😂","😮","😢","🙏"];
 /* TURN opsional (disarankan): isi host & API key dari akun gratis Metered Open Relay */
-const TURN_HOST="",TURN_API_KEY="";
+const TURN_HOST="darulhikam.metered.live",TURN_API_KEY="301e954b22b0da11ca242e576488b5a6e4dc";
 
 const $=id=>document.getElementById(id);
 const initials=n=>(n||"?").split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
@@ -1791,7 +1791,7 @@ if(hits.length)runSearch();
 
 
 /* PRATINJAU TAUTAN */
-const LINK_API="";  /* opsional: alamat Cloudflare Worker Anda, mis. "https://linkpreview.namaanda.workers.dev" */
+const LINK_API="";  /* opsional: alamat Cloudflare Worker Anda, mis. "https://linkpreview.abishaqdaf.workers.dev/" */
 const URL_RE=/https?:\/\/[^\s]+/i;
 let lpv={url:"",data:null,dismissed:"",timer:null,seq:0};
 const lpCache=()=>{try{return JSON.parse(localStorage.getItem("lpcache")||"{}")}catch(_){return{}}};
