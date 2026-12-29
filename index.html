@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ChatKu</title>
+<title>ChatDeHa</title>
 <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
 <style>
 :root{--g:#00a884;--gd:#008069;--bg:#111b21;--panel:#202c33;--panel2:#2a3942;--in:#202c33;--out:#005c4b;--tx:#e9edef;--mut:#8696a0;--line:#2f3b43;--line2:#1a252c;--small:#ffffff99;--quote:#0004;--wall:#0b141a;--dots:#ffffff08;--link:#53bdeb;--loginbg:#0b141a}
@@ -354,7 +354,7 @@ main{position:fixed;inset:0;transform:translateX(100%);transition:transform .25s
 <section id="login" class="hidden">
 <div class="card">
 <div class="logo">💬</div>
-<h1>ChatKu</h1>
+<h1>ChatDeHa</h1>
 <p class="sub">Masuk untuk mulai mengobrol</p>
 <form id="form">
 <div class="field hidden" id="nameF"><input id="name" placeholder="Nama lengkap"></div>
@@ -607,7 +607,7 @@ const ref=userRef(u.uid),s=await getDoc(ref),d=s.exists()?s.data():{};
 const fill={uid:u.uid,email:u.email,lastSeen:serverTimestamp()};
 if(!d.name)fill.name=u.displayName||u.email.split("@")[0];
 if(d.photoURL===undefined)fill.photoURL=u.photoURL||"";
-if(d.bio===undefined)fill.bio="Halo! Saya pakai ChatKu.";
+if(d.bio===undefined)fill.bio="Halo! Saya pakai ChatDeHa.";
 if(!s.exists())fill.createdAt=serverTimestamp();
 await setDoc(ref,fill,{merge:true});
 return(await getDoc(ref)).data();
@@ -668,7 +668,7 @@ hideIncoming();
 me=null;myProfile=null;current=null;metas={};users=[];
 lastListSig="";nodes.clear();dayNodes.clear();prevUnread={};chatsReady=false;
 unsubMsgs?.();unsubUsers?.();unsubChats?.();unsubCalls?.();clearInterval(hb);clearInterval(typTimer);
-document.title="ChatKu";
+document.title="ChatDeHa";
 ["pEdit","pView","app"].forEach(i=>$(i).classList.add("hidden"));
 $("login").classList.remove("hidden");
 return;
@@ -711,7 +711,7 @@ prevUnread[uid]=n;
 });
 chatsReady=true;
 const total=Object.values(metas).reduce((s,m)=>s+(m["unread_"+me.uid]||0),0);
-document.title=total?`(${total}) ChatKu`:"ChatKu";
+document.title=total?`(${total}) ChatDeHa`:"ChatDeHa";
 resetUnread();renderList();updHead();
 });
 unsubCalls=onSnapshot(query(collection(db,"calls"),where("to","==",me.uid),where("status","==","ringing")),snap=>{
@@ -2337,7 +2337,7 @@ async function sendAnn(){
 const text=$("annText").value.trim(),title=$("annTitle").value.trim();
 const editing=annEdit;
 if(!editing&&!text&&!annFile)return;
-if(!editing&&!confirm("Kirim pengumuman ini ke SEMUA pengguna ChatKu?"))return;
+if(!editing&&!confirm("Kirim pengumuman ini ke SEMUA pengguna ChatDeHa?"))return;
 const b=$("annSend");b.disabled=true;
 try{
 let media=editing&&annKeepMedia?(editing.media||""):"";
