@@ -375,6 +375,7 @@ main{position:fixed;inset:0;transform:translateX(100%);transition:transform .25s
 <div class="top">
 <div class="av click" id="meAv" title="Profil saya"></div>
 <div class="name" id="meName" title="Profil saya"></div>
+<button class="icon" id="aiBtn" title="Asisten AI">🤖</button>
 <button class="icon" id="newGroup" title="Grup baru">👥</button>
 <button class="icon" id="themeBtn" title="Ganti tema">☀️</button>
 <button class="icon" id="notifBtn" title="Notifikasi">🔔</button>
@@ -529,7 +530,6 @@ const DOC_ACCEPT=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip";
 const QUICK=["👍","❤️","😂","😮","😢","🙏"];
 /* TURN opsional (disarankan): isi host & API key dari akun gratis Metered Open Relay */
 const TURN_HOST="darulhikam.metered.live",TURN_API_KEY="301e954b22b0da11ca242e576488b5a6e4dc";
-
 const $=id=>document.getElementById(id);
 const initials=n=>(n||"?").split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
 const hm=ms=>new Date(ms).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
@@ -670,7 +670,7 @@ me=null;myProfile=null;current=null;metas={};users=[];
 lastListSig="";nodes.clear();dayNodes.clear();prevUnread={};chatsReady=false;
 unsubMsgs?.();unsubUsers?.();unsubChats?.();unsubCalls?.();clearInterval(hb);clearInterval(typTimer);
 document.title="ChatKu";
-["pEdit","pView","app"].forEach(i=>$(i).classList.add("hidden"));
+["pEdit","pView","app"].forEach(i=>$(i).classList.add("hidden"));if(aiBox)aiBox.classList.add("hidden");
 $("login").classList.remove("hidden");
 return;
 }
@@ -2451,6 +2451,230 @@ ok.disabled=no.disabled=false;ok.textContent="Hapus akun saya";
 };
 }
 $("pDelete").onclick=askDeleteAccount;
+
+/* ASISTEN AI */
+const AI_URL="https://script.google.com/macros/s/AKfycbyPEvodsHB2gaWcLNftnM4vqDfYF0JPKdbPYWMNAe_gmWr3NOtkJhn1g3KiJIYadgTDoQ/exec";
+const AI_KEYS=["reply","answer","response","text","result","message","output","content","jawaban","hasil","data"];
+const AI_MAX=10485760,AI_TXT=/\.(txt|md|csv|json|log)$/i;
+let aiBox=null,aiBusy=false,aiHist=[],aiEditId=null,aiFile=null,aiRec=null,aiStatus=null;
+const aiKey=()=>"ai_hist_"+(me?me.uid:"x");
+const aiId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const aiQ=s=>aiBox.querySelector(s);
+function aiPick(v,d=0){
+if(v==null||d>4)return"";
+if(typeof v==="string")return v;
+if(Array.isArray(v))return v.map(x=>aiPick(x,d+1)).filter(Boolean).join("\n");
+if(typeof v==="object"){for(const k of AI_KEYS){const r=aiPick(v[k],d+1);if(r)return r}
+if(v.choices?.[0])return aiPick(v.choices[0].message?.content??v.choices[0].text,d+1);
+if(v.candidates?.[0])return aiPick(v.candidates[0].content?.parts,d+1)}
+return"";
+}
+const aiB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(f)});
+const aiTxt=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsText(f)});
+async function aiAsk(q,att){
+const body={prompt:q,message:q,question:q,q,history:aiHist.slice(-11,-1).map(m=>({role:m.role,text:m.text})),user:myProfile?.name||"",app:"ChatKu",...(att||{})};
+const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),90000);
+let raw;
+try{
+try{
+const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ctl.signal});
+raw=await r.text();
+}catch(e){
+if(e.name==="AbortError")throw e;
+const u=AI_URL+"?"+new URLSearchParams({prompt:q,message:q,question:q,q}).toString();
+const r=await fetch(u,{signal:ctl.signal});raw=await r.text();
+}
+}finally{clearTimeout(tm)}
+const t=(raw||"").trim();
+if(/^<(!doctype|html)/i.test(t))throw new Error("Script mengembalikan halaman HTML. Pastikan deploy Apps Script diatur: Jalankan sebagai 'Saya', akses 'Siapa saja'.");
+let out;try{out=aiPick(JSON.parse(t))}catch{out=t}
+if(!out)throw new Error("Asisten tidak memberi jawaban.");
+return out.trim();
+}
+function aiSave(){try{localStorage.setItem(aiKey(),JSON.stringify(aiHist.slice(-40)))}catch{}}
+async function aiCopy(t){
+try{await navigator.clipboard.writeText(t)}catch{
+const x=document.createElement("textarea");x.value=t;x.style.cssText="position:fixed;opacity:0";document.body.appendChild(x);x.select();
+try{document.execCommand("copy")}catch{}x.remove();
+}
+toastMsg("Disalin");
+}
+async function aiShare(t){
+if(navigator.share){try{await navigator.share({title:"Jawaban Asisten ChatKu",text:t})}catch{}return}
+await aiCopy(t);toastMsg("Browser tidak mendukung berbagi. Teks disalin.");
+}
+function aiEditStart(m){
+aiEditId=m.id;const inp=aiQ("#aiIn");inp.value=m.text;inp.oninput();inp.focus();
+aiQ("#aiEditBar").style.display="flex";
+}
+function aiEditStop(){
+aiEditId=null;aiQ("#aiEditBar").style.display="none";
+const inp=aiQ("#aiIn");inp.value="";inp.oninput();
+}
+function aiAttShow(){
+const bar=aiQ("#aiAtt");
+if(!aiFile){bar.style.display="none";bar.innerHTML="";return}
+bar.style.display="flex";bar.innerHTML="";
+const sp=document.createElement("span");sp.style.cssText="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+sp.textContent=(aiFile.type.startsWith("image/")?"🖼️ ":"📄 ")+aiFile.name+" • "+fmtSize(aiFile.size);
+const x=document.createElement("button");x.type="button";x.className="icon";x.textContent="✕";x.onclick=()=>{aiFile=null;aiAttShow()};
+bar.append(sp,x);
+}
+function aiSetFile(f){
+if(!f)return;
+if(f.size>AI_MAX)return alert("Ukuran file maksimal 10 MB.");
+aiFile=f;aiAttShow();
+}
+function aiMic(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)return alert("Browser ini tidak mendukung input suara. Gunakan Chrome atau Edge.");
+const btn=aiQ("#aiMic");
+if(aiRec){aiRec.stop();return}
+const inp=aiQ("#aiIn"),base=inp.value.trim()?inp.value.trim()+" ":"";
+const r=new SR();r.lang="id-ID";r.interimResults=true;r.continuous=true;
+let fin="";
+r.onresult=e=>{
+let it="";
+for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+" ";else it+=t}
+inp.value=base+fin+it;inp.oninput();
+};
+r.onerror=e=>toastMsg(e.error==="not-allowed"||e.error==="service-not-allowed"?"Izin mikrofon ditolak.":"Mikrofon: "+e.error);
+r.onend=()=>{aiRec=null;btn.style.background="";btn.textContent="🎤"};
+aiRec=r;btn.style.background="#c0392b";btn.textContent="⏹";
+try{r.start()}catch{aiRec=null;btn.style.background="";btn.textContent="🎤"}
+}
+function aiBtn(icon,title,fn,on){
+const b=document.createElement("button");b.type="button";b.textContent=icon;b.title=title;
+b.style.cssText="border:0;background:"+(on?"#8883":"transparent")+";color:var(--tx);font-size:14px;padding:3px 7px;border-radius:8px;cursor:pointer;opacity:"+(on?1:.65);
+b.onclick=fn;return b;
+}
+function aiNode(m){
+const u=m.role==="user";
+const w=document.createElement("div");
+w.style.cssText="display:flex;flex-direction:column;max-width:88%;margin:6px 0;align-items:"+(u?"flex-end":"flex-start")+";align-self:"+(u?"flex-end":"flex-start");
+const b=document.createElement("div");
+b.style.cssText="padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.45;user-select:text;"+(u?"background:var(--g,#00a884);color:#fff":"background:var(--panel2);color:var(--tx)");
+if(m.url&&(m.mime||"").startsWith("image/")){
+const im=document.createElement("img");im.src=m.url;im.style.cssText="display:block;max-width:220px;max-height:220px;border-radius:8px;margin-bottom:6px;cursor:pointer";
+im.onclick=()=>window.open(m.url,"_blank");b.appendChild(im);
+}else if(m.name){
+const f=document.createElement("div");f.textContent="📄 "+m.name;f.style.cssText="margin-bottom:6px;font-size:13px;opacity:.9";
+if(m.url){f.style.cursor="pointer";f.onclick=()=>window.open(m.url,"_blank")}
+b.appendChild(f);
+}
+if(m.text)b.appendChild(document.createTextNode(m.text));
+w.appendChild(b);
+const row=document.createElement("div");row.style.cssText="display:flex;gap:2px;margin-top:2px";
+row.appendChild(aiBtn("📋","Salin",()=>aiCopy(m.text||m.name||"")));
+if(u){row.appendChild(aiBtn("✎","Edit",()=>aiEditStart(m)))}
+else{
+row.appendChild(aiBtn("👍","Suka",()=>{m.fb=m.fb===1?0:1;aiSave();aiRender()},m.fb===1));
+row.appendChild(aiBtn("👎","Tidak suka",()=>{m.fb=m.fb===-1?0:-1;aiSave();aiRender()},m.fb===-1));
+row.appendChild(aiBtn("↗","Bagikan",()=>aiShare(m.text)));
+}
+row.appendChild(aiBtn("🗑","Hapus pesan",()=>{if(aiBusy)return;if(aiEditId===m.id)aiEditStop();aiHist=aiHist.filter(x=>x.id!==m.id);aiSave();aiRender()}));
+w.appendChild(row);
+return w;
+}
+function aiRender(){
+const list=aiQ("#aiList");list.innerHTML="";
+const g=document.createElement("div");
+g.style.cssText="max-width:88%;align-self:flex-start;margin:6px 0;padding:9px 12px;border-radius:12px;background:var(--panel2);color:var(--tx);font-size:14.5px";
+g.textContent="Halo"+(myProfile?.name?", "+myProfile.name.split(" ")[0]:"")+"! Saya asisten AI ChatKu. Anda bisa bertanya lewat teks, suara 🎤, atau melampirkan file 📎.";
+list.appendChild(g);
+aiHist.forEach(m=>list.appendChild(aiNode(m)));
+if(aiStatus){
+const s=document.createElement("div");
+s.style.cssText="max-width:88%;align-self:flex-start;margin:6px 0;padding:9px 12px;border-radius:12px;background:var(--panel2);color:"+(aiStatus.err?"#ff7b7b":"var(--tx)")+";font-size:14.5px;white-space:pre-wrap";
+if(aiStatus.err)s.textContent=aiStatus.err;
+else s.innerHTML='<span class="aiDots" aria-label="Asisten sedang mengetik"><i></i><i></i><i></i></span>';
+list.appendChild(s);
+}
+list.scrollTop=1e9;
+}
+async function aiSubmit(){
+const inp=aiQ("#aiIn");
+const q=inp.value.trim(),f=aiFile;
+if((!q&&!f)||aiBusy)return;
+if(aiRec)aiRec.stop();
+aiBusy=true;aiStatus={};
+if(aiEditId){const i=aiHist.findIndex(m=>m.id===aiEditId);if(i>=0)aiHist.splice(i);aiEditStop()}
+inp.value="";inp.oninput();aiFile=null;aiAttShow();
+const msg={id:aiId(),role:"user",text:q};
+if(f){msg.name=f.name;msg.mime=f.type}
+aiHist.push(msg);aiRender();
+try{
+let prompt=q||"Tolong analisis dan jelaskan file terlampir.",att=null;
+if(f){
+if(f.type.startsWith("text/")||AI_TXT.test(f.name)){
+const t=(await aiTxt(f)).slice(0,20000);
+prompt+="\n\n[Isi file "+f.name+"]\n"+t;
+att={fileName:f.name,mimeType:f.type||"text/plain"};
+}else{
+const {url}=await uploadToCloudinary(f,p=>{aiStatus={};});
+msg.url=url;
+att={fileUrl:url,fileName:f.name,mimeType:f.type||""};
+if(f.type.startsWith("image/")&&f.size<=3145728)att.imageBase64=await aiB64(f);
+prompt+="\n\n[Lampiran: "+f.name+" — "+url+"]";
+}
+aiRender();
+}
+const a=await aiAsk(prompt,att);
+aiHist.push({id:aiId(),role:"assistant",text:a,fb:0});
+aiStatus=null;
+}catch(er){
+aiHist=aiHist.filter(m=>m.id!==msg.id);
+aiStatus={err:er.name==="AbortError"?"Waktu habis. Coba lagi.":"Gagal: "+(er.message||"tidak dapat terhubung ke asisten.")};
+if(q)inp.value=q;
+}
+aiSave();aiBusy=false;aiRender();
+}
+function aiOpen(){
+if(!aiBox){
+aiBox=document.createElement("div");
+aiBox.style.cssText="position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--tx);display:flex;flex-direction:column";
+aiBox.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel);border-bottom:1px solid #0002">
+<button class="icon" id="aiClose" title="Kembali">←</button>
+<div style="flex:1"><b>🤖 Asisten AI</b><div style="font-size:12px;opacity:.7">Teks, suara, dan file</div></div>
+<button class="icon" id="aiClear" title="Hapus semua percakapan">🗑</button></div>
+<div id="aiList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column"></div>
+<div id="aiQuick" style="display:flex;gap:8px;overflow-x:auto;padding:8px 10px 0;background:var(--panel);scrollbar-width:none"></div>
+<div id="aiEditBar" style="display:none;align-items:center;gap:8px;padding:6px 12px;background:var(--panel);font-size:13px"><span style="flex:1">✎ Mengedit pesan (jawaban setelahnya akan dibuat ulang)</span><button type="button" class="icon" id="aiEditX">✕</button></div>
+<div id="aiAtt" style="display:none;align-items:center;gap:8px;padding:6px 12px;background:var(--panel);font-size:13px"></div>
+<form id="aiForm" style="display:flex;gap:6px;padding:10px;background:var(--panel);align-items:flex-end">
+<button type="button" class="icon" id="aiClip" title="Lampirkan file">📎</button>
+<textarea id="aiIn" rows="1" placeholder="Tulis pertanyaan…" style="flex:1;min-width:0;resize:none;max-height:120px;padding:10px 14px;border-radius:18px;background:var(--panel2);color:var(--tx);border:0;outline:0;font:inherit"></textarea>
+<button type="button" class="icon" id="aiMic" title="Bicara (dikte)">🎤</button>
+<button class="btn" id="aiSend" style="width:44px;height:44px;border-radius:50%;padding:0;flex-shrink:0">➤</button>
+<input type="file" id="aiFileIn" style="display:none" accept="image/*,.pdf,.txt,.md,.csv,.json,.doc,.docx"></form>`;
+const st=document.createElement("style");
+st.textContent=".aiDots{display:inline-flex;gap:5px;align-items:center;height:18px}.aiDots i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.35;animation:aiB 1.2s infinite ease-in-out}.aiDots i:nth-child(2){animation-delay:.2s}.aiDots i:nth-child(3){animation-delay:.4s}@keyframes aiB{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-5px);opacity:1}}";
+document.head.appendChild(st);
+document.body.appendChild(aiBox);
+const inp=aiQ("#aiIn");
+const QQ=["📖 Jelaskan tentang Pesantren Darul Hikam","🕌 Doa harian singkat","📝 Buatkan ringkasan teks","🌐 Terjemahkan ke Bahasa Arab","💡 Beri ide kegiatan santri","✉️ Bantu tulis pesan sopan"];
+const qb=aiQ("#aiQuick");
+QQ.forEach(t=>{const c=document.createElement("button");c.type="button";c.textContent=t;
+c.style.cssText="flex-shrink:0;padding:7px 12px;border-radius:16px;border:1px solid #8884;background:var(--panel2);color:var(--tx);font-size:13px;cursor:pointer;white-space:nowrap";
+c.onclick=()=>{if(aiBusy)return;if(aiEditId)aiEditStop();inp.value=t.replace(/^\S+\s/,"");aiSubmit()};qb.appendChild(c)});
+aiQ("#aiClose").onclick=()=>{if(aiRec)aiRec.stop();aiBox.classList.add("hidden")};
+aiQ("#aiClear").onclick=()=>{if(aiBusy||!confirm("Hapus seluruh percakapan dengan asisten?"))return;aiHist=[];aiStatus=null;aiSave();aiRender()};
+aiQ("#aiEditX").onclick=aiEditStop;
+aiQ("#aiClip").onclick=()=>aiQ("#aiFileIn").click();
+aiQ("#aiFileIn").onchange=e=>{aiSetFile(e.target.files[0]);e.target.value=""};
+aiQ("#aiMic").onclick=aiMic;
+inp.oninput=()=>{inp.style.height="auto";inp.style.height=Math.min(inp.scrollHeight,120)+"px"};
+inp.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!/Android|iPhone|iPad/i.test(navigator.userAgent)){e.preventDefault();aiSubmit()}};
+inp.onpaste=e=>{const f=[...(e.clipboardData?.files||[])][0];if(f){e.preventDefault();aiSetFile(f)}};
+aiQ("#aiForm").onsubmit=e=>{e.preventDefault();aiSubmit()};
+}
+aiBox.classList.remove("hidden");
+try{aiHist=JSON.parse(localStorage.getItem(aiKey())||"[]")}catch{aiHist=[]}
+aiHist.forEach(m=>{if(!m.id)m.id=aiId()});
+aiStatus=null;aiEditId=null;aiFile=null;aiAttShow();aiQ("#aiEditBar").style.display="none";
+aiRender();aiQ("#aiIn").focus();
+}
+$("aiBtn").onclick=aiOpen;
 </script>
 </body>
 </html>
