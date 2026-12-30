@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { GraduationCap, ShieldCheck, AlertCircle, Sun, Moon, Sparkles, CheckCircle2, Database, Lock, ArrowRight, UserCheck, Clock, Send, Mail, KeyRound, Eye, EyeOff } from "lucide-react";
 import { signInWithGoogle, signInWithEmail, registerWithEmail, resetEmailPassword, resendCurrentEmailVerification, checkUserApprovalStatus, requestUserAccess, logOut } from "../lib/firebase";
+import { LOGO_URL } from "../lib/branding";
 
 interface LoginViewProps {
   onLoginSuccess: () => void;
@@ -177,9 +178,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       {/* Top Bar Header (Theme Toggle + App Badge) */}
       <header className="w-full max-w-5xl mx-auto flex items-center justify-between z-20 py-2">
         <div className="flex items-center space-x-2.5">
-          <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center shadow-md">
-            <GraduationCap className="w-5 h-5 text-slate-950" />
-          </div>
+          <img src={LOGO_URL} alt="Logo DINNIYAH DARUL HIKAM" className="h-9 w-9 object-contain shrink-0" loading="eager" decoding="async" referrerPolicy="no-referrer" />
           <div>
             <span className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
               DINNIYAH DARUL HIKAM
@@ -214,9 +213,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       <main className="w-full max-w-md mx-auto z-10 my-auto py-6 space-y-6">
         {/* Brand Title */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/25 transform hover:scale-105 transition-transform">
-            <GraduationCap className="w-9 h-9 text-slate-950" />
-          </div>
+          <img src={LOGO_URL} alt="Logo DINNIYAH DARUL HIKAM" className="mx-auto h-20 w-20 sm:h-24 sm:w-24 object-contain drop-shadow-lg transition-transform hover:scale-105" loading="eager" decoding="async" referrerPolicy="no-referrer" />
 
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
