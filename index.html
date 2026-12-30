@@ -442,6 +442,7 @@ body.aimode #bar .aib3{display:flex!important}#bar .aib3:hover{background:#00000
 #callbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #callbar button{border:0;border-radius:16px;padding:6px 14px;font-weight:600;font-size:13px;cursor:pointer;background:#ffffff33;color:#fff}#callbar #cbe{background:#e53935}
 .cb::after{content:attr(data-l);position:absolute;top:100%;margin-top:4px;font-size:11px;white-space:nowrap;color:#fffc}.cb{position:relative;margin-bottom:16px}
+#cdbg{font-size:11px;opacity:.6;font-family:ui-monospace,Consolas,monospace}
 </style></head><body>
 <div id="login"><div class="lc">
 <div class="lg"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="OWOJ" onerror="this.style.display='none'"></div>
@@ -1392,7 +1393,7 @@ $('txt').addEventListener('paste',e=>{if(!AIOPEN)return;const f=[...(e.clipboard
 $('msgs').addEventListener('dragover',e=>{if(AIOPEN)e.preventDefault()});
 $('msgs').addEventListener('drop',e=>{if(!AIOPEN)return;e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)aiPick(f)});
 const RTCFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
-const METERED_APP='owoj.metered.live',METERED_KEY='770ca353547c074d56d2e753aa3c936e1f7d';
+const METERED_APP='owoj',METERED_KEY='770ca353547c074d56d2e753aa3c936e1f7d';
 let iceCache=null,iceAt=0;
 async function loadIce(){if(!METERED_APP||!METERED_KEY)return;if(iceCache&&Date.now()-iceAt<6e5){RTCFG.iceServers=[...iceCache];return}
  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);const r=await fetch('https://'+METERED_APP+'.metered.live/api/v1/turn/credentials?apiKey='+encodeURIComponent(METERED_KEY),{signal:ctl.signal});clearTimeout(t);if(!r.ok)throw new Error(r.status);const a=await r.json();if(Array.isArray(a)&&a.length){iceCache=a;iceAt=Date.now();RTCFG.iceServers=[...a]}}catch(e){console.warn('TURN',e)}}
@@ -1403,7 +1404,7 @@ const KVD='<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15"
 const KMC='<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',KOFF='<line x1="2" y1="2" x2="22" y2="22"/>';
 const cbtn=(id,cls,ic,tt)=>{const b=document.createElement('button');b.id=id;b.type='button';b.className='cb '+cls;b.title=tt;b.dataset.l=({cmute:'Mic',ccam:'Kamera',cspk:'Suara',cflip:'Balik',cend:'Akhiri',cacc:'Terima',cdec:'Tolak'})[id]||'';b.innerHTML=KSV(ic);return b};
 const callOv=document.createElement('div');callOv.id='callov';
-callOv.innerHTML='<video id="crv" autoplay playsinline></video><video id="clv" autoplay playsinline muted></video><div class="cinfo"><div class="av big" id="cav"></div><h2 id="cnm"></h2><div id="cst"></div><div id="cnet" style="display:none"></div><div id="cpm"></div></div><div class="cbar" id="cbar"></div>';
+callOv.innerHTML='<video id="crv" autoplay playsinline></video><video id="clv" autoplay playsinline muted></video><div class="cinfo"><div class="av big" id="cav"></div><h2 id="cnm"></h2><div id="cst"></div><div id="cnet" style="display:none"></div><div id="cpm"></div><div id="cdbg"></div></div><div class="cbar" id="cbar"></div>';
 document.body.appendChild(callOv);
 const cMute=cbtn('cmute','',KMC,'Bisukan mikrofon'),cCam=cbtn('ccam','',KVD,'Matikan kamera'),cFlip=cbtn('cflip','','<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>','Balik kamera'),
  cEnd=cbtn('cend','end','<g transform="rotate(135 12 12)">'+KPH+'</g>','Akhiri'),cAcc=cbtn('cacc','acc',KPH,'Terima'),cDec=cbtn('cdec','end','<g transform="rotate(135 12 12)">'+KPH+'</g>','Tolak');
@@ -1428,6 +1429,7 @@ function callUI(){const c=CALL,i=INC,p=c?c.peerObj:i?i.peer:null;barUI();if(!p)r
   const pn=[],nm=c.peerObj.name||'Lawan bicara';if(c.pm&&c.pm.a===false)pn.push('🔇 Mikrofon '+nm+' dimatikan');if(c.type==='video'&&c.pm&&c.pm.v===false)pn.push('📷 Kamera '+nm+' dimatikan');$('cpm').textContent=pn.join(' · ');$('cpm').style.display=pn.length?'block':'none';
   const nt=$('cnet');if(c.t0){const lv=c.net==='disconnected'?0:(c.lv==null?3:c.lv);nt.style.display='flex';nt.className='lv'+lv;
    nt.innerHTML='<span class="bars"><i></i><i></i><i></i></span><span></span>';nt.lastChild.textContent=lv===0?'Koneksi terputus · menyambung ulang…':['','Sinyal lemah','Sinyal sedang','Sinyal baik'][lv]+(c.rtt!=null?' · '+Math.round(c.rtt)+' ms':'')+(c.relay?' · Relay':' · Langsung')}else nt.style.display='none';
+  const dg=$('cdbg');dg.textContent=(!c.t0&&c.pc)?'ICE '+c.pc.iceConnectionState+' · host '+((c.ct&&c.ct.host)||0)+' · srflx '+((c.ct&&c.ct.srflx)||0)+' · relay '+((c.ct&&c.ct.relay)||0):'';
   $('cst').textContent=c.t0?callFmt(Math.round((Date.now()-c.t0)/1000)):(c.st||(c.role==='in'?'Menghubungkan…':'Memanggil…'))}
  else $('cst').textContent='Panggilan '+(type==='video'?'video':'suara')+' masuk'}
 const callBar=document.createElement('div');callBar.id='callbar';callBar.innerHTML='<span id="cbt"></span><button id="cbo" type="button">Buka</button><button id="cbe" type="button">Akhiri</button>';document.body.appendChild(callBar);
@@ -1450,10 +1452,11 @@ function bindDch(c){const d=c.dch;d.onopen=()=>sendSt(c);d.onmessage=e=>{try{c.p
 function mkPc(c){const pc=new RTCPeerConnection(RTCFG);c.pc=pc;if(c.role==='out'){c.dch=pc.createDataChannel('st');bindDch(c)}pc.ondatachannel=e=>{c.dch=e.channel;bindDch(c)};c.remote=new MediaStream();$('crv').srcObject=c.remote;
  c.local.getTracks().forEach(t=>pc.addTrack(t,c.local));
  pc.ontrack=e=>{const ts=e.streams&&e.streams[0]?e.streams[0].getTracks():[e.track];ts.forEach(t=>{if(!c.remote.getTracks().includes(t))c.remote.addTrack(t)});$('crv').play().catch(()=>{});callUI()};
- pc.onicecandidate=e=>{if(!e.candidate)return;const d={from:user.uid,c:JSON.stringify(e.candidate.toJSON())};if(c.ready)addDoc(collection(db,'calls',c.id,'cand'),d).catch(()=>{});else c.q.push(d)};
- pc.onconnectionstatechange=()=>{if(CALL!==c)return;const s=pc.connectionState,pn=c.net;c.net=s;if(s==='connected'&&pn==='disconnected')toast('Tersambung kembali');callUI();
+ pc.onicecandidate=e=>{if(!e.candidate)return;const ty=(/ typ (\w+)/.exec(e.candidate.candidate)||[])[1]||'?';c.ct=c.ct||{};c.ct[ty]=(c.ct[ty]||0)+1;callUI();const d={from:user.uid,c:JSON.stringify(e.candidate.toJSON())};if(c.ready)addDoc(collection(db,'calls',c.id,'cand'),d).catch(er=>{console.warn('cand',er);if(!c.cerr){c.cerr=1;toast('Gagal mengirim data koneksi: '+(er.code||er.message))}});else c.q.push(d)};
+ pc.oniceconnectionstatechange=()=>{console.log('[call] ice',pc.iceConnectionState);callUI()};
+ pc.onconnectionstatechange=()=>{console.log('[call] conn',pc.connectionState);if(CALL!==c)return;const s=pc.connectionState,pn=c.net;c.net=s;if(s==='connected'&&pn==='disconnected')toast('Tersambung kembali');callUI();
   if(s==='connected'){clearTimeout(c.dc);stopTone();if(!c.t0){c.t0=Date.now();c.tick=setInterval(callUI,1000);c.stat=setInterval(()=>netStat(c),2000);netStat(c)}callUI()}
-  else if(s==='failed'){toast('Koneksi panggilan gagal. Jaringan tertentu butuh server TURN.');endCall('failed')}
+  else if(s==='failed'){const rl=(c.ct&&c.ct.relay)||0;toast(rl?'Koneksi gagal meski TURN aktif. Coba jaringan lain.':METERED_APP&&METERED_KEY?'Koneksi gagal. TURN Metered tidak memberi kandidat relay, periksa App name dan API key.':'Koneksi gagal. Jaringanmu butuh server TURN: isi METERED_APP dan METERED_KEY.');endCall('failed')}
   else if(s==='disconnected'){clearTimeout(c.dc);c.dc=setTimeout(()=>{if(CALL===c&&pc.connectionState!=='connected')endCall('lost')},8000)}};
  return pc}
 async function startCall(type){if(CALL||INC||!cur||cur.isGroup||AIOPEN)return;if(!navigator.mediaDevices||!window.RTCPeerConnection){toast('Panggilan butuh browser modern dan HTTPS');return}
@@ -1464,12 +1467,12 @@ async function startCall(type){if(CALL||INC||!cur||cur.isGroup||AIOPEN)return;if
   await setDoc(ref,{from:user.uid,to:peer.uid,type,state:'ringing',offer:{type:off.type,sdp:off.sdp},ts:serverTimestamp()});
   c.ready=true;c.q.forEach(d=>addDoc(collection(db,'calls',c.id,'cand'),d).catch(()=>{}));c.q=[];listenCand(c);
   c.unsub.push(onSnapshot(ref,s=>{const d=s.data();if(!d||CALL!==c)return;
-   if(d.answer&&!pc.currentRemoteDescription){c.st='Menghubungkan…';callUI();pc.setRemoteDescription(d.answer).then(()=>flushCand(c)).catch(()=>{})}
+   if(d.answer&&!pc.currentRemoteDescription){c.st='Menghubungkan…';callUI();c.wd=setTimeout(()=>{if(CALL===c&&!c.t0){toast('Tidak bisa tersambung dalam 25 detik. Jaringan mungkin butuh TURN.');endCall('failed')}},25000);pc.setRemoteDescription(d.answer).then(()=>flushCand(c)).catch(()=>{})}
    if(['declined','busy','missed'].includes(d.state)&&!c.ending)endCall(d.state==='missed'?'timeout':d.state,true);
    else if(d.state==='ended'&&!c.ending)endCall('remote',true)}));
   c.to=setTimeout(()=>{if(CALL===c&&!c.t0)endCall('timeout')},45000)}
- catch(e){console.warn(e);toast('Gagal memulai panggilan');endCall('failed')}}
-async function endCall(reason,fromRemote){const c=CALL;if(!c||c.ending)return;c.ending=true;stopTone();clearTimeout(c.to);clearTimeout(c.dc);clearInterval(c.tick);clearInterval(c.stat);
+ catch(e){console.warn(e);toast(e&&e.code==='permission-denied'?'Aturan Firestore untuk panggilan belum dipublikasikan (salin firestore.rules lalu Publish)':'Gagal memulai panggilan: '+((e&&e.message)||e));endCall('failed')}}
+async function endCall(reason,fromRemote){const c=CALL;if(!c||c.ending)return;c.ending=true;stopTone();clearTimeout(c.to);clearTimeout(c.wd);clearTimeout(c.dc);clearInterval(c.tick);clearInterval(c.stat);
  c.unsub.forEach(u=>u());try{c.pc&&c.pc.close()}catch(e){}c.local.getTracks().forEach(t=>t.stop());
  const dur=c.t0?Math.round((Date.now()-c.t0)/1000):0;
  if(!fromRemote)updateDoc(doc(db,'calls',c.id),{state:reason==='timeout'?'missed':'ended',endedAt:serverTimestamp()}).catch(()=>{});
@@ -1485,7 +1488,7 @@ function watchCalls(){if(callUnsub)callUnsub();
    const peer=users.find(u=>u.uid===d.from)||{uid:d.from,name:'Pengguna'};INC={id,d,peer};callUI();tone('in');
    INC.to=setTimeout(()=>{if(INC&&INC.id===id){updateDoc(doc(db,'calls',id),{state:'missed',endedAt:serverTimestamp()}).catch(()=>{});dropInc()}},45000);
    incAlert(true,d,peer)}
-  else if(ch.type==='removed'&&INC&&INC.id===id)dropInc()}),e=>console.warn('calls',e))}
+  else if(ch.type==='removed'&&INC&&INC.id===id)dropInc()}),e=>{console.warn('calls',e);if(e&&e.code==='permission-denied')toast('Panggilan masuk tidak bisa dipantau: aturan Firestore belum dipublikasikan')})}
 let INCN=null,incTi=null,oldTitle='',SWR=null;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('owoj-sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{SWR=r}).catch(()=>{});
  navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.type!=='call-action'||!INC||(m.id&&INC.id!==m.id))return;if(m.action==='accept')cAcc.click();else if(m.action==='decline')cDec.click();else callUI()})}
@@ -1507,7 +1510,7 @@ cAcc.onclick=async()=>{const i=INC;if(!i||CALL)return;clearTimeout(i.to);INC=nul
  try{const pc=mkPc(c);await pc.setRemoteDescription(i.d.offer);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
   await updateDoc(doc(db,'calls',c.id),{answer:{type:ans.type,sdp:ans.sdp},state:'active'});flushCand(c);listenCand(c);
   c.unsub.push(onSnapshot(doc(db,'calls',c.id),s=>{const d=s.data();if(CALL===c&&d&&d.state==='ended'&&!c.ending)endCall('remote',true)}))}
- catch(e){console.warn(e);toast('Gagal menerima panggilan');endCall('failed')}};
+ catch(e){console.warn(e);toast(e&&e.code==='permission-denied'?'Aturan Firestore untuk panggilan belum dipublikasikan':'Gagal menerima panggilan: '+((e&&e.message)||e));endCall('failed')}};
 cEnd.onclick=()=>endCall('ended');
 cMute.onclick=()=>{if(!CALL)return;const t=CALL.local.getAudioTracks()[0];if(t){t.enabled=!t.enabled;sendSt(CALL);callUI();toast(t.enabled?'Mikrofon aktif':'Mikrofon dimatikan')}};
 cCam.onclick=()=>{if(!CALL)return;const t=CALL.local.getVideoTracks()[0];if(t){t.enabled=!t.enabled;sendSt(CALL);callUI();toast(t.enabled?'Kamera aktif':'Kamera dimatikan')}};
