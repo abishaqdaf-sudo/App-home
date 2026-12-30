@@ -1,4 +1,4 @@
-APLIKASI GURU AI · PKBM DARUL HIKAM
+APLIKASI GURU AI · DINNIYAH DARUL HIKAM
 
 PENTING: Jangan membuka index.html dengan klik dua kali (alamat file://). Ini aplikasi React/Vite; index.html memanggil src/main.tsx dan harus dijalankan melalui Vite atau di-build dahulu.
 

@@ -1,4 +1,4 @@
-# Integrasi Login & Persetujuan Anggota — PKBM Dinniyah
+# Integrasi Login & Persetujuan Anggota — DINNIYAH DARUL HIKAM
 
 Proyek ini menggunakan Firebase project `dinniyah` dan Firestore database `(default)`.
 

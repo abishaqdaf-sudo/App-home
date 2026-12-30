@@ -11,7 +11,7 @@ export const AsistenGuruAIView: React.FC<AsistenGuruAIViewProps> = ({ config }) 
     {
       id: "1",
       sender: "assistant",
-      text: "Assalamu'alaikum! 👋 Perkenalkan, saya Asisten AI Pesantren Darul Hikam. Saya siap membantu mencari modul pembelajaran sekolah PKBM Darul Hikam. Silakan pilih pintasan pelajaran atau ketik pertanyaan Anda.",
+      text: "Assalamu'alaikum! 👋 Perkenalkan, saya Asisten AI Pesantren Darul Hikam. Saya siap membantu mencari modul pembelajaran sekolah DINNIYAH DARUL HIKAM. Silakan pilih pintasan pelajaran atau ketik pertanyaan Anda.",
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     }
   ]);
@@ -20,14 +20,14 @@ export const AsistenGuruAIView: React.FC<AsistenGuruAIViewProps> = ({ config }) 
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const quickPrompts = [
-    { label: "📘 Matematika", prompt: "Bantu saya mencari modul pembelajaran Matematika PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
-    { label: "📘 B. Indonesia", prompt: "Bantu saya mencari modul pembelajaran Bahasa Indonesia PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
-    { label: "📘 B. Inggris", prompt: "Bantu saya mencari modul pembelajaran Bahasa Inggris PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
-    { label: "📘 IPA", prompt: "Bantu saya mencari modul pembelajaran IPA PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
-    { label: "📘 IPS", prompt: "Bantu saya mencari modul pembelajaran IPS PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
-    { label: "📘 PPKn", prompt: "Bantu saya mencari modul pembelajaran PPKn PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
-    { label: "📘 PAI", prompt: "Bantu saya mencari modul pembelajaran Pendidikan Agama Islam PKBM Darul Hikam. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
-    { label: "🛠️ Keterampilan", prompt: "Bantu saya mencari modul keterampilan dan pemberdayaan PKBM Darul Hikam. Tanyakan dulu bidang yang diminati." }
+    { label: "📘 Matematika", prompt: "Bantu saya mencari modul pembelajaran Matematika DINNIYAH DARUL HIKAM. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 B. Indonesia", prompt: "Bantu saya mencari modul pembelajaran Bahasa Indonesia DINNIYAH DARUL HIKAM. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 B. Inggris", prompt: "Bantu saya mencari modul pembelajaran Bahasa Inggris DINNIYAH DARUL HIKAM. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 IPA", prompt: "Bantu saya mencari modul pembelajaran IPA DINNIYAH DARUL HIKAM. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 IPS", prompt: "Bantu saya mencari modul pembelajaran IPS DINNIYAH DARUL HIKAM. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 PPKn", prompt: "Bantu saya mencari modul pembelajaran PPKn DINNIYAH DARUL HIKAM. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "📘 PAI", prompt: "Bantu saya mencari modul pembelajaran Pendidikan Agama Islam DINNIYAH DARUL HIKAM. Tanyakan dulu paket (A, B, atau C) dan kelasnya." },
+    { label: "🛠️ Keterampilan", prompt: "Bantu saya mencari modul keterampilan dan pemberdayaan DINNIYAH DARUL HIKAM. Tanyakan dulu bidang yang diminati." }
   ];
 
   const cleanAiText = (str: string): string => {
@@ -110,7 +110,7 @@ export const AsistenGuruAIView: React.FC<AsistenGuruAIViewProps> = ({ config }) 
           </div>
           <div>
             <h2 className="font-bold text-sm">Asisten AI Pesantren Darul Hikam</h2>
-            <p className="text-[11px] text-blue-200">PKBM Darul Hikam</p>
+            <p className="text-[11px] text-blue-200">DINNIYAH DARUL HIKAM</p>
           </div>
         </div>
       </div>

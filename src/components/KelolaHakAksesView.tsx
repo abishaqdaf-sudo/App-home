@@ -58,7 +58,7 @@ export const KelolaHakAksesView: React.FC = () => {
             Manajemen Hak Akses Akun Guru
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Kelola persetujuan dan aktivasi akun anggota yang ingin mengakses aplikasi PKBM Darul Hikam.
+            Kelola persetujuan dan aktivasi akun anggota yang ingin mengakses aplikasi DINNIYAH DARUL HIKAM.
           </p>
         </div>
 

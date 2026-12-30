@@ -1,4 +1,4 @@
-APLIKASI GURU AI - PKBM DARUL HIKAM
+APLIKASI GURU AI - DINNIYAH DARUL HIKAM
 
 Isi paket:
 - Frontend React + Vite dengan seluruh modul administrasi, akademik, AI, dan laporan yang tersedia pada proyek sumber.

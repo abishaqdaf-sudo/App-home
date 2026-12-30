@@ -1,4 +1,4 @@
-# Aturan Login dan Hak Akses Guru AI PKBM Dinniyah
+# Aturan Login dan Hak Akses Guru AI DINNIYAH DARUL HIKAM
 
 ## Admin Utama
 - Email tunggal Admin Utama: `abishaqdaf@gmail.com`.
