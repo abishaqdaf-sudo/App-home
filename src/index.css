@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Amiri", "Cormorant Garamond", Georgia, serif;
+  --color-blue-50: #ecf7f1;
+  --color-blue-100: #d4eee0;
+  --color-blue-200: #a9ddc2;
+  --color-blue-300: #78c6a0;
+  --color-blue-400: #46aa7c;
+  --color-blue-500: #238e61;
+  --color-blue-600: #167550;
+  --color-blue-700: #115d41;
+  --color-blue-800: #0e4a35;
+  --color-blue-900: #0b3b2b;
+  --color-blue-950: #06241a;
+  --color-indigo-50: #eef6f3;
+  --color-indigo-100: #d8ece5;
+  --color-indigo-200: #b1d7ca;
+  --color-indigo-300: #82bcaa;
+  --color-indigo-400: #4f9d89;
+  --color-indigo-500: #2d826e;
+  --color-indigo-600: #0f6b57;
+  --color-indigo-700: #0c5646;
+  --color-indigo-800: #0a4538;
+  --color-indigo-900: #08362d;
+  --color-indigo-950: #04211b;
+  --color-violet-50: #fbf6e6;
+  --color-violet-100: #f5ebc3;
+  --color-violet-200: #ecd98c;
+  --color-violet-300: #e1c25a;
+  --color-violet-400: #d1a93c;
+  --color-violet-500: #b8923a;
+  --color-violet-600: #9c7a2c;
+  --color-violet-700: #7d6123;
+  --color-violet-800: #614a1d;
+  --color-violet-900: #4b3a18;
+  --color-violet-950: #2b2109;
+  --color-purple-50: #fbf6e6;
+  --color-purple-100: #f5ebc3;
+  --color-purple-200: #ecd98c;
+  --color-purple-300: #e1c25a;
+  --color-purple-400: #d1a93c;
+  --color-purple-500: #b8923a;
+  --color-purple-600: #9c7a2c;
+  --color-purple-700: #7d6123;
+  --color-purple-800: #614a1d;
+  --color-purple-900: #4b3a18;
+  --color-purple-950: #2b2109;
+  --color-amber-50: #fdf8e8;
+  --color-amber-100: #faefc6;
+  --color-amber-200: #f4e08e;
+  --color-amber-300: #ecca55;
+  --color-amber-400: #dfb23a;
+  --color-amber-500: #c9982b;
+  --color-amber-600: #a87c1f;
+  --color-amber-700: #876119;
+  --color-amber-800: #6b4c18;
+  --color-amber-900: #573f17;
+  --color-amber-950: #322108;
+  --color-yellow-50: #fdf8e8;
+  --color-yellow-100: #faefc6;
+  --color-yellow-200: #f4e08e;
+  --color-yellow-300: #ecca55;
+  --color-yellow-400: #dfb23a;
+  --color-yellow-500: #c9982b;
+  --color-yellow-600: #a87c1f;
+  --color-yellow-700: #876119;
+  --color-yellow-800: #6b4c18;
+  --color-yellow-900: #573f17;
+  --color-yellow-950: #322108;
+  --color-sky-50: #eef6f3;
+  --color-sky-100: #d8ece5;
+  --color-sky-200: #b1d7ca;
+  --color-sky-300: #82bcaa;
+  --color-sky-400: #4f9d89;
+  --color-sky-500: #2d826e;
+  --color-sky-600: #0f6b57;
+  --color-sky-700: #0c5646;
+  --color-sky-800: #0a4538;
+  --color-sky-900: #08362d;
+  --color-sky-950: #04211b;
+  --color-cyan-50: #eef6f3;
+  --color-cyan-100: #d8ece5;
+  --color-cyan-200: #b1d7ca;
+  --color-cyan-300: #82bcaa;
+  --color-cyan-400: #4f9d89;
+  --color-cyan-500: #2d826e;
+  --color-cyan-600: #0f6b57;
+  --color-cyan-700: #0c5646;
+  --color-cyan-800: #0a4538;
+  --color-cyan-900: #08362d;
+  --color-cyan-950: #04211b;
+  --color-pink-50: #fbf6e6;
+  --color-pink-100: #f5ebc3;
+  --color-pink-200: #ecd98c;
+  --color-pink-300: #e1c25a;
+  --color-pink-400: #d1a93c;
+  --color-pink-500: #b8923a;
+  --color-pink-600: #9c7a2c;
+  --color-pink-700: #7d6123;
+  --color-pink-800: #614a1d;
+  --color-pink-900: #4b3a18;
+  --color-pink-950: #2b2109;
+  --color-slate-50: #faf8f2;
+  --color-slate-100: #f3efe3;
+  --color-slate-200: #e6dfcc;
+  --color-slate-300: #d3caae;
+  --color-slate-400: #a1a28f;
+  --color-slate-500: #737a6b;
+  --color-slate-600: #565d50;
+  --color-slate-700: #3a423a;
+  --color-slate-800: #232c26;
+  --color-slate-900: #161e19;
+  --color-slate-950: #0b110e;
+  --color-gray-50: #faf8f2;
+  --color-gray-100: #f3efe3;
+  --color-gray-200: #e6dfcc;
+  --color-gray-300: #d3caae;
+  --color-gray-400: #a1a28f;
+  --color-gray-500: #737a6b;
+  --color-gray-600: #565d50;
+  --color-gray-700: #3a423a;
+  --color-gray-800: #232c26;
+  --color-gray-900: #161e19;
+  --color-gray-950: #0b110e;
+}
+
+
+@layer utilities {
+  /* Prevent blue tap highlight overlay on mobile devices */
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Native touch behavior and smooth scrolling */
+  html, body {
+    touch-action: manipulation;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Custom subtle scrollbar for mobile native feel */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(201,152,43,0.45);
+    border-radius: 9999px;
+  }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(51, 65, 85, 0.5);
+  }
+
+  /* Safe Area Inset Padding for modern mobile screens */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 12px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+/* Specific Mobile Layout Fixes (@media max-width: 768px) */
+@media (max-width: 768px) {
+  /* Header App Bar alignment & spacing fixes */
+  header {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  /* Stat Cards - Enforce Single Vertical Column Stack */
+  .dashboard-stats-grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+
+  /* Ensure card descriptions display completely without vertical clipping */
+  .line-clamp-2 {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+  }
+
+  /* Clean Touch Target Ergonomics */
+  button, a {
+    touch-action: manipulation;
+  }
+}
+
+/* Global Print Stylesheet for Report Headers & Logos */
+@media print {
+  body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  img, .logo-sekolah, .kop-logo {
+    display: inline-block !important;
+    visibility: visible !important;
+    max-height: 80px;
+    width: auto;
+    object-fit: contain;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* ===== Tema Islami Elegan: zamrud, emas, krem ===== */
+:root {
+  --emerald-deep: #0b3b2b;
+  --gold: #c9982b;
+  --cream: #faf8f2;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23b8923a' stroke-opacity='.13' stroke-width='1'%3E%3Cpath d='M40 4l10 22 22-10-10 22 22 10-22 10 10 22-22-10-10 22-10-22-22 10 10-22-22-10 22-10-10-22 22 10z'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/g%3E%3C/svg%3E");
+}
+html { font-size: 15px; scroll-behavior: smooth; }
+@media (min-width: 640px) { html { font-size: 16px; } }
+@media (min-width: 1536px) { html { font-size: 17px; } }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--cream);
+  background-image: var(--pattern);
+  background-attachment: fixed;
+  color: #232c26;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+.dark body, body:has(.dark) { background-color: #0b110e; background-image: none; color: #f3efe3; }
+h1, h2, h3 { font-family: var(--font-serif); letter-spacing: .01em; }
+h1, h2 { font-weight: 700; }
+::selection { background: #e1c25a; color: #0b3b2b; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+img, video, canvas, svg { max-width: 100%; }
+.min-h-screen > * { min-width: 0; }
+
+/* Kartu & kontrol */
+.rounded-2xl, .rounded-3xl { box-shadow: 0 1px 2px rgba(11,59,43,.05), 0 6px 18px -8px rgba(11,59,43,.14); }
+input, select, textarea { border-radius: .75rem; transition: border-color .15s, box-shadow .15s; }
+input:focus, select:focus, textarea:focus { border-color: var(--gold) !important; box-shadow: 0 0 0 3px rgba(201,152,43,.22) !important; outline: none; }
+button { transition: transform .12s, box-shadow .2s, background-color .2s; }
+button:active:not(:disabled) { transform: scale(.98); }
+header { border-bottom: 2px solid var(--gold) !important; backdrop-filter: blur(8px); }
+aside { border-right: 1px solid rgba(201,152,43,.35); }
+.bg-gradient-to-r, .bg-gradient-to-br { position: relative; }
+
+/* Tabel responsif */
+table { width: 100%; }
+.overflow-x-auto, .table-wrap { -webkit-overflow-scrolling: touch; }
+thead th { background: #f3efe3; color: #0b3b2b; font-weight: 700; white-space: nowrap; }
+.dark thead th { background: #161e19; color: #e1c25a; }
+tbody tr:hover { background: rgba(201,152,43,.07); }
+
+/* Grid adaptif */
+.dashboard-stats-grid { display: grid; gap: .875rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+@media (max-width: 768px) {
+  main { padding-bottom: 6rem !important; }
+  button, a, input, select { min-height: 40px; }
+  .grid { gap: .75rem; }
+}
+@media (min-width: 769px) and (max-width: 1023px) {
+  .dashboard-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 1024px) {
+  .dashboard-stats-grid { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)) !important; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(201,152,43,.45); }
+.swal2-popup { border-radius: 1.25rem !important; font-family: var(--font-sans) !important; }
+.swal2-title { font-family: var(--font-serif) !important; color: #0b3b2b; }
+
+#root > .min-h-screen:not(.dark) { background-color: transparent !important; }

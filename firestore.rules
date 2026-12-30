@@ -1,0 +1,69 @@
+rules_version = '2';
+// Firestore Rules - Proyek Firebase: dinniyah
+// Model akses: hanya Admin Utama yang berhak penuh. Anggota/guru yang mendaftar
+// berstatus MENUNGGU sampai diaktifkan (AKTIF) oleh admin.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // Admin Utama: email tunggal + email sudah terverifikasi
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'abishaqdaf@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function approvalPath(uid) {
+      return /databases/$(database)/documents/user_approvals/$(uid);
+    }
+
+    // Anggota aktif = dokumen persetujuan miliknya berstatus AKTIF
+    function isApproved() {
+      return signedIn()
+        && exists(approvalPath(request.auth.uid))
+        && get(approvalPath(request.auth.uid)).data.status == 'AKTIF';
+    }
+
+    function allowedApprovalKeys() {
+      return request.resource.data.keys().hasOnly(
+        ['id','email','name','photoURL','role','reason','status','requestedAt']);
+    }
+
+    // Data kerja per akun (siswa, mapel, jadwal, absensi, nilai, pengaturan, dll.)
+    match /users/{userId}/{document=**} {
+      allow read, write: if isAdmin()
+        || (signedIn() && request.auth.uid == userId && isApproved());
+    }
+
+    // Daftar tunggu & aktivasi akun
+    match /user_approvals/{uid} {
+      // pemohon hanya boleh melihat permohonannya sendiri; admin melihat semua
+      allow get: if isAdmin() || (signedIn() && uid == request.auth.uid);
+      allow list: if isAdmin();
+
+      // pendaftaran baru: wajib status MENUNGGU, tidak bisa langsung AKTIF
+      allow create: if signedIn() && uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'MENUNGGU'
+        && allowedApprovalKeys();
+
+      // admin mengubah status (AKTIF/DITOLAK/dll.); pemohon hanya boleh
+      // mengajukan ulang (tetap MENUNGGU) selama belum AKTIF
+      allow update: if isAdmin()
+        || (signedIn() && uid == request.auth.uid
+            && resource.data.status != 'AKTIF'
+            && request.resource.data.status == 'MENUNGGU'
+            && request.resource.data.email == resource.data.email
+            && allowedApprovalKeys());
+
+      allow delete: if isAdmin();
+    }
+
+    // Semua koleksi lain: hanya admin
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
