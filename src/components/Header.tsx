@@ -1,5 +1,6 @@
 import React from "react";
-import { Menu, CloudCheck, CloudOff, Moon, Sun, GraduationCap, ShieldCheck, LogOut } from "lucide-react";
+import { LOGO_URL } from "../lib/branding";
+import { Menu, CloudCheck, CloudOff, Moon, Sun, ShieldCheck, LogOut } from "lucide-react";
 import { Pengaturan } from "../types";
 
 interface HeaderProps {
@@ -87,9 +88,7 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         <div className="flex items-center space-x-2 sm:space-x-2.5 min-w-0 shrink-0">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 bg-amber-400 rounded-xl flex items-center justify-center text-slate-950 font-bold shrink-0 shadow-xs">
-            <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-slate-950" />
-          </div>
+          <img src={LOGO_URL} alt="Logo PKBM Darul Hikam" referrerPolicy="no-referrer" className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0" />
           <div className="flex flex-col min-w-0 leading-tight justify-center shrink-0">
             <span className="font-black text-slate-900 dark:text-white text-sm sm:text-base lg:text-lg tracking-tight block whitespace-nowrap">
               PKBM DARUL HIKAM

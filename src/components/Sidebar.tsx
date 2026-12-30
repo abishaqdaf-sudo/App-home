@@ -1,4 +1,5 @@
 import React from "react";
+import { LOGO_URL } from "../lib/branding";
 import { 
   PieChart, 
   Users, 
@@ -13,8 +14,7 @@ import {
   Bot, 
   Sparkles,
   Printer, 
-  Settings, 
-  GraduationCap,
+  Settings,
   Trash2,
   X,
   FileCheck,
@@ -102,9 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Logo Header */}
         <div className="h-16 flex items-center justify-between px-5 border-b border-slate-800 shrink-0">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 bg-amber-400 rounded-xl flex items-center justify-center text-slate-950 font-black shadow-lg">
-              <GraduationCap className="w-5 h-5 text-slate-950" />
-            </div>
+            <img src={LOGO_URL} alt="Logo PKBM Darul Hikam" referrerPolicy="no-referrer" className="w-11 h-11 object-contain shrink-0" />
             <div>
               <span className="font-extrabold text-lg tracking-tight text-white block leading-none">
                 PKBM DARUL HIKAM

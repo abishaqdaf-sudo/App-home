@@ -1491,7 +1491,7 @@ Sajikan seluruh hasil dalam format terstruktur rapi (heading A–H sesuai di ata
       const duration = formData?.duration || "90 Menit";
       const totalQuestions = formData?.totalQuestions || "40 Butir Soal (30 Pilihan Ganda, 5 Isian Singkat, 5 Uraian)";
       const rawMateriSoal = formData?.sumberMateri || "";
-      const logoUrl = formData?.logoUrl || "https://lh3.googleusercontent.com/d/19TVwFRIp_t7sHTMntziM9SgZVoJAkhQU";
+      const logoUrl = formData?.logoUrl || "https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png";
       const teacher = formData?.teacher || "Drs. Yefri Haryanto, M.Pd.";
       const nipTeacher = formData?.nipTeacher || "19850312 201001 1 008";
       const principal = formData?.principal || "Hamdani, S.Pd., M.Si.";
