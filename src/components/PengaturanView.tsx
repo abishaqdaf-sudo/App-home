@@ -53,7 +53,8 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNaviga
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await savePengaturan(form);
+      // Satu kolom URL logo dipakai untuk semua dokumen
+      await savePengaturan({ ...form, Logo_Kiri: form.Logo_Kanan });
       notifySimpanSuccess("Pengaturan profil & kredensial akun tersimpan ke Firebase!");
     } catch (err: any) {
       notifySimpanError(err.message || "Gagal menyimpan pengaturan.");

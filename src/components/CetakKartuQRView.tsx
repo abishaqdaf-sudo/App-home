@@ -5,6 +5,27 @@ import JsBarcode from "jsbarcode";
 import { jsPDF } from "jspdf";
 import { Siswa, Pengaturan } from "../types";
 import { notifyCetakSuccess, notifyCetakError } from "../lib/swal";
+import { LOGO_URL } from "../lib/branding";
+
+// Ubah URL logo menjadi PNG data URL agar bisa disisipkan ke PDF
+async function muatLogo(url: string) {
+  const res = await fetch(url, { cache: "reload" });
+  if (!res.ok) throw new Error("Logo tidak bisa diunduh");
+  const objectUrl = URL.createObjectURL(await res.blob());
+  try {
+    const img = new Image();
+    img.src = objectUrl;
+    await img.decode();
+    const skala = Math.min(1, 300 / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * skala);
+    canvas.height = Math.round(img.height * skala);
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return { data: canvas.toDataURL("image/png"), w: canvas.width, h: canvas.height };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 
 interface CetakKartuQRViewProps {
   siswaList: Siswa[];
@@ -16,6 +37,7 @@ export const CetakKartuQRView: React.FC<CetakKartuQRViewProps> = ({ siswaList, c
   const [previewSiswa, setPreviewSiswa] = useState<Siswa | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const barcodeRef = useRef<SVGSVGElement | null>(null);
+  const logoUrl = config.Logo_Kanan || config.Logo_Kiri || LOGO_URL;
 
   const kelasOptions = Array.from(new Set(siswaList.map((s) => s.kelas).filter(Boolean))).sort();
 
@@ -88,6 +110,16 @@ export const CetakKartuQRView: React.FC<CetakKartuQRViewProps> = ({ siswaList, c
     const startY = 38.5;
     const gapY = 20;
 
+    let logo: Awaited<ReturnType<typeof muatLogo>> | null = null;
+    try {
+      logo = await muatLogo(logoUrl);
+    } catch (e) {
+      console.warn(e);
+    }
+    // Jika ada logo, teks kop digeser ke kanan
+    const kopX = logo ? 92 : cardW / 2;
+    const kopW = logo ? cardW - 41 : cardW - 20;
+
     const chunk = 3;
     for (let i = 0; i < studentsInClass.length; i += chunk) {
       const batch = studentsInClass.slice(i, i + chunk);
@@ -113,16 +145,25 @@ export const CetakKartuQRView: React.FC<CetakKartuQRViewProps> = ({ siswaList, c
         doc.roundedRect(startX_Depan, currentY, cardW, 50, 4, 4, "F");
         doc.rect(startX_Depan, currentY + 25, cardW, 25, "F");
 
+        if (logo) {
+          const skala = 26 / Math.max(logo.w, logo.h);
+          const w = logo.w * skala;
+          const h = logo.h * skala;
+          doc.setFillColor(255, 255, 255);
+          doc.roundedRect(startX_Depan + 5, currentY + 10, 30, 30, 4, 4, "F");
+          doc.addImage(logo.data, "PNG", startX_Depan + 20 - w / 2, currentY + 25 - h / 2, w, h, "logo");
+        }
+
         doc.setTextColor(255, 255, 255);
         doc.setFont("helvetica", "bold");
         doc.setFontSize(8);
-        const schoolLines = doc.splitTextToSize(namaSekolah, cardW - 20);
-        doc.text(schoolLines, startX_Depan + cardW / 2, currentY + 16, { align: "center" });
+        const schoolLines = doc.splitTextToSize(namaSekolah, kopW);
+        doc.text(schoolLines, startX_Depan + kopX, currentY + 16, { align: "center" });
 
         doc.setFont("helvetica", "normal");
         doc.setFontSize(5.5);
-        const alamatLines = doc.splitTextToSize(alamatSekolah, cardW - 20);
-        doc.text(alamatLines, startX_Depan + cardW / 2, currentY + 28 + (schoolLines.length > 1 ? 4 : 0), { align: "center" });
+        const alamatLines = doc.splitTextToSize(alamatSekolah, kopW);
+        doc.text(alamatLines, startX_Depan + kopX, currentY + 28 + (schoolLines.length > 1 ? 4 : 0), { align: "center" });
 
         // Kartu Pelajar Title
         doc.setTextColor(30, 58, 138);
@@ -277,6 +318,11 @@ export const CetakKartuQRView: React.FC<CetakKartuQRViewProps> = ({ siswaList, c
       }
     }
 
+    if (!logo) {
+      notifyCetakError("Logo gagal dimuat, sehingga kartu dibuat tanpa logo. Gunakan link gambar langsung (.png/.jpg) yang bisa diakses publik.");
+      doc.save(`Kartu_Pelajar_Kelas_${selectedKelas}.pdf`);
+      return;
+    }
     doc.save(`Kartu_Pelajar_Kelas_${selectedKelas}.pdf`);
       notifyCetakSuccess(`Kartu Pelajar Kelas ${selectedKelas} berhasil diunduh!`);
     } catch (err: any) {
@@ -333,13 +379,16 @@ export const CetakKartuQRView: React.FC<CetakKartuQRViewProps> = ({ siswaList, c
             <div className="flex flex-col md:flex-row items-center justify-center gap-6 bg-slate-100 dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
               {/* DEPAN */}
               <div className="w-[216px] h-[342px] bg-white text-slate-900 relative rounded-lg overflow-hidden shadow-xl border border-slate-300 shrink-0">
-                <div className="h-[60px] bg-blue-900 text-white p-2.5 text-center flex flex-col justify-center">
+                <div className="h-[60px] bg-blue-900 text-white p-2 flex items-center gap-1.5">
+                  <img src={logoUrl} alt="Logo" referrerPolicy="no-referrer" className="w-10 h-10 p-0.5 rounded bg-white object-contain shrink-0" />
+                  <div className="flex-1 min-w-0 text-center">
                   <p className="text-[10px] font-bold uppercase leading-tight line-clamp-2">
                     {config.Nama_Sekolah || "NAMA SEKOLAH ANDA"}
                   </p>
                   <p className="text-[7px] text-blue-200 mt-0.5 line-clamp-2">
                     {config.Alamat_Sekolah || "Alamat Sekolah"}
                   </p>
+                  </div>
                 </div>
 
                 <p className="text-center font-black text-blue-900 text-xs mt-3">KARTU PELAJAR</p>
