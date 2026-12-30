@@ -1392,7 +1392,7 @@ $('txt').addEventListener('paste',e=>{if(!AIOPEN)return;const f=[...(e.clipboard
 $('msgs').addEventListener('dragover',e=>{if(AIOPEN)e.preventDefault()});
 $('msgs').addEventListener('drop',e=>{if(!AIOPEN)return;e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)aiPick(f)});
 const RTCFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
-const METERED_APP='darulhikam.metered.live',METERED_KEY='301e954b22b0da11ca242e576488b5a6e4dc';
+const METERED_APP='owoj.metered.live',METERED_KEY='770ca353547c074d56d2e753aa3c936e1f7d';
 let iceCache=null,iceAt=0;
 async function loadIce(){if(!METERED_APP||!METERED_KEY)return;if(iceCache&&Date.now()-iceAt<6e5){RTCFG.iceServers=[...iceCache];return}
  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);const r=await fetch('https://'+METERED_APP+'.metered.live/api/v1/turn/credentials?apiKey='+encodeURIComponent(METERED_KEY),{signal:ctl.signal});clearTimeout(t);if(!r.ok)throw new Error(r.status);const a=await r.json();if(Array.isArray(a)&&a.length){iceCache=a;iceAt=Date.now();RTCFG.iceServers=[...a]}}catch(e){console.warn('TURN',e)}}
