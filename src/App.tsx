@@ -118,7 +118,9 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeCategorySheet, setActiveCategorySheet] = useState<"akademik" | "ai" | "laporan" | null>(null);
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    return localStorage.getItem("edadmin_theme") === "dark";
+    const saved = localStorage.getItem("edadmin_theme");
+    // Kunjungan pertama mengikuti tema perangkat
+    return saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
   });
   const [isConnected, setIsConnected] = useState(false);
 

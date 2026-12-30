@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* Kelas dark: diatur oleh tombol tema (kelas .dark), hanya di layar; cetakan tetap terang */
+@custom-variant dark {
+  @media screen {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
+
+:root { color-scheme: light; }
+@media screen {
+  :root.dark { color-scheme: dark; }
+}
+
 @layer utilities {
   /* Prevent blue tap highlight overlay on mobile devices */
   * {
