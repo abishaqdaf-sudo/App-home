@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head>
-<link rel="icon" type="image/png" href="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<link rel="icon" type="image/png" href="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png"><meta charset="utf-8"><meta name="theme-color" content="#008069"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>OWOJ</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23128c7e'/%3E%3Cpath d='M18 20h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H32l-9 8v-8h-5a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4z' fill='white'/%3E%3C/svg%3E">
 <style>
@@ -486,6 +486,101 @@ body.aimode #bar .aib3{display:flex!important}#bar .aib3:hover{background:#00000
 #recbadge{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:330;display:none;align-items:center;gap:6px;background:#000a;color:#fff;border-radius:14px;padding:4px 12px;font-size:13px;font-weight:700;pointer-events:none}
 #recbadge.on{display:flex}#recbadge i{width:9px;height:9px;border-radius:50%;background:#ff3b30;animation:cblink 1s infinite}
 #gcrecb{display:none;text-align:center;font-size:13px;font-weight:600;background:#e5393555;padding:4px 10px}
+
+/* ===== Tampilan ala WhatsApp ===== */
+:root{--wa-t:#111b21;--wa-s:#667781;--wa-i:#54656f;--wa-line:#e9edef;--wa-hd:#008069}
+#msgs{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23000' stroke-opacity='.06' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='26' r='8'/%3E%3Cpath d='M70 20l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z'/%3E%3Cpath d='M118 18h24a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5h-12l-8 7v-7h-4a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5z'/%3E%3Cpath d='M30 82c0-8 12-8 12 0 0 7-12 14-12 14s-12-7-12-14c0-8 12-8 12 0z'/%3E%3Cpath d='M80 90h16M88 82v16'/%3E%3Ccircle cx='128' cy='98' r='10'/%3E%3Cpath d='M123 98l4 4 7-8'/%3E%3Cpath d='M30 138q10-12 20 0t20 0'/%3E%3Cpath d='M100 140l10-14 10 14z'/%3E%3C/svg%3E");background-size:160px}
+#msgs:has(#empty){background:#f0f2f5!important}
+#empty{margin:auto;text-align:center;color:var(--wa-s);font-size:14px;line-height:1.7;max-width:360px}
+#empty b{display:block;font-size:30px;font-weight:300;color:#41525d;margin-bottom:8px;letter-spacing:.5px}
+.m,.m.me,.m:not(.me){border-radius:8px;padding:6px 9px 5px;font-size:14.5px;line-height:1.4;box-shadow:0 1px .5px #0b141a21}
+.m.me{background:var(--out)}
+.m:not(.me):not(.cont){border-top-left-radius:0}.m.me:not(.cont){border-top-right-radius:0}
+body:not(.selmode) .m:not(.cont):not(.vnm):not(.aib)::before{content:'';position:absolute;top:0;left:-8px;width:9px;height:13px;background:#fff;clip-path:polygon(100% 0,100% 100%,0 0)}
+body:not(.selmode) .m.me:not(.cont):not(.vnm)::before{left:auto;right:-8px;background:var(--out);clip-path:polygon(0 0,0 100%,100% 0)}
+.m i{margin-top:2px;font-size:11px;color:var(--wa-s);opacity:1}
+#msgs{gap:2px;padding:14px 7% 16px}
+.m:not(.cont){margin-top:6px}.m.cont{margin-top:0}
+.day{background:#fff;color:#54656f;font-size:12.5px;border-radius:8px;padding:5px 12px;margin:10px 0 6px;box-shadow:0 1px .5px #0b141a21}
+.m .sn{font-size:12.8px}
+#main>.top{background:#f0f2f5;min-height:59px;padding:8px 16px;border-bottom:1px solid var(--wa-line)}
+#hname{font-size:16px;font-weight:500;color:var(--wa-t)}#hsub{font-size:13px!important;color:var(--wa-s)}
+#head .av{width:40px;height:40px}
+.top button{color:var(--wa-i)}.top button:hover{background:#0000000d}
+#side{width:clamp(340px,32vw,460px);border-right:1px solid var(--wa-line)}
+#side>.top{background:#f0f2f5;min-height:59px;padding:10px 16px}
+#me{font-size:16px;font-weight:500;color:var(--wa-t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#rmph{display:none!important}
+#out{font-size:13px;color:#d93025!important}
+#q{margin:8px 12px;padding:8px 12px 8px 40px;border:0;border-radius:8px;background:#f0f2f5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2354656f' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") no-repeat 12px center/18px;outline:0;font-size:14px;color:var(--wa-t)}
+#flt{border:0;padding:2px 12px 8px;gap:6px}
+#flt button{border:0;background:#f0f2f5;color:var(--wa-s);border-radius:16px;padding:6px 12px;font-size:13.5px}
+#flt button:hover{background:#e9edef}
+#flt button.on{background:#d9fdd3;color:#005c4b;font-weight:500}
+#ngb{border:0;padding:10px 16px;font-size:14px;color:#008069;background:#fff;border-bottom:1px solid var(--wa-line)}
+.c{padding:0 15px;height:72px;gap:15px;border-bottom:0;position:relative}
+.c::after{content:'';position:absolute;left:79px;right:0;bottom:0;border-bottom:1px solid var(--wa-line)}
+.c:hover{background:#f5f6f6}.c.act{background:#f0f2f5}
+.c .av{width:49px;height:49px;font-size:18px}
+.c>div:nth-child(2){flex:1;min-width:0}
+.c b{display:block;font-size:17px;font-weight:400;color:var(--wa-t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c small{font-size:14px;color:var(--wa-s);max-width:100%}
+.c.unr b{font-weight:600}.c.unr small{color:var(--wa-t)}
+.nb{background:#25d366;color:#fff;min-width:20px;height:20px;font-size:12px;font-weight:600}
+#bar{background:#f0f2f5;padding:8px 16px;gap:6px;align-items:center;border-top:1px solid var(--wa-line)}
+#bar #txt{border:0;outline:0;background:#fff;border-radius:8px;padding:10px 14px;font-size:15px;color:var(--wa-t)}
+#bar>button,#bar #att,#bar #cambtn,#bar #vbtn{color:var(--wa-i)}
+#bar #mic{background:none;box-shadow:none;color:var(--wa-i);width:40px;height:40px}
+#bar #mic svg{stroke:var(--wa-i)}#bar #mic:hover{background:#0000000d}
+#bar #mic.rec{background:#e53935;color:#fff}#bar #mic.rec svg{stroke:#fff}
+#bar #send,#bar #send.show{background:none;box-shadow:none;color:var(--wa-i)}
+#bar #send:hover{background:#0000000d}
+#bar #send svg{fill:var(--wa-i);stroke:var(--wa-i)}
+#bar #send.show{width:40px;height:40px}
+#bar .aib3{color:var(--wa-i)}
+#rbar,#aipv,#aieb{background:#f0f2f5}
+body:not(.enter) #bnav,body:not(.enter) #ngb{display:none!important}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#0000002e;border-radius:3px}
+@media(min-width:701px){
+ #bnav{display:flex!important;position:fixed;left:0;top:0;bottom:0;width:64px;flex-direction:column;align-items:center;gap:6px;padding:12px 0;background:#f0f2f5;border:0;border-right:1px solid #d1d7db;z-index:8}
+ #bnav button{flex:none;width:44px;height:44px;border-radius:50%;justify-content:center;padding:0;color:var(--wa-i)}
+ #bnav button span:not(.bnb){display:none}
+ #bnav button.on{background:#d9dbdf;color:var(--wa-t)}#bnav button:hover:not(.on){background:#0000000d}
+ #bnav svg{width:24px;height:24px}
+ #bnav .bnb{top:2px;left:auto;right:0}
+ body{padding-left:64px;box-sizing:border-box}
+}
+@media(max-width:700px){
+ body{background:#fff}
+ #side{width:100%;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+ #side>.top,#head{background:var(--wa-hd);color:#fff;border:0;min-height:56px}
+ #side>.top{padding:8px 12px}
+ #me,#hname{color:#fff;font-size:18px;font-weight:600}
+ #side>.top button,#head button{color:#fff}
+ #side>.top button:hover,#head button:hover{background:#ffffff22}
+ #out{color:#fff!important;font-size:12px;border:1px solid #ffffff66!important;border-radius:14px!important;width:auto!important;padding:0 10px!important;min-width:0!important}
+ #hsub{color:#d1f4cc!important}
+ #head>button:first-child{font-size:22px!important}
+ .top .dot{border-color:var(--wa-hd)}
+ #msgs{padding:10px 10px 12px}.m{max-width:85%}
+ #bar{background:transparent;border:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px}
+ #bar #txt{border-radius:24px;padding:11px 16px;box-shadow:0 1px 1px #0b141a1f;font-size:16px}
+ #bar #mic,#bar #send.show{background:#008069;color:#fff;width:46px;height:46px;box-shadow:0 1px 2px #0003}
+ #bar #mic svg{stroke:#fff}#bar #send svg{fill:#fff;stroke:#fff}
+ #bar #mic.rec{background:#e53935}
+ #bar #send:not(.show){width:0;margin:0}
+ #bar>button:not(#mic):not(#send){color:var(--wa-s)}
+ #bnav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-top:1px solid var(--wa-line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+ body.chat #bnav{display:none!important}
+ #bnav button{color:var(--wa-i);font-size:12px;gap:3px}
+ #bnav button.on{color:var(--wa-t);font-weight:700}
+ #bnav button.on svg{background:#d9fdd3;border-radius:16px;padding:4px 18px;width:24px;box-sizing:content-box;margin:-4px 0}
+ #ngb{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:8;width:56px;height:56px;padding:0;border-radius:16px;background:#25d366;color:#fff;font-size:0;box-shadow:0 4px 12px #0004;display:flex;align-items:center;justify-content:center;border:0}
+ #ngb::before{content:'👥';font-size:24px}
+ body.chat #ngb{display:none}
+ .c{height:70px;padding:0 14px}.c::after{left:77px}
+ .c small{max-width:calc(100vw - 150px)}
+}
 </style></head><body>
 <div id="login"><div class="lc">
 <div class="lg"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="OWOJ" onerror="this.style.display='none'"></div>
@@ -509,7 +604,7 @@ body.aimode #bar .aib3{display:flex!important}#bar .aib3:hover{background:#00000
 <div class="top" id="srch" style="display:none"><input id="sq" placeholder="Cari pesan di chat ini"><span id="scn"></span><button id="sup" title="Sebelumnya">▲</button><button id="sdn" title="Berikutnya">▼</button><button id="sxx" title="Tutup">✕</button></div>
 <div id="pinbar"><div><div id="pinc"></div><div id="pint"></div></div><button id="pinx" title="Lepas sematan">✕</button></div>
 <div class="top" id="sbar" style="display:none"><button id="sx" style="font-size:18px">✕</button><span id="scnt"></span><button id="sfw">↪ Teruskan</button><button id="sdl" style="color:#c0392b">🗑 Hapus</button></div>
-<div id="msgs"><div id="empty">OWOJ<br>Pilih kontak untuk mulai mengobrol.</div></div>
+<div id="msgs"><div id="empty"><b>OWOJ</b>Pilih kontak untuk mulai mengobrol.<br>Pesan, panggilan suara &amp; video, dan asisten AI dalam satu aplikasi.</div></div>
 <div id="typbar"></div>
 <div id="rbar"><div class="q"><b id="rwho"></b><span id="rtxt"></span></div><button id="rx" title="Batal balas">✕</button></div><div id="recbar"><button id="rcan" title="Batalkan"></button><span class="rdot"></span><span id="rtime">0:00</span><span style="flex:1"></span><span id="rhint">‹ Geser untuk batal</span><button id="rsend" title="Kirim pesan suara" style="display:none"></button></div>
 <div id="bar" style="display:none"><button id="att" title="Kirim foto/file"></button><button id="cambtn" title="Kamera"></button><input type="file" id="afile" hidden><input id="txt" placeholder="Ketik pesan · @ai untuk tanya AI"><button id="vbtn" title="Pesan video (swafoto)"></button><button id="send" title="Kirim"></button><button id="mic" title="Pesan suara"></button></div></div>
@@ -1738,4 +1833,5 @@ function recSave(R){if(!R.chunks.length){toast('Rekaman kosong');return}
 const recToggle=()=>REC?recStop():recStart();cRec.onclick=recToggle;gRec.onclick=recToggle;
 const gcRecUpd=()=>{if(!G)return;const n=Object.keys(G.peers).filter(u=>gAlive(G.peers[u])&&G.peers[u].rec).map(u=>gUser(u).name);if(REC)n.unshift('Kamu');gcRecB.textContent=n.length?'🔴 Direkam oleh '+n.join(', '):'';gcRecB.style.display=n.length?'block':'none'};
 setInterval(gcRecUpd,1000);
+document.body.appendChild($('bnav'));$('ngb').title='Grup baru';
 </script></body></html>
