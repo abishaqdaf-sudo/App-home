@@ -351,7 +351,7 @@ button:not(:disabled):active{transform:scale(.92)}
 @media(prefers-reduced-motion:reduce){.ripl{display:none}button:not(:disabled):active{transform:none}}
 #prst,#arhb{transition:background .15s,border-color .15s}#prst:hover,#arhb:hover{background:#128c7e14!important;border-color:#128c7e!important}
 
-.cfo{position:fixed;inset:0;background:#0008;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;animation:fi .18s ease both;backdrop-filter:blur(2px)}
+.cfo{position:fixed;inset:0;background:#0008;z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;animation:fi .18s ease both;backdrop-filter:blur(2px)}
 .cfo.out{opacity:0;transition:opacity .18s}
 .cfb{background:#fff;border-radius:18px;width:min(380px,100%);max-height:90vh;max-height:90dvh;overflow:auto;padding:24px 22px 18px;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 18px 50px #0004;animation:pop .35s cubic-bezier(.2,.8,.2,1) both}
 .cfi{width:58px;height:58px;border-radius:50%;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;background:linear-gradient(135deg,#128c7e,#25d366);box-shadow:0 6px 16px #128c7e55}
@@ -480,6 +480,12 @@ body.aimode #bar .aib3{display:flex!important}#bar .aib3:hover{background:#00000
 #gcov.vm .gct{justify-content:center}
 #gjoin button.g2{background:#fff;color:#0b6b57;border:1px solid #25d366}
 #gring .gra #gryes2{background:#e7f7ef;color:#0b6b57}
+
+#callov.inc #crec{display:none}
+.cb.rec{background:#e53935!important;color:#fff!important;animation:aimp 1.2s infinite}
+#recbadge{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:330;display:none;align-items:center;gap:6px;background:#000a;color:#fff;border-radius:14px;padding:4px 12px;font-size:13px;font-weight:700;pointer-events:none}
+#recbadge.on{display:flex}#recbadge i{width:9px;height:9px;border-radius:50%;background:#ff3b30;animation:cblink 1s infinite}
+#gcrecb{display:none;text-align:center;font-size:13px;font-weight:600;background:#e5393555;padding:4px 10px}
 </style></head><body>
 <div id="login"><div class="lc">
 <div class="lg"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="OWOJ" onerror="this.style.display='none'"></div>
@@ -1463,7 +1469,7 @@ function callUI(){const c=CALL,i=INC,p=c?c.peerObj:i?i.peer:null;barUI();if(!p)r
  if(c){$('clv').srcObject=type==='video'?c.local:null;const at=c.local.getAudioTracks()[0],vt=c.local.getVideoTracks()[0];cMute.classList.toggle('off',!!at&&!at.enabled);cCam.classList.toggle('off',!!vt&&!vt.enabled);
   const mo=!!at&&!at.enabled,co=!!vt&&!vt.enabled,so=$('crv').muted;cMute.innerHTML=KSV(mo?KMC+KOFF:KMC);cMute.title=mo?'Aktifkan mikrofon':'Bisukan mikrofon';cCam.innerHTML=KSV(co?KVD+KOFF:KVD);cCam.title=co?'Nyalakan kamera':'Matikan kamera';
   cSpk.classList.toggle('off',so);cSpk.innerHTML=KSV(so?KSPK+'<line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>':KSPK+'<path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>');cSpk.title=so?'Aktifkan suara lawan bicara':'Matikan suara lawan bicara';
-  const pn=[],nm=c.peerObj.name||'Lawan bicara';if(c.pm&&c.pm.a===false)pn.push('🔇 Mikrofon '+nm+' dimatikan');if(c.type==='video'&&c.pm&&c.pm.v===false)pn.push('📷 Kamera '+nm+' dimatikan');$('cpm').textContent=pn.join(' · ');$('cpm').style.display=pn.length?'block':'none';
+  const pn=[],nm=c.peerObj.name||'Lawan bicara';if(c.pm&&c.pm.a===false)pn.push('🔇 Mikrofon '+nm+' dimatikan');if(c.type==='video'&&c.pm&&c.pm.v===false)pn.push('📷 Kamera '+nm+' dimatikan');if(c.pm&&c.pm.r)pn.push('🔴 '+nm+' merekam panggilan');cRec.classList.toggle('rec',!!REC);$('cpm').textContent=pn.join(' · ');$('cpm').style.display=pn.length?'block':'none';
   const nt=$('cnet');if(c.t0){const lv=c.net==='disconnected'?0:(c.lv==null?3:c.lv);nt.style.display='flex';nt.className='lv'+lv;
    nt.innerHTML='<span class="bars"><i></i><i></i><i></i></span><span></span>';nt.lastChild.textContent=lv===0?'Koneksi terputus · menyambung ulang…':['','Sinyal lemah','Sinyal sedang','Sinyal baik'][lv]+(c.rtt!=null?' · '+Math.round(c.rtt)+' ms':'')+(c.relay?' · Relay':' · Langsung')}else nt.style.display='none';
   const dg=$('cdbg');dg.textContent=(!c.t0&&c.pc)?'ICE '+c.pc.iceConnectionState+' · host '+((c.ct&&c.ct.host)||0)+' · srflx '+((c.ct&&c.ct.srflx)||0)+' · relay '+((c.ct&&c.ct.relay)||0):'';
@@ -1484,7 +1490,7 @@ async function netStat(c){if(CALL!==c||!c.pc)return;try{const st=await c.pc.getS
  const dl=Math.max(0,loss-(c.pl||0)),dr=Math.max(0,recv-(c.pr||0));c.pl=loss;c.pr=recv;const pct=dr+dl>0?dl/(dr+dl)*100:0;
  c.lv=(rtt!=null&&rtt>=400)||pct>=8?1:(rtt!=null&&rtt>=200)||pct>=3?2:3;c.rtt=rtt;c.relay=relay;
  if(c.lv===1&&!c.warned){c.warned=1;toast('Sinyal lemah, kualitas panggilan bisa menurun')}if(c.lv>1)c.warned=0;callUI()}catch(e){}}
-function sendSt(c){try{if(c.dch&&c.dch.readyState==='open'){const a=c.local.getAudioTracks()[0],v=c.local.getVideoTracks()[0];c.dch.send(JSON.stringify({a:a?a.enabled:false,v:v?v.enabled:false}))}}catch(e){}}
+function sendSt(c){try{if(c.dch&&c.dch.readyState==='open'){const a=c.local.getAudioTracks()[0],v=c.local.getVideoTracks()[0];c.dch.send(JSON.stringify({a:a?a.enabled:false,v:v?v.enabled:false,r:!!REC}))}}catch(e){}}
 function bindDch(c){const d=c.dch;d.onopen=()=>sendSt(c);d.onmessage=e=>{try{c.pm=JSON.parse(e.data);callUI()}catch(x){}}}
 function mkPc(c){const pc=new RTCPeerConnection(RTCFG);c.pc=pc;if(c.role==='out'){c.dch=pc.createDataChannel('st');bindDch(c)}pc.ondatachannel=e=>{c.dch=e.channel;bindDch(c)};c.remote=new MediaStream();$('crv').srcObject=c.remote;
  c.local.getTracks().forEach(t=>pc.addTrack(t,c.local));
@@ -1509,7 +1515,7 @@ async function startCall(type){if(CALL||INC||G||!cur||cur.isGroup||AIOPEN)return
    else if(d.state==='ended'&&!c.ending)endCall('remote',true)}));
   c.to=setTimeout(()=>{if(CALL===c&&!c.t0)endCall('timeout')},45000)}
  catch(e){console.warn(e);toast(e&&e.code==='permission-denied'?'Aturan Firestore untuk panggilan belum dipublikasikan (salin firestore.rules lalu Publish)':'Gagal memulai panggilan: '+((e&&e.message)||e));endCall('failed')}}
-async function endCall(reason,fromRemote){const c=CALL;if(!c||c.ending)return;c.ending=true;stopTone();clearTimeout(c.to);clearTimeout(c.wd);clearTimeout(c.dc);clearInterval(c.tick);clearInterval(c.stat);
+async function endCall(reason,fromRemote){const c=CALL;if(!c||c.ending)return;c.ending=true;if(REC)recStop(true);stopTone();clearTimeout(c.to);clearTimeout(c.wd);clearTimeout(c.dc);clearInterval(c.tick);clearInterval(c.stat);
  c.unsub.forEach(u=>u());try{c.pc&&c.pc.close()}catch(e){}c.local.getTracks().forEach(t=>t.stop());
  const dur=c.t0?Math.round((Date.now()-c.t0)/1000):0;
  if(!fromRemote)updateDoc(doc(db,'calls',c.id),{state:reason==='timeout'?'missed':'ended',endedAt:serverTimestamp()}).catch(()=>{});
@@ -1624,6 +1630,7 @@ function gMk(u,sess,offerer){const pc=new RTCPeerConnection(RTCFG),en={u,sess,pc
  if(offerer&&G.d.type==='video'&&!G.local.getVideoTracks().length)pc.addTransceiver('video',{direction:'recvonly'});
  pc.ontrack=e=>{(e.streams[0]?e.streams[0].getTracks():[e.track]).forEach(t=>{if(!en.stream.getTracks().includes(t))en.stream.addTrack(t)});en.audio.play().catch(()=>{});
   if(e.track.kind==='video')setTimeout(gRender,0);
+  if(REC&&e.track.kind==='audio'&&!en.recd){en.recd=1;recAdd(new MediaStream([e.track]))}
   if(!en.an){try{const src=cctx.createMediaStreamSource(en.stream),an=cctx.createAnalyser();an.fftSize=256;src.connect(an);en.an=an;en.buf=new Uint8Array(an.frequencyBinCount)}catch(x){}}};
  pc.onicecandidate=e=>{if(e.candidate&&G)addDoc(collection(db,'calls',G.id,'cand'),{from:user.uid,to:u,sess:G.sess,psess:sess,c:JSON.stringify(e.candidate.toJSON())}).catch(()=>{})};
  pc.onconnectionstatechange=()=>{en.st=pc.connectionState;if(en.st==='connected')pc.getSenders().filter(s=>s.track&&s.track.kind==='video').forEach(s=>{try{const p=s.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];p.encodings[0].maxBitrate=400000;s.setParameters(p).catch(()=>{})}catch(x){}});if(en.st==='failed')toast('Tidak bisa tersambung ke '+gUser(u).name);gRender()};
@@ -1673,7 +1680,7 @@ gFlip.onclick=async()=>{const g=G;if(!g)return;try{const old=g.local.getVideoTra
  g.local.removeTrack(old);old.stop();g.local.addTrack(nt);g.fm=fm;const lt=g.tiles&&g.tiles[user.uid];if(lt){lt.vid.classList.toggle('mir',fm==='user');lt.vid.srcObject=null}gRender()}catch(e){toast('Tidak bisa membalik kamera')}};
 gLv.onclick=()=>gLeave();$('gcbe').onclick=()=>gLeave();
 $('gcmin').onclick=()=>{gcov.classList.add('min');gcBar.style.display='flex'};$('gcbo').onclick=()=>{gcov.classList.remove('min');gcBar.style.display='none'};
-async function gLeave(fromEnd){const g=G;if(!g||g.leaving)return;g.leaving=true;clearInterval(g.tick);clearInterval(g.spkT);g.unsub.forEach(u=>u());
+async function gLeave(fromEnd){const g=G;if(!g||g.leaving)return;g.leaving=true;if(REC)recStop(true);clearInterval(g.tick);clearInterval(g.spkT);g.unsub.forEach(u=>u());
  Object.values(g.pcs).forEach(en=>{try{en.pc.close()}catch(e){}en.audio.remove()});g.local.getTracks().forEach(t=>t.stop());
  const live=Object.keys(g.peers).filter(u=>gAlive(g.peers[u])).length;
  Object.keys(g.sigOutD).forEach(sid=>deleteDoc(doc(db,'calls',g.id,'sig',sid)).catch(()=>{}));
@@ -1682,4 +1689,53 @@ async function gLeave(fromEnd){const g=G;if(!g||g.leaving)return;g.leaving=true;
   const base=g.d.ts&&g.d.ts.toMillis?g.d.ts.toMillis():g.t0,dur=Math.max(0,Math.round((srvNow()-base)/1000));gMsg(g.gid,(g.d.type==='video'?'🎥 Panggilan video grup berakhir · ':'📞 Panggilan grup berakhir · ')+callFmt(dur))}
  G=null;gcov.classList.remove('on','min');gcBar.style.display='none';$('gcaud').innerHTML='';$('gcgrid').innerHTML='';gjoinUI()}
 window.addEventListener('pagehide',()=>{if(G)try{deleteDoc(doc(db,'calls',G.id,'peers',user.uid))}catch(e){}});
+let REC=null;
+const cRec=cbtn('crec','','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>','Rekam panggilan');cRec.dataset.l='Rekam';$('cbar').insertBefore(cRec,cEnd);
+const gRec=cbtn('gcrec','','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>','Rekam panggilan');gRec.dataset.l='Rekam';$('gcctl').insertBefore(gRec,gLv);
+const recBadge=document.createElement('div');recBadge.id='recbadge';recBadge.innerHTML='<i></i><span>REC 0:00</span>';document.body.appendChild(recBadge);
+const gcRecB=document.createElement('div');gcRecB.id='gcrecb';$('gcgrid').before(gcRecB);
+function recAdd(stream){if(!REC||!stream.getAudioTracks().length)return;try{const s=cctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));s.connect(REC.dest);REC.srcs.push(s)}catch(e){}}
+function recCover(x,v,dx,dy,dw,dh){if(!v||!v.videoWidth)return false;const r=Math.max(dw/v.videoWidth,dh/v.videoHeight),w=v.videoWidth*r,h2=v.videoHeight*r;x.save();x.beginPath();x.rect(dx,dy,dw,dh);x.clip();x.drawImage(v,dx+(dw-w)/2,dy+(dh-h2)/2,w,h2);x.restore();return true}
+function recAvatar(x,name,cx,cy,r){const g=x.createRadialGradient(cx,cy,2,cx,cy,r);g.addColorStop(0,'#3a8a7b');g.addColorStop(1,'#128c7e');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#fff';x.font='bold '+Math.round(r*.9)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText((name||'?')[0].toUpperCase(),cx,cy+2)}
+function recLabel(x,t,px,py){x.font='600 22px sans-serif';x.textAlign='left';x.textBaseline='alphabetic';x.shadowColor='#000';x.shadowBlur=6;x.fillStyle='#fff';x.fillText(t,px,py);x.shadowBlur=0}
+function recDraw(){const cv=REC.cv,x=REC.x,W=cv.width,H=cv.height;x.fillStyle='#0b141a';x.fillRect(0,0,W,H);
+ if(CALL){const c=CALL,nm=c.peerObj.name||'Lawan bicara';
+  if(!(callOv.classList.contains('rv')&&recCover(x,$('crv'),0,0,W,H)))recAvatar(x,nm,W/2,H/2-30,90);
+  recLabel(x,nm,24,H-24);
+  const lt=c.local.getVideoTracks()[0];if(lt&&lt.enabled){x.save();x.translate(W-24-240,24);x.beginPath();x.rect(0,0,240,180);x.clip();x.translate(240,0);x.scale(-1,1);recCover(x,$('clv'),0,0,240,180);x.restore();x.strokeStyle='#fff6';x.lineWidth=2;x.strokeRect(W-264,24,240,180)}}
+ else if(G){const ids=Object.keys(G.tiles||{}),n=Math.max(1,ids.length),cols=n<=1?1:n<=4?2:3,rows=Math.ceil(n/cols),cw=W/cols,ch=H/rows;
+  ids.forEach((u,i)=>{const t=G.tiles[u],cx=(i%cols)*cw,cy=Math.floor(i/cols)*ch,o=gUser(u),nm=u===user.uid?'Kamu':(o.name||'Anggota');
+   x.fillStyle='#1b2830';x.fillRect(cx+4,cy+4,cw-8,ch-8);
+   if(!(t.el.classList.contains('hv')&&recCover(x,t.vid,cx+4,cy+4,cw-8,ch-8)))recAvatar(x,nm,cx+cw/2,cy+ch/2-10,Math.min(cw,ch)/6);
+   recLabel(x,nm,cx+16,cy+ch-16)})}}
+async function recStart(){if(REC)return;const c=CALL,g=G;if(!c&&!g)return;if(c&&!c.t0){toast('Tunggu sampai panggilan tersambung');return}
+ if(!window.MediaRecorder){toast('Browser ini belum mendukung perekaman');return}
+ if(!await askConfirm({icon:'🔴',title:'Rekam panggilan?',text:'Peserta lain akan diberi tahu bahwa panggilan sedang direkam. Berkas disimpan di perangkatmu dan tidak diunggah ke mana pun.',ok:'Mulai rekam',no:'Batal'}))return;
+ if((!CALL&&!G)||REC)return;
+ const video=(CALL&&CALL.type==='video')||(G&&G.d.type==='video');
+ try{cctx=cctx||new(window.AudioContext||window.webkitAudioContext)();if(cctx.state==='suspended')cctx.resume();
+  const dest=cctx.createMediaStreamDestination(),srcs=[];REC={dest,srcs,video,t0:Date.now()};
+  if(CALL){recAdd(CALL.local);recAdd(CALL.remote)}else{recAdd(G.local);Object.values(G.pcs).forEach(en=>{en.recd=1;recAdd(en.stream)})}
+  const tr=[...dest.stream.getAudioTracks()];
+  if(video){const cv=document.createElement('canvas');cv.width=1280;cv.height=720;REC.cv=cv;REC.x=cv.getContext('2d');recDraw();REC.loop=setInterval(()=>{try{recDraw()}catch(e){}},66);cv.captureStream(15).getVideoTracks().forEach(t=>tr.push(t))}
+  const types=video?['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+  const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';REC.mime=mime;
+  const rec=new MediaRecorder(new MediaStream(tr),{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:96000,...(video?{videoBitsPerSecond:1500000}:{})});
+  REC.rec=rec;REC.chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};
+  const R=REC;rec.onstop=()=>recSave(R);rec.start(1000)}
+ catch(e){console.warn('rec',e);toast('Gagal memulai perekaman');if(REC){REC.srcs.forEach(s=>{try{s.disconnect()}catch(x){}});clearInterval(REC.loop)}REC=null;return}
+ REC.timer=setInterval(()=>{recBadge.querySelector('span').textContent='REC '+callFmt(Math.round((Date.now()-REC.t0)/1000))},1000);
+ recBadge.classList.add('on');gRec.classList.add('rec');recNotify(true);if(CALL)callUI();toast('Perekaman dimulai')}
+function recNotify(on){if(CALL)sendSt(CALL);else if(G&&!G.leaving)updateDoc(doc(db,'calls',G.id,'peers',user.uid),{rec:on}).catch(()=>{})}
+function recStop(quiet){const R=REC;if(!R)return;REC=null;clearInterval(R.timer);clearInterval(R.loop);recBadge.classList.remove('on');gRec.classList.remove('rec');cRec.classList.remove('rec');
+ try{if(R.rec.state!=='inactive')R.rec.stop()}catch(e){}R.srcs.forEach(s=>{try{s.disconnect()}catch(x){}});
+ if(!quiet)recNotify(false)}
+function recSave(R){if(!R.chunks.length){toast('Rekaman kosong');return}
+ const type=(R.mime||(R.video?'video/webm':'audio/webm')).split(';')[0],ext=type.includes('mp4')?(R.video?'mp4':'m4a'):'webm',blob=new Blob(R.chunks,{type});
+ const d=new Date(),pad=n=>String(n).padStart(2,'0'),nm=(G&&G.d.gname)||(CALL&&CALL.peerObj.name)||'panggilan';
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='OWOJ-rekaman-'+String(nm).replace(/[^\w-]+/g,'_')+'-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.'+ext;
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Rekaman disimpan ('+(blob.size/1048576).toFixed(1)+' MB)')}
+const recToggle=()=>REC?recStop():recStart();cRec.onclick=recToggle;gRec.onclick=recToggle;
+const gcRecUpd=()=>{if(!G)return;const n=Object.keys(G.peers).filter(u=>gAlive(G.peers[u])&&G.peers[u].rec).map(u=>gUser(u).name);if(REC)n.unshift('Kamu');gcRecB.textContent=n.length?'🔴 Direkam oleh '+n.join(', '):'';gcRecB.style.display=n.length?'block':'none'};
+setInterval(gcRecUpd,1000);
 </script></body></html>
