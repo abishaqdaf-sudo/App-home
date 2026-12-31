@@ -1489,7 +1489,7 @@ function aiBubble(m){const box=$('msgs'),el=document.createElement('div');el.cla
  box.appendChild(el);return el}
 function aiRender(){const box=$('msgs');box.innerHTML='';
  if(!AIH.length){const w=document.createElement('div');w.className='aiwel';w.innerHTML='<div class="aiav big">✦</div><h3>OWOJ AI</h3><p>Asisten pintarmu di OWOJ. Tanya apa saja, minta bantuan menulis pesan, atau terjemahkan teks.</p>';
-  const ch=document.createElement('div');ch.className='aich';['Jelaskan sesuatu dengan sederhana','Bantu tulis pesan yang sopan','Terjemahkan ke Bahasa Inggris','Beri ide balasan singkat'].forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{if(['Jelaskan sesuatu dengan sederhana','Bantu tulis pesan yang sopan','Terjemahkan ke Bahasa Inggris'].includes(s)){$('txt').value=s+': ';$('send').classList.add('show');$('txt').focus()}else aiSend(s)};ch.appendChild(b)});
+  const ch=document.createElement('div');ch.className='aich';['Siapa pengasuh Darul Hikam?','Apa saja pendidikan yang terselenggara di Darul Hikam?','Di mana alamat Darul Hikam?'].forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>aiSend(s);ch.appendChild(b)});
   w.appendChild(ch);box.appendChild(w)}
  AIH.forEach(aiBubble);box.scrollTop=box.scrollHeight}
 async function aiSend(pre,o){o=o||{};if(!AIOPEN)return;if(AIBUSY){toast('Tunggu jawaban selesai');return}
