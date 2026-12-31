@@ -19,3 +19,11 @@ Aplikasi ini sengaja tidak mengubah ZIP aplikasi guru dan tidak mengganti Firest
 
 ## Menjalankan
 `npm install` lalu `npm run dev`; deploy hasil `npm run build` ke hosting statis (misalnya Cloudflare Pages).
+
+
+## Edit NISN dan nama anak
+Wali yang sudah aktif dapat membuka tombol "Edit data" dan mengirim koreksi.
+Pengajuan masuk ke koleksi `wali_edit_requests` dengan status `MENUNGGU`.
+Admin memverifikasi pengajuan, lalu memperbarui `wali_links/{waliUid}.nisnList`.
+Perubahan dari wali tidak langsung mengubah data absensi atau tautan keamanan.
+Tambahkan Rules `wali_edit_requests` dari file FIRESTORE-RULES-PERLU-DITINJAU.txt.

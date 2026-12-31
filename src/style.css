@@ -151,3 +151,11 @@ footer small{font-size:9px;color:#99a49b}
  .approved{margin-left:50px}
  .record-count{font-size:9px}
 }
+
+.student-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.edit-child-btn{border:1px solid #dce8de;background:#f8fbf8;color:#28633e;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:800}
+.edit-child-btn:hover{background:#eaf4ec;border-color:#a9c8b0}
+.edit-panel{border-color:#dce9de}
+.edit-panel form{display:grid;gap:9px;margin-top:17px}
+.primary:disabled{opacity:.65;cursor:wait;transform:none}
+@media(max-width:650px){.student-actions{gap:6px}.edit-child-btn{font-size:9px;padding:6px 8px}}

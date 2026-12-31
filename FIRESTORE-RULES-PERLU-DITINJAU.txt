@@ -13,3 +13,23 @@ match /wali_absensi/{attendanceId} {
 }
 
 Catatan: aturan query Firestore harus mengandung filter nisn yang cocok. Uji dengan Firebase Emulator, termasuk kasus wali tidak sah, wali dengan dua anak, guru mengedit absensi, dan absensi dihapus. Koleksi user_approvals tetap menggunakan rules yang sudah ada di aplikasi guru.
+
+
+TAMBAHAN RULES UNTUK FORM EDIT DATA ANAK
+Tambahkan blok berikut sebelum match catch-all /{document=**}.
+Jangan menghapus aturan lain.
+
+match /wali_edit_requests/{requestId} {
+  allow create: if request.auth != null
+    && request.resource.data.waliUid == request.auth.uid
+    && request.resource.data.status == 'MENUNGGU'
+    && request.resource.data.keys().hasOnly([
+      'waliUid','waliEmail','waliName','oldNisn','newNisn',
+      'childName','status','requestedAt'
+    ]);
+  allow get, list: if isAdmin();
+  allow update, delete: if isAdmin();
+}
+
+Admin harus memeriksa pengajuan, kemudian memperbarui wali_links/{waliUid}.nisnList.
+Admin juga perlu memastikan data di wali_absensi sudah berisi NISN yang benar.
