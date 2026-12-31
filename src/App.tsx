@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import {onAuthStateChanged,signInWithPopup,signOut,User} from 'firebase/auth';
-import {collection,doc,onSnapshot,setDoc,addDoc,query,where,orderBy,serverTimestamp,writeBatch,getDoc,arrayUnion} from 'firebase/firestore';
+import {collection,doc,onSnapshot,setDoc,addDoc,query,where,serverTimestamp,writeBatch,getDoc,arrayUnion} from 'firebase/firestore';
 import {auth,db,googleProvider} from './firebase';
 import {CalendarDays,CheckCircle2,Clock3,GraduationCap,LogOut,ShieldCheck,UserRound,BookOpen,HeartHandshake,CalendarCheck2,AlertCircle, Sparkles} from 'lucide-react';
 
@@ -45,8 +45,15 @@ export default function App(){
  },[user,requestStatus]);
  useEffect(()=>{
    if(!user||requestStatus!=='AKTIF'||linkedNisns.length===0)return;
-   const q=query(collection(db,'wali_absensi'),where('nisn','in',linkedNisns.slice(0,30)),orderBy('tanggal','desc'));
-   return onSnapshot(q,s=>{setAttendance(s.docs.map(d=>({id:d.id,...d.data()} as Attendance)));setNotice('');},e=>setNotice('Query absensi ditolak: '+e.code+' — '+e.message+' Pastikan Rules mengizinkan nisn yang ada di wali_links/'+user.uid+'/nisnList.'));
+   // Hindari Composite Index nisn + tanggal; filter tetap dilakukan Firestore,
+   // sedangkan pengurutan tanggal dilakukan di browser.
+   const q=query(collection(db,'wali_absensi'),where('nisn','in',linkedNisns.slice(0,30)));
+   return onSnapshot(q,s=>{
+     const rows=s.docs.map(d=>({id:d.id,...d.data()} as Attendance));
+     rows.sort((a,b)=>String(b.tanggal||'').localeCompare(String(a.tanggal||'')));
+     setAttendance(rows);
+     setNotice('');
+   },e=>setNotice('Query absensi ditolak: '+e.code+' — '+e.message+' Pastikan Rules mengizinkan nisn yang ada di wali_links/'+user.uid+'/nisnList.'));
  },[user,requestStatus,linkedNisns]);
  async function apply(e:React.FormEvent){e.preventDefault();if(!user||!nisn.trim()||!childName.trim())return;setNotice('');try{await setDoc(doc(db,'user_approvals',user.uid),{id:user.uid,email:user.email||'',name:user.displayName||'',photoURL:user.photoURL||'',role:'WALI',reason:`Pengajuan wali santri | NISN=${nisn.trim()} | Nama anak=${childName.trim()}`,status:'MENUNGGU',requestedAt:Date.now()},{merge:false});setRequestStatus('MENUNGGU');setNotice('Pengajuan berhasil dikirim. Tunggu persetujuan Admin PKBM.');}catch(e:any){setNotice('Pengajuan gagal: '+(e?.message||'Periksa aturan Firestore.'));}}
  async function submitChildEdit(e:React.FormEvent){
