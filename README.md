@@ -1,15 +1,20 @@
-# Aplikasi Wali Santri Darul Hikam — prototipe integrasi
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-Aplikasi terpisah yang memakai konfigurasi Firebase yang sama dengan ZIP Admin PKBM yang diterima (`darulhikam-c9ec7`).
+# Run and deploy your AI Studio app
 
-## Jalankan
-1. `npm install`
-2. `npm run dev`
-3. Untuk produksi: `npm run build` lalu deploy folder `dist` ke Cloudflare Pages.
+This contains everything you need to run your app locally.
 
-## Penting sebelum dipakai nyata
-- Admin menyetujui permohonan setelah memverifikasi NISN dan hubungan wali-anak secara manual.
-- Aturan Firestore tambahan ada di `firestore-rules-wali-snippet.rules`; gabungkan ke rules proyek setelah review.
-- Perubahan Admin PKBM menambahkan salinan absensi ke `guardian_attendance`; data lama tidak otomatis dipublikasikan. Absensi baru dan perubahan setelah patch akan disinkronkan.
-- Aplikasi ini masih prototipe: alur pengajuan NISN untuk wali yang sudah login perlu menggunakan halaman ajukan (tombol tersedia setelah login jika belum ada anak); admin harus memeriksa identitas sebelum menyetujui.
-- Jangan deploy sebelum menerapkan rules dan menguji akun guru, wali, dan admin pada Firebase Emulator / proyek uji.
+View your app in AI Studio: https://ai.studio/apps/602214bd-7689-466c-9c29-43b7ba7f027f
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
