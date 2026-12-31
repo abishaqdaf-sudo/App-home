@@ -404,7 +404,7 @@ body.aimode #bar .aib3{display:flex!important}#bar .aib3:hover{background:#00000
 .aiact button:hover{background:#0000000f;color:#111}.aiact button.on{color:#128c7e;background:#e7f7ef}.aiact button.bad{color:#d93025;background:#fdecea}
 .aiact svg.i{width:16px;height:16px}
 
-#callA,#callV{display:flex}body.isgrp #callA,body.isgrp #callV,body.aimode #callA,body.aimode #callV{display:none!important}
+#callA,#callV{display:flex}body.isgrp #callV,body.aimode #callA,body.aimode #callV{display:none!important}
 #callov{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;background:linear-gradient(160deg,#0b141a,#1f2c34);color:#fff}
 #callov.on{display:flex}
 #crv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;pointer-events:none}
@@ -443,6 +443,31 @@ body.aimode #bar .aib3{display:flex!important}#bar .aib3:hover{background:#00000
 #callbar button{border:0;border-radius:16px;padding:6px 14px;font-weight:600;font-size:13px;cursor:pointer;background:#ffffff33;color:#fff}#callbar #cbe{background:#e53935}
 .cb::after{content:attr(data-l);position:absolute;top:100%;margin-top:4px;font-size:11px;white-space:nowrap;color:#fffc}.cb{position:relative;margin-bottom:16px}
 #cdbg{font-size:11px;opacity:.6;font-family:ui-monospace,Consolas,monospace}
+
+#gcov{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;background:linear-gradient(160deg,#0b141a,#1f2c34);color:#fff}
+#gcov.on{display:flex}#gcov.min{width:1px;height:1px;inset:auto;right:0;bottom:0;opacity:0;overflow:hidden;pointer-events:none}
+.gchd{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px 8px}
+#gcmin{width:40px;height:40px;border-radius:50%;border:0;background:#00000040;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#gcmin svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gcti{display:flex;flex-direction:column;min-width:0}.gcti b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcti small{opacity:.75;font-size:13px}
+#gcgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;padding:14px;align-content:center}
+.gct{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:#ffffff12;border-radius:16px;padding:18px 8px;border:2px solid transparent;transition:border-color .15s,box-shadow .15s}
+.gct.spk{border-color:#25d366;box-shadow:0 0 0 4px #25d36644}
+.gct .av.big{width:76px;height:76px;font-size:30px}.gcn{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gct small{opacity:.7;min-height:15px;font-size:12px}
+.gcm{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#e53935;display:flex;align-items:center;justify-content:center}
+.gcm svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gcctl{display:flex;justify-content:center;gap:18px;padding:10px 0 calc(18px + env(safe-area-inset-bottom))}
+#gcaud{display:none}
+#gcbar{position:fixed;top:0;left:0;right:0;z-index:310;display:none;align-items:center;gap:8px;background:#128c7e;color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;font-size:14px;font-weight:600;box-shadow:0 2px 10px #0004}
+#gcbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gcbar button{border:0;border-radius:16px;padding:6px 14px;font-weight:600;font-size:13px;cursor:pointer;background:#ffffff33;color:#fff}#gcbar #gcbe{background:#e53935}
+#gring{position:fixed;inset:0;z-index:320;display:none;align-items:center;justify-content:center;background:#000a}#gring.on{display:flex}
+.gcard{background:#fff;border-radius:18px;padding:24px;width:min(320px,86vw);text-align:center;display:flex;flex-direction:column;gap:8px;animation:fu .25s ease both}
+.gcard .gic{font-size:42px}.gcard h3{margin:0}.gcard p{margin:0;color:#54656f;font-size:14px}
+.gra{display:flex;gap:10px;margin-top:10px}.gra button{flex:1;border:0;border-radius:12px;padding:11px;font-weight:700;cursor:pointer}
+#grno{background:#f0f2f5;color:#333}#gryes{background:#25d366;color:#fff}
+#gjoin{display:none;align-items:center;gap:10px;padding:8px 14px;background:#e7f7ef;border-bottom:1px solid #cdeedd;font-size:14px;font-weight:600;color:#0b6b57;flex:none}
+#gjoin span{flex:1}#gjoin button{border:0;border-radius:16px;background:#25d366;color:#fff;padding:6px 16px;font-weight:700;cursor:pointer}
 </style></head><body>
 <div id="login"><div class="lc">
 <div class="lg"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="OWOJ" onerror="this.style.display='none'"></div>
@@ -596,7 +621,7 @@ onAuthStateChanged(auth,async u=>{user=u;if(!u){stopWatch();document.body.classL
   renderC();if(pendingOpen&&GM[pendingOpen]){open(GM[pendingOpen]);pendingOpen=''}
   syncWatchers();
   if($('gi').style.display==='flex'&&cur&&cur.isGroup)refreshInv();if(pendingJoin){const j=pendingJoin;pendingJoin=null;askJoin(j)}},e=>console.warn('groups',e));
- startReads(u.uid);watchCalls();
+ startReads(u.uid);watchCalls();watchGCalls();
 });
 $('q').oninput=()=>renderC();
 let rcT=0;function renderC(){cancelAnimationFrame(rcT);rcT=requestAnimationFrame(renderCNow)}
@@ -639,7 +664,7 @@ function showPub(){if(!cur)return;if(cur.isGroup)return showGroup();avatar($('ua
 $('hav').onclick=$('hname').onclick=showPub;$('hsub').addEventListener('click',()=>{if(cur&&cur.isGroup)showGroup()});$('hav').style.cursor=$('hname').style.cursor='pointer';$('ucl').onclick=()=>$('pub').style.display='none';
 let GRP=[],GM={},pendingOpen='';
 const cid=(a,b)=>GM[b]?b:[a,b].sort().join('_');
-function open(x){if(AIOPEN)aiClose();document.body.classList.toggle('isgrp',!!x.isGroup);clrMu(x);NEWOPEN=true;if(!window.__more)MSGLIM=80;window.__more=false;if(!cur||cur.uid!==x.uid){stopTyping();clearReply();exitSel();closeSearch();if(mr&&mr.state!=='inactive'){rcancel=true;mr.stop()}pi=0;$('pinbar').style.display='none'}cur=x;document.body.classList.add('chat');$('head').style.visibility='visible';$('bar').style.display='flex';$('hname').textContent=x.name;avatar($('hav'),x.name,x.photo);renderC();
+function open(x){if(AIOPEN)aiClose();document.body.classList.toggle('isgrp',!!x.isGroup);setTimeout(gjoinUI,0);clrMu(x);NEWOPEN=true;if(!window.__more)MSGLIM=80;window.__more=false;if(!cur||cur.uid!==x.uid){stopTyping();clearReply();exitSel();closeSearch();if(mr&&mr.state!=='inactive'){rcancel=true;mr.stop()}pi=0;$('pinbar').style.display='none'}cur=x;document.body.classList.add('chat');$('head').style.visibility='visible';$('bar').style.display='flex';$('hname').textContent=x.name;avatar($('hav'),x.name,x.photo);renderC();
  if(unsubM)unsubM();if(typUnsub)typUnsub();typNow='';updTypUI();let first=true;
  groupTyp=[];clearInterval(groupTypTimer);groupTypTimer=null;clearTimeout(typHide);
  if(x.isGroup){const gid=x.uid;let entries=[];
@@ -954,7 +979,7 @@ $('send').onclick=()=>AIOPEN?aiSend():send();$('txt').onkeydown=e=>{if(e.key==='
 const SNC=['#e17076','#e08a2f','#5aa84a','#3e93d1','#8a73d6','#d6619a','#2fa8ac'];
 function sbadge(s){const o=s.querySelector('.ab');if(o)o.remove();const u=s.dataset.u;if(cur&&cur.isGroup&&isAdm(cur,u)){const b=document.createElement('span');b.className='ab';b.textContent=u===cur.admin?'Pembuat':'Admin';s.appendChild(b)}}
 function addSn(el,m){const s=document.createElement('div');s.className='sn';s.dataset.u=m.from;s.textContent=who(m.from);let n=0;for(const c of m.from)n=(n*31+c.charCodeAt(0))>>>0;s.style.color=SNC[n%SNC.length];sbadge(s);el.appendChild(s)}
-function leaveView(){aiClose();stopTyping();clearInterval(groupTypTimer);groupTypTimer=null;if(typUnsub)typUnsub();groupTyp=[];typNow='';$('typbar').style.display='none';if(unsubM)unsubM();cur=null;document.body.classList.remove('chat');$('head').style.visibility='hidden';$('bar').style.display='none';$('msgs').innerHTML='';$('gi').style.display='none';$('pinbar').style.display='none'}
+function leaveView(){aiClose();setTimeout(gjoinUI,0);stopTyping();clearInterval(groupTypTimer);groupTypTimer=null;if(typUnsub)typUnsub();groupTyp=[];typNow='';$('typbar').style.display='none';if(unsubM)unsubM();cur=null;document.body.classList.remove('chat');$('head').style.visibility='hidden';$('bar').style.display='none';$('msgs').innerHTML='';$('gi').style.display='none';$('pinbar').style.display='none'}
 let ngSel=new Set(),ngFile=null;
 function ngPh(){const a=$('ngav');a.innerHTML='';if(ngFile){const i=document.createElement('img');i.src=URL.createObjectURL(ngFile);a.appendChild(i)}else a.textContent=($('ngn').value.trim()||'G')[0].toUpperCase()}
 $('ngn').addEventListener('input',()=>{if(!ngFile)ngPh()});
@@ -1111,7 +1136,7 @@ function watchChat(k){if(WT[k])WT[k]();msgFirst[k]=true;
 function syncWatchers(){if(!readsReady||!user)return;const keys=new Set([...users.map(u=>cid(user.uid,u.uid)),...GRP.map(g=>g.uid)]);
  const todo=[...keys].filter(k=>!WT[k]);let bi=0;(function nx(){if(!user||!readsReady)return;todo.slice(bi,bi+8).forEach(k=>{if(!WT[k])watchChat(k)});bi+=8;if(bi<todo.length)setTimeout(nx,150)})();
  Object.keys(WT).forEach(k=>{if(!keys.has(k)){WT[k]();delete WT[k];delete UNR[k];delete msgFirst[k]}});updNb()}
-function stopWatch(){aiClose();if(callUnsub){callUnsub();callUnsub=null}if(CALL)endCall('ended');INC=null;hideCall();AIH=[];clearInterval(groupTypTimer);groupTypTimer=null;if(typUnsub)typUnsub();groupTyp=[];typNow='';$('typbar').style.display='none';Object.values(WT).forEach(f=>f());Object.values(ART).forEach(clearTimeout);ART={};AR.on=false;ARS={};ARH=[];WT={};UNR={};LR={};LASTD={};MU={};fltUnr=false;usig='';msgFirst={};readsReady=false;if(readsUnsub)readsUnsub();readsUnsub=null;document.title=BASE_TITLE}
+function stopWatch(){aiClose();if(callUnsub){callUnsub();callUnsub=null}if(CALL)endCall('ended');INC=null;hideCall();if(G)gLeave();if(gcUnsub){gcUnsub();gcUnsub=null}gringHide();AIH=[];clearInterval(groupTypTimer);groupTypTimer=null;if(typUnsub)typUnsub();groupTyp=[];typNow='';$('typbar').style.display='none';Object.values(WT).forEach(f=>f());Object.values(ART).forEach(clearTimeout);ART={};AR.on=false;ARS={};ARH=[];WT={};UNR={};LR={};LASTD={};MU={};fltUnr=false;usig='';msgFirst={};readsReady=false;if(readsUnsub)readsUnsub();readsUnsub=null;document.title=BASE_TITLE}
 function markPos(){if(!cur||!user)return;const k=curKey();if(!isViewing(k))return;let mx=0;
  Object.values(window.MP||{}).forEach(m=>{if(m.ts&&m.ts.toMillis&&m.ts.toMillis()>mx)mx=m.ts.toMillis()});
  UNR[k]=0;updNb();if(mx>lrOf(k)){LR[k]=mx;clearTimeout(lrTimer);lrTimer=setTimeout(saveLR,1200);if(WT[k])watchChat(k)}}
@@ -1411,7 +1436,7 @@ const cMute=cbtn('cmute','',KMC,'Bisukan mikrofon'),cCam=cbtn('ccam','',KVD,'Mat
 const KSPK='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>',cSpk=cbtn('cspk','',KSPK+'<path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>','Matikan suara lawan bicara');
 $('cbar').append(cMute,cCam,cSpk,cFlip,cEnd,cDec,cAcc);
 const bA=document.createElement('button'),bV=document.createElement('button');bA.id='callA';bV.id='callV';bA.type=bV.type='button';bA.title='Panggilan suara';bV.title='Panggilan video';bA.innerHTML=KSV(KPH);bV.innerHTML=KSV(KVD);
-$('sbtn').before(bA,bV);bA.onclick=()=>startCall('audio');bV.onclick=()=>startCall('video');
+$('sbtn').before(bA,bV);bA.onclick=()=>cur&&cur.isGroup?startGroupCall():startCall('audio');bV.onclick=()=>startCall('video');
 const callFmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function stopTone(){clearInterval(ringT);ringT=null;if(navigator.vibrate)navigator.vibrate(0)}
 function tone(kind){stopTone();try{cctx=cctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
@@ -1459,7 +1484,7 @@ function mkPc(c){const pc=new RTCPeerConnection(RTCFG);c.pc=pc;if(c.role==='out'
   else if(s==='failed'){const rl=(c.ct&&c.ct.relay)||0;toast(rl?'Koneksi gagal meski TURN aktif. Coba jaringan lain.':METERED_APP&&METERED_KEY?'Koneksi gagal. TURN Metered tidak memberi kandidat relay, periksa App name dan API key.':'Koneksi gagal. Jaringanmu butuh server TURN: isi METERED_APP dan METERED_KEY.');endCall('failed')}
   else if(s==='disconnected'){clearTimeout(c.dc);c.dc=setTimeout(()=>{if(CALL===c&&pc.connectionState!=='connected')endCall('lost')},8000)}};
  return pc}
-async function startCall(type){if(CALL||INC||!cur||cur.isGroup||AIOPEN)return;if(!navigator.mediaDevices||!window.RTCPeerConnection){toast('Panggilan butuh browser modern dan HTTPS');return}
+async function startCall(type){if(CALL||INC||G||!cur||cur.isGroup||AIOPEN)return;if(!navigator.mediaDevices||!window.RTCPeerConnection){toast('Panggilan butuh browser modern dan HTTPS');return}
  const peer=cur,local=await getMedia(type);if(!local)return;await loadIce();
  const ref=doc(collection(db,'calls')),c=CALL={id:ref.id,peer:peer.uid,peerObj:peer,type,role:'out',local,unsub:[],q:[],pend:[],ready:false,t0:0};
  callUI();tone('out');
@@ -1484,7 +1509,7 @@ async function endCall(reason,fromRemote){const c=CALL;if(!c||c.ending)return;c.
 function watchCalls(){if(callUnsub)callUnsub();
  callUnsub=onSnapshot(query(collection(db,'calls'),where('to','==',user.uid),where('state','==','ringing')),s=>s.docChanges().forEach(ch=>{const d=ch.doc.data(),id=ch.doc.id;
   if(ch.type==='added'){const age=d.ts?Date.now()-skew-d.ts.toMillis():0;if(age>60000)return;
-   if(CALL||INC){updateDoc(doc(db,'calls',id),{state:'busy',endedAt:serverTimestamp()}).catch(()=>{});return}
+   if(CALL||INC||G){updateDoc(doc(db,'calls',id),{state:'busy',endedAt:serverTimestamp()}).catch(()=>{});return}
    const peer=users.find(u=>u.uid===d.from)||{uid:d.from,name:'Pengguna'};INC={id,d,peer};callUI();tone('in');
    INC.to=setTimeout(()=>{if(INC&&INC.id===id){updateDoc(doc(db,'calls',id),{state:'missed',endedAt:serverTimestamp()}).catch(()=>{});dropInc()}},45000);
    incAlert(true,d,peer)}
@@ -1520,4 +1545,109 @@ cFlip.onclick=async()=>{const c=CALL;if(!c||c.type!=='video')return;try{const ol
  const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:fm}}),nt=ns.getVideoTracks()[0];const sn=c.pc.getSenders().find(s=>s.track&&s.track.kind==='video');if(sn)await sn.replaceTrack(nt);
  c.local.removeTrack(old);old.stop();c.local.addTrack(nt);c.fm=fm;$('clv').srcObject=c.local;$('clv').style.transform=fm==='user'?'scaleX(-1)':'none'}catch(e){toast('Tidak bisa membalik kamera')}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CALL&&!CALL.ending){/* tidak menutup panggilan tak sengaja */}});
+let G=null,GRING=null,gcUnsub=null,GACT={};const GMAX=6;
+const gUser=u=>u===user.uid?{uid:u,name:(myData&&myData.name)||'Kamu',photo:myData&&myData.photo}:(users.find(x=>x.uid===u)||{uid:u,name:'Anggota'});
+const srvNow=()=>Date.now()-skew,tsMs=t=>t&&t.toMillis?t.toMillis():null;
+const gAlive=p=>{const t=tsMs(p.hb)||tsMs(p.at);return t==null||srvNow()-t<50000};
+const gLive=d=>{const t=tsMs(d.hb)||tsMs(d.ts);return t==null||srvNow()-t<70000};
+const gMsg=(gid,text)=>addDoc(collection(db,'chats',cid(user.uid,gid),'messages'),{from:user.uid,to:gid,text,ts:serverTimestamp(),call:true}).catch(()=>{});
+const gcov=document.createElement('div');gcov.id='gcov';
+gcov.innerHTML='<div class="gchd"><button id="gcmin" type="button" title="Perkecil"></button><div class="gcti"><b id="gcname"></b><small id="gcsub"></small></div></div><div id="gcgrid"></div><div class="gcctl" id="gcctl"></div><div id="gcaud"></div>';document.body.appendChild(gcov);
+$('gcmin').innerHTML=KSV('<polyline points="6 9 12 15 18 9"/>');
+const gcSp=KSPK+'<path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+const gMic=cbtn('gcmic','',KMC,'Bisukan mikrofon'),gSpk=cbtn('gcspk','',gcSp,'Matikan suara'),gLv=cbtn('gcend','end','<g transform="rotate(135 12 12)">'+KPH+'</g>','Keluar');
+gMic.dataset.l='Mic';gSpk.dataset.l='Suara';gLv.dataset.l='Keluar';$('gcctl').append(gMic,gSpk,gLv);
+const gcBar=document.createElement('div');gcBar.id='gcbar';gcBar.innerHTML='<span id="gcbt"></span><button id="gcbo" type="button">Buka</button><button id="gcbe" type="button">Keluar</button>';document.body.appendChild(gcBar);
+const gring=document.createElement('div');gring.id='gring';gring.innerHTML='<div class="gcard"><div class="gic">👥</div><h3>Panggilan grup</h3><p id="grtx"></p><div class="gra"><button type="button" id="grno">Abaikan</button><button type="button" id="gryes">Gabung</button></div></div>';document.body.appendChild(gring);
+const gjb=document.createElement('div');gjb.id='gjoin';gjb.innerHTML='<span>📞 Panggilan grup sedang berlangsung</span><button type="button">Gabung</button>';$('msgs').before(gjb);
+gjb.querySelector('button').onclick=()=>{const a=cur&&GACT[cur.uid];if(a)joinGroupCall(a.id,a.d)};
+function gjoinUI(){const a=cur&&cur.isGroup&&!AIOPEN?GACT[cur.uid]:null;gjb.style.display=(a&&!G&&gLive(a.d))?'flex':'none'}
+setInterval(gjoinUI,15000);
+function gringShow(id,d){const nm=gUser(d.from).name;$('grtx').textContent=nm+' mengajak bergabung di '+d.gname;gring.classList.add('on');GRING={id,d,to:setTimeout(gringHide,45000)};tone('in');
+ if(window.Notification&&Notification.permission==='granted'&&bgNow()){try{const n=new Notification('Panggilan grup · '+d.gname,{body:nm+' mengajak bergabung',tag:'owoj-gcall'});n.onclick=()=>window.focus()}catch(e){}}}
+function gringHide(){if(!GRING)return;clearTimeout(GRING.to);GRING=null;stopTone();gring.classList.remove('on')}
+$('grno').onclick=gringHide;$('gryes').onclick=()=>{const r=GRING;if(!r)return;gringHide();joinGroupCall(r.id,r.d)};
+function watchGCalls(){if(gcUnsub)gcUnsub();GACT={};
+ gcUnsub=onSnapshot(query(collection(db,'calls'),where('act','array-contains',user.uid)),s=>{
+  s.docChanges().forEach(ch=>{const d=ch.doc.data(),id=ch.doc.id;if(!d.gid)return;
+   if(ch.type==='removed'||d.state!=='active'){if(GACT[d.gid]&&GACT[d.gid].id===id)delete GACT[d.gid];if(GRING&&GRING.id===id)gringHide();return}
+   GACT[d.gid]={id,d};
+   if(ch.type==='added'&&d.from!==user.uid&&!G&&!GRING&&!CALL&&!INC){const age=d.ts?srvNow()-d.ts.toMillis():0;if(age<45000)gringShow(id,d)}});
+  gjoinUI()},e=>{console.warn('gcalls',e);if(e&&e.code==='permission-denied')toast('Panggilan grup: aturan Firestore belum dipublikasikan')})}
+async function startGroupCall(){if(G||CALL||INC||!cur||!cur.isGroup)return;
+ const ex=GACT[cur.uid];if(ex&&gLive(ex.d)){joinGroupCall(ex.id,ex.d);return}
+ if(!navigator.mediaDevices||!window.RTCPeerConnection){toast('Panggilan butuh browser modern dan HTTPS');return}
+ const grp=cur,local=await getMedia('audio');if(!local)return;
+ const ref=doc(collection(db,'calls')),members=[...grp.members],d={from:user.uid,gid:grp.uid,gname:grp.name,type:'audio',state:'active',members,act:members};
+ try{await setDoc(ref,{...d,ts:serverTimestamp(),hb:serverTimestamp()})}catch(e){local.getTracks().forEach(t=>t.stop());toast(e&&e.code==='permission-denied'?'Aturan Firestore panggilan grup belum dipublikasikan (salin firestore.rules lalu Publish)':'Gagal memulai panggilan grup: '+((e&&e.message)||e));return}
+ gMsg(grp.uid,'📞 Panggilan grup dimulai');joinGroupCall(ref.id,{...d,ts:null},local)}
+async function joinGroupCall(id,d,local){if(G||CALL||INC){toast('Selesaikan panggilan lain terlebih dahulu');return}gringHide();
+ if(!navigator.mediaDevices||!window.RTCPeerConnection){toast('Panggilan butuh browser modern dan HTTPS');return}
+ local=local||await getMedia('audio');if(!local)return;
+ try{const ps=await getDocs(collection(db,'calls',id,'peers'));const live=ps.docs.filter(x=>x.id!==user.uid&&gAlive(x.data())).length;if(live>=GMAX-1){local.getTracks().forEach(t=>t.stop());toast('Panggilan penuh (maksimal '+GMAX+' peserta)');return}}catch(e){}
+ await loadIce();
+ const sess=Math.random().toString(36).slice(2,10),dd=doc(db,'calls',id);
+ G={id,d,gid:d.gid,sess,local,pcs:{},peers:{},sigIn:{},sigOutD:{},cIn:{},unsub:[],done:new Set(),t0:Date.now(),spkOff:false,k:0};
+ try{await setDoc(doc(db,'calls',id,'peers',user.uid),{sess,at:serverTimestamp(),hb:serverTimestamp(),a:true})}
+ catch(e){local.getTracks().forEach(t=>t.stop());G=null;toast(e&&e.code==='permission-denied'?'Aturan Firestore panggilan grup belum dipublikasikan':'Gagal bergabung: '+((e&&e.message)||e));return}
+ const g=G;
+ g.unsub.push(onSnapshot(collection(dd,'peers'),s=>{if(G!==g)return;s.docChanges().forEach(ch=>{const u=ch.doc.id;if(u===user.uid)return;if(ch.type==='removed'){delete g.peers[u];gClose(u)}else g.peers[u]=ch.doc.data();gDrain(u)});gRender()}));
+ g.unsub.push(onSnapshot(query(collection(dd,'sig'),where('to','==',user.uid)),s=>{if(G!==g)return;s.docChanges().forEach(ch=>{if(ch.type==='removed')return;const x=ch.doc.data();(g.sigIn[x.from]=g.sigIn[x.from]||{})[ch.doc.id]=x;gDrain(x.from)})}));
+ g.unsub.push(onSnapshot(query(collection(dd,'sig'),where('from','==',user.uid)),s=>{if(G!==g)return;s.docChanges().forEach(ch=>{if(ch.type==='removed')return;const x=ch.doc.data();g.sigOutD[ch.doc.id]=x;gDrain(x.to)})}));
+ g.unsub.push(onSnapshot(query(collection(dd,'cand'),where('to','==',user.uid)),s=>{if(G!==g)return;s.docChanges().forEach(ch=>{if(ch.type!=='added')return;const x=ch.doc.data();(g.cIn[x.from]=g.cIn[x.from]||[]).push(x);gDrain(x.from)})}));
+ g.unsub.push(onSnapshot(dd,s=>{const x=s.data();if(G===g&&x&&x.state==='ended')gLeave(true)},e=>console.warn('gcall doc',e)));
+ try{cctx=cctx||new(window.AudioContext||window.webkitAudioContext)();if(cctx.state==='suspended')cctx.resume();const src=cctx.createMediaStreamSource(local),an=cctx.createAnalyser();an.fftSize=256;src.connect(an);g.lan=an;g.lbuf=new Uint8Array(an.frequencyBinCount)}catch(e){}
+ g.tick=setInterval(()=>{if(G!==g)return;let ch=false;for(const u of Object.keys(g.peers)){if(!gAlive(g.peers[u])&&g.pcs[u]){gClose(u);ch=true}}
+  const n=1+Object.keys(g.peers).filter(u=>gAlive(g.peers[u])).length,s=Math.round((Date.now()-g.t0)/1000),tm=callFmt(s);
+  $('gcsub').textContent=n+' peserta · '+tm;$('gcbt').textContent='👥 '+g.d.gname+' · '+tm+' · '+n;if(ch)gRender();
+  g.k++;if(g.k%15===0)updateDoc(doc(db,'calls',id,'peers',user.uid),{hb:serverTimestamp()}).catch(()=>{});if(g.k%25===0)updateDoc(dd,{hb:serverTimestamp()}).catch(()=>{})},1000);
+ const lv=(an,b)=>{an.getByteFrequencyData(b);let s=0;for(let i=0;i<b.length;i++)s+=b[i];return s/b.length};
+ g.spkT=setInterval(()=>{if(G!==g)return;document.querySelectorAll('#gcgrid .gct').forEach(t=>{const u=t.dataset.u;let on=false;if(u===user.uid){const a=g.local.getAudioTracks()[0];on=!!(g.lan&&a&&a.enabled&&lv(g.lan,g.lbuf)>18)}else{const en=g.pcs[u];on=!!(en&&en.an&&lv(en.an,en.buf)>18)}t.classList.toggle('spk',on)})},300);
+ $('gcname').textContent=d.gname||'Grup';gcov.classList.remove('min');gcov.classList.add('on');gRender()}
+function gMk(u,sess){const pc=new RTCPeerConnection(RTCFG),en={u,sess,pc,pend:[],sid:null,st:'new',audio:document.createElement('audio'),stream:new MediaStream()};
+ en.audio.autoplay=true;en.audio.muted=G.spkOff;en.audio.srcObject=en.stream;$('gcaud').appendChild(en.audio);
+ G.local.getTracks().forEach(t=>pc.addTrack(t,G.local));
+ pc.ontrack=e=>{(e.streams[0]?e.streams[0].getTracks():[e.track]).forEach(t=>{if(!en.stream.getTracks().includes(t))en.stream.addTrack(t)});en.audio.play().catch(()=>{});
+  if(!en.an){try{const src=cctx.createMediaStreamSource(en.stream),an=cctx.createAnalyser();an.fftSize=256;src.connect(an);en.an=an;en.buf=new Uint8Array(an.frequencyBinCount)}catch(x){}}};
+ pc.onicecandidate=e=>{if(e.candidate&&G)addDoc(collection(db,'calls',G.id,'cand'),{from:user.uid,to:u,sess:G.sess,psess:sess,c:JSON.stringify(e.candidate.toJSON())}).catch(()=>{})};
+ pc.onconnectionstatechange=()=>{en.st=pc.connectionState;if(en.st==='failed')toast('Tidak bisa tersambung ke '+gUser(u).name);gRender()};
+ G.pcs[u]=en;return en}
+function gFlush(en){const a=en.pend;en.pend=[];a.forEach(x=>en.pc.addIceCandidate(x).catch(()=>{}))}
+async function gOffer(en){const g=G;try{const off=await en.pc.createOffer();await en.pc.setLocalDescription(off);const sid=user.uid+'_'+en.u+'_'+Date.now().toString(36);en.sid=sid;
+ await setDoc(doc(db,'calls',g.id,'sig',sid),{from:user.uid,to:en.u,sess:g.sess,psess:en.sess,t:Date.now(),offer:{type:off.type,sdp:off.sdp}})}catch(e){console.warn('offer',e);en.st='failed';gRender()}}
+async function gAnswer(en,sid,x){const g=G;g.done.add(sid);en.sid=sid;try{await en.pc.setRemoteDescription(x.offer);const a=await en.pc.createAnswer();await en.pc.setLocalDescription(a);
+ await updateDoc(doc(db,'calls',g.id,'sig',sid),{answer:{type:a.type,sdp:a.sdp}});gFlush(en)}catch(e){console.warn('answer',e);en.st='failed';gRender()}}
+function gClose(u){if(!G)return;const en=G.pcs[u];if(!en)return;try{en.pc.close()}catch(e){}en.audio.remove();delete G.pcs[u];if(en.sid&&en.sid.startsWith(user.uid+'_'))deleteDoc(doc(db,'calls',G.id,'sig',en.sid)).catch(()=>{})}
+function gDrain(u){if(!G||u===user.uid)return;const p=G.peers[u];if(!p||!gAlive(p))return;
+ let en=G.pcs[u];if(en&&en.sess!==p.sess){gClose(u);en=null}
+ const offerer=user.uid<u;
+ if(offerer){if(!en){en=gMk(u,p.sess);gOffer(en)}
+  else if(en.sid&&!en.remoteSet){const x=G.sigOutD[en.sid];if(x&&x.answer){en.remoteSet=true;en.pc.setRemoteDescription(x.answer).then(()=>gFlush(en)).catch(()=>{})}}}
+ else if(!en){const docs=G.sigIn[u]||{};let best=null;for(const sid in docs){const x=docs[sid];if(x.sess===p.sess&&x.psess===G.sess&&!G.done.has(sid)&&(!best||x.t>best.x.t))best={sid,x}}
+  if(best){en=gMk(u,p.sess);gAnswer(en,best.sid,best.x)}}
+ en=G.pcs[u];const cs=G.cIn[u];
+ if(en&&cs&&cs.length){const rest=[];cs.forEach(x=>{if(x.sess===p.sess&&x.psess===G.sess){let c;try{c=JSON.parse(x.c)}catch(e){return}if(en.pc.remoteDescription)en.pc.addIceCandidate(c).catch(()=>{});else en.pend.push(c)}else rest.push(x)});G.cIn[u]=rest}}
+function gRender(){if(!G)return;const g=$('gcgrid'),list=[user.uid,...Object.keys(G.peers).filter(u=>gAlive(G.peers[u]))];g.innerHTML='';
+ list.forEach(u=>{const o=gUser(u),t=document.createElement('div');t.className='gct';t.dataset.u=u;
+  const av=document.createElement('div');av.className='av big';avatar(av,o.name||'?',o.photo);
+  const nm=document.createElement('div');nm.className='gcn';nm.textContent=u===user.uid?'Kamu':(o.name||'Anggota');
+  const st=document.createElement('small');let muted=false;
+  if(u===user.uid){const a=G.local.getAudioTracks()[0];muted=!!a&&!a.enabled}
+  else{const en=G.pcs[u];muted=G.peers[u].a===false;st.textContent=!en?'Menunggu…':en.st==='connected'?'':en.st==='failed'?'Gagal tersambung':'Menghubungkan…'}
+  t.append(av,nm,st);if(muted){const b=document.createElement('span');b.className='gcm';b.innerHTML=KSV(KMC+KOFF);t.appendChild(b)}g.appendChild(t)});
+ const a=G.local.getAudioTracks()[0],mo=!!a&&!a.enabled;gMic.classList.toggle('off',mo);gMic.innerHTML=KSV(mo?KMC+KOFF:KMC);
+ gSpk.classList.toggle('off',G.spkOff);gSpk.innerHTML=KSV(G.spkOff?KSPK+'<line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>':gcSp)}
+gMic.onclick=()=>{if(!G)return;const t=G.local.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;updateDoc(doc(db,'calls',G.id,'peers',user.uid),{a:t.enabled}).catch(()=>{});gRender();toast(t.enabled?'Mikrofon aktif':'Mikrofon dimatikan')};
+gSpk.onclick=()=>{if(!G)return;G.spkOff=!G.spkOff;Object.values(G.pcs).forEach(en=>en.audio.muted=G.spkOff);gRender();toast(G.spkOff?'Suara peserta dimatikan':'Suara peserta aktif')};
+gLv.onclick=()=>gLeave();$('gcbe').onclick=()=>gLeave();
+$('gcmin').onclick=()=>{gcov.classList.add('min');gcBar.style.display='flex'};$('gcbo').onclick=()=>{gcov.classList.remove('min');gcBar.style.display='none'};
+async function gLeave(fromEnd){const g=G;if(!g||g.leaving)return;g.leaving=true;clearInterval(g.tick);clearInterval(g.spkT);g.unsub.forEach(u=>u());
+ Object.values(g.pcs).forEach(en=>{try{en.pc.close()}catch(e){}en.audio.remove()});g.local.getTracks().forEach(t=>t.stop());
+ const live=Object.keys(g.peers).filter(u=>gAlive(g.peers[u])).length;
+ Object.keys(g.sigOutD).forEach(sid=>deleteDoc(doc(db,'calls',g.id,'sig',sid)).catch(()=>{}));
+ deleteDoc(doc(db,'calls',g.id,'peers',user.uid)).catch(()=>{});
+ if(!fromEnd&&live===0){updateDoc(doc(db,'calls',g.id),{state:'ended',act:[],endedAt:serverTimestamp()}).catch(()=>{});
+  const base=g.d.ts&&g.d.ts.toMillis?g.d.ts.toMillis():g.t0,dur=Math.max(0,Math.round((srvNow()-base)/1000));gMsg(g.gid,'📞 Panggilan grup berakhir · '+callFmt(dur))}
+ G=null;gcov.classList.remove('on','min');gcBar.style.display='none';$('gcaud').innerHTML='';$('gcgrid').innerHTML='';gjoinUI()}
+window.addEventListener('pagehide',()=>{if(G)try{deleteDoc(doc(db,'calls',G.id,'peers',user.uid))}catch(e){}});
 </script></body></html>
