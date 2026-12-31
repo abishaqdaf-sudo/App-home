@@ -33,3 +33,11 @@ match /wali_edit_requests/{requestId} {
 
 Admin harus memeriksa pengajuan, kemudian memperbarui wali_links/{waliUid}.nisnList.
 Admin juga perlu memastikan data di wali_absensi sudah berisi NISN yang benar.
+
+PERBAIKAN QUERY PORTAL WALI
+Versi source terbaru membaca NISN resmi dari wali_links/{UID_WALI}.nisnList,
+bukan lagi mengambil NISN dari user_approvals.reason. Query absensi memakai
+where('nisn','in', nisnList) sehingga nilai filter selaras dengan Rules.
+Pastikan wali_links memiliki document ID persis UID Auth wali dan nisnList
+bertipe Array berisi string, misalnya ["1234567890"]. Pastikan wali_absensi
+menyimpan nisn sebagai string yang sama persis (tanpa spasi).
