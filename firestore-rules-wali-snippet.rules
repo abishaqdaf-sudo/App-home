@@ -1,0 +1,31 @@
+    // Permohonan wali: pengguna membuat dan membaca permohonannya sendiri; admin mengelola semuanya.
+    match /wali_requests/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'MENUNGGU'
+        && request.resource.data.nisn is string
+        && request.resource.data.nisn.size() >= 5
+        && request.resource.data.keys().hasOnly(['uid','email','namaWali','nisn','namaAnak','catatan','status','createdAt']);
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    // Relasi anak hanya dibuat/diubah oleh admin; wali hanya membaca relasi miliknya.
+    match /wali_links/{uid}/children/{nisn} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // Salinan absensi dapat ditulis oleh guru yang telah disetujui.
+    // Wali hanya membaca catatan untuk NISN yang terhubung ke UID-nya.
+    match /guardian_attendance/{recordId} {
+      allow create, update: if isApproved()
+        && request.resource.data.teacherUid == request.auth.uid
+        && request.resource.data.nisn is string
+        && request.resource.data.status in ['Hadir','Izin','Sakit','Alpa'];
+      allow delete: if isApproved() && resource.data.teacherUid == request.auth.uid;
+      allow get, list: if isAdmin() || (signedIn()
+        && exists(/databases/$(database)/documents/wali_links/$(request.auth.uid)/children/$(resource.data.nisn)));
+    }
+
