@@ -607,6 +607,15 @@ body:not(.enter) #bnav,body:not(.enter) #ngb{display:none!important}
  #main>#head.top #bkb{width:34px;height:34px;min-width:34px;margin-left:-2px!important}
  #bkb svg{width:20px;height:20px}
 }
+
+#bkb{transition:background .18s ease,transform .18s ease}
+#bkb svg{transition:transform .18s ease}
+@media(hover:hover){
+ #main>#head.top #bkb:hover{background:#ffffff2e;transform:scale(1.08)}
+ #main>#head.top #bkb:hover svg{transform:translateX(-2px)}
+}
+#main>#head.top #bkb:active{background:#ffffff40;transform:scale(.94)}
+#bkb:focus-visible{outline:2px solid #fff;outline-offset:1px}
 </style></head><body>
 <div id="login"><div class="lc">
 <div class="lg"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="OWOJ" onerror="this.style.display='none'"></div>
