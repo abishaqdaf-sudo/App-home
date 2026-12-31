@@ -1,20 +1,21 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Portal Wali Santri Darul Hikam
 
-# Run and deploy your AI Studio app
+Portal terpisah dan read-only untuk wali. Firebase config diambil dari `firebase-applet-config.json` dan cocok dengan project `pkbm-admin`.
 
-This contains everything you need to run your app locally.
+## Yang sudah ada
+- Login Google.
+- Pengajuan akses wali melalui koleksi `user_approvals` yang memang digunakan aplikasi Admin PKBM.
+- Form NISN dan nama anak.
+- Status menunggu persetujuan.
+- Dashboard riwayat yang membaca koleksi `wali_absensi` (setelah integrasi backend/rules dipasang).
 
-View your app in AI Studio: https://ai.studio/apps/602214bd-7689-466c-9c29-43b7ba7f027f
+## PENTING — integrasi data belum aktif
+Aplikasi guru menyimpan data pada `users/{teacherUid}/log_absensi/{attendanceId}`. Data tersebut bersifat per-akun guru. Portal wali tidak boleh membaca path guru secara langsung. Untuk menghindari kebocoran data, diperlukan:
+1. Admin memverifikasi pengajuan lalu membuat `wali_links/{waliUid}` dengan field `nisnList: ['NISN_ANAK']`.
+2. Backend tepercaya (Firebase Cloud Function/Admin SDK) menyalin setiap perubahan absensi dari `users/{teacherUid}/log_absensi/{attendanceId}` ke `wali_absensi/{teacherUid}_{attendanceId}` dengan field `nisn` yang diambil dari data_siswa milik guru, bukan dari input wali.
+3. Firestore Rules harus membatasi pembacaan `wali_absensi` berdasarkan `wali_links/{request.auth.uid}`. Jangan menerapkan aturan longgar atau membuka koleksi absensi untuk semua pengguna.
 
-## Run Locally
+Aplikasi ini sengaja tidak mengubah ZIP aplikasi guru dan tidak mengganti Firestore Rules yang sedang berjalan. Jangan deploy portal untuk penggunaan nyata sebelum fungsi mirror dan rules aman sudah dipasang serta diuji.
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Menjalankan
+`npm install` lalu `npm run dev`; deploy hasil `npm run build` ke hosting statis (misalnya Cloudflare Pages).
