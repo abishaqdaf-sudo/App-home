@@ -592,6 +592,21 @@ body:not(.enter) #bnav,body:not(.enter) #ngb{display:none!important}
  #main>#head.top{background:#f0f2f5;color:var(--wa-t)}
  #main>#head.top #hname{color:var(--wa-t)}
 }
+
+#bkb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){
+ #main>#head.top #bkb{display:flex;width:42px;height:42px;margin-left:-6px!important;flex:none;align-items:center;justify-content:center;color:#fff;border-radius:50%}
+ #main>#head.top #bkb:active{background:#ffffff33}
+}
+
+@media(max-width:700px){
+ #main>#head.top #bkb{width:38px;height:38px;min-width:38px;margin-left:-4px!important}
+ #bkb svg{width:22px;height:22px}
+}
+@media(max-width:380px){
+ #main>#head.top #bkb{width:34px;height:34px;min-width:34px;margin-left:-2px!important}
+ #bkb svg{width:20px;height:20px}
+}
 </style></head><body>
 <div id="login"><div class="lc">
 <div class="lg"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="OWOJ" onerror="this.style.display='none'"></div>
@@ -611,7 +626,7 @@ body:not(.enter) #bnav,body:not(.enter) #ngb{display:none!important}
 <nav id="bnav"><button id="bn1" class="on" type="button"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.7-.8L3 21l1.9-5.3A8.4 8.4 0 1 1 21 11.5z"/></svg><span>Chat</span><span id="bnb" class="bnb"></span></button>
 <button id="bn2" type="button"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Cari</span></button>
 <button id="bn3" type="button"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Profil</span></button></nav></div>
-<div id="main"><div class="top" id="head" style="visibility:hidden"><button onclick="document.body.classList.remove('chat')" style="margin:0;font-size:18px">←</button><div class="av" id="hav"></div><div style="display:flex;flex-direction:column;min-width:0;line-height:1.25"><span id="hname"></span><small id="hsub" style="font-weight:400;color:#128c7e;display:none;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw"></small></div><button id="bell" type="button" style="margin-left:auto;display:none"></button><button id="sbtn" title="Cari pesan" style="margin-left:0"></button><button id="aiclr" title="Hapus percakapan AI" style="display:none"></button></div>
+<div id="main"><div class="top" id="head" style="visibility:hidden"><button id="bkb" type="button" aria-label="Kembali" title="Kembali"></button><div class="av" id="hav"></div><div style="display:flex;flex-direction:column;min-width:0;line-height:1.25"><span id="hname"></span><small id="hsub" style="font-weight:400;color:#128c7e;display:none;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw"></small></div><button id="bell" type="button" style="margin-left:auto;display:none"></button><button id="sbtn" title="Cari pesan" style="margin-left:0"></button><button id="aiclr" title="Hapus percakapan AI" style="display:none"></button></div>
 <div class="top" id="srch" style="display:none"><input id="sq" placeholder="Cari pesan di chat ini"><span id="scn"></span><button id="sup" title="Sebelumnya">▲</button><button id="sdn" title="Berikutnya">▼</button><button id="sxx" title="Tutup">✕</button></div>
 <div id="pinbar"><div><div id="pinc"></div><div id="pint"></div></div><button id="pinx" title="Lepas sematan">✕</button></div>
 <div class="top" id="sbar" style="display:none"><button id="sx" style="font-size:18px">✕</button><span id="scnt"></span><button id="sfw">↪ Teruskan</button><button id="sdl" style="color:#c0392b">🗑 Hapus</button></div>
@@ -1845,4 +1860,11 @@ const recToggle=()=>REC?recStop():recStart();cRec.onclick=recToggle;gRec.onclick
 const gcRecUpd=()=>{if(!G)return;const n=Object.keys(G.peers).filter(u=>gAlive(G.peers[u])&&G.peers[u].rec).map(u=>gUser(u).name);if(REC)n.unshift('Kamu');gcRecB.textContent=n.length?'🔴 Direkam oleh '+n.join(', '):'';gcRecB.style.display=n.length?'block':'none'};
 setInterval(gcRecUpd,1000);
 document.body.appendChild($('bnav'));$('ngb').title='Grup baru';
+$('bkb').innerHTML='<svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+$('bkb').onclick=()=>document.body.classList.remove('chat');
+let chatPushed=false;
+new MutationObserver(()=>{const on=document.body.classList.contains('chat');
+ if(on&&!chatPushed&&innerWidth<=700){history.pushState({owojChat:1},'');chatPushed=true}
+ else if(!on&&chatPushed){chatPushed=false;if(history.state&&history.state.owojChat)history.back()}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+addEventListener('popstate',()=>{if(chatPushed){chatPushed=false;document.body.classList.remove('chat')}});
 </script></body></html>
