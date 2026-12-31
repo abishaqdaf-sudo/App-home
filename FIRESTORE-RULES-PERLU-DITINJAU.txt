@@ -41,3 +41,17 @@ where('nisn','in', nisnList) sehingga nilai filter selaras dengan Rules.
 Pastikan wali_links memiliki document ID persis UID Auth wali dan nisnList
 bertipe Array berisi string, misalnya ["1234567890"]. Pastikan wali_absensi
 menyimpan nisn sebagai string yang sama persis (tanpa spasi).
+
+FITUR BARU: PERSETUJUAN OTOMATIS + PEMBUATAN WALI_LINKS
+Portal Admin kini menampilkan dokumen user_approvals dengan status MENUNGGU.
+Ketika Admin Utama menyetujui, aplikasi menjalankan satu Firestore WriteBatch:
+- update user_approvals/{waliUid} menjadi status AKTIF
+- set wali_links/{waliUid} dengan nisnList: [NISN] (merge true)
+Kedua perubahan berhasil atau gagal sebagai satu batch.
+
+Pastikan Rules aktif yang sudah ada memberi isAdmin() hak:
+- list/read dan update pada user_approvals
+- create/update pada wali_links
+Jangan membuka izin ini untuk akun wali biasa. Fungsi admin di antarmuka hanya
+untuk menampilkan panel; otorisasi sebenarnya tetap wajib ditegakkan oleh Rules.
+Admin harus login sebagai abishaqdaf@gmail.com dan email terverifikasi.

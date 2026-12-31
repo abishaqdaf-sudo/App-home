@@ -27,3 +27,10 @@ Pengajuan masuk ke koleksi `wali_edit_requests` dengan status `MENUNGGU`.
 Admin memverifikasi pengajuan, lalu memperbarui `wali_links/{waliUid}.nisnList`.
 Perubahan dari wali tidak langsung mengubah data absensi atau tautan keamanan.
 Tambahkan Rules `wali_edit_requests` dari file FIRESTORE-RULES-PERLU-DITINJAU.txt.
+
+## Persetujuan otomatis Admin
+Login menggunakan `abishaqdaf@gmail.com` yang sudah terverifikasi untuk membuka panel Admin. Panel memantau `user_approvals` berstatus `MENUNGGU`. Tombol **Setujui & hubungkan** menjalankan satu Firestore batch yang mengubah status menjadi `AKTIF` dan membuat/memperbarui `wali_links/{UID wali}` dengan `nisnList: [NISN anak]`. Akun wali biasa tidak mendapat hak menulis `wali_links`; Rules Firestore tetap menjadi pengaman utama.
+
+Catatan: versi ini membaca satu NISN dari format pengajuan yang sudah dipakai Portal saat ini. Pengembangan untuk persetujuan beberapa anak dalam satu pengajuan dapat ditambahkan terpisah.
+
+Panel Admin juga memeriksa wali yang sudah berstatus `AKTIF` tetapi belum memiliki tautan NISN (termasuk akun lama sebelum fitur otomatis tersedia). Admin dapat memilih **Buat penghubung** dari panel; tidak perlu menambah dokumen secara manual di Firebase Console.
