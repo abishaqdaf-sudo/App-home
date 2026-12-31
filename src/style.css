@@ -165,3 +165,8 @@ footer small{font-size:9px;color:#99a49b}
 .admin-request .uid-line{font-size:9px;color:#a1aaa3}
 .admin-approve{flex:0 0 auto;margin:0;padding:11px 14px;font-size:11px;white-space:nowrap}
 @media(max-width:650px){.admin-request{align-items:flex-start;flex-wrap:wrap}.admin-request .attendance-detail{flex:1 1 calc(100% - 55px)}.admin-approve{margin-left:49px;width:calc(100% - 49px)}}
+
+.filter-row{display:flex;gap:.75rem;align-items:center;margin:1rem 0;font-weight:600}
+.filter-row select,.month-pill input{font:inherit;color:inherit;background:transparent;border:0;min-height:32px}
+.filter-row select{border:1px solid currentColor;border-radius:10px;padding:.25rem .6rem}
+.today-panel{margin-bottom:1rem}
