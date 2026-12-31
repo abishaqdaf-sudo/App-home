@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { subscribeUserApprovals, updateUserApprovalStatus } from "../lib/firebase";
+import { subscribeUserApprovals, updateUserApprovalStatus, getCurrentUserUid } from "../lib/firebase";
+import { syncSemua, nisnFromReason } from "../lib/waliSync";
 import { RefreshCw, ShieldCheck, UserCheck, UserX, Clock3, AlertCircle } from "lucide-react";
 
 type Account = {
@@ -11,6 +12,7 @@ type Account = {
   lastLoginAt?: number | null;
   status: "MENUNGGU" | "AKTIF" | "NON AKTIF";
   role?: string;
+  reason?: string;
   isAdmin?: boolean;
 };
 
@@ -43,9 +45,24 @@ export function AktivasiAkunMenu() {
       createdAt: item.requestedAt,
       status: isAdmin ? "AKTIF" : (item.status || "MENUNGGU"),
       role: item.role,
+      reason: item.reason,
       isAdmin,
     };
   });
+
+  const kirimAbsensi = async () => {
+    setBusyUid("sync");
+    setError("");
+    setNotice("");
+    try {
+      const r = await syncSemua(getCurrentUserUid(), approvals);
+      setNotice(`${r.total} catatan absensi tersedia di Portal Wali.` + (r.tanpaNisn.length ? ` Belum terkirim karena NISN kosong: ${r.tanpaNisn.join(", ")}.` : ""));
+    } catch (err: any) {
+      setError(`Sinkronisasi gagal: ${err?.message || err}`);
+    } finally {
+      setBusyUid("");
+    }
+  };
 
   const changeStatus = async (account: Account, status: "AKTIF" | "NON AKTIF") => {
     if (account.isAdmin) return;
@@ -90,6 +107,14 @@ export function AktivasiAkunMenu() {
               Akun yang mendaftar atau mengajukan akses tampil di halaman ini.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={kirimAbsensi}
+            disabled={loading || busyUid === "sync"}
+            className="inline-flex min-h-10 items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            {busyUid === "sync" ? "Mengirim..." : "Kirim absensi ke Portal Wali"}
+          </button>
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
@@ -159,6 +184,11 @@ export function AktivasiAkunMenu() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-800 dark:text-white">{account.name || account.email || "Tanpa nama"}</p>
                     <p className="truncate text-xs text-slate-500 dark:text-slate-400">{account.email}</p>
+                    {account.role === "WALI" && (
+                      <p className="mt-1 text-xs font-semibold text-blue-700 dark:text-blue-300">
+                        Anak: {account.reason?.match(/Nama anak=([^|]+)/)?.[1] || "-"} · NISN {nisnFromReason(account.reason) || "-"}
+                      </p>
+                    )}
                     <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-400">
                       <Clock3 className="h-3 w-3" /> Terdaftar: {dateLabel(account.createdAt)}
                       {account.role ? ` · ${account.role}` : ""}

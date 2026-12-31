@@ -36,6 +36,7 @@ import {
   BimbinganWali, 
   Pengaturan 
 } from "../types";
+import { nisnFromReason } from "./waliSync";
 
 // Satu-satunya sumber konfigurasi Firebase: firebase-applet-config.json.
 // Environment variable lama sengaja diabaikan agar tidak menimpa proyek aktif.
@@ -586,6 +587,8 @@ export async function checkUserApprovalStatus(email: string, uid?: string): Prom
     const docRef = doc(firestore, "user_approvals", uid || auth.currentUser?.uid || "");
     const snap = await getDoc(docRef);
     if (snap.exists()) {
+      // Akun wali hanya untuk Portal Wali, bukan aplikasi guru.
+      if (snap.data().role === "WALI") return "NON AKTIF";
       return snap.data().status || "MENUNGGU";
     }
     return "BELUM_MENGAJUKAN";
@@ -637,5 +640,21 @@ export function subscribeUserApprovals(
 
 export async function updateUserApprovalStatus(emailId: string, status: "MENUNGGU" | "AKTIF" | "NON AKTIF") {
   const docRef = doc(firestore, "user_approvals", emailId);
-  await setDoc(docRef, { status, updatedAt: Date.now() }, { merge: true });
+  const batch = writeBatch(firestore);
+  batch.set(docRef, { status, updatedAt: Date.now() }, { merge: true });
+
+  // Menyetujui wali sekaligus menghubungkan NISN anaknya.
+  if (status === "AKTIF") {
+    const data = (await getDoc(docRef)).data();
+    if (data?.role === "WALI") {
+      const linkRef = doc(firestore, "wali_links", emailId);
+      const link = await getDoc(linkRef);
+      if (!link.exists() || !link.data().nisnList?.length) {
+        const nisn = nisnFromReason(data.reason);
+        if (!nisn) throw new Error("NISN anak tidak terbaca. Minta wali mengajukan ulang.");
+        batch.set(linkRef, { nisnList: [nisn], updatedAt: Date.now() }, { merge: true });
+      }
+    }
+  }
+  await batch.commit();
 }

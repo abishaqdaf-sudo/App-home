@@ -13,10 +13,16 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/user_approvals/$(request.auth.uid)).data.status == 'AKTIF';
     }
 
+    // Guru: akun aktif selain wali santri.
+    function isStaff() {
+      return isApproved()
+        && get(/databases/$(database)/documents/user_approvals/$(request.auth.uid)).data.get('role', '') != 'WALI';
+    }
+
     // Data utama setiap akun hanya dapat diakses pemiliknya yang telah disetujui,
     // atau administrator utama.
     match /users/{userId}/{document=**} {
-      allow read, write: if isAdmin() || (signedIn() && request.auth.uid == userId && isApproved());
+      allow read, write: if isAdmin() || (isStaff() && request.auth.uid == userId);
     }
 
     // Daftar persetujuan: pengguna hanya boleh membaca permohonannya sendiri.
@@ -34,6 +40,37 @@ service cloud.firestore {
         && request.resource.data.email == resource.data.email
         && request.resource.data.keys().hasOnly(['id','email','name','photoURL','role','reason','status','requestedAt']));
       allow delete: if isAdmin();
+    }
+
+    // Penghubung wali dengan NISN anak: hanya admin yang boleh menulis.
+    match /wali_links/{waliUid} {
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == waliUid);
+      allow list, write: if isAdmin();
+    }
+
+    // Salinan absensi untuk Portal Wali.
+    match /wali_absensi/{attendanceId} {
+      allow read: if isAdmin();
+      allow read: if isApproved()
+        && exists(/databases/$(database)/documents/wali_links/$(request.auth.uid))
+        && resource.data.nisn in get(/databases/$(database)/documents/wali_links/$(request.auth.uid)).data.nisnList;
+      allow read: if isStaff() && resource.data.teacherUid == request.auth.uid;
+      allow create: if isAdmin() || (isStaff()
+        && request.resource.data.teacherUid == request.auth.uid
+        && attendanceId.matches(request.auth.uid + '_.*'));
+      allow update: if isAdmin() || (isStaff()
+        && resource.data.teacherUid == request.auth.uid
+        && request.resource.data.teacherUid == request.auth.uid);
+      allow delete: if isAdmin() || (isStaff() && resource.data.teacherUid == request.auth.uid);
+    }
+
+    // Permintaan koreksi data anak dari wali.
+    match /wali_edit_requests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.waliUid == request.auth.uid
+        && request.resource.data.status == 'MENUNGGU'
+        && request.resource.data.keys().hasOnly(['waliUid','waliEmail','waliName','oldNisn','newNisn','childName','status','requestedAt']);
+      allow read, update, delete: if isAdmin();
     }
 
     // Koleksi lain di luar struktur users hanya untuk admin secara default.

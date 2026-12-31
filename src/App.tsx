@@ -58,6 +58,7 @@ import {
   COLLECTIONS,
   checkUserApprovalStatus
 } from "./lib/firebase";
+import { startWaliSync } from "./lib/waliSync";
 
 import { 
   Siswa, 
@@ -235,6 +236,14 @@ export default function App() {
     return () => {
       unsubs.forEach((unsub) => unsub());
     };
+  }, [isAuthenticated, currentUid]);
+
+  // Kirim absensi ke Portal Wali secara otomatis
+  const [waliSyncNotice, setWaliSyncNotice] = useState("");
+  useEffect(() => {
+    setWaliSyncNotice("");
+    if (!isAuthenticated || !currentUid || currentUid === "default_user") return;
+    return startWaliSync(currentUid, setWaliSyncNotice);
   }, [isAuthenticated, currentUid]);
 
   // Seed initial sample data for new user if user's database is empty
@@ -558,6 +567,12 @@ export default function App() {
               config={config}
               onNavigateToReset={() => setActiveTab("resetdb")}
             />
+          )}
+
+          {waliSyncNotice && activeTab === "absensi" && (
+            <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+              {waliSyncNotice}
+            </div>
           )}
 
           {activeTab === "hak_akses" && (

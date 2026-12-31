@@ -27,7 +27,7 @@ export const InputAbsensiView: React.FC<InputAbsensiViewProps> = ({
   config
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<"input" | "rekap">("input");
-  const [tanggal, setTanggal] = useState<string>(new Date().toISOString().split("T")[0]);
+  const [tanggal, setTanggal] = useState<string>(new Date().toLocaleDateString("en-CA"));
   const [selectedKelas, setSelectedKelas] = useState<string>("");
   const [selectedMapel, setSelectedMapel] = useState<string>("");
   const [mode, setMode] = useState<"manual" | "scan">("manual");
