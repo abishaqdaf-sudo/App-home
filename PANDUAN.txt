@@ -1,0 +1,8 @@
+ABSEN WALISANTRI DINIYAH
+
+1. Deploy ulang Admin Dinniyah dari zip yang baru.
+2. Firebase proyek "dinniyah" > Firestore > Rules: tempel isi firestore.rules dari zip itu, lalu Publish.
+3. Authentication: aktifkan Email/Password dan Google; tambahkan domain web wali di Authorized domains.
+4. Unggah index.html ke hosting statis (terpisah dari web wali PKBM).
+5. Admin membuka Admin Dinniyah, tekan "Kirim absensi ke Portal Wali".
+6. Wali daftar, verifikasi email, isi NISN (angka, maksimal 10 digit) dan nama lengkap santri.
