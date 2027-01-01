@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { subscribeUserApprovals, updateUserApprovalStatus } from "../lib/firebase";
+import { subscribeUserApprovals, updateUserApprovalStatus, getCurrentUserUid } from "../lib/firebase";
+import { syncSemua } from "../lib/waliSync";
 import { RefreshCw, ShieldCheck, UserCheck, UserX, Clock3, AlertCircle } from "lucide-react";
 
 type Account = {
@@ -46,6 +47,20 @@ export function AktivasiAkunMenu() {
       isAdmin,
     };
   });
+
+  const kirimAbsensi = async () => {
+    setBusyUid("sync");
+    setError("");
+    setNotice("");
+    try {
+      const r = await syncSemua(getCurrentUserUid(), approvals);
+      setNotice(`${r.total} catatan absensi tersedia di Portal Wali.` + (r.tanpaNisn.length ? ` Belum terkirim karena NISN kosong: ${r.tanpaNisn.join(", ")}.` : ""));
+    } catch (err: any) {
+      setError(`Sinkronisasi gagal: ${err?.message || err}`);
+    } finally {
+      setBusyUid("");
+    }
+  };
 
   const changeStatus = async (account: Account, status: "AKTIF" | "NON AKTIF") => {
     if (account.isAdmin) return;
@@ -116,6 +131,11 @@ export function AktivasiAkunMenu() {
           </div>
         </div>
       </div>
+
+      <button type="button" onClick={kirimAbsensi} disabled={loading || busyUid === "sync"}
+        className="inline-flex min-h-10 items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+        {busyUid === "sync" ? "Mengirim..." : "Kirim absensi ke Portal Wali"}
+      </button>
 
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">

@@ -61,6 +61,55 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ===== Portal Wali Santri =====
+    function nisnNameOk(nisn, nama) {
+      return exists(/databases/$(database)/documents/siswa_index/$(nisn))
+        && get(/databases/$(database)/documents/siswa_index/$(nisn)).data.namaLower == nama.lower().trim();
+    }
+
+    match /siswa_index/{nisn} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() || (isApproved()
+        && request.resource.data.keys().hasOnly(['nisn','namaLower','teacherUid','updatedAt'])
+        && request.resource.data.nisn == nisn
+        && request.resource.data.teacherUid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    match /wali_links/{waliUid} {
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == waliUid);
+      allow list, create, update, delete: if isAdmin();
+      allow create: if signedIn() && request.auth.uid == waliUid
+        && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['nisnList','namaAnak','email','updatedAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.nisnList.size() == 1
+        && nisnNameOk(request.resource.data.nisnList[0], request.resource.data.namaAnak);
+      allow update: if signedIn() && request.auth.uid == waliUid
+        && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['nisnList','namaAnak','email','updatedAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.nisnList.size() == resource.data.nisnList.size() + 1
+        && request.resource.data.nisnList.size() <= 10
+        && request.resource.data.nisnList.hasAll(resource.data.nisnList)
+        && nisnNameOk(request.resource.data.nisnList[request.resource.data.nisnList.size() - 1], request.resource.data.namaAnak);
+    }
+
+    match /wali_absensi/{attendanceId} {
+      allow read: if isAdmin();
+      allow read: if signedIn()
+        && exists(/databases/$(database)/documents/wali_links/$(request.auth.uid))
+        && resource.data.nisn in get(/databases/$(database)/documents/wali_links/$(request.auth.uid)).data.nisnList;
+      allow read: if isApproved() && resource.data.teacherUid == request.auth.uid;
+      allow create: if isAdmin() || (isApproved()
+        && request.resource.data.teacherUid == request.auth.uid
+        && attendanceId.matches(request.auth.uid + '_.*'));
+      allow update: if isAdmin() || (isApproved()
+        && resource.data.teacherUid == request.auth.uid
+        && request.resource.data.teacherUid == request.auth.uid);
+      allow delete: if isAdmin() || (isApproved() && resource.data.teacherUid == request.auth.uid);
+    }
+
     // Semua koleksi lain: hanya admin
     match /{document=**} {
       allow read, write: if isAdmin();

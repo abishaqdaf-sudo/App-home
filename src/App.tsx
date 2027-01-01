@@ -45,6 +45,7 @@ import { PusatLaporanView } from "./components/PusatLaporanView";
 import { PengaturanView } from "./components/PengaturanView";
 import { ResetDatabaseView } from "./components/ResetDatabaseView";
 import { AktivasiAkunMenu } from "./components/AktivasiAkunMenu";
+import { startWaliSync } from "./lib/waliSync";
 import { LoginView } from "./components/LoginView";
 
 import { 
@@ -233,6 +234,14 @@ export default function App() {
     return () => {
       unsubs.forEach((unsub) => unsub());
     };
+  }, [isAuthenticated, currentUid]);
+
+  // Kirim absensi ke Portal Wali secara otomatis
+  const [waliSyncNotice, setWaliSyncNotice] = useState("");
+  useEffect(() => {
+    setWaliSyncNotice("");
+    if (!isAuthenticated || !currentUid || currentUid === "default_user") return;
+    return startWaliSync(currentUid, setWaliSyncNotice);
   }, [isAuthenticated, currentUid]);
 
   // Seed initial sample data for new user if user's database is empty
@@ -460,6 +469,9 @@ export default function App() {
         )}
 
         <main className="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-8 custom-scrollbar pb-24 lg:pb-8">
+          {waliSyncNotice && activeTab === "absensi" && (
+            <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">{waliSyncNotice}</div>
+          )}
           {activeTab === "dashboard" && (
             <DashboardView
               siswaList={siswaList}
