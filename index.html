@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Absen Walisantri</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14302a;--mut:#5b716b;--line:#d5e0dc;--acc:#0b6b55;--on:#fff;--H:#1c7c45;--I:#2563b0;--S:#9a6700;--A:#b3261e}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c19;--card:#182a25;--ink:#e6f0ed;--mut:#9db3ad;--line:#2c433c;--acc:#5cc9a7;--on:#06231b;--H:#63d08f;--I:#82b4f5;--S:#e8bb55;--A:#ff8a80}}
@@ -32,11 +32,30 @@ button{cursor:pointer;font-weight:600}
 .cal .d{border:2px solid currentColor;font-weight:800}
 .Hadir{color:var(--H)}.Izin{color:var(--I)}.Sakit{color:var(--S)}.Alpa{color:var(--A)}
 .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+
+/* Nuansa islami: zamrud, emas, pola bintang delapan, lengkung mihrab */
+:root{--bg:#f3f6f1;--card:#fffefa;--ink:#12352a;--mut:#5a7068;--line:#e2d9bd;--acc:#0a5c45;--on:#fff8e1;--gold:#b8902f}
+@media(prefers-color-scheme:dark){:root{--bg:#081c16;--card:#0f2a21;--ink:#eef3e8;--mut:#9fb7ac;--line:#3a4a30;--acc:#d9b65c;--on:#14240f;--gold:#d9b65c}}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%23b8902f' stroke-opacity='.16'%3E%3Cpath d='M16 16h24v24H16zM28 11l17 17-17 17-17-17z'/%3E%3C/svg%3E")}
+header{background:linear-gradient(160deg,#0d6b50,#063a2c);color:#fff8e1;padding:14px 16px;border-radius:16px;border-bottom:3px solid #d9b65c}
+header b,h2,h3,.today{font-family:Amiri,serif}
+header b{font-size:22px}
+header button{background:transparent;color:inherit;border-color:#d9b65c}
+.card{box-shadow:0 6px 20px #0a3a2a14}
+h2{font-size:26px;color:var(--acc)}h3{font-size:20px}
+.masuk{border-radius:180px 180px 16px 16px;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:4px;padding:38px 22px 20px;margin-top:10px}
+.masuk h2,.masuk .salam,.masuk>.mut{text-align:center}
+.salam{font:700 27px/1.9 Amiri,serif;color:var(--gold)}
+.sandi{position:relative}.sandi input{padding-right:50px}
+.sandi button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;padding:8px;display:flex;color:var(--mut)}
+.kanan{text-align:right}
+.pri{border-radius:30px}.wide{border-radius:30px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
-<header><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt=""><b>Absen Walisantri</b><button id="out" hidden>Keluar</button></header>
+<header><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt=""><b>Absensi Santri</b><button id="out" hidden>Keluar</button></header>
 <div id="app" aria-live="polite">Memuat…</div>
 </main>
 <script type="module">
@@ -66,17 +85,23 @@ const say=t=>{const m=$('#msg');if(m)m.textContent=t};
 const ERR={'auth/invalid-credential':'Email atau kata sandi salah.','auth/email-already-in-use':'Email sudah terdaftar. Silakan masuk.','auth/weak-password':'Kata sandi minimal 6 karakter.','auth/invalid-email':'Format email salah.','auth/unauthorized-domain':'Domain web ini belum diizinkan di Firebase Authentication.'};
 const tryDo=async fn=>{try{await fn()}catch(e){say(ERR[e.code]||e.message)}};
 
+const mata=tutup=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${tutup?'<path d="M4 4l16 16"/>':''}</svg>`;
+
 function login(){
-  box.innerHTML=`<form class="card"><h2>${daftar?'Daftar akun wali':'Masuk'}</h2>
-  <div class="mut">Pantau kehadiran anak Anda di sekolah.</div>
+  box.innerHTML=`<form class="card masuk"><div class="salam" lang="ar" dir="rtl">ٱلسَّلَامُ عَلَيْكُمْ</div>
+  <h2>${daftar?'Daftar akun wali':'Masuk wali santri'}</h2>
+  <div class="mut">Pantau kehadiran ananda di sekolah.</div>
   ${daftar?'<label>Nama wali<input name="nama" required></label>':''}
-  <label>Email<input name="email" type="email" required></label>
-  <label>Kata sandi<input name="sandi" type="password" required minlength="6"></label>
+  <label>Email<input name="email" type="email" autocomplete="email" required></label>
+  <label for="pw">Kata sandi</label>
+  <div class="sandi"><input id="pw" name="sandi" type="password" autocomplete="${daftar?'new':'current'}-password" required minlength="6"><button type="button" id="mata" aria-label="Tampilkan kata sandi">${mata(false)}</button></div>
+  ${daftar?'':'<div class="kanan"><button type="button" class="link" id="lupa">Lupa kata sandi?</button></div>'}
   <button class="pri">${daftar?'Daftar':'Masuk'}</button>
   <button type="button" class="wide" id="g">Masuk dengan Google</button>
-  <button type="button" class="link" id="sw">${daftar?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'}</button>
-  ${daftar?'':'<button type="button" class="link" id="lupa">Lupa kata sandi</button>'}
-  <div id="msg" class="err"></div></form>`;
+  <button type="button" class="link wide" id="sw">${daftar?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'}</button>
+  <div id="msg" class="err" role="status"></div></form>`;
+  $('#mata').onclick=()=>{const i=$('#pw'), buka=i.type==='password';i.type=buka?'text':'password';
+    $('#mata').innerHTML=mata(buka);$('#mata').setAttribute('aria-label',buka?'Sembunyikan kata sandi':'Tampilkan kata sandi')};
   $('form').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
     tryDo(async()=>{
       if(!daftar)return A.signInWithEmailAndPassword(auth,f.email,f.sandi);
@@ -86,7 +111,11 @@ function login(){
     })};
   $('#g').onclick=()=>tryDo(()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()));
   $('#sw').onclick=()=>{daftar=!daftar;login()};
-  if($('#lupa'))$('#lupa').onclick=()=>tryDo(async()=>{await A.sendPasswordResetEmail(auth,$('[name=email]').value);say('Tautan atur ulang sudah dikirim ke email.')});
+  if($('#lupa'))$('#lupa').onclick=()=>{
+    const email=$('[name=email]');
+    if(!email.value||!email.checkValidity()){email.focus();return say('Isi email Anda dulu, lalu tekan "Lupa kata sandi?" lagi.')}
+    tryDo(async()=>{await A.sendPasswordResetEmail(auth,email.value);say('Jika email terdaftar, tautan atur ulang kata sandi telah dikirim. Cek juga folder spam.')});
+  };
 }
 
 function hubungkan(){
