@@ -15,7 +15,28 @@ const mirrorQuery = (uid: string) => query(collection(firestore, "wali_absensi")
 
 export type SyncResult = { total: number; tanpaNisn: string[] };
 
+// Indeks NISN + nama, dipakai Rules untuk memverifikasi wali.
+const indexed = new Map<string, string>();
+async function indexSiswa(uid: string, students: Row[]) {
+  const todo = new Map<string, string>();
+  for (const s of students) {
+    const nisn = normNisn(s.nisn);
+    const namaLower = String(s.nama || "").trim().toLowerCase();
+    if (/^\d{10}$/.test(nisn) && namaLower && indexed.get(nisn) !== namaLower) todo.set(nisn, namaLower);
+  }
+  const list = [...todo];
+  for (let i = 0; i < list.length; i += 400) {
+    const part = list.slice(i, i + 400);
+    const batch = writeBatch(firestore);
+    part.forEach(([nisn, namaLower]) =>
+      batch.set(doc(firestore, "siswa_index", nisn), { nisn, namaLower, teacherUid: uid, updatedAt: Date.now() }));
+    await batch.commit();
+    part.forEach(([nisn, namaLower]) => indexed.set(nisn, namaLower));
+  }
+}
+
 async function reconcile(uid: string, logs: Row[], students: Row[], mirrors: Row[]): Promise<SyncResult> {
+  await indexSiswa(uid, students);
   const byId = new Map(students.map((s) => [String(s.id), s]));
   const byNisn = new Map(students.map((s) => [String(s.nisn), s]));
   const old = new Map(mirrors.map((m) => [m.id, m]));
