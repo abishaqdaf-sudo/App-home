@@ -24,13 +24,14 @@ button{cursor:pointer;border:0;background:#eef1f6;font-weight:600}.gold{backgrou
 
 <section id="childView" class="card login" hidden>
 <h1 id="childTitle">Data Anak</h1><p id="childInfo"></p>
+<input id="nis" maxlength="40" placeholder="NIS anak">
 <input id="nisn" inputmode="numeric" maxlength="30" placeholder="NISN anak">
 <input id="childName" maxlength="120" placeholder="Nama lengkap anak">
 <button class="gold" id="childBtn">Lanjut</button><button data-logout>Keluar akun</button>
 </section>
 
 <section id="waitView" class="card login" hidden>
-<h1>Akses Belum Aktif</h1><p id="waitText"></p><button data-logout>Keluar akun</button>
+<h1>Akses Belum Aktif</h1><p id="waitText"></p><button class="gold" id="resendBtn" hidden>Kirim ulang NIS</button><button data-logout>Keluar akun</button>
 </section>
 
 <section id="reportView" hidden>
@@ -48,12 +49,12 @@ button{cursor:pointer;border:0;background:#eef1f6;font-weight:600}.gold{backgrou
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,onSnapshot,collection,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,collection,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAeY7wrum3xMild46HA5Mgk1_Y6_03NT_U",authDomain:"keuangan-darul-hikam.firebaseapp.com",projectId:"keuangan-darul-hikam",storageBucket:"keuangan-darul-hikam.firebasestorage.app",messagingSenderId:"114367574202",appId:"1:114367574202:web:65b7079df5559606e95283"});
 const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const rp=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
 const norm=v=>String(v??"").trim().replace(/\s+/g," ").toLowerCase();
-let profile=null,student=null,txs=[],verified=false,stops=[];
+let request=null,profile=null,student=null,txs=[],verified=false,stops=[];
 const msg=(t="",bad=false)=>{$("msg").textContent=t;$("msg").className=bad?"red":"";};
 const show=id=>["loginView","childView","waitView","reportView"].forEach(v=>$(v).hidden=v!==id);
 const stop=()=>{stops.forEach(f=>f());stops=[];};
@@ -72,22 +73,22 @@ act("googleBtn",()=>signInWithPopup(auth,new GoogleAuthProvider()));
 act("resetBtn",async()=>{if(!email())return msg("Isi email dulu.",true);await sendPasswordResetEmail(auth,email());msg("Jika email terdaftar, tautan reset sudah dikirim.");});
 document.querySelectorAll("[data-logout]").forEach(b=>b.onclick=()=>signOut(auth));
 
-const wait=t=>{msg();$("waitText").textContent=t;show("waitView");};
-function childForm(title,info){msg();$("childTitle").textContent=title;$("childInfo").textContent=info;show("childView");}
+const wait=t=>{msg();$("resendBtn").hidden=true;$("waitText").textContent=t;show("waitView");};
+function childForm(title,info,withNis=false){msg();$("nis").hidden=!withNis;$("childTitle").textContent=title;$("childInfo").textContent=info;show("childView");}
 const key=()=>"anak:"+auth.currentUser.uid;
 const matches=(nisn,name)=>norm(student.nisn)===norm(nisn)&&norm(student.name)===norm(name);
 
 onAuthStateChanged(auth,user=>{
- stop();profile=student=null;txs=[];verified=false;$("list").innerHTML="";$("nisn").value=$("childName").value=$("password").value="";
+ stop();request=profile=student=null;txs=[];verified=false;$("list").innerHTML="";$("nis").value=$("nisn").value=$("childName").value=$("password").value="";
  if(!user){msg();show("loginView");return;}
  msg("Memuat akun...");
- let linked=null;
+ let linked=null,watching=false;
  stops.push(onSnapshot(doc(db,"users",user.uid),async snap=>{
   try{
    if(!snap.exists()){
-    const req=await getDoc(doc(db,"accessRequests",user.uid));
-    if(!req.exists())return childForm("Daftarkan Anak","Isi data anak. Admin akan memeriksa sebelum laporan bisa dibuka.");
-    return wait(req.data().status==="rejected"?"Permintaan ditolak. Hubungi Admin.":"Menunggu persetujuan Admin. Halaman ini terbuka otomatis setelah disetujui.");
+    profile=null;
+    if(!watching){watching=true;watchRequest(user.uid);}
+    return;
    }
    profile=snap.data();
    if(profile.role!=="wali_santri")return wait("Aplikasi ini khusus akun Wali Santri.");
@@ -96,6 +97,23 @@ onAuthStateChanged(auth,user=>{
   }catch(e){fail(e);}
  },fail));
 });
+
+function watchRequest(uid){
+ stops.push(onSnapshot(doc(db,"accessRequests",uid),snap=>{
+  if(profile)return;
+  request=snap.exists()?snap.data():null;
+  if(!request)return childForm("Daftarkan Anak","Isi NIS atau NISN, dan nama anak. Admin akan memeriksa sebelum laporan bisa dibuka.",true);
+  if(request.requestedRole!=="wali_santri")return wait("Akun ini terdaftar sebagai permintaan Pengurus. Hubungi Admin.");
+  const rejected=request.status==="rejected";
+  if(!rejected&&request.status!=="pending")return wait("Akun belum aktif. Hubungi Admin.");
+  wait((rejected?"Permintaan ditolak. Periksa data anak lalu kirim ulang.":"Menunggu persetujuan Admin. Halaman ini terbuka otomatis setelah disetujui.")+` Data terkirim: NIS ${request.nis||"-"}, NISN ${request.nisn||"-"}.`);
+  $("resendBtn").hidden=false;
+ },fail));
+}
+$("resendBtn").onclick=()=>{
+ childForm("Kirim Ulang NIS","Perbaiki data anak, lalu tekan Lanjut.",true);
+ $("nis").value=request?.nis||"";$("nisn").value=request?.nisn||"";$("childName").value=request?.namaAnak||"";
+};
 
 function watchStudent(id){
  let listening=false;
@@ -116,15 +134,17 @@ function watchStudent(id){
 
 act("childBtn",async()=>{
  const nisn=$("nisn").value.trim(),name=$("childName").value.trim(),user=auth.currentUser;
- if(!nisn||!name)return msg("NISN dan nama anak wajib diisi.",true);
+ const nis=$("nis").value.trim();
+ if(profile?(!nisn||!name):(!(nis||nisn)||!name))return msg(profile?"NISN dan nama anak wajib diisi.":"Isi NIS atau NISN, dan nama anak.",true);
  if(profile){
   if(!student||!matches(nisn,name))return msg("NISN atau nama anak tidak cocok.",true);
   try{localStorage.setItem(key(),JSON.stringify({nisn,name}));}catch(_){}
   verified=true;stop();const id=profile.studentId;watchStudent(id);
  }else{
-  await setDoc(doc(db,"accessRequests",user.uid),{uid:user.uid,name:user.displayName||user.email,email:user.email||"",requestedRole:"wali_santri",nis:"",nisn,namaAnak:name,status:"pending",requestedAt:serverTimestamp()});
-  wait("Permintaan terkirim. Menunggu persetujuan Admin.");
-  stops.push(onSnapshot(doc(db,"accessRequests",user.uid),s=>{if(s.data()?.status==="rejected")wait("Permintaan ditolak. Hubungi Admin.");},fail));
+  const ref=doc(db,"accessRequests",user.uid);
+  const data={uid:user.uid,name:user.displayName||user.email,email:user.email||"",requestedRole:"wali_santri",nis,nisn,namaAnak:name,status:"pending",requestedAt:serverTimestamp()};
+  await (request?updateDoc(ref,data):setDoc(ref,data));
+  msg("Data terkirim. Menunggu persetujuan Admin.");
  }
 });
 
