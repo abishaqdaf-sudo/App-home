@@ -347,6 +347,21 @@ main{position:fixed;inset:0;transform:translateX(100%);transition:transform .25s
 
 #annCancel{background:#c0392b;color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer;margin-right:6px;flex-shrink:0}
 #annFileInfo button{font-weight:600;text-decoration:underline;cursor:pointer}
+
+/* === Bottom nav ala WhatsApp / ChatGPT (mobile) === */
+#bnav{display:none}
+@media(max-width:768px){
+.top .icon{display:none}
+.top .name{margin-left:8px}
+#list{padding-bottom:4px}
+#bnav{display:flex;flex:none;background:var(--panel);border-top:1px solid var(--line);padding:6px 2px max(6px,env(safe-area-inset-bottom))}
+#bnav .bn{flex:1;min-width:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border-radius:12px;font-size:10px;-webkit-tap-highlight-color:transparent}
+#bnav .bn svg{width:24px;height:24px}
+#bnav .bn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#bnav .bn.on{color:var(--tx);font-weight:600}
+#bnav .bn.on svg{stroke-width:2.1}
+#bnav .bn:active{background:var(--panel2)}
+}
 </style>
 </head>
 <body>
@@ -385,6 +400,7 @@ main{position:fixed;inset:0;transform:translateX(100%);transition:transform .25s
 <div class="search"><input id="q" placeholder="Cari kontak"></div>
 <div class="chips"><button class="chip on" type="button" data-f="all">Semua</button><button class="chip" type="button" data-f="unread">Belum dibaca</button><button class="chip" type="button" data-f="pin">Disematkan</button><button class="chip" type="button" data-f="group">Grup</button></div>
 <div id="list"></div>
+<nav id="bnav"><button type="button" class="bn on" data-t=""><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg><span>Chat</span></button><button type="button" class="bn" data-t="aiBtn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>Asisten AI</span></button><button type="button" class="bn" data-t="newGroup"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span>Grup</span></button><button type="button" class="bn" data-t="notifBtn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><span>Notifikasi</span></button><button type="button" class="bn" data-t="themeBtn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><span>Tema</span></button><button type="button" class="bn" data-t="meEdit"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profil</span></button><button type="button" class="bn" data-t="logout"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button></nav>
 </aside>
 <main>
 <div class="empty" id="empty"><div class="big"><center>      <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1798529196670-7d529485-3913-4d25-94da-ca8f1085c0cc.png' style='max-width: 30%; height: auto;'/> </center></div><h2>ChatDeHa</h2><p>Pilih kontak untuk mulai mengobrol</p></div>
@@ -2675,6 +2691,13 @@ aiStatus=null;aiEditId=null;aiFile=null;aiAttShow();aiQ("#aiEditBar").style.disp
 aiRender();aiQ("#aiIn").focus();
 }
 $("aiBtn").onclick=aiOpen;
+</script>
+<script>
+(function(){var n=document.getElementById("bnav");if(!n)return;
+n.addEventListener("click",function(e){var b=e.target.closest(".bn");if(!b)return;var t=b.dataset.t;
+if(!t){var q=document.getElementById("q");if(q&&q.value){q.value="";q.dispatchEvent(new Event("input",{bubbles:true}))}
+var all=document.querySelector('.chip[data-f="all"]');if(all)all.click();var l=document.getElementById("list");if(l)l.scrollTop=0;return}
+var o=document.getElementById(t);if(o)o.click()})})();
 </script>
 </body>
 </html>
