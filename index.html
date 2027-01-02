@@ -287,13 +287,41 @@ main{position:fixed;inset:0;transform:translateX(100%);transition:transform .25s
 
 /* GRUP */
 .m .sn{display:block;font-size:12.5px;font-weight:600;margin-bottom:1px}
-#gnList .item.on{background:var(--panel)}
-#gnList .item .ck{display:none;width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;align-items:center;justify-content:center;font-size:14px;flex:none}
-#gnList .item.on .ck{display:flex}
-#gnFoot{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line)}
-#gnFoot span{flex:1;color:var(--mut);font-size:14px}
-#gnOk{width:44px;height:44px;border-radius:50%;background:var(--g);color:#fff;font-size:18px;flex:none}
+#gNew .sh-head{min-height:60px;padding:8px 10px}
+#gNew .sh-head h3{font-size:18px;font-weight:500;line-height:1.25}
+#gNew .sh-head small{display:block;font-size:13px;color:var(--mut)}
+#gNew .sh-body{flex:1;min-height:0;padding:0 0 96px}
+#gNew .sheet{position:relative}
+@media(min-width:769px){#gNew .sheet{height:min(680px,94dvh)}}
+#gNew svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gnTop{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line2)}
+#gnChips{display:flex;gap:4px;overflow-x:auto;padding:12px 10px 4px}
+#gnChips:empty{display:none}
+.gchip{background:none;color:var(--mut);width:64px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;animation:gpop .18s ease-out}
+.gchip .avw .av{width:50px;height:50px;color:var(--tx)}
+.gchip>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gchip i{position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--mut);color:var(--bg);border:2px solid var(--bg);font:normal 14px/15px sans-serif;text-align:center}
+#gnSearch{padding:8px 12px}
+#gnSearch input{width:100%;padding:10px 18px;border-radius:24px;background:var(--panel);border:0;outline:0}
+#gnSearch input:focus{box-shadow:0 0 0 2px var(--g)}
+#gNew .item{border:0;padding:10px 16px;gap:15px}
+#gNew .item .last{font-size:13px}
+#gNew .ck{position:absolute;right:-3px;bottom:-2px;width:21px;height:21px;border-radius:50%;background:var(--g);border:2px solid var(--bg);color:#fff;display:grid;place-items:center;font-size:12px;transform:scale(0);transition:transform .16s}
+#gNew .item.on .ck{transform:scale(1)}
+#gnInfo{padding:24px 20px 8px;display:flex;flex-direction:column;align-items:center;gap:18px}
+#gnPic{width:104px;height:104px;border-radius:50%;background:var(--panel2);color:var(--mut);display:grid;place-items:center;overflow:hidden;flex:none}
+#gnPic img{width:100%;height:100%;object-fit:cover}
+#gNew #gnPic svg{width:36px;height:36px}
+.gfield{width:100%;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--line)}
+.gfield:focus-within{border-color:var(--g)}
+.gfield input{flex:1;min-width:0;background:none;border:0;outline:0;padding:10px 0}
+.gfield span{font-size:12px;color:var(--mut)}
+#gnMemT{padding:16px 16px 0;font-size:14px;color:var(--mut)}
+#gnMem{display:flex;flex-wrap:wrap;gap:12px 4px;padding:12px 10px}
+#gnOk{position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:18px;background:var(--g);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px #0006;animation:gpop .18s ease-out}
 #gnOk.hidden{display:none}
+@keyframes gpop{from{transform:scale(.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.gchip,#gnOk{animation:none}#gNew .ck{transition:none}}
 #gInfo .gbtns{display:flex;flex-direction:column;padding:6px 14px}
 #gInfo .gbtns button{background:none;color:var(--g);text-align:left;padding:12px 4px;font-size:15px;border-bottom:1px solid var(--line2)}
 #gInfo .gbtns button.danger{color:#ef5350}
@@ -1977,24 +2005,57 @@ $("gInfo").classList.add("hidden");lastListSig="";renderList();
 let gMode=null;const gSel=new Set();
 (function(){
 const w=document.createElement("div");w.id="gNew";w.className="wrap hidden";
-w.innerHTML='<div class="sheet"><div class="sh-head"><button class="icon" id="gnClose" type="button">←</button><h3 id="gnTitle">Grup baru</h3></div><div class="sh-body" style="padding:12px 0"><div style="padding:0 14px 8px" id="gnNameBox"><input class="in-f" id="gnName" maxlength="40" placeholder="Nama grup" autocomplete="off"><input class="in-f" id="gnDesc" maxlength="200" placeholder="Deskripsi grup (opsional)" autocomplete="off" style="margin-top:8px"></div><div style="padding:0 14px 8px"><input class="in-f" id="gnQ" placeholder="Cari kontak" autocomplete="off"></div><div id="gnList"></div></div><div id="gnFoot"><span id="gnCnt"></span><button type="button" id="gnOk" class="hidden">✓</button></div></div>';
+w.innerHTML=`<div class="sheet"><div class="sh-head"><button class="icon" id="gnClose" type="button" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div><h3 id="gnTitle">Grup baru</h3><small id="gnCnt"></small></div></div>
+<div class="sh-body">
+<div id="gnPick"><div id="gnTop"><div id="gnChips"></div><div id="gnSearch"><input id="gnQ" placeholder="Cari nama kontak" aria-label="Cari nama kontak" autocomplete="off"></div></div><div id="gnList"></div></div>
+<div id="gnDetail" class="hidden"><div id="gnInfo"><button type="button" id="gnPic" aria-label="Pilih foto grup"></button><input type="file" id="gnFile" accept="image/*" hidden><div class="gfield"><input id="gnName" maxlength="40" placeholder="Nama grup" aria-label="Nama grup" autocomplete="off"><span id="gnLeft"></span></div><div class="gfield"><input id="gnDesc" maxlength="200" placeholder="Deskripsi grup (opsional)" aria-label="Deskripsi grup" autocomplete="off"></div></div><div id="gnMemT"></div><div id="gnMem"></div></div>
+</div><button type="button" id="gnOk" class="hidden"></button></div>`;
 document.body.appendChild(w);
 const g=document.createElement("div");g.id="gInfo";g.className="wrap hidden";
 g.innerHTML='<div class="sheet"><div class="sh-head"><button class="icon" id="giClose" type="button">←</button><h3>Info grup</h3></div><div class="sh-body" style="padding:16px 0"><div class="pic"><div class="av" id="giAv"></div><button type="button" class="camera" id="giCam" title="Ganti foto grup">📷</button><input type="file" id="giFile" accept="image/*" hidden></div><h2 id="giName" style="text-align:center;margin:10px 14px 2px"></h2><p class="hint" id="giCnt"></p><p id="giDesc" style="text-align:center;margin:6px 18px 4px;white-space:pre-wrap;font-size:14px"></p><div class="gbtns"><button type="button" id="giRename">✎ Ubah nama & deskripsi</button><button type="button" id="giAdd">➕ Tambah anggota</button></div><div id="giList"></div><div class="gbtns"><button type="button" id="giClear">🧹 Bersihkan chat</button><button type="button" id="giDelete" class="danger">🗑 Hapus grup</button><button type="button" id="giLeave" class="danger">🚪 Keluar dari grup</button></div></div></div>';
 document.body.appendChild(g);
 $("newGroup").onclick=()=>openGroupPicker("new");
-$("gnClose").onclick=()=>$("gNew").classList.add("hidden");
+$("gnClose").onclick=()=>gStep===2?setStep(1):$("gNew").classList.add("hidden");
+$("gnPic").onclick=()=>$("gnFile").click();
+$("gnFile").onchange=async e=>{
+const f=e.target.files[0];e.target.value="";
+if(!f)return;
+if(!f.type.startsWith("image/"))return alert("Pilih file gambar.");
+if(f.size>MAX_IMG)return alert("Foto maksimal 10 MB.");
+try{setPhoto(await cropSquare(f))}catch(er){alert("Gagal memuat foto: "+er.message)}
+};
 $("gnQ").oninput=renderG;$("gnName").oninput=updG;
 $("gnOk").onclick=submitG;
 $("giClose").onclick=()=>$("gInfo").classList.add("hidden");
 })();
+const CAM='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+let gStep=1,gPhoto=null;
+function setPhoto(blob){
+const old=$("gnPic").querySelector("img");if(old)URL.revokeObjectURL(old.src);
+gPhoto=blob;
+$("gnPic").innerHTML=blob?`<img src="${URL.createObjectURL(blob)}" alt="">`:CAM;
+}
+function chip(u,removable){
+const d=document.createElement(removable?"button":"div");d.className="gchip";
+if(removable){d.type="button";d.setAttribute("aria-label","Hapus "+u.name)}
+d.innerHTML='<span class="avw"><span class="av"></span>'+(removable?"<i>×</i>":"")+'</span><span></span>';
+avatar(d.querySelector(".av"),u);d.lastChild.textContent=(u.name||"").split(" ")[0];
+if(removable)d.onclick=()=>{gSel.delete(u.uid);renderG();updG()};
+return d;
+}
+const picked=()=>[...gSel].map(id=>users.find(u=>u.uid===id)).filter(Boolean);
+function setStep(n){
+gStep=n;
+$("gnPick").classList.toggle("hidden",n!==1);$("gnDetail").classList.toggle("hidden",n!==2);
+$("gnTitle").textContent=gMode.type==="add"?"Tambah anggota":"Grup baru";
+if(n===2){$("gnMem").replaceChildren(...picked().map(u=>chip(u)));$("gnMemT").textContent="Anggota: "+gSel.size}
+updG();
+if(n===2)$("gnName").focus();
+}
 function openGroupPicker(type,group){
-gMode={type,group};gSel.clear();
-$("gnTitle").textContent=type==="add"?"Tambah anggota":"Grup baru";
-$("gnNameBox").classList.toggle("hidden",type==="add");
-$("gnName").value="";$("gnDesc").value="";$("gnQ").value="";renderG();updG();
+gMode={type,group};gSel.clear();setPhoto(null);
+$("gnName").value="";$("gnDesc").value="";$("gnQ").value="";renderG();setStep(1);
 $("gNew").classList.remove("hidden");
-if(type==="new")$("gnName").focus();
 }
 function renderG(){
 const q=$("gnQ").value.toLowerCase(),box=$("gnList");box.innerHTML="";
@@ -2003,7 +2064,8 @@ const list=users.filter(u=>!skip.has(u.uid)&&(u.name||"").toLowerCase().includes
 if(!list.length){box.innerHTML='<div class="noc">Tidak ada kontak.</div>';return}
 list.forEach(u=>{
 const d=document.createElement("div");d.className="item"+(gSel.has(u.uid)?" on":"");
-d.innerHTML='<div class="av"></div><div class="info"><div class="n"></div></div><span class="ck">✓</span>';
+d.innerHTML='<div class="avw"><div class="av"></div><span class="ck">✓</span></div><div class="info"><div class="n"></div><div class="last"></div></div>';
+d.querySelector(".last").textContent=u.bio||"";
 avatar(d.querySelector(".av"),u);d.querySelector(".n").textContent=u.name;
 d.onclick=()=>{
 if(gSel.has(u.uid))gSel.delete(u.uid);
@@ -2015,13 +2077,18 @@ box.appendChild(d);
 });
 }
 function updG(){
-const n=gSel.size;
-$("gnCnt").textContent=n?n+" kontak dipilih":"Pilih kontak";
-const ok=gMode?.type==="add"?n>0:(n>0&&$("gnName").value.trim().length>0);
-$("gnOk").classList.toggle("hidden",!ok);
+const n=gSel.size,ok=$("gnOk"),create=gMode?.type!=="add";
+$("gnChips").replaceChildren(...picked().map(u=>chip(u,true)));
+$("gnCnt").textContent=gStep===2?"Tambahkan info grup":n?n+" kontak dipilih":"Pilih anggota";
+$("gnLeft").textContent=40-$("gnName").value.length;
+const next=create&&gStep===1;
+ok.innerHTML=next?'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+ok.setAttribute("aria-label",next?"Lanjut":create?"Buat grup":"Tambahkan");
+ok.classList.toggle("hidden",!(n>0&&(next||!create||$("gnName").value.trim())));
 }
 async function submitG(){
 if(!gMode)return;
+if(gMode.type==="new"&&gStep===1)return setStep(2);
 const btn=$("gnOk");btn.disabled=true;
 try{
 if(gMode.type==="add"){
@@ -2033,10 +2100,12 @@ toastMsg("Anggota ditambahkan");
 }else{
 const name=$("gnName").value.trim().slice(0,40),desc=$("gnDesc").value.trim().slice(0,200),members=[me.uid,...gSel];
 const gid="g_"+doc(collection(db,"chats")).id;
-await setDoc(doc(db,"chats",gid),{isGroup:true,name,desc,photoURL:"",admin:me.uid,admins:[me.uid],members,createdAt:serverTimestamp(),lastText:"Grup dibuat",lastFrom:me.uid,lastAt:serverTimestamp(),["typing_"+me.uid]:0});
+let photoURL="";
+if(gPhoto)photoURL=(await uploadToCloudinary(gPhoto,p=>toastMsg(`Mengunggah foto grup ${p}%`))).url;
+await setDoc(doc(db,"chats",gid),{isGroup:true,name,desc,photoURL,admin:me.uid,admins:[me.uid],members,createdAt:serverTimestamp(),lastText:"Grup dibuat",lastFrom:me.uid,lastAt:serverTimestamp(),["typing_"+me.uid]:0});
 $("gNew").classList.add("hidden");
 await sysMsg(gid,{type:"create",actor:me.uid,name});
-openChat({uid:gid,name,desc,photoURL:"",isGroup:true,members,admin:me.uid,bio:members.length+" anggota",email:""});
+openChat({uid:gid,name,desc,photoURL,isGroup:true,members,admin:me.uid,bio:members.length+" anggota",email:""});
 }
 $("gNew").classList.add("hidden");
 }catch(er){alert("Gagal: "+er.message)}
