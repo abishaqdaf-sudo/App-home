@@ -328,7 +328,7 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
     <div class="auth-field"><label>Nama lengkap</label><input id="requestName" required maxlength="100" placeholder="Nama lengkap"></div>
     <div class="auth-field"><label>Email</label><input id="requestEmail" type="email" required placeholder="nama@email.com"></div>
     <div class="auth-field"><label>Jenis akun / jabatan yang diminta</label><select id="requestRole" required><option value="">Pilih jenis akun</option><option value="pengurus">Pengurus</option><option value="wali_santri">Wali Santri</option></select></div>
-    <div class="auth-field" id="requestNisField" hidden><label>NIS Anak *</label><input id="requestNis" maxlength="40" placeholder="Masukkan NIS anak sesuai data santri"></div>
+    <div class="auth-field" id="requestNisField" hidden><label>NISN Anak *</label><input id="requestNis" maxlength="40" placeholder="Masukkan NISN anak sesuai data santri"></div>
     <div class="auth-field"><label>Password (minimal 6 karakter)</label><input id="requestPassword" type="password" minlength="6" required placeholder="Buat password"></div>
     <button class="auth-btn gold" type="submit" id="requestButton">Daftar dan Minta Akses</button>
    </form>
@@ -420,8 +420,7 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
     <h4 style="margin:8px 0 12px;color:var(--navy)">A. Identitas Santri</h4>
     <div class="form-grid">
      <div class="field"><label>Nama Lengkap Santri *</label><input id="studentName" maxlength="120" placeholder="Nama lengkap sesuai dokumen" required></div>
-     <div class="field"><label>Nomor Induk Santri (NIS) *</label><input id="studentNis" maxlength="40" placeholder="Nomor induk internal" required></div>
-     <div class="field"><label>Nomor Induk Siswa Nasional (NISN)</label><input id="studentNisn" maxlength="30" inputmode="numeric" placeholder="NISN jika ada"></div>
+     <div class="field"><label>Nomor Induk Siswa Nasional (NISN) *</label><input id="studentNisn" maxlength="30" inputmode="numeric" placeholder="NISN santri" required></div>
      <div class="field"><label>Jenis Kelamin</label><select id="studentGender"><option value="">Pilih jenis kelamin</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
      <div class="field"><label>Tempat Lahir</label><input id="studentBirthPlace" maxlength="100" placeholder="Kota/kabupaten kelahiran"></div>
      <div class="field"><label>Tanggal Lahir</label><input id="studentBirthDate" type="date"></div>
@@ -450,14 +449,14 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
   <div class="panel" id="importPanel" hidden>
     <div class="panel-head"><h3>Pratinjau Impor Excel</h3><button class="btn light" type="button" id="importCloseButton">Tutup</button></div>
     <p id="importSummary" class="card-note" role="status"></p>
-    <label id="importUpdateWrap" style="display:flex;gap:8px;align-items:center;font-size:12px;margin:10px 0"><input type="checkbox" id="importUpdateExisting"> Perbarui data santri yang NIS-nya sudah ada (saldo tidak diubah)</label>
-    <div style="overflow:auto;max-height:360px"><table><thead><tr><th>Baris</th><th>Nama Santri</th><th>NIS</th><th>Kelas</th><th>Saldo Awal</th><th>Keterangan</th></tr></thead><tbody id="importRows"></tbody></table></div>
+    <label id="importUpdateWrap" style="display:flex;gap:8px;align-items:center;font-size:12px;margin:10px 0"><input type="checkbox" id="importUpdateExisting"> Perbarui data santri yang sudah ada (saldo tidak diubah)</label>
+    <div style="overflow:auto;max-height:360px"><table><thead><tr><th>Baris</th><th>Nama Santri</th><th>NISN</th><th>Kelas</th><th>Saldo Awal</th><th>Keterangan</th></tr></thead><tbody id="importRows"></tbody></table></div>
     <div class="actions"><button class="btn gold" type="button" id="importConfirmButton">Impor</button><button class="btn light" type="button" id="importCancelButton">Batal</button></div>
   </div>
    <div class="panel">
     <div class="panel-head"><h3>Daftar Santri</h3><button class="btn light" onclick="loadStudentsData()">Muat ulang</button></div>
     <p id="studentLoadMessage" class="card-note">Memuat data santri...</p>
-    <table><thead><tr><th>Nama Santri</th><th>NIS</th><th>Kelas</th><th>Saldo Saat Ini</th><th id="studentActionHeader" style="display:none">Tindakan</th></tr></thead><tbody id="studentRows"><tr><td colspan="5" class="empty">Memuat data...</td></tr></tbody></table>
+    <table><thead><tr><th>Nama Santri</th><th>Kelas</th><th>Saldo Saat Ini</th><th id="studentActionHeader" style="display:none">Tindakan</th></tr></thead><tbody id="studentRows"><tr><td colspan="5" class="empty">Memuat data...</td></tr></tbody></table>
    </div>
   </section>
 
@@ -489,7 +488,7 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
     <div class="panel-head"><h3>Ajukan Pembayaran</h3></div>
     <div class="form-grid">
      <div class="field"><label>Nama Santri</label><input id="transferStudentName" readonly></div>
-     <div class="field"><label>NIS</label><input id="transferStudentNis" readonly></div>
+     <div class="field"><label>NISN</label><input id="transferStudentNis" readonly></div>
      <div class="field"><label>Nominal Transfer (Rp)</label><input id="transferAmount" type="number" min="1" step="1" placeholder="Contoh: 250000"></div>
      <div class="field"><label>Tanggal Transfer</label><input id="transferDate" type="date"></div>
      <div class="field"><label>Nama Bank / Pengirim</label><input id="transferBank" maxlength="100" placeholder="Contoh: BSI - Ahmad"></div>
@@ -530,7 +529,7 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
    </div>
    <div class="panel"><div class="panel-head"><h3>Saldo Santri Saat Ini</h3></div>
     <p class="card-note">Saldo terakhir yang tersimpan pada data santri, setelah transaksi masuk dan keluar.</p>
-    <table><thead><tr><th>Nama Santri</th><th>NIS</th><th>Kelas</th><th>Saldo Saat Ini</th></tr></thead><tbody id="reportBalanceRows"></tbody></table>
+    <table><thead><tr><th>Nama Santri</th><th>NISN</th><th>Kelas</th><th>Saldo Saat Ini</th></tr></thead><tbody id="reportBalanceRows"></tbody></table>
    </div>
   </section>
 
@@ -648,7 +647,7 @@ body:not(.authenticated) .sidebar,body:not(.authenticated) .main{visibility:hidd
    <section class="page" id="akses">
     <div class="welcome"><div><h1>Permintaan Akses</h1><p>Periksa permohonan akun dan tetapkan jabatan pengguna.</p></div></div>
     <div class="panel"><div class="panel-head"><h3>Daftar Permintaan</h3><button class="btn light" onclick="loadAccessRequests()">Muat ulang</button></div>
-     <table><thead><tr><th>Nama</th><th>Email</th><th>Tanggal</th><th>Status</th><th>Jabatan Diminta</th><th>NIS Anak</th><th>Tindakan</th></tr></thead><tbody id="accessRequestRows"><tr><td colspan="7" class="empty">Memuat permintaan...</td></tr></tbody></table>
+     <table><thead><tr><th>Nama</th><th>Email</th><th>Tanggal</th><th>Status</th><th>Jabatan Diminta</th><th>NISN Anak</th><th>Tindakan</th></tr></thead><tbody id="accessRequestRows"><tr><td colspan="7" class="empty">Memuat permintaan...</td></tr></tbody></table>
     </div>
    </section>
  </div>
@@ -761,10 +760,10 @@ function operationError(operation,e){
 }
 async function submitAccessRequest(user,name,requestedRole,nis){
  if(!["pengurus","wali_santri"].includes(requestedRole))throw new Error("Pilih jenis akun Pengurus atau Wali Santri.");
- if(requestedRole==="wali_santri"&&!String(nis||"").trim())throw new Error("NIS anak wajib diisi untuk akun Wali Santri.");
+ if(requestedRole==="wali_santri"&&!String(nis||"").trim())throw new Error("NISN anak wajib diisi untuk akun Wali Santri.");
  const reqRef=doc(db,"accessRequests",user.uid);const existing=await getDoc(reqRef);
  if(existing.exists()){showGate("pendingPanel");message("Permintaan akun ini sudah tercatat. Statusnya menunggu pemeriksaan Admin.","ok");return;}
- await setDoc(reqRef,{uid:user.uid,name:name||user.displayName||"Pengguna",email:user.email||"",requestedRole,nis:requestedRole==="wali_santri"?String(nis).trim():"",status:"pending",requestedAt:serverTimestamp()});
+ await setDoc(reqRef,{uid:user.uid,name:name||user.displayName||"Pengguna",email:user.email||"",requestedRole,nisn:requestedRole==="wali_santri"?String(nis).trim():"",status:"pending",requestedAt:serverTimestamp()});
  showGate("pendingPanel");message("Permintaan akses berhasil dikirim. Tunggu persetujuan administrator.","ok");
 }
 $("loginForm").addEventListener("submit",async e=>{
@@ -784,7 +783,7 @@ $("requestForm").addEventListener("submit",async e=>{
  try{
   const role=$("requestRole").value,nis=$("requestNis").value.trim();
   if(!role)throw new Error("Pilih jenis akun terlebih dahulu.");
-  if(role==="wali_santri"&&!nis)throw new Error("NIS anak wajib diisi untuk Wali Santri.");
+  if(role==="wali_santri"&&!nis)throw new Error("NISN anak wajib diisi untuk Wali Santri.");
   const cred=await createUserWithEmailAndPassword(auth,$("requestEmail").value.trim(),$("requestPassword").value);
   await submitAccessRequest(cred.user,$("requestName").value.trim(),role,nis);
  }catch(err){message(friendlyError(err));}finally{b.disabled=false;}
@@ -797,7 +796,7 @@ $("googleRequest").addEventListener("click",async()=>{
  try{
   const role=$("requestRole").value,nis=$("requestNis").value.trim();
   if(!role)throw new Error("Pilih jenis akun terlebih dahulu.");
-  if(role==="wali_santri"&&!nis)throw new Error("NIS anak wajib diisi untuk Wali Santri.");
+  if(role==="wali_santri"&&!nis)throw new Error("NISN anak wajib diisi untuk Wali Santri.");
   const cred=await signInWithPopup(auth,googleProvider);
   const profile=await getDoc(doc(db,"users",cred.user.uid));
   if(!profile.exists())await submitAccessRequest(cred.user,$("requestName").value.trim()||cred.user.displayName||"",role,nis);
@@ -1319,8 +1318,8 @@ function renderStudentRecords(){
  $("templateStudentButton").style.display=canManage?"inline-block":"none";
  $("importStudentButton").style.display=canManage?"inline-block":"none";
  $("studentActionHeader").style.display=canManage?"table-cell":"none";
- if(!studentRecords.length){tbody.innerHTML='<tr><td colspan="5" class="empty">Belum ada data santri. Silakan tambah data santri.</td></tr>';return;}
- tbody.innerHTML=studentRecords.map(x=>`<tr><td>${escapeHtml(x.name||"-")}</td><td>${escapeHtml(x.nis||"-")}</td><td>${escapeHtml(x.kelas||"-")}</td><td><b>${rupiah(Number(x.saldo)||0)}</b></td>${canManage?`<td style="white-space:nowrap"><button class="btn light" data-student-edit="${x.id}">Edit</button> <button class="btn light" style="background:#fdecec;color:#b4232c" data-student-delete="${x.id}">🗑 Hapus</button></td>`:""}</tr>`).join("");
+ if(!studentRecords.length){tbody.innerHTML='<tr><td colspan="4" class="empty">Belum ada data santri. Silakan tambah data santri.</td></tr>';return;}
+ tbody.innerHTML=studentRecords.map(x=>`<tr><td>${escapeHtml(x.name||"-")}</td><td>${escapeHtml(x.kelas||"-")}</td><td><b>${rupiah(Number(x.saldo)||0)}</b></td>${canManage?`<td style="white-space:nowrap"><button class="btn light" data-student-edit="${x.id}">Edit</button> <button class="btn light" style="background:#fdecec;color:#b4232c" data-student-delete="${x.id}">🗑 Hapus</button></td>`:""}</tr>`).join("");
 }
 window.renderStudentRecords=renderStudentRecords;
 window.loadStudentsData=async function(){
@@ -1330,7 +1329,7 @@ window.loadStudentsData=async function(){
   if(typeof unsubscribeStudents==="function"){unsubscribeStudents();unsubscribeStudents=null;}
   const applyStudents=(docs)=>{
    studentRecords=docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));
-   window.studentsData=studentRecords.map(x=>({id:x.id,name:x.name,nis:x.nis,kelas:x.kelas,saldo:Number(x.saldo)||0}));
+   window.studentsData=studentRecords.map(x=>({id:x.id,name:x.name,nisn:x.nisn,kelas:x.kelas,saldo:Number(x.saldo)||0}));
    renderStudentRecords();
    if(typeof render==="function")render();
    if(typeof renderDashboardFinance==="function")renderDashboardFinance();
@@ -1361,7 +1360,7 @@ window.openStudentForm=function(record=null){
  $("studentFormTitle").textContent=record?"Edit Data Santri":"Tambah Santri";
  $("studentDocId").value=record?.id||"";
  $("studentName").value=record?.name||"";
- $("studentNis").value=record?.nis||"";
+
  $("studentClass").value=record?.kelas||"";
  const studentFieldMap={studentNisn:"nisn",studentGender:"jenisKelamin",studentBirthPlace:"tempatLahir",studentBirthDate:"tanggalLahir",studentEntryDate:"tanggalMasuk",studentStatus:"statusSantri",studentDormitory:"asrama",studentAddress:"alamat",studentFatherName:"namaAyah",studentMotherName:"namaIbu",studentGuardianName:"namaWali",studentGuardianPhone:"teleponWali",studentGuardianAddress:"alamatWali",studentNotes:"catatan"};
  Object.entries(studentFieldMap).forEach(([field,key])=>{const el=$(field);if(el)el.value=record?.[key]|| (field==="studentStatus"?"Aktif":"");});
@@ -1372,15 +1371,15 @@ window.openStudentForm=function(record=null){
 window.closeStudentForm=function(){$("studentFormPanel").hidden=true;};
 window.saveStudentRecord=async function(){
  if(currentProfile?.role!=="admin"){alert("Hanya Admin yang dapat mengelola data santri.");return;}
- const name=$("studentName").value.trim(), nis=$("studentNis").value.trim(), kelas=$("studentClass").value.trim(), saldo=Number($("studentBalance").value||0), id=$("studentDocId").value;
- if(!name||!nis||!kelas){$("studentFormMessage").textContent="Nama lengkap, NIS, dan kelas wajib diisi.";return;}
+ const name=$("studentName").value.trim(), nisn=$("studentNisn").value.trim(), kelas=$("studentClass").value.trim(), saldo=Number($("studentBalance").value||0), id=$("studentDocId").value;
+ if(!name||!nisn||!kelas){$("studentFormMessage").textContent="Nama lengkap, NISN, dan kelas wajib diisi.";return;}
  if(!Number.isFinite(saldo)||saldo<0){$("studentFormMessage").textContent="Saldo harus berupa angka nol atau lebih.";return;}
- if(studentRecords.some(x=>String(x.nis||"").toLowerCase()===nis.toLowerCase()&&x.id!==id)){$("studentFormMessage").textContent="NIS tersebut sudah digunakan santri lain.";return;}
+ if(studentRecords.some(x=>String(x.nisn||"").trim().toLowerCase()===nisn.toLowerCase()&&x.id!==id)){$("studentFormMessage").textContent="NISN tersebut sudah digunakan santri lain.";return;}
  const b=$("saveStudentButton");b.disabled=true;$("studentFormMessage").textContent="Menyimpan ke Firebase...";
  try{
   const studentFieldMap={studentNisn:"nisn",studentGender:"jenisKelamin",studentBirthPlace:"tempatLahir",studentBirthDate:"tanggalLahir",studentEntryDate:"tanggalMasuk",studentStatus:"statusSantri",studentDormitory:"asrama",studentAddress:"alamat",studentFatherName:"namaAyah",studentMotherName:"namaIbu",studentGuardianName:"namaWali",studentGuardianPhone:"teleponWali",studentGuardianAddress:"alamatWali",studentNotes:"catatan"};
   const extraData={};Object.entries(studentFieldMap).forEach(([field,key])=>{const el=$(field);extraData[key]=el?.value?.trim()||"";});
-  const data={name,nis,kelas,saldo,...extraData,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid};
+  const data={name,kelas,saldo,...extraData,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid};
   if(id){await updateDoc(doc(db,"santri",id),data);}else{await addDoc(collection(db,"santri"),{...data,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});}
   await window.loadStudentsData();window.closeStudentForm();alert(id?"Data santri berhasil diperbarui.":"Data santri berhasil disimpan ke Firebase.");
  }catch(err){console.error("[Darul Hikam] Simpan data santri gagal",err);$("studentFormMessage").textContent="Gagal menyimpan: "+friendlyError(err)+". Data belum berhasil disimpan.";}
@@ -1390,15 +1389,15 @@ $("studentRows").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-student-edit]");
  const del=e.target.closest("[data-student-delete]");
  if(edit){const record=studentRecords.find(x=>x.id===edit.dataset.studentEdit);if(record)window.openStudentForm(record);}
- if(del){if(currentProfile?.role!=="admin")return;const id=del.dataset.studentDelete;const record=studentRecords.find(x=>x.id===id);if(!record)return;const sal=Number(record.saldo)||0;if(!confirm(`Hapus data santri ${record.name} (NIS ${record.nis||"-"})?`+(sal>0?`\n\nPERINGATAN: santri ini masih memiliki saldo ${rupiah(sal)}.`:"")+`\n\nTindakan ini tidak dapat dibatalkan.`))return;try{await deleteDoc(doc(db,"santri",id));setStudentMessage("Data santri "+record.name+" berhasil dihapus.");}catch(err){alert("Gagal menghapus data: "+friendlyError(err));}}
+ if(del){if(currentProfile?.role!=="admin")return;const id=del.dataset.studentDelete;const record=studentRecords.find(x=>x.id===id);if(!record)return;const sal=Number(record.saldo)||0;if(!confirm(`Hapus data santri ${record.name} (NISN ${record.nisn||"-"})?`+(sal>0?`\n\nPERINGATAN: santri ini masih memiliki saldo ${rupiah(sal)}.`:"")+`\n\nTindakan ini tidak dapat dibatalkan.`))return;try{await deleteDoc(doc(db,"santri",id));setStudentMessage("Data santri "+record.name+" berhasil dihapus.");}catch(err){alert("Gagal menghapus data: "+friendlyError(err));}}
 });
 
 
 // IMPOR / TEMPLATE EXCEL DATA SANTRI (khusus Admin)
 const STUDENT_COLUMNS=[
  // [judul kolom, field Firestore, panjang maksimum, contoh, lebar]
- ["Nama Lengkap *","name",120,"Ahmad Fauzi",28],["NIS *","nis",40,"2027001",14],["Kelas *","kelas",50,"VII A",10],
- ["NISN","nisn",30,"0123456789",14],["Jenis Kelamin (L/P)","jenisKelamin",20,"L",18],["Tempat Lahir","tempatLahir",100,"Yogyakarta",16],
+ ["Nama Lengkap *","name",120,"Ahmad Fauzi",28],["NISN *","nisn",30,"0123456789",14],["Kelas *","kelas",50,"VII A",10],
+ ["Jenis Kelamin (L/P)","jenisKelamin",20,"L",18],["Tempat Lahir","tempatLahir",100,"Yogyakarta",16],
  ["Tanggal Lahir (TTTT-BB-HH)","tanggalLahir",20,"2013-05-17",26],["Tanggal Masuk (TTTT-BB-HH)","tanggalMasuk",20,"2026-07-13",27],
  ["Status","statusSantri",20,"Aktif",10],["Kamar / Asrama","asrama",80,"Asrama A",16],["Alamat Santri","alamat",300,"Jl. Contoh No. 1",30],
  ["Nama Ayah","namaAyah",120,"Budi",20],["Nama Ibu","namaIbu",120,"Siti",20],["Nama Wali","namaWali",120,"",20],
@@ -1414,14 +1413,14 @@ function downloadStudentTemplate(){
  if(currentProfile?.role!=="admin"||!xlsxReady())return;
  const X=window.XLSX;
  const ws=X.utils.aoa_to_sheet([STUDENT_COLUMNS.map(c=>c[0])]);
- // Kolom NIS, NISN, tanggal, dan HP diberi format Teks agar angka 0 di depan tidak hilang.
- const textFields=["nis","nisn","tanggalLahir","tanggalMasuk","teleponWali"];
+ // Kolom NISN, tanggal, dan HP diberi format Teks agar angka 0 di depan tidak hilang.
+ const textFields=["nisn","tanggalLahir","tanggalMasuk","teleponWali"];
  STUDENT_COLUMNS.forEach((c,col)=>{if(!textFields.includes(c[1]))return;for(let r=1;r<=500;r++)ws[X.utils.encode_cell({r,c:col})]={t:"s",v:"",z:"@"};});
  ws["!ref"]=X.utils.encode_range({s:{r:0,c:0},e:{r:500,c:STUDENT_COLUMNS.length-1}});
  ws["!cols"]=STUDENT_COLUMNS.map(c=>({wch:c[4]}));
  const guide=X.utils.aoa_to_sheet([
   ["PETUNJUK PENGISIAN"],["1. Isi data di sheet 'Data Santri', satu santri per baris, mulai baris ke-2."],
-  ["2. Kolom bertanda * wajib diisi. NIS tidak boleh sama."],["3. Jangan mengubah judul kolom."],
+  ["2. Kolom bertanda * wajib diisi. NISN tidak boleh sama."],["3. Jangan mengubah judul kolom."],
   ["4. Jenis Kelamin: L atau P. Status: Aktif, Cuti, Alumni, atau Nonaktif (kosong = Aktif)."],
   ["5. Tanggal: TTTT-BB-HH (2013-05-17) atau HH/BB/TTTT (17/05/2013)."],
   ["6. Saldo Awal berupa angka bulat tanpa desimal (kosong = 0)."],[`7. Maksimal ${IMPORT_MAX_ROWS} santri per file.`],
@@ -1463,7 +1462,7 @@ function parseStudentSheet(ws){
   const found=STUDENT_COLUMNS.find(col=>headerKey(col[0])===key);
   if(found&&columns[found[1]]===undefined)columns[found[1]]=c;
  }
- if(["name","nis","kelas"].some(f=>columns[f]===undefined))throw new Error("Judul kolom tidak sesuai. Gunakan file dari tombol Unduh Template.");
+ if(["name","nisn","kelas"].some(f=>columns[f]===undefined))throw new Error("Judul kolom tidak sesuai. Gunakan file dari tombol Unduh Template.");
  const rows=[],seen=new Set();
  for(let r=range.s.r+1;r<=range.e.r;r++){
   const data={},errors=[],filled=[];
@@ -1487,26 +1486,27 @@ function parseStudentSheet(ws){
   const status=["Aktif","Cuti","Alumni","Nonaktif"].find(x=>x.toLowerCase()===(data.statusSantri||"Aktif").toLowerCase());
   if(status)data.statusSantri=status;else errors.push("Status tidak dikenal");
   if(!data.name)errors.push("Nama wajib diisi");
-  if(!data.nis)errors.push("NIS wajib diisi");
+  if(!data.nisn)errors.push("NISN wajib diisi");
   if(!data.kelas)errors.push("Kelas wajib diisi");
-  const nisKey=data.nis.toLowerCase();
-  if(nisKey){if(seen.has(nisKey))errors.push("NIS ganda di dalam file");seen.add(nisKey);}
+  const nisKey=data.nisn.toLowerCase();
+  if(nisKey){if(seen.has(nisKey))errors.push("NISN ganda di dalam file");seen.add(nisKey);}
   rows.push({line:r+1,data,filled,errors});
   if(rows.length>IMPORT_MAX_ROWS)throw new Error(`Maksimal ${IMPORT_MAX_ROWS} santri per file.`);
  }
  if(!rows.length)throw new Error("Belum ada data santri di sheet 'Data Santri'.");
  return rows;
 }
-// Baca data terbaru dari server agar NIS yang sudah ada tidak terdobel.
+// Baca data terbaru dari server agar NISN yang sudah ada tidak terdobel.
+const nameKey=x=>"nama:"+String(x.name||"").trim().toLowerCase()+"|"+String(x.kelas||"").trim().toLowerCase();
 async function fetchStudentsByNis(){
  const snap=await getDocs(collection(db,"santri")),map=new Map();
- snap.docs.forEach(d=>{const key=String(d.data().nis||"").trim().toLowerCase();if(key)map.set(key,d.id);});
+ snap.docs.forEach(d=>{const key=String(d.data().nisn||"").trim().toLowerCase();if(key)map.set(key,d.id);else map.set(nameKey(d.data()),d.id);});
  return map;
 }
 function planImport(existing){
  const update=$("importUpdateExisting").checked;
  return importRowsData.map(row=>{
-  const id=existing.get(row.data.nis.toLowerCase());
+  const id=existing.get(row.data.nisn.toLowerCase())||existing.get(nameKey(row.data));
   const action=row.errors.length?"error":(id?(update?"update":"skip"):"new");
   return {...row,id,action};
  });
@@ -1514,11 +1514,11 @@ function planImport(existing){
 let importExisting=new Map();
 function renderImportPreview(){
  const plan=planImport(importExisting),count=a=>plan.filter(x=>x.action===a).length;
- const note={new:"Santri baru",update:"Akan diperbarui",skip:"Dilewati: NIS sudah ada"};
+ const note={new:"Santri baru",update:"Akan diperbarui",skip:"Dilewati: santri sudah ada"};
  $("importSummary").style.color="";
  $("importSummary").textContent=`${plan.length} baris dibaca: ${count("new")} baru, ${count("update")} diperbarui, ${count("skip")} dilewati, ${count("error")} bermasalah (tidak diimpor).`;
  // Baris bermasalah ditampilkan paling atas.
- $("importRows").innerHTML=[...plan].sort((a,b)=>(b.action==="error")-(a.action==="error")).map(x=>`<tr><td>${x.line}</td><td>${escapeHtml(x.data.name||"-")}</td><td>${escapeHtml(x.data.nis||"-")}</td><td>${escapeHtml(x.data.kelas||"-")}</td><td>${x.action==="new"?rupiah(x.data.saldo):"-"}</td><td style="color:${x.action==="error"?"#b4232c":"inherit"}">${escapeHtml(x.action==="error"?x.errors.join("; "):note[x.action])}</td></tr>`).join("");
+ $("importRows").innerHTML=[...plan].sort((a,b)=>(b.action==="error")-(a.action==="error")).map(x=>`<tr><td>${x.line}</td><td>${escapeHtml(x.data.name||"-")}</td><td>${escapeHtml(x.data.nisn||"-")}</td><td>${escapeHtml(x.data.kelas||"-")}</td><td>${x.action==="new"?rupiah(x.data.saldo):"-"}</td><td style="color:${x.action==="error"?"#b4232c":"inherit"}">${escapeHtml(x.action==="error"?x.errors.join("; "):note[x.action])}</td></tr>`).join("");
  const total=count("new")+count("update"),b=$("importConfirmButton");
  b.hidden=false;b.disabled=!total;b.textContent=total?`Impor ${total} Santri`:"Tidak ada yang diimpor";
 }
@@ -1599,7 +1599,7 @@ function renderFinancialReport(){
  const currentBalance=balances.reduce((sum,s)=>sum+(Number(s.saldo)||0),0);
  $("reportCurrentBalance").textContent=rupiah(currentBalance);
  const balanceRows=$("reportBalanceRows");
- if(balanceRows)balanceRows.innerHTML=balances.map(s=>`<tr><td>${escapeHtml(s.name||"-")}</td><td>${escapeHtml(s.nis||"-")}</td><td>${escapeHtml(s.kelas||"-")}</td><td><b>${rupiah(Number(s.saldo)||0)}</b></td></tr>`).join("")||'<tr><td colspan="4" class="empty">Tidak ada data saldo santri.</td></tr>';
+ if(balanceRows)balanceRows.innerHTML=balances.map(s=>`<tr><td>${escapeHtml(s.name||"-")}</td><td>${escapeHtml(s.nisn||"-")}</td><td>${escapeHtml(s.kelas||"-")}</td><td><b>${rupiah(Number(s.saldo)||0)}</b></td></tr>`).join("")||'<tr><td colspan="4" class="empty">Tidak ada data saldo santri.</td></tr>';
  const parts=[];if(start)parts.push("Mulai "+start);if(end)parts.push("Sampai "+end);
  if(chosenStudent){const student=studentRecords.find(s=>s.id===chosenStudent);if(student)parts.push("Santri: "+student.name);}
  $("reportFilterMessage").textContent=parts.length?"Filter aktif: "+parts.join(" • "):"Menampilkan seluruh transaksi.";
@@ -1696,7 +1696,7 @@ async function loadTransferStudent(){
  if(!currentProfile.studentId)throw new Error("Akun Wali Santri belum terhubung ke data anak. Hubungi Admin.");
  const snap=await getDoc(doc(db,"santri",currentProfile.studentId));
  if(!snap.exists())throw new Error("Data santri yang terhubung tidak ditemukan.");
- const st=snap.data();$("transferStudentName").value=st.name||"";$("transferStudentNis").value=st.nis||"";
+ const st=snap.data();$("transferStudentName").value=st.name||"";$("transferStudentNis").value=st.nisn||"";
 }
 window.loadTransferRequests=async function(){
  if(!auth.currentUser||!currentProfile)return;
@@ -1734,7 +1734,7 @@ $("submitTransferButton")?.addEventListener("click",async()=>{
   const uploaded=await response.json();if(!response.ok||!uploaded.secure_url)throw new Error(uploaded.error?.message||"Cloudinary gagal menerima foto.");
   setTransferMessage("Foto berhasil diunggah. Menyimpan pengajuan...");
   const studentSnap=await getDoc(doc(db,"santri",currentProfile.studentId));if(!studentSnap.exists())throw new Error("Data santri tidak ditemukan.");
-  await addDoc(collection(db,"transferRequests"),{parentUid:auth.currentUser.uid,parentName:currentProfile.name||auth.currentUser.displayName||auth.currentUser.email||"Wali Santri",studentId:currentProfile.studentId,studentName:studentSnap.data().name||$("transferStudentName").value,studentNis:studentSnap.data().nis||"",amount,transferDate:date,bank,note,proofUrl:uploaded.secure_url,proofPublicId:uploaded.public_id||"",proofProvider:"cloudinary",status:"pending",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
+  await addDoc(collection(db,"transferRequests"),{parentUid:auth.currentUser.uid,parentName:currentProfile.name||auth.currentUser.displayName||auth.currentUser.email||"Wali Santri",studentId:currentProfile.studentId,studentName:studentSnap.data().name||$("transferStudentName").value,studentNisn:studentSnap.data().nisn||"",amount,transferDate:date,bank,note,proofUrl:uploaded.secure_url,proofPublicId:uploaded.public_id||"",proofProvider:"cloudinary",status:"pending",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
   $("transferAmount").value="";$("transferBank").value="";$("transferNote").value="";$("transferProofFile").value="";setTransferMessage("Pengajuan berhasil dikirim. Menunggu pemeriksaan Admin/Pengurus.");await window.loadTransferRequests();
  }catch(e){console.error("[Transfer] Pengajuan gagal",e);setTransferMessage("Pengajuan belum tersimpan: "+friendlyError(e)+". Jika foto sudah terunggah, file tetap berada di Cloudinary.",true);}
  finally{btn.disabled=false;}
@@ -1852,7 +1852,7 @@ window.loadUserManagement=async function(){
   body.innerHTML=users.map(u=>{
    const role=u.role||"pengurus",status=u.status||"-";
    const roleOptions='<option value="pengurus" '+(role==="pengurus"?'selected':'')+'>Pengurus</option><option value="wali_santri" '+(role==="wali_santri"?'selected':'')+'>Wali Santri</option>';
-   const studentOptions='<option value="">Pilih santri</option>'+students.map(st=>`<option value="${escapeHtml(st.id)}" ${u.studentId===st.id?'selected':''}>${escapeHtml(st.name||'-')} — NIS ${escapeHtml(st.nis||'-')}</option>`).join('');
+   const studentOptions='<option value="">Pilih santri</option>'+students.map(st=>`<option value="${escapeHtml(st.id)}" ${u.studentId===st.id?'selected':''}>${escapeHtml(st.name||'-')} — NISN ${escapeHtml(st.nisn||'-')}</option>`).join('');
    return `<tr data-user-row="${escapeHtml(u.id)}"><td>${escapeHtml(u.name||'-')}</td><td>${escapeHtml(u.email||'-')}</td><td><span class="pill">${escapeHtml(status)}</span></td><td><select data-user-role style="min-width:125px;padding:8px;border:1px solid #d8deea;border-radius:7px">${roleOptions}</select></td><td><select data-user-student style="min-width:190px;padding:8px;border:1px solid #d8deea;border-radius:7px" ${role==='wali_santri'?'':'disabled'}>${studentOptions}</select></td><td><button class="btn gold" type="button" data-save-user="${escapeHtml(u.id)}">Simpan</button></td></tr>`;
   }).join('');
   body.querySelectorAll('[data-user-row]').forEach(row=>{const r=row.querySelector('[data-user-role]'),st=row.querySelector('[data-user-student]');r.addEventListener('change',()=>{st.disabled=r.value!=="wali_santri";});});
@@ -1871,7 +1871,7 @@ async function saveManagedUser(uid){
   const update={role,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid};
   if(role==="wali_santri"){
    const st=await getDoc(doc(db,"santri",studentId));if(!st.exists())throw new Error("Data santri yang dipilih tidak ditemukan.");
-   update.studentId=studentId;update.studentNis=String(st.data().nis||"");
+   update.studentId=studentId;update.studentNisn=String(st.data().nisn||"");
   }
   await updateDoc(doc(db,"users",uid),update);
   alert("Pengaturan akun berhasil disimpan.");await loadUserManagement();
@@ -1888,7 +1888,7 @@ window.loadAccessRequests=async function(){
   const snap=await getDocs(collection(db,"accessRequests"));
   if(snap.empty){tbody.innerHTML='<tr><td colspan="7" class="empty">Belum ada permintaan akses.</td></tr>';return;}
   const docs=[...snap.docs].sort((a,b)=>{const ta=a.data().requestedAt?.toMillis?.()||0;const tb=b.data().requestedAt?.toMillis?.()||0;return tb-ta;});
-  tbody.innerHTML=docs.map(d=>{const x=d.data();const requestedRole=x.requestedRole||x.approvedRole||"pengurus";const status=x.status||"tidak diketahui";const label=status==="pending"?"Menunggu":status==="approved"?"Disetujui":status==="rejected"?"Ditolak":status;const actions=status==="pending"?`<select id="role-${d.id}"><option value="pengurus" ${requestedRole==="pengurus"?"selected":""}>Pengurus</option><option value="wali_santri" ${requestedRole==="wali_santri"?"selected":""}>Wali Santri</option></select> <button class="btn gold" data-approve="${d.id}">Setujui</button> <button class="btn light" data-reject="${d.id}">Tolak</button>`:"-";return `<tr><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.email)}</td><td>${x.requestedAt?.toDate?x.requestedAt.toDate().toLocaleDateString("id-ID"):"-"}</td><td><span class="pill ${status==="pending"?"pending":""}">${escapeHtml(label)}</span></td><td>${escapeHtml(requestedRole==="wali_santri"?"Wali Santri":"Pengurus")}</td><td>${escapeHtml(x.nis||"-")}</td><td>${actions}</td></tr>`;}).join("");
+  tbody.innerHTML=docs.map(d=>{const x=d.data();const requestedRole=x.requestedRole||x.approvedRole||"pengurus";const status=x.status||"tidak diketahui";const label=status==="pending"?"Menunggu":status==="approved"?"Disetujui":status==="rejected"?"Ditolak":status;const actions=status==="pending"?`<select id="role-${d.id}"><option value="pengurus" ${requestedRole==="pengurus"?"selected":""}>Pengurus</option><option value="wali_santri" ${requestedRole==="wali_santri"?"selected":""}>Wali Santri</option></select> <button class="btn gold" data-approve="${d.id}">Setujui</button> <button class="btn light" data-reject="${d.id}">Tolak</button>`:"-";return `<tr><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.email)}</td><td>${x.requestedAt?.toDate?x.requestedAt.toDate().toLocaleDateString("id-ID"):"-"}</td><td><span class="pill ${status==="pending"?"pending":""}">${escapeHtml(label)}</span></td><td>${escapeHtml(requestedRole==="wali_santri"?"Wali Santri":"Pengurus")}</td><td>${escapeHtml(x.nisn?x.nisn+(x.namaAnak?" ("+x.namaAnak+")":""):"-")}</td><td>${actions}</td></tr>`;}).join("");
   tbody.querySelectorAll("[data-approve]").forEach(btn=>btn.addEventListener("click",()=>approveRequest(btn.dataset.approve)));
   tbody.querySelectorAll("[data-reject]").forEach(btn=>btn.addEventListener("click",()=>rejectRequest(btn.dataset.reject)));
  }catch(err){tbody.innerHTML=`<tr><td colspan="7" class="empty">Gagal memuat permintaan: ${escapeHtml(friendlyError(err))}</td></tr>`;}
@@ -1900,10 +1900,13 @@ async function approveRequest(uid){
   const reqRef=doc(db,"accessRequests",uid);const req=await getDoc(reqRef);if(!req.exists())throw new Error("Permintaan tidak ditemukan.");
   const x=req.data();const userData={uid,email:x.email,name:x.name,role,status:"approved",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid};
   if(role==="wali_santri"){
-   if(!String(x.nis||"").trim())throw new Error("NIS anak belum diisi. Minta Wali Santri mengirim ulang permintaan dengan NIS.");
-   const studentSnap=await getDocs(query(collection(db,"santri"),where("nis","==",String(x.nis).trim())));
-   if(studentSnap.size!==1)throw new Error(studentSnap.empty?"NIS anak tidak ditemukan di Data Santri. Periksa NIS sebelum menyetujui.":"NIS anak ditemukan lebih dari satu. Perbaiki data santri agar NIS unik.");
-   userData.studentId=studentSnap.docs[0].id;userData.studentNis=String(x.nis).trim();
+   const value=String(x.nisn||"").trim();
+   if(!value)throw new Error("NISN anak belum diisi. Minta Wali Santri mengirim ulang NISN.");
+   const studentSnap=await getDocs(query(collection(db,"santri"),where("nisn","==",value)));
+   if(studentSnap.size!==1)throw new Error(studentSnap.empty?"NISN anak tidak ditemukan di Data Santri.":"NISN dipakai lebih dari satu santri. Perbaiki datanya.");
+   userData.studentId=studentSnap.docs[0].id;userData.studentNisn=value;
+   const norm=v=>String(v||"").trim().replace(/\s+/g," ").toLowerCase();
+   if(x.namaAnak&&norm(x.namaAnak)!==norm(studentSnap.docs[0].data().name))throw new Error("Nama anak tidak cocok dengan NISN. Diisi: "+x.namaAnak);
   }
   await setDoc(doc(db,"users",uid),userData);
   await updateDoc(reqRef,{status:"approved",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid,approvedRole:role});
@@ -1915,4 +1918,3 @@ async function rejectRequest(uid){if(currentProfile?.role!=="admin")return;if(!c
 
 </body>
 </html>
-```
