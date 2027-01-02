@@ -368,7 +368,7 @@ main{position:fixed;inset:0;transform:translateX(100%);transition:transform .25s
 
 <section id="login" class="hidden">
 <div class="card">
-<div class="logo"></div>
+<div class="logo"><center>      <img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png' style='max-width: 100%; height: auto;'/> </center></div>
 <h1>ChatDeHa</h1>
 <p class="sub">Fasilitas silaturohim antar wali santri Darul Hikam</p>
 <form id="form">
@@ -624,7 +624,7 @@ const ref=userRef(u.uid),s=await getDoc(ref),d=s.exists()?s.data():{};
 const fill={uid:u.uid,email:u.email,lastSeen:serverTimestamp()};
 if(!d.name)fill.name=u.displayName||u.email.split("@")[0];
 if(d.photoURL===undefined)fill.photoURL=u.photoURL||"";
-if(d.bio===undefined)fill.bio="Halo! Saya pakai ChatDeHa.";
+if(d.bio===undefined)fill.bio="Halo! Saya pakai ChatKu.";
 if(!s.exists())fill.createdAt=serverTimestamp();
 await setDoc(ref,fill,{merge:true});
 return(await getDoc(ref)).data();
@@ -2252,7 +2252,7 @@ const annUnread=()=>annList.filter(a=>(a.createdAt?.toMillis?.()||Date.now())>an
 const annSig=()=>annList.length+"|"+annUnread()+"|"+(annList[0]?.id||"")+"|"+annOpen;
 (function(){
 const v=document.createElement("div");v.id="annView";v.className="hidden";
-v.innerHTML='<div class="head"><button class="icon back" id="annBack" type="button" style="display:block">←</button><div class="who" style="cursor:default"><div class="av ann"><img alt='Kaligrafi Arab gaya Dewani المعهد الاسلامي السلفى دارالحكم' src='https://www.image2url.com/r2/default/files/1797298923801-c7897921-965c-4344-be28-52514a021bb6.png' style='max-width: 40%; height: auto;'/></div><div style="min-width:0"><b>'+ANN_NAME+' <span class="vf">✔</span></b><div class="st">Akun resmi • Pemberitahuan</div></div></div></div><div id="annList"></div><div id="annNote">Hanya pengelola pesantren yang dapat mengirim pengumuman di saluran ini.</div><div id="annComposer" class="hidden"><div id="annFileInfo" class="hidden"></div><input class="in-f" id="annTitle" maxlength="80" placeholder="Judul pengumuman (opsional)" autocomplete="off"><div class="annrow"><button class="attach" type="button" id="annImgBtn" title="Lampirkan gambar">🖼️</button><input type="file" id="annFileIn" accept="image/*" hidden><textarea id="annText" rows="2" maxlength="2000" placeholder="Tulis pengumuman untuk semua pengguna..."></textarea><button class="send" type="button" id="annSend" title="Kirim ke semua pengguna">➤</button></div></div>';
+v.innerHTML='<div class="head"><button class="icon back" id="annBack" type="button" style="display:block">←</button><div class="who" style="cursor:default"><div class="av ann">🕌</div><div style="min-width:0"><b>'+ANN_NAME+' <span class="vf">✔</span></b><div class="st">Akun resmi • Pemberitahuan</div></div></div></div><div id="annList"></div><div id="annNote">Hanya pengelola pesantren yang dapat mengirim pengumuman di saluran ini.</div><div id="annComposer" class="hidden"><div id="annFileInfo" class="hidden"></div><input class="in-f" id="annTitle" maxlength="80" placeholder="Judul pengumuman (opsional)" autocomplete="off"><div class="annrow"><button class="attach" type="button" id="annImgBtn" title="Lampirkan gambar">🖼️</button><input type="file" id="annFileIn" accept="image/*" hidden><textarea id="annText" rows="2" maxlength="2000" placeholder="Tulis pengumuman untuk semua pengguna..."></textarea><button class="send" type="button" id="annSend" title="Kirim ke semua pengguna">➤</button></div></div>';
 document.querySelector("main").appendChild(v);
 $("annBack").onclick=closeAnn;
 $("annImgBtn").onclick=()=>$("annFileIn").click();
