@@ -24,14 +24,13 @@ button{cursor:pointer;border:0;background:#eef1f6;font-weight:600}.gold{backgrou
 
 <section id="childView" class="card login" hidden>
 <h1 id="childTitle">Data Anak</h1><p id="childInfo"></p>
-<input id="nis" maxlength="40" placeholder="NIS anak">
 <input id="nisn" inputmode="numeric" maxlength="30" placeholder="NISN anak">
 <input id="childName" maxlength="120" placeholder="Nama lengkap anak">
 <button class="gold" id="childBtn">Lanjut</button><button data-logout>Keluar akun</button>
 </section>
 
 <section id="waitView" class="card login" hidden>
-<h1>Akses Belum Aktif</h1><p id="waitText"></p><button class="gold" id="resendBtn" hidden>Kirim ulang NIS</button><button data-logout>Keluar akun</button>
+<h1>Akses Belum Aktif</h1><p id="waitText"></p><button class="gold" id="resendBtn" hidden>Kirim ulang NISN</button><button data-logout>Keluar akun</button>
 </section>
 
 <section id="reportView" hidden>
@@ -74,12 +73,12 @@ act("resetBtn",async()=>{if(!email())return msg("Isi email dulu.",true);await se
 document.querySelectorAll("[data-logout]").forEach(b=>b.onclick=()=>signOut(auth));
 
 const wait=t=>{msg();$("resendBtn").hidden=true;$("waitText").textContent=t;show("waitView");};
-function childForm(title,info,withNis=false){msg();$("nis").hidden=!withNis;$("childTitle").textContent=title;$("childInfo").textContent=info;show("childView");}
+function childForm(title,info){msg();$("childTitle").textContent=title;$("childInfo").textContent=info;show("childView");}
 const key=()=>"anak:"+auth.currentUser.uid;
 const matches=(nisn,name)=>norm(student.nisn)===norm(nisn)&&norm(student.name)===norm(name);
 
 onAuthStateChanged(auth,user=>{
- stop();request=profile=student=null;txs=[];verified=false;$("list").innerHTML="";$("nis").value=$("nisn").value=$("childName").value=$("password").value="";
+ stop();request=profile=student=null;txs=[];verified=false;$("list").innerHTML="";$("nisn").value=$("childName").value=$("password").value="";
  if(!user){msg();show("loginView");return;}
  msg("Memuat akun...");
  let linked=null,watching=false;
@@ -102,17 +101,17 @@ function watchRequest(uid){
  stops.push(onSnapshot(doc(db,"accessRequests",uid),snap=>{
   if(profile)return;
   request=snap.exists()?snap.data():null;
-  if(!request)return childForm("Daftarkan Anak","Isi NIS atau NISN, dan nama anak. Admin akan memeriksa sebelum laporan bisa dibuka.",true);
+  if(!request)return childForm("Daftarkan Anak","Isi NISN dan nama anak. Admin akan memeriksa sebelum laporan bisa dibuka.");
   if(request.requestedRole!=="wali_santri")return wait("Akun ini terdaftar sebagai permintaan Pengurus. Hubungi Admin.");
   const rejected=request.status==="rejected";
   if(!rejected&&request.status!=="pending")return wait("Akun belum aktif. Hubungi Admin.");
-  wait((rejected?"Permintaan ditolak. Periksa data anak lalu kirim ulang.":"Menunggu persetujuan Admin. Halaman ini terbuka otomatis setelah disetujui.")+` Data terkirim: NIS ${request.nis||"-"}, NISN ${request.nisn||"-"}.`);
+  wait((rejected?"Permintaan ditolak. Periksa data anak lalu kirim ulang.":"Menunggu persetujuan Admin. Halaman ini terbuka otomatis setelah disetujui.")+` Data terkirim: NISN ${request.nisn||"-"}.`);
   $("resendBtn").hidden=false;
  },fail));
 }
 $("resendBtn").onclick=()=>{
- childForm("Kirim Ulang NIS","Perbaiki data anak, lalu tekan Lanjut.",true);
- $("nis").value=request?.nis||"";$("nisn").value=request?.nisn||"";$("childName").value=request?.namaAnak||"";
+ childForm("Kirim Ulang NISN","Perbaiki data anak, lalu tekan Lanjut.");
+ $("nisn").value=request?.nisn||"";$("childName").value=request?.namaAnak||"";
 };
 
 function watchStudent(id){
@@ -134,15 +133,14 @@ function watchStudent(id){
 
 act("childBtn",async()=>{
  const nisn=$("nisn").value.trim(),name=$("childName").value.trim(),user=auth.currentUser;
- const nis=$("nis").value.trim();
- if(profile?(!nisn||!name):(!(nis||nisn)||!name))return msg(profile?"NISN dan nama anak wajib diisi.":"Isi NIS atau NISN, dan nama anak.",true);
+ if(!nisn||!name)return msg("NISN dan nama anak wajib diisi.",true);
  if(profile){
   if(!student||!matches(nisn,name))return msg("NISN atau nama anak tidak cocok.",true);
   try{localStorage.setItem(key(),JSON.stringify({nisn,name}));}catch(_){}
   verified=true;stop();const id=profile.studentId;watchStudent(id);
  }else{
   const ref=doc(db,"accessRequests",user.uid);
-  const data={uid:user.uid,name:user.displayName||user.email,email:user.email||"",requestedRole:"wali_santri",nis,nisn,namaAnak:name,status:"pending",requestedAt:serverTimestamp()};
+  const data={uid:user.uid,name:user.displayName||user.email,email:user.email||"",requestedRole:"wali_santri",nisn,namaAnak:name,status:"pending",requestedAt:serverTimestamp()};
   await (request?updateDoc(ref,data):setDoc(ref,data));
   msg("Data terkirim. Menunggu persetujuan Admin.");
  }
