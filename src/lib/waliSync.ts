@@ -1,7 +1,7 @@
 // Menyalin absensi guru (users/{uid}/log_absensi) ke koleksi wali_absensi
 // yang dibaca Portal Wali. Berjalan dari browser, tanpa Cloud Functions.
 import { collection, doc, getDoc, getDocsFromServer, onSnapshot, query, setDoc, where, writeBatch } from "firebase/firestore";
-import { firestore } from "./firebase";
+import { firestore, isAdminUser } from "./firebase";
 
 export const normNisn = (v: unknown) => {
   const s = String(v ?? "").replace(/\s/g, "");
@@ -36,7 +36,8 @@ async function indexSiswa(uid: string, students: Row[]) {
 }
 
 async function reconcile(uid: string, logs: Row[], students: Row[], mirrors: Row[]): Promise<SyncResult> {
-  await indexSiswa(uid, students);
+  // Indeks wali hanya ditulis admin, pemilik data murid.
+  if (isAdminUser()) await indexSiswa(uid, students);
   const byId = new Map(students.map((s) => [String(s.id), s]));
   const byNisn = new Map(students.map((s) => [String(s.nisn), s]));
   const old = new Map(mirrors.map((m) => [m.id, m]));
@@ -110,7 +111,7 @@ export function startWaliSync(uid: string, onStatus: (message: string) => void) 
 
   const unsubs = [
     listen("logs", collection(firestore, "users", uid, "log_absensi")),
-    listen("students", collection(firestore, "users", uid, "data_siswa")),
+    listen("students", collection(firestore, "data_siswa")),
     listen("mirrors", mirrorQuery(uid)),
   ];
   return () => { stopped = true; clearTimeout(timer); unsubs.forEach((u) => u()); };
@@ -123,10 +124,10 @@ export async function syncSemua(adminUid: string, approvals: Row[]) {
   const teachers = new Set([adminUid, ...approvals.filter((a) => a.role !== "WALI" && a.status === "AKTIF").map((a) => a.id)]);
   let total = 0;
   const missing: string[] = [];
+  const students = await getDocsFromServer(collection(firestore, "data_siswa"));
   for (const uid of teachers) {
-    const [logs, students, mirrors] = await Promise.all([
+    const [logs, mirrors] = await Promise.all([
       getDocsFromServer(collection(firestore, "users", uid, "log_absensi")),
-      getDocsFromServer(collection(firestore, "users", uid, "data_siswa")),
       getDocsFromServer(mirrorQuery(uid)),
     ]);
     const r = await reconcile(uid, rows(logs), rows(students), rows(mirrors));

@@ -37,6 +37,13 @@ service cloud.firestore {
         || (signedIn() && request.auth.uid == userId && isApproved());
     }
 
+    // Data murid bersama: dibaca semua guru aktif (bukan wali), diubah hanya oleh admin.
+    match /data_siswa/{siswaId} {
+      allow read: if isAdmin() || (isApproved()
+        && get(approvalPath(request.auth.uid)).data.get('role', '') != 'WALI');
+      allow write: if isAdmin();
+    }
+
     // Daftar tunggu & aktivasi akun
     match /user_approvals/{uid} {
       // pemohon hanya boleh melihat permohonannya sendiri; admin melihat semua

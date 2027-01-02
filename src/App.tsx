@@ -46,12 +46,15 @@ import { PengaturanView } from "./components/PengaturanView";
 import { ResetDatabaseView } from "./components/ResetDatabaseView";
 import { AktivasiAkunMenu } from "./components/AktivasiAkunMenu";
 import { startWaliSync } from "./lib/waliSync";
+import { notifySimpanError } from "./lib/swal";
 import { LoginView } from "./components/LoginView";
 
 import { 
   subscribeCollection, 
   subscribePengaturan, 
   batchSaveDocuments, 
+  isAdminUser,
+  migrateSiswaToShared,
   savePengaturan,
   logOut,
   onAuthUserChanged,
@@ -236,6 +239,15 @@ export default function App() {
     };
   }, [isAuthenticated, currentUid]);
 
+  // Admin: pindahkan data murid lama ke data bersama (hanya sekali)
+  useEffect(() => {
+    if (!isAuthenticated || !currentUid || !isAdminUser()) return;
+    migrateSiswaToShared(currentUid).catch((err) => {
+      console.error("Gagal memindahkan data murid:", err);
+      notifySimpanError("Data murid lama belum dipindahkan. Periksa koneksi dan Firestore Rules, lalu muat ulang.");
+    });
+  }, [isAuthenticated, currentUid]);
+
   // Kirim absensi ke Portal Wali secara otomatis
   const [waliSyncNotice, setWaliSyncNotice] = useState("");
   useEffect(() => {
@@ -255,17 +267,6 @@ export default function App() {
         config?.isDatabaseCleared === true
       ) {
         return;
-      }
-
-      // Seed Siswa if empty
-      if (siswaList.length === 0 && isConnected) {
-        const sampleSiswa: Siswa[] = [
-          { id: "1001", nisn: "0012345678", nama: "Ahmad Fulan", kelas: "VII A" },
-          { id: "1002", nisn: "0012345679", nama: "Siti Aminah", kelas: "VII A" },
-          { id: "1003", nisn: "0012345680", nama: "Budi Pratama", kelas: "VII B" },
-          { id: "1004", nisn: "0012345681", nama: "Rizky Febrian", kelas: "VII B" }
-        ];
-        await batchSaveDocuments(COLLECTIONS.SISWA, sampleSiswa, currentUid);
       }
 
       // Seed Mapel if empty
@@ -314,7 +315,7 @@ export default function App() {
       localStorage.setItem(`edadmin_database_cleared_${currentUid}`, "true");
     }
     setConfig((prev) => ({ ...prev, isDatabaseCleared: true }));
-    setSiswaList([]);
+    if (isAdminUser()) setSiswaList([]);
     setMapelList([]);
     setJadwalList([]);
     setAbsensiList([]);
@@ -483,7 +484,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === "siswa" && <KelolaSiswaView siswaList={siswaList} />}
+          {activeTab === "siswa" && <KelolaSiswaView siswaList={siswaList} canEdit={isAdminUser()} />}
 
           {activeTab === "kartu" && <CetakKartuQRView siswaList={siswaList} config={config} />}
 

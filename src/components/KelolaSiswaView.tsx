@@ -17,9 +17,10 @@ import {
 
 interface KelolaSiswaViewProps {
   siswaList: Siswa[];
+  canEdit: boolean;
 }
 
-export const KelolaSiswaView: React.FC<KelolaSiswaViewProps> = ({ siswaList }) => {
+export const KelolaSiswaView: React.FC<KelolaSiswaViewProps> = ({ siswaList, canEdit }) => {
   const [nisn, setNisn] = useState("");
   const [nama, setNama] = useState("");
   const [kelas, setKelas] = useState("");
@@ -207,9 +208,10 @@ export const KelolaSiswaView: React.FC<KelolaSiswaViewProps> = ({ siswaList }) =
               <Users className="w-5 h-5 text-blue-600" />
               Kelola Master Data Siswa
             </h2>
-            <p className="text-xs text-slate-500">Kelola daftar seluruh siswa, NISN, dan kelas untuk administrasi guru.</p>
+            <p className="text-xs text-slate-500">{canEdit ? "Kelola daftar seluruh siswa, NISN, dan kelas untuk administrasi guru." : "Data murid dikelola Admin dan dapat dilihat semua guru."}</p>
           </div>
 
+          {canEdit && (
           <div className="flex items-center space-x-2">
             <button
               onClick={downloadTemplate}
@@ -225,6 +227,7 @@ export const KelolaSiswaView: React.FC<KelolaSiswaViewProps> = ({ siswaList }) =
               <input type="file" accept=".xlsx, .xls" className="hidden" onChange={handleFileUpload} />
             </label>
           </div>
+          )}
         </div>
 
         {statusMsg && (
@@ -241,6 +244,7 @@ export const KelolaSiswaView: React.FC<KelolaSiswaViewProps> = ({ siswaList }) =
         )}
 
         {/* Form Tambah Manual */}
+        {canEdit && (
         <form onSubmit={handleAddSiswa} className="bg-slate-50 dark:bg-slate-950/50 p-4 rounded-xl border border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">NISN *</label>
@@ -285,6 +289,7 @@ export const KelolaSiswaView: React.FC<KelolaSiswaViewProps> = ({ siswaList }) =
             </div>
           </div>
         </form>
+        )}
       </div>
 
       {/* Student List Table & Search Filter */}
@@ -324,20 +329,20 @@ export const KelolaSiswaView: React.FC<KelolaSiswaViewProps> = ({ siswaList }) =
                 <th className="p-3">NISN</th>
                 <th className="p-3">Nama Lengkap</th>
                 <th className="p-3 text-center">Kelas</th>
-                <th className="p-3 text-center w-20">Aksi</th>
+                {canEdit && <th className="p-3 text-center w-20">Aksi</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
               {!selectedKelasFilter ? (
                 <tr>
-                  <td colSpan={5} className="p-10 text-center text-slate-500 font-bold bg-slate-50/50 dark:bg-slate-900/30">
+                  <td colSpan={canEdit ? 5 : 4} className="p-10 text-center text-slate-500 font-bold bg-slate-50/50 dark:bg-slate-900/30">
                     <Users className="w-8 h-8 text-blue-500 mx-auto mb-2 opacity-60" />
                     <p className="text-xs">Silakan pilih kelas pada dropdown filter di atas untuk menampilkan daftar siswa.</p>
                   </td>
                 </tr>
               ) : filteredList.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-slate-400">
+                  <td colSpan={canEdit ? 5 : 4} className="p-8 text-center text-slate-400">
                     Tidak ada data siswa ditemukan untuk Kelas {selectedKelasFilter}.
                   </td>
                 </tr>
@@ -352,6 +357,7 @@ export const KelolaSiswaView: React.FC<KelolaSiswaViewProps> = ({ siswaList }) =
                         {s.kelas}
                       </span>
                     </td>
+                    {canEdit && (
                     <td className="p-3 text-center">
                       <div className="flex items-center justify-center space-x-1">
                         <button
@@ -370,6 +376,7 @@ export const KelolaSiswaView: React.FC<KelolaSiswaViewProps> = ({ siswaList }) =
                         </button>
                       </div>
                     </td>
+                    )}
                   </tr>
                 ))
               )}
