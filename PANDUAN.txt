@@ -9,7 +9,3 @@ Pasang
 Pakai
 1. Admin membuka Admin PKBM, lalu menekan tombol kirim absensi (mengisi siswa_index dan riwayat).
 2. Wali daftar, verifikasi email, lalu mengisi NISN dan nama lengkap anak. Tidak perlu persetujuan admin.
-
-Chat
-1. Tambahkan isi firestore-chat.rules ke Firestore Rules Anda, lalu Publish.
-2. Chat admin memakai dokumen wali_chats dengan participants berisi "admin". Admin PKBM perlu membaca koleksi ini untuk membalas.
