@@ -6,10 +6,11 @@ import { notifySimpanSuccess, notifySimpanError } from "../lib/swal";
 
 interface PengaturanViewProps {
   config: Pengaturan;
+  canEdit: boolean;
   onNavigateToReset?: () => void;
 }
 
-export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNavigateToReset }) => {
+export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, canEdit, onNavigateToReset }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState<Pengaturan>({
     Nama_Guru: "",
@@ -71,10 +72,12 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNaviga
           </h2>
           <p className="text-xs text-slate-500">
             Data ini digunakan secara otomatis pada Kop Surat Laporan PDF, Kartu Pelajar, dan Nama Penandatangan.
+            {!canEdit && " Hanya Admin yang bisa mengubah."}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit}>
+          <fieldset disabled={!canEdit} className="space-y-6 min-w-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Box 1: Identitas Guru */}
             <div className="p-5 bg-slate-50 dark:bg-slate-950/50 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
@@ -272,6 +275,7 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNaviga
             </div>
           </div>
 
+          {canEdit && (
           <div className="flex justify-end">
             <button
               type="submit"
@@ -281,6 +285,8 @@ export const PengaturanView: React.FC<PengaturanViewProps> = ({ config, onNaviga
               <span>Simpan Pengaturan ke Firebase</span>
             </button>
           </div>
+          )}
+          </fieldset>
         </form>
 
         {/* Zona Bahaya / Reset Total */}

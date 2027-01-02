@@ -44,6 +44,19 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Mapel dan pengaturan sekolah: dibaca semua guru aktif (bukan wali), diubah hanya oleh admin.
+    match /mapel/{mapelId} {
+      allow read: if isAdmin() || (isApproved()
+        && get(approvalPath(request.auth.uid)).data.get('role', '') != 'WALI');
+      allow write: if isAdmin();
+    }
+
+    match /pengaturan/{docId} {
+      allow read: if isAdmin() || (isApproved()
+        && get(approvalPath(request.auth.uid)).data.get('role', '') != 'WALI');
+      allow write: if isAdmin();
+    }
+
     // Daftar tunggu & aktivasi akun
     match /user_approvals/{uid} {
       // pemohon hanya boleh melihat permohonannya sendiri; admin melihat semua

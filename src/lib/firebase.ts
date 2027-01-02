@@ -273,10 +273,10 @@ export function isAdminUser(): boolean {
   return (auth.currentUser?.email || "").toLowerCase() === ADMIN_EMAIL;
 }
 
-// Data murid dipakai bersama oleh admin dan semua guru. Data lain tetap milik tiap akun.
+// Data murid dan mapel dipakai bersama. Data kerja lain tetap milik tiap akun.
 function colRefFor(collectionName: string, uid: string) {
-  return collectionName === COLLECTIONS.SISWA
-    ? collection(firestore, COLLECTIONS.SISWA)
+  return collectionName === COLLECTIONS.SISWA || collectionName === COLLECTIONS.MAPEL
+    ? collection(firestore, collectionName)
     : collection(firestore, "users", uid, collectionName);
 }
 
@@ -301,6 +301,34 @@ export async function migrateSiswaToShared(adminUid: string) {
     await batch.commit();
   }
   await setDoc(flagRef, { migratedAt: Date.now(), jumlah: todo.length });
+}
+
+/** Admin: salin sekali mapel dan pengaturan sekolah milik admin ke data bersama. */
+export async function migrateMapelPengaturanToShared(adminUid: string) {
+  const flagRef = doc(firestore, "app_meta", COLLECTIONS.MAPEL);
+  if (!(await getDoc(flagRef)).exists()) {
+    const legacy = await getDocsFromServer(collection(firestore, "users", adminUid, COLLECTIONS.MAPEL));
+    const batch = writeBatch(firestore);
+    legacy.docs.forEach((d) => batch.set(doc(firestore, COLLECTIONS.MAPEL, d.id), d.data(), { merge: true }));
+    batch.set(flagRef, { migratedAt: Date.now(), jumlah: legacy.size });
+    await batch.commit();
+  }
+
+  const sharedRef = doc(firestore, COLLECTIONS.PENGATURAN, "config");
+  if (!(await getDoc(sharedRef)).exists()) {
+    const own = await getDoc(doc(firestore, "users", adminUid, COLLECTIONS.PENGATURAN, "config"));
+    if (own.exists()) await setDoc(sharedRef, { ...pickSekolah(own.data()), updatedAt: Date.now() });
+  }
+}
+
+// Bagian pengaturan yang berlaku untuk seluruh guru
+const FIELD_SEKOLAH = [
+  "Pemerintah", "Nama_Sekolah", "Alamat_Sekolah", "Nama_Kepsek", "NIP_Kepsek",
+  "Tempat_Tanda_Tangan", "Logo_Kiri", "Logo_Kanan"
+];
+
+function pickSekolah(data: Record<string, any>) {
+  return Object.fromEntries(FIELD_SEKOLAH.filter((k) => data[k] !== undefined).map((k) => [k, data[k]]));
 }
 
 // Helpers for isolated local storage fallback when running in a remixed environment
@@ -479,9 +507,16 @@ export async function savePengaturan(config: Pengaturan, uid?: string) {
     return;
   }
 
+  if (!isAdminUser()) {
+    throw new Error("Pengaturan hanya bisa diubah oleh Admin.");
+  }
+
   try {
     const docRef = doc(firestore, "users", targetUid, COLLECTIONS.PENGATURAN, "config");
-    await setDoc(docRef, { ...config, updatedAt: Date.now(), userUid: targetUid }, { merge: true });
+    const batch = writeBatch(firestore);
+    batch.set(docRef, { ...config, updatedAt: Date.now(), userUid: targetUid }, { merge: true });
+    batch.set(doc(firestore, COLLECTIONS.PENGATURAN, "config"), { ...pickSekolah(config), updatedAt: Date.now() }, { merge: true });
+    await batch.commit();
     if (typeof window !== "undefined") {
       localStorage.setItem(`edadmin_pengaturan_isolated_${targetUid}`, JSON.stringify(config));
     }
@@ -489,6 +524,36 @@ export async function savePengaturan(config: Pengaturan, uid?: string) {
     console.error(`Error saving pengaturan for users/${targetUid}:`, err);
     throw err;
   }
+}
+
+// Guru: data sekolah mengikuti admin, nama dan NIP tetap milik guru itu sendiri.
+function subscribePengaturanGuru(callback: (config: Pengaturan) => void, uid: string) {
+  let own: Record<string, any> = {};
+  let shared: Record<string, any> = {};
+  const emit = () => {
+    // Abaikan nama dan NIP contoh bawaan aplikasi
+    const nama = own.Nama_Guru && own.Nama_Guru !== "Drs. Yefri Haryanto, M.Pd." ? own.Nama_Guru : auth.currentUser?.displayName || "";
+    const nip = own.NIP_Guru && own.NIP_Guru !== "19850312 201001 1 008" ? own.NIP_Guru : "";
+    callback({
+      ...pickSekolah(shared),
+      Nama_Guru: nama,
+      NIP_Guru: nip,
+      isDatabaseCleared: own.isDatabaseCleared === true
+    } as Pengaturan);
+  };
+  const onError = (error: any) => console.warn("Pengaturan tidak terbaca:", error?.message || error);
+  const stopOwn = onSnapshot(doc(firestore, "users", uid, COLLECTIONS.PENGATURAN, "config"), (snap) => {
+    own = snap.data() || {};
+    emit();
+  }, onError);
+  const stopShared = onSnapshot(doc(firestore, COLLECTIONS.PENGATURAN, "config"), (snap) => {
+    shared = snap.data() || {};
+    emit();
+  }, onError);
+  return () => {
+    stopOwn();
+    stopShared();
+  };
 }
 
 export function subscribePengaturan(callback: (config: Pengaturan) => void, uid?: string) {
@@ -512,6 +577,8 @@ export function subscribePengaturan(callback: (config: Pengaturan) => void, uid?
     }
     return () => {};
   }
+
+  if (!isAdminUser()) return subscribePengaturanGuru(callback, targetUid);
 
   const docRef = doc(firestore, "users", targetUid, COLLECTIONS.PENGATURAN, "config");
   return onSnapshot(
@@ -538,7 +605,7 @@ export async function clearAllDatabaseCollections(uid?: string) {
 
   const collectionsToClear = [
     ...(isAdminUser() ? [COLLECTIONS.SISWA] : []),
-    COLLECTIONS.MAPEL,
+    ...(isAdminUser() ? [COLLECTIONS.MAPEL] : []),
     COLLECTIONS.JADWAL,
     COLLECTIONS.LOG_ABSENSI,
     COLLECTIONS.DATA_NILAI,

@@ -14,9 +14,10 @@ import {
 
 interface KelolaMapelViewProps {
   mapelList: Mapel[];
+  canEdit: boolean;
 }
 
-export const KelolaMapelView: React.FC<KelolaMapelViewProps> = ({ mapelList }) => {
+export const KelolaMapelView: React.FC<KelolaMapelViewProps> = ({ mapelList, canEdit }) => {
   const [namaMapel, setNamaMapel] = useState("");
   const [semester, setSemester] = useState("Ganjil");
   const [tahunAjaran, setTahunAjaran] = useState("2026/2027");
@@ -103,9 +104,10 @@ export const KelolaMapelView: React.FC<KelolaMapelViewProps> = ({ mapelList }) =
             <BookOpen className="w-5 h-5 text-blue-600" />
             Kelola Mata Pelajaran
           </h2>
-          <p className="text-xs text-slate-500">Tambah dan kelola mata pelajaran yang diampu untuk semester berjalan.</p>
+          <p className="text-xs text-slate-500">{canEdit ? "Tambah dan kelola mata pelajaran yang diampu untuk semester berjalan." : "Mata pelajaran dikelola Admin."}</p>
         </div>
 
+        {canEdit && (
         <form
           onSubmit={handleAddMapel}
           className="bg-slate-50 dark:bg-slate-950/50 p-4 rounded-xl border border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-3"
@@ -155,6 +157,7 @@ export const KelolaMapelView: React.FC<KelolaMapelViewProps> = ({ mapelList }) =
             </div>
           </div>
         </form>
+        )}
 
         {/* Table */}
         <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
@@ -165,13 +168,13 @@ export const KelolaMapelView: React.FC<KelolaMapelViewProps> = ({ mapelList }) =
                 <th className="p-3">Mata Pelajaran</th>
                 <th className="p-3 text-center">Semester</th>
                 <th className="p-3 text-center">Tahun Ajaran</th>
-                <th className="p-3 text-center w-20">Aksi</th>
+                {canEdit && <th className="p-3 text-center w-20">Aksi</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
               {mapelList.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-slate-400">
+                  <td colSpan={canEdit ? 5 : 4} className="p-8 text-center text-slate-400">
                     Belum ada mata pelajaran terdaftar.
                   </td>
                 </tr>
@@ -186,6 +189,7 @@ export const KelolaMapelView: React.FC<KelolaMapelViewProps> = ({ mapelList }) =
                       </span>
                     </td>
                     <td className="p-3 text-center font-mono font-semibold">{m.tahunAjaran}</td>
+                    {canEdit && (
                     <td className="p-3 text-center">
                       <div className="flex items-center justify-center space-x-1">
                         <button
@@ -204,6 +208,7 @@ export const KelolaMapelView: React.FC<KelolaMapelViewProps> = ({ mapelList }) =
                         </button>
                       </div>
                     </td>
+                    )}
                   </tr>
                 ))
               )}
