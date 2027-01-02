@@ -1,21 +1,41 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a352b">
 <title>Laporan Walisantri Darul Hikam</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#17243b;--gold:#d9ad4b}*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#f4f6fa;color:var(--navy);font:14px system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:16px}.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 5px #0000000d}
-.login{max-width:420px;margin:24px auto}h1{font-size:20px;margin:0 0 6px}p{color:#657187;line-height:1.5}
-input,select,button{font:inherit;width:100%;padding:11px;border-radius:9px;border:1px solid #d8deea;margin-top:8px;background:#fff;color:var(--navy)}
-button{cursor:pointer;border:0;background:#eef1f6;font-weight:600}.gold{background:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.grid .card{margin:0}.grid b{display:block;font-size:20px;margin-top:6px}
-.red{color:#b4232c}.green{color:#1c7c4a}.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf0f5}.row small{display:block;color:#8792a5}
-.row b{white-space:nowrap}#msg{text-align:center;min-height:20px}
-</style></head><body><main>
+:root{--emerald:#0f4a3c;--deep:#0a352b;--gold:#c9a24b;--mist:#f2f6f1;--ink:#17322a;--line:#dde7df}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--mist);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:10;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2748%27%20height%3D%2748%27%20fill%3D%27none%27%20stroke%3D%27%23e3c476%27%20stroke-opacity%3D%27.22%27%3E%3Cpath%20d%3D%27M14%2014h20v20H14zM24%2010l14%2014-14%2014-14-14zM0%2024h10M38%2024h10M24%200v10M24%2038v10%27/%3E%3C/svg%3E"),var(--deep);color:#fff;border-bottom:3px solid var(--gold);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.bar{max-width:760px;margin:auto;display:flex;align-items:center;gap:12px}
+.bar img{width:42px;height:42px;border-radius:50%;background:#fff;object-fit:contain;border:2px solid var(--gold)}
+.bar div{flex:1;min-width:0;line-height:1.25}.bar strong{display:block;font:700 20px/1.3 Amiri,serif}.bar span{font-size:12px;color:#e9d7a6}
+.bar button{width:auto;margin:0;padding:8px 14px;font-size:13px;background:transparent;color:#fff;border:1px solid var(--gold)}
+main{max-width:760px;margin:auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+h1{font:700 24px/1.35 Amiri,serif;margin:0 0 6px;color:var(--emerald);overflow-wrap:anywhere}p{color:#56706a;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.login{max-width:420px;margin:20px auto;text-align:center;border-top:4px solid var(--gold);border-radius:120px 120px 14px 14px;padding:44px 20px 22px}
+.bismillah{font:24px Amiri,serif;color:var(--gold);margin:0 0 6px}
+input,select,button{font:inherit;font-size:16px;width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid #cbdad0;margin-top:10px;background:#fff;color:var(--ink)}
+button{cursor:pointer;font-weight:600;color:var(--emerald)}button:disabled{opacity:.6}
+.gold{background:var(--emerald);border-color:var(--emerald);color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats .card{margin:0;padding:14px;text-align:center;min-width:0}
+.stats b{display:block;font-size:clamp(16px,4.6vw,21px);margin-top:4px;overflow-wrap:anywhere}
+.stats .saldo{grid-column:1/-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2748%27%20height%3D%2748%27%20fill%3D%27none%27%20stroke%3D%27%23e3c476%27%20stroke-opacity%3D%27.22%27%3E%3Cpath%20d%3D%27M14%2014h20v20H14zM24%2010l14%2014-14%2014-14-14zM0%2024h10M38%2024h10M24%200v10M24%2038v10%27/%3E%3C/svg%3E"),var(--emerald);color:#e9d7a6;border:2px solid var(--gold);border-radius:110px 110px 14px 14px;padding:30px 14px 20px}
+.saldo b{font:700 clamp(28px,9vw,40px)/1.3 Amiri,serif;color:#fff}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.red{color:#a8352f}.green{color:#14724a}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row>div{min-width:0;overflow-wrap:anywhere}.row small{display:block;color:#6f857e}.row b{white-space:nowrap}#list{margin-top:8px}
+#msg{text-align:center;margin:0}#msg:not(:empty){margin-bottom:10px}#msg.red{color:#a8352f}
+</style></head><body>
+<header><div class="bar"><img src="https://www.image2url.com/r2/default/images/1797737365605-e146585c-d824-4a2f-8eb6-bf32e75fef94.png" alt="" onerror="this.hidden=true"><div><strong>Darul Hikam</strong><span>Laporan Walisantri</span></div><button id="headerLogout" data-logout hidden>Keluar</button></div></header>
+<main>
 <p id="msg" role="status">Memuat...</p>
 
 <section id="loginView" class="card login" hidden>
-<h1>Laporan Walisantri</h1><p>Masuk dengan akun yang sama seperti di aplikasi Keuangan Darul Hikam.</p>
+<div class="bismillah" lang="ar" dir="rtl">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</div><h1>Assalamu’alaikum</h1><p>Masuk dengan akun yang sama seperti di aplikasi Keuangan Darul Hikam.</p>
 <input id="email" type="email" placeholder="Email" autocomplete="email">
 <input id="password" type="password" placeholder="Kata sandi (min. 6 karakter)" autocomplete="current-password">
 <button class="gold" id="loginBtn">Masuk</button><button id="googleBtn">Masuk dengan Google</button>
@@ -34,12 +54,12 @@ button{cursor:pointer;border:0;background:#eef1f6;font-weight:600}.gold{backgrou
 </section>
 
 <section id="reportView" hidden>
-<div class="card"><h1 id="studentName"></h1><p id="studentInfo"></p><button data-logout>Keluar akun</button></div>
-<div class="grid">
-<div class="card">Saldo saat ini<b id="saldo"></b></div>
+<div class="card"><h1 id="studentName"></h1><p id="studentInfo"></p></div>
+<div class="stats">
+<div class="card saldo">Saldo saat ini<b id="saldo"></b></div>
 <div class="card">Pengeluaran<b class="red" id="totalOut"></b></div>
 <div class="card">Pemasukan<b class="green" id="totalIn"></b></div></div>
-<div class="card" style="margin-top:14px"><div class="grid">
+<div class="card" style="margin-top:14px"><div class="filters">
 <select id="month" aria-label="Bulan"></select>
 <select id="type" aria-label="Jenis"><option value="">Semua transaksi</option><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select></div>
 <div id="list"></div></div>
@@ -55,7 +75,7 @@ const rp=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maxim
 const norm=v=>String(v??"").trim().replace(/\s+/g," ").toLowerCase();
 let request=null,profile=null,student=null,txs=[],verified=false,stops=[];
 const msg=(t="",bad=false)=>{$("msg").textContent=t;$("msg").className=bad?"red":"";};
-const show=id=>["loginView","childView","waitView","reportView"].forEach(v=>$(v).hidden=v!==id);
+const show=id=>{["loginView","childView","waitView","reportView"].forEach(v=>$(v).hidden=v!==id);$("headerLogout").hidden=id==="loginView";};
 const stop=()=>{stops.forEach(f=>f());stops=[];};
 const fail=e=>{console.error(e);const c=e.code||"";msg(
  /invalid-credential|wrong-password|user-not-found/.test(c)?"Email atau kata sandi salah.":
