@@ -53,6 +53,7 @@ import {
   batchSaveDocuments, 
   isAdminUser,
   migrateSiswaToShared,
+  migrateMapelPengaturanToShared,
   savePengaturan,
   logOut,
   onAuthUserChanged,
@@ -241,12 +242,12 @@ export default function App() {
     };
   }, [isAuthenticated, currentUid]);
 
-  // Admin: pindahkan data murid lama ke data bersama (hanya sekali)
+  // Admin: pindahkan data lama ke data bersama (hanya sekali)
   useEffect(() => {
     if (!isAuthenticated || !currentUid || !isAdminUser()) return;
-    migrateSiswaToShared(currentUid).catch((err) => {
-      console.error("Gagal memindahkan data murid:", err);
-      notifySimpanError("Data murid lama belum dipindahkan. Periksa koneksi dan Firestore Rules, lalu muat ulang.");
+    Promise.all([migrateSiswaToShared(currentUid), migrateMapelPengaturanToShared(currentUid)]).catch((err) => {
+      console.error("Gagal memindahkan data bersama:", err);
+      notifySimpanError("Data lama admin belum dipindahkan. Periksa koneksi dan Firestore Rules, lalu muat ulang.");
     });
   }, [isAuthenticated, currentUid]);
 
@@ -271,17 +272,6 @@ export default function App() {
         return;
       }
 
-      // Seed Mapel if empty
-      if (mapelList.length === 0 && isConnected) {
-        const sampleMapel: Mapel[] = [
-          { id: "m1", namaMapel: "Informatika", semester: "Ganjil", tahunAjaran: "2026/2027" },
-          { id: "m2", namaMapel: "Matematika", semester: "Ganjil", tahunAjaran: "2026/2027" },
-          { id: "m3", namaMapel: "Bahasa Indonesia", semester: "Ganjil", tahunAjaran: "2026/2027" },
-          { id: "m4", namaMapel: "IPA Terpadu", semester: "Ganjil", tahunAjaran: "2026/2027" }
-        ];
-        await batchSaveDocuments(COLLECTIONS.MAPEL, sampleMapel, currentUid);
-      }
-
       // Seed Jadwal if empty
       if (jadwalList.length === 0 && isConnected) {
         const sampleJadwal: Jadwal[] = [
@@ -292,7 +282,7 @@ export default function App() {
       }
 
       // Save initial config personalized to Google account if empty
-      if (!config.Nama_Guru && isConnected) {
+      if (!config.Nama_Guru && isConnected && isAdminUser()) {
         let defaultName = DEFAULT_CONFIG.Nama_Guru;
         try {
           const userRaw = localStorage.getItem("edadmin_user");
@@ -318,7 +308,7 @@ export default function App() {
     }
     setConfig((prev) => ({ ...prev, isDatabaseCleared: true }));
     if (isAdminUser()) setSiswaList([]);
-    setMapelList([]);
+    if (isAdminUser()) setMapelList([]);
     setJadwalList([]);
     setAbsensiList([]);
     setNilaiList([]);
@@ -487,7 +477,7 @@ export default function App() {
 
           {activeTab === "kartu" && <CetakKartuQRView siswaList={siswaList} config={config} />}
 
-          {activeTab === "mapel" && <KelolaMapelView mapelList={mapelList} />}
+          {activeTab === "mapel" && <KelolaMapelView mapelList={mapelList} canEdit={isAdminUser()} />}
 
           {activeTab === "jadwal" && (
             <JadwalMengajarView
@@ -566,7 +556,8 @@ export default function App() {
           {activeTab === "pengaturan" && (
             <PengaturanView
               config={config}
-              onNavigateToReset={() => setActiveTab("resetdb")}
+              canEdit={isAdminUser()}
+              onNavigateToReset={isAdminUser() ? () => setActiveTab("resetdb") : undefined}
             />
           )}
 
