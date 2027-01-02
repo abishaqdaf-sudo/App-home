@@ -1,0 +1,23 @@
+// Tambahkan di firestore.rules (di dalam match /databases/{database}/documents { ... })
+// Sesuaikan isAdmin() dengan cara admin dikenali di Admin PKBM.
+function isAdmin(){ return request.auth != null && request.auth.token.email == "EMAIL_ADMIN@contoh.com"; }
+function verified(){ return request.auth != null && request.auth.token.email_verified == true; }
+
+match /wali_users/{uid} {
+  allow read: if verified();
+  allow write: if verified() && request.auth.uid == uid;
+}
+match /wali_chats/{chatId} {
+  allow read: if verified() && (request.auth.uid in resource.data.participants
+                 || ('admin' in resource.data.participants && isAdmin()));
+  allow create: if verified() && request.auth.uid in request.resource.data.participants;
+  allow update: if verified() && (request.auth.uid in resource.data.participants || isAdmin())
+                 && request.resource.data.participants == resource.data.participants;
+  match /messages/{mid} {
+    function chat(){ return get(/databases/$(database)/documents/wali_chats/$(chatId)).data; }
+    allow read: if verified() && (request.auth.uid in chat().participants || ('admin' in chat().participants && isAdmin()));
+    allow create: if verified() && (
+        (request.resource.data.from == request.auth.uid && request.auth.uid in chat().participants)
+        || ('admin' in chat().participants && isAdmin()));
+  }
+}
