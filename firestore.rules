@@ -25,6 +25,12 @@ service cloud.firestore {
       allow read, write: if isAdmin() || (isStaff() && request.auth.uid == userId);
     }
 
+    // Data murid bersama: dibaca semua guru aktif, diubah hanya oleh admin.
+    match /data_siswa/{siswaId} {
+      allow read: if isAdmin() || isStaff();
+      allow write: if isAdmin();
+    }
+
     // Daftar persetujuan: pengguna hanya boleh membaca permohonannya sendiri.
     // Hanya admin yang dapat melihat semua permohonan dan mengubah status.
     match /user_approvals/{emailId} {

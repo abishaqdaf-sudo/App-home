@@ -21,6 +21,7 @@ import {
   deleteDoc, 
   onSnapshot, 
   getDocs,
+  getDocsFromServer,
   getDoc,
   writeBatch
 } from "firebase/firestore";
@@ -283,6 +284,42 @@ export const COLLECTIONS = {
   USER_APPROVALS: "user_approvals"
 };
 
+export const ADMIN_EMAIL = "abishaqdaf@gmail.com";
+
+export function isAdminUser(): boolean {
+  return (auth.currentUser?.email || "").toLowerCase() === ADMIN_EMAIL;
+}
+
+// Data murid dipakai bersama oleh admin dan semua guru. Data lain tetap milik tiap akun.
+function colRefFor(collectionName: string, uid: string) {
+  return collectionName === COLLECTIONS.SISWA
+    ? collection(firestore, COLLECTIONS.SISWA)
+    : collection(firestore, "users", uid, collectionName);
+}
+
+/** Admin: salin sekali data murid lama (di akun admin) ke data bersama. */
+export async function migrateSiswaToShared(adminUid: string) {
+  const flagRef = doc(firestore, "app_meta", COLLECTIONS.SISWA);
+  if ((await getDoc(flagRef)).exists()) return;
+
+  const legacy = await getDocsFromServer(collection(firestore, "users", adminUid, COLLECTIONS.SISWA));
+  const shared = await getDocsFromServer(collection(firestore, COLLECTIONS.SISWA));
+  const ids = new Set(shared.docs.map((d) => d.id));
+  const nisns = new Set(shared.docs.map((d) => String(d.data().nisn)));
+  // Contoh bawaan aplikasi tidak ikut disalin.
+  const samples = new Set(["1001|Ahmad Fulan", "1002|Siti Aminah", "1003|Budi Pratama", "1004|Rizky Febrian"]);
+  const todo = legacy.docs.filter(
+    (d) => !ids.has(d.id) && !nisns.has(String(d.data().nisn)) && !samples.has(`${d.id}|${d.data().nama}`)
+  );
+
+  for (let i = 0; i < todo.length; i += 400) {
+    const batch = writeBatch(firestore);
+    todo.slice(i, i + 400).forEach((d) => batch.set(doc(firestore, COLLECTIONS.SISWA, d.id), d.data()));
+    await batch.commit();
+  }
+  await setDoc(flagRef, { migratedAt: Date.now(), jumlah: todo.length });
+}
+
 // Helpers for isolated local storage fallback when running in a remixed environment
 function getRemixStorage<T>(collectionName: string, uid?: string): T[] {
   if (typeof window === "undefined") return [];
@@ -309,13 +346,13 @@ function setRemixStorage<T>(collectionName: string, data: T[], uid?: string) {
 // User-scoped Collection Reference
 export function getUserCollectionRef(collectionName: string, uid?: string) {
   const targetUid = uid || getCurrentUserUid();
-  return collection(firestore, "users", targetUid, collectionName);
+  return colRefFor(collectionName, targetUid);
 }
 
 // User-scoped Document Reference
 export function getUserDocRef(collectionName: string, docId: string, uid?: string) {
   const targetUid = uid || getCurrentUserUid();
-  return doc(firestore, "users", targetUid, collectionName, docId);
+  return doc(colRefFor(collectionName, targetUid), docId);
 }
 
 // Generic Realtime Subscription with offline fallback & user isolation
@@ -338,7 +375,7 @@ export function subscribeCollection<T>(collectionName: string, callback: (data: 
     return () => {};
   }
 
-  const colRef = collection(firestore, "users", targetUid, collectionName);
+  const colRef = colRefFor(collectionName, targetUid);
   return onSnapshot(
     colRef, 
     (snapshot) => {
@@ -372,7 +409,7 @@ export async function saveDocument(collectionName: string, id: string, data: Rec
   }
 
   try {
-    const docRef = doc(firestore, "users", targetUid, collectionName, id);
+    const docRef = doc(colRefFor(collectionName, targetUid), id);
     await setDoc(docRef, { ...data, updatedAt: Date.now(), userUid: targetUid }, { merge: true });
   } catch (err: any) {
     console.error(`Error saving document in users/${targetUid}/${collectionName}:`, err);
@@ -396,7 +433,7 @@ export async function deleteDocument(collectionName: string, id: string, uid?: s
   }
 
   try {
-    const docRef = doc(firestore, "users", targetUid, collectionName, id);
+    const docRef = doc(colRefFor(collectionName, targetUid), id);
     await deleteDoc(docRef);
   } catch (err: any) {
     console.error(`Error deleting document in users/${targetUid}/${collectionName}:`, err);
@@ -430,7 +467,7 @@ export async function batchSaveDocuments(collectionName: string, items: Array<{ 
   try {
     const batch = writeBatch(firestore);
     items.forEach((item) => {
-      const docRef = doc(firestore, "users", targetUid, collectionName, item.id);
+      const docRef = doc(colRefFor(collectionName, targetUid), item.id);
       batch.set(docRef, { ...item, updatedAt: Date.now(), userUid: targetUid }, { merge: true });
     });
     await batch.commit();
@@ -517,7 +554,7 @@ export async function clearAllDatabaseCollections(uid?: string) {
   localStorage.setItem(`edadmin_database_cleared_${targetUid}`, "true");
 
   const collectionsToClear = [
-    COLLECTIONS.SISWA,
+    ...(isAdminUser() ? [COLLECTIONS.SISWA] : []),
     COLLECTIONS.MAPEL,
     COLLECTIONS.JADWAL,
     COLLECTIONS.LOG_ABSENSI,
@@ -547,7 +584,7 @@ export async function clearAllDatabaseCollections(uid?: string) {
   // 3. Clear all collections in Firestore under users/{targetUid}
   for (const colName of collectionsToClear) {
     try {
-      const colRef = collection(firestore, "users", targetUid, colName);
+      const colRef = colRefFor(colName, targetUid);
       const snapshot = await getDocs(colRef);
       if (!snapshot.empty) {
         const docs = snapshot.docs;
