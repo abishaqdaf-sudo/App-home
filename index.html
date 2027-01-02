@@ -624,7 +624,7 @@ const ref=userRef(u.uid),s=await getDoc(ref),d=s.exists()?s.data():{};
 const fill={uid:u.uid,email:u.email,lastSeen:serverTimestamp()};
 if(!d.name)fill.name=u.displayName||u.email.split("@")[0];
 if(d.photoURL===undefined)fill.photoURL=u.photoURL||"";
-if(d.bio===undefined)fill.bio="Halo! Saya pakai ChatKu.";
+if(d.bio===undefined)fill.bio="Halo! Saya pakai ChatDeHa.";
 if(!s.exists())fill.createdAt=serverTimestamp();
 await setDoc(ref,fill,{merge:true});
 return(await getDoc(ref)).data();
